@@ -1,6 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
+[ext_resource type="Resource" path="res://data/skills/slash.tres" id="3_skill"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 16)
@@ -9,6 +11,8 @@ size = Vector2(16, 16)
 collision_mask = 4
 motion_mode = 1
 script = ExtResource("1_player")
+weapon = ExtResource("2_weapon")
+attack_skill = ExtResource("3_skill")
 
 [node name="Visual" type="Node2D" parent="."]
 
@@ -25,3 +29,13 @@ shape = SubResource("RectangleShape2D_body")
 points = PackedVector2Array(0, 0, 24, 0)
 width = 2.0
 default_color = Color(1, 0.8, 0.2, 1)
+
+[node name="SlashEffect" type="Polygon2D" parent="WeaponPivot"]
+color = Color(1, 1, 1, 0.7)
+
+[node name="Hitbox" type="Area2D" parent="WeaponPivot"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WeaponPivot/Hitbox"]

@@ -12,6 +12,10 @@ enum RangeType { MELEE, RANGED }
 @export var area: float = 0.0
 @export var effects: Array[Resource] = []
 @export var effect_scene: PackedScene
+## 공격 모션 시간(초). 모션 중에는 다음 공격을 받지 않는다(타이밍 보너스는 이후 단계).
+@export var motion_time: float = 0.3
+## 맞은 적을 밀어내는 초기 속도(px/s).
+@export var knockback: float = 0.0
 
 @export_group("Ranged Only")
 @export var projectile_scene: PackedScene

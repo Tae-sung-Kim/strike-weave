@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"charger"
+display_name = "돌진형"
+max_hp = 30
+move_speed = 40.0
+contact_damage = 1
+scene = ExtResource("2_scene")
+tint = Color(0.9, 0.3, 0.3, 1)
