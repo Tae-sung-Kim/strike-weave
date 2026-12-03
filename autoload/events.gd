@@ -4,4 +4,5 @@ extends Node
 signal enemy_died(enemy_id: StringName)
 signal wave_cleared(wave_index: int)
 signal run_ended(victory: bool)
-signal combo_step_triggered(step_index: int)
+signal player_health_changed(current: int, max_hp: int)
+signal player_died()

@@ -21,6 +21,18 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 @export var bob_half_time: float = 0.12
 @export var squash_amount: float = 0.08
 
+@export_group("Health")
+@export var max_hp: int = 100
+## 맞은 뒤 무적 시간(초). 적과 닿아 있는 동안 매 프레임 깎이지 않게 한다.
+@export var hurt_invuln_time: float = 0.6
+## 회피 시작부터 무적 시간(초).
+@export var dodge_invuln_time: float = 0.2
+@export var hurt_knockback: float = 160.0
+@export var hurt_knockback_decay: float = 900.0
+@export var hurt_flash_time: float = 0.1
+## 무적 중 깜빡임 주기(초).
+@export var blink_interval: float = 0.08
+
 @export_group("Dodge")
 @export var dodge_speed: float = 360.0
 @export var dodge_time: float = 0.18
@@ -50,12 +62,19 @@ var _cooldowns: Array[float] = []
 var _dodge_left: float = 0.0
 var _dodge_cooldown_left: float = 0.0
 var _dodge_dir: Vector2 = Vector2.RIGHT
+var _hp: int = 0
+var _invuln_left: float = 0.0
+var _dead: bool = false
+var _knockback: Vector2 = Vector2.ZERO
+var _flash_tween: Tween
 var _hit_shape: CircleShape2D = CircleShape2D.new()
 var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 
 @onready var visual: Node2D = $Visual
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var slash_effect: Polygon2D = $WeaponPivot/SlashEffect
+@onready var hurtbox: Area2D = $Hurtbox
+@onready var body_material: ShaderMaterial = $Visual/Body.material
 
 
 func _ready() -> void:
@@ -65,9 +84,14 @@ func _ready() -> void:
 	_hit_query.shape = _hit_shape
 	_hit_query.collision_mask = hit_mask
 	slash_effect.visible = false
+	_hp = max_hp
+	# 다음 프레임에 알린다: 형제 노드(HUD)의 _ready가 아직 연결 전일 수 있다.
+	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return
 	aim_angle = (get_global_mouse_position() - global_position).angle()
 	weapon_pivot.rotation = aim_angle
 	_tick_timers(delta)
@@ -79,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		if _dodge_left <= 0.0:
 			_end_dodge()
+		_check_contact_damage()
 		return
 
 	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -86,8 +111,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("dodge") and _dodge_cooldown_left <= 0.0:
 		_start_dodge(direction)
 		return
+	# 회피 입력을 먼저 본 뒤에 접촉 대미지를 본다(닿은 순간 회피하면 무적이 먼저 걸리게).
+	_check_contact_damage()
+	if _dead:
+		return
 
-	velocity = direction * move_speed
+	velocity = direction * move_speed + _knockback
+	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
 	var moving: bool = direction != Vector2.ZERO
 	if moving != _is_moving:
@@ -112,6 +142,10 @@ func _physics_process(delta: float) -> void:
 func _tick_timers(delta: float) -> void:
 	_motion_left = maxf(0.0, _motion_left - delta)
 	_dodge_cooldown_left = maxf(0.0, _dodge_cooldown_left - delta)
+	_invuln_left = maxf(0.0, _invuln_left - delta)
+	# 맞은 뒤 무적 중에는 깜빡인다(회피 중에는 회피 연출이 투명도를 쓴다).
+	if _dodge_left <= 0.0:
+		visual.visible = _invuln_left <= 0.0 or fmod(_invuln_left, blink_interval * 2.0) < blink_interval
 	for i in _cooldowns.size():
 		_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
 
@@ -120,6 +154,7 @@ func _tick_timers(delta: float) -> void:
 func _start_dodge(input_dir: Vector2) -> void:
 	_dodge_dir = input_dir.normalized() if input_dir != Vector2.ZERO else Vector2.from_angle(aim_angle)
 	_dodge_left = dodge_time
+	_invuln_left = maxf(_invuln_left, dodge_invuln_time)
 	_dodge_cooldown_left = dodge_cooldown
 	_motion_left = 0.0
 	if _slash_tween != null and _slash_tween.is_valid():
@@ -140,6 +175,45 @@ func _end_dodge() -> void:
 	_visual_tween.tween_property(visual, "scale", Vector2.ONE, bob_half_time)
 	# 다음 프레임에 이동 중이면 걷기 bob이 다시 시작되도록 한다.
 	_is_moving = false
+
+
+## 닿아 있는 적 중 가장 센 접촉 대미지 하나만 받는다. 무적 중이면 무시.
+func _check_contact_damage() -> void:
+	if _invuln_left > 0.0:
+		return
+	var damage: int = 0
+	var from: Vector2 = global_position
+	for body in hurtbox.get_overlapping_bodies():
+		var enemy: Enemy = body as Enemy
+		if enemy != null and enemy.data.contact_damage > damage:
+			damage = enemy.data.contact_damage
+			from = enemy.global_position
+	if damage > 0:
+		_take_damage(damage, from)
+
+
+func _take_damage(amount: int, from: Vector2) -> void:
+	_hp = maxi(0, _hp - amount)
+	_invuln_left = hurt_invuln_time
+	_knockback = from.direction_to(global_position) * hurt_knockback
+	Events.player_health_changed.emit(_hp, max_hp)
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	body_material.set_shader_parameter("flash_amount", 1.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_method(func(v: float) -> void: body_material.set_shader_parameter("flash_amount", v), 1.0, 0.0, hurt_flash_time)
+	if _hp <= 0:
+		_die()
+
+
+## 움직임을 멈추고 알린다. 판을 끝낼지는 RunManager가 정한다.
+func _die() -> void:
+	_dead = true
+	velocity = Vector2.ZERO
+	visual.visible = true
+	slash_effect.hide()
+	_kill_visual_tween()
+	Events.player_died.emit()
 
 
 ## 평타와 스킬 공용: 모션 잠금, 즉시 판정(대미지는 DamageCalc), 베기 이펙트.

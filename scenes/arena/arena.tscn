@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="5_fire"]
 [ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="6_water"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="7_lightning"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Top"]
 size = Vector2(640, 16)
@@ -79,3 +80,5 @@ color = Color(0.35, 0.35, 0.4, 1)
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(320, 180)
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]
