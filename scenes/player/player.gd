@@ -4,12 +4,12 @@ extends CharacterBody2D
 
 # shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
 const MAX_HITS: int = 32
-## 스킬 칸 입력 액션. 0번 = Q, 1번 = E, 2번 = R, 3번 = F. 칸 수의 기준이다.
-const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
+## 스킬 칸 입력 액션. 0번 = Q, 1번 = W, 2번 = E, 3번 = R, 4번 = F. 칸 수의 기준이다.
+const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5"]
 
 @export var move_speed: float = 120.0
 @export var weapon: WeaponData
-## 스킬 칸. 0번 = Q, 1번 = E, 2번 = R, 3번 = F. 비우거나 짧으면 빈 칸.
+## 스킬 칸. 0번 = Q, 1번 = W, 2번 = E, 3번 = R, 4번 = F. 비우거나 짧으면 빈 칸.
 @export var skills: Array[SkillData] = []
 ## 순서 콤보 규칙 표.
 @export var combo_table: ComboTable
@@ -66,6 +66,7 @@ var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.ne
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var slash_effect: Polygon2D = $WeaponPivot/SlashEffect
 @onready var health: PlayerHealth = $Hurtbox
+@onready var mover: MouseMover = $MouseMover
 
 
 func _ready() -> void:
@@ -97,16 +98,21 @@ func _physics_process(delta: float) -> void:
 			_end_dodge()
 		return
 
-	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	# 회피는 모션 중에도 나간다(모션 취소). 접촉 판정은 자식 Hurtbox가 이 뒤에 한다.
+	# 회피는 모션 중에도 나간다(모션 취소). 커서 방향, 구른 뒤에는 목적지를 지운다.
+	# 접촉 판정은 자식 Hurtbox가 이 뒤에 한다.
 	if Input.is_action_just_pressed("dodge") and _dodge_cooldown_left <= 0.0:
-		_start_dodge(direction)
+		mover.clear()
+		_start_dodge()
 		return
 
+	if _motion_left <= 0.0:
+		_read_attack_input()
+	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
+	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
 	velocity = direction * move_speed + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
-	var moving: bool = direction != Vector2.ZERO
+	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed)
 	if moving != _is_moving:
 		_is_moving = moving
 		if moving:
@@ -114,16 +120,19 @@ func _physics_process(delta: float) -> void:
 		else:
 			_stop_walk_bob()
 
-	# 모션 중에는 평타도 스킬도 받지 않는다(이동은 된다).
-	if _motion_left > 0.0:
-		return
+
+## 스킬이 평타보다 먼저다. 쓰면 목적지를 지우고 제자리에서 친다.
+func _read_attack_input() -> void:
 	for i in mini(skills.size(), SKILL_ACTIONS.size()):
 		if Input.is_action_just_pressed(SKILL_ACTIONS[i]) and skills[i] != null and _cooldowns[i] <= 0.0:
 			_cooldowns[i] = skills[i].cooldown
 			Events.skill_used.emit(i, skills[i].cooldown)
+			mover.clear()
 			_use(skills[i])
 			return
-	if Input.is_action_just_pressed("attack"):
+	# 평타는 누르고 있으면 모션이 끝날 때마다 다시 친다(엄지 연타 피로를 줄인다).
+	if Input.is_action_pressed("attack"):
+		mover.clear()
 		_use(weapon.basic_attack)
 
 
@@ -134,9 +143,9 @@ func _tick_timers(delta: float) -> void:
 		_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
 
 
-## 이동 입력 방향으로, 서 있으면 마우스 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
-func _start_dodge(input_dir: Vector2) -> void:
-	_dodge_dir = input_dir.normalized() if input_dir != Vector2.ZERO else Vector2.from_angle(aim_angle)
+## 커서 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
+func _start_dodge() -> void:
+	_dodge_dir = Vector2.from_angle(aim_angle)
 	_dodge_left = dodge_time
 	health.grant_invuln(dodge_invuln_time)
 	_dodge_cooldown_left = dodge_cooldown

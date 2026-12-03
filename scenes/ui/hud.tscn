@@ -22,9 +22,9 @@ value = 100.0
 show_percentage = false
 
 [node name="SkillBar" type="HBoxContainer" parent="."]
-offset_left = 258.0
+offset_left = 242.0
 offset_top = 314.0
-offset_right = 382.0
+offset_right = 398.0
 offset_bottom = 342.0
 theme_override_constants/separation = 4
 alignment = 1
