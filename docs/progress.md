@@ -2,12 +2,12 @@
 
 ## 현재 상태 (항상 최신으로 갱신)
 
-- 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료, 화면 확인 완료(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤)
-- 다음 할 일: `/feature 플레이어 노드 구조 정리: Visual/WeaponPivot 이전, 걷기 bob` → `/feature 회색 박스 2단계: 마우스 방향 공격 1타, 적 1종, 대미지 계산 함수와 테스트`(피격 hit_flash·넉백 포함)
+- 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료, 화면 확인 완료(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인)
+- 다음 할 일: `/feature 회색 박스 2단계: 마우스 방향 공격 1타, 적 1종, 대미지 계산 함수와 테스트`(피격 hit_flash·넉백 포함)
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
-  - [ ] 2단계 첫 작업: 플레이어 노드 구조 정리 (`Body` → `Visual` 아래, `AimLine` → `WeaponPivot` 아래, 걷기 bob). `player.tscn`, `player.gd`만
+  - [x] 플레이어 노드 구조 정리 (`Visual`/`WeaponPivot`, 걷기 bob) — 2026-12-03
   - [ ] 피격 `hit_flash` + 넉백 + 흔들림은 적·대미지가 생기는 2단계 기능 안에서 함께
   - [ ] 오브젝트 풀 (적 여러 마리, 3~6주)
   - [ ] 테스트가 많아지면 Stop hook에서 test 제외, `/test`로만 실행
@@ -64,3 +64,8 @@
 - 한 일: Stop hook(`stop-verify.sh`)이 게임 파일(.gd/.tscn/.tres/.gdshader)이 안 바뀌었거나 마지막 통과 때와 같으면 Godot을 띄우지 않고 건너뜀(`.claude/.verify_stamp`, gitignore). 깨진 코드는 여전히 exit 2로 막는 것 확인. `/feature` 6 리뷰: 작은 변경(스크립트 1개, 약 20줄 이하, 새 파일·씬 구조 변경 없음)은 리뷰 생략.
 - 다음 할 일: `/feature 플레이어 노드 구조 정리: Visual/WeaponPivot 이전, 걷기 bob`
 - 막힌 점: 없음.
+
+## 2026-12-03 (플레이어 노드 구조 정리)
+- 한 일: `player.tscn`에서 `Body`를 `Visual`(Node2D) 아래로, `AimLine`을 `WeaponPivot`(Node2D) 아래로 이동. `player.gd`에서 조준은 `WeaponPivot` 회전, 걷기 bob은 이동 시작/정지 때만 `Visual`에 반복 Tween(위로 stretch, 아래로 squash)을 걸고 정지 시 `kill()` 후 복귀. `bob_height`, `bob_half_time`, `squash_amount`는 `@export`. verify/test/shot 통과, 헤드리스로 Visual만 흔들리고 정지 시 원위치 확인. godot-reviewer 위반 없음.
+- 다음 할 일: 회색 박스 2단계(공격 1타, 적 1종, 대미지). 피격 연출 넣을 때 `_kill_visual_tween()`을 공용으로 써서 bob 복귀 Tween과 겹치지 않게 한다.
+- 막힌 점: 없음. 벽에 대고 키를 누르면 입력 기준이라 bob이 계속됨(회색 박스에선 허용).
