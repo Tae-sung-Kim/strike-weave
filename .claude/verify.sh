@@ -4,6 +4,7 @@
 # 한계: 런타임 로직 오류는 못 잡는다. 그건 GUT 테스트가 맡는다.
 cd "$(dirname "$0")/.." || exit 1
 command -v godot >/dev/null 2>&1 || { echo "godot를 PATH에서 찾을 수 없음" >&2; exit 1; }
+sh .claude/refresh-classes.sh
 out=$(godot --headless res://.claude/verify/verify_all.tscn 2>&1)
 code=$?
 # 스크립트 파싱 오류는 load()가 null을 주지 않으므로 출력의 ERROR 줄도 실패로 본다.
