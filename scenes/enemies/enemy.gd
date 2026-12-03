@@ -1,7 +1,10 @@
 class_name Enemy
 extends CharacterBody2D
 # 책임: EnemyData대로 타깃 추적, 피격 연출(번쩍임·넉백·흔들림), 사망 알림.
-# shortcut: 풀 없이 queue_free한다(CLAUDE.md 성능 예외: 적 1종 시험). 웨이브 스포너 때 reset()을 풀 반환 경로로 쓴다.
+# 사망 연출이 끝나면 released로 풀(EnemyPool)에 돌아간다. 다시 쓸 때 풀이 reset()을 부른다.
+
+## 사망 연출이 끝났다. 풀이 받아서 트리에서 뺀다.
+signal released(enemy: Enemy)
 
 @export var data: EnemyData
 
@@ -45,8 +48,9 @@ func _ready() -> void:
 	reset()
 
 
-## 처음 상태로 되돌린다. 풀이 생기면 풀 반환 시 이 함수를 쓴다.
+## 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때 부른다(data를 먼저 넣는다).
 func reset() -> void:
+	velocity = Vector2.ZERO
 	_kill(_visual_tween)
 	_kill(_flash_tween)
 	_hp = data.max_hp
@@ -143,7 +147,7 @@ func _die() -> void:
 	_kill(_visual_tween)
 	_visual_tween = create_tween()
 	_visual_tween.tween_property(visual, "scale", Vector2.ZERO, death_time)
-	_visual_tween.tween_callback(queue_free)
+	_visual_tween.tween_callback(released.emit.bind(self))
 
 
 func _kill(tween: Tween) -> void:

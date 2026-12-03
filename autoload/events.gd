@@ -2,7 +2,14 @@
 extends Node
 
 signal enemy_died(enemy_id: StringName)
+## 아레나가 준비됐다. RunManager가 받아서 첫 웨이브를 시작한다.
+signal arena_ready()
+## RunManager가 index번 웨이브(0부터, 전체 total개)를 시작하라고 알린다. Arena가 스폰한다.
+signal wave_started(wave_index: int, total: int, wave: WaveData)
+## Arena가 웨이브의 적을 모두 잡았다고 알린다. 다음은 RunManager가 정한다.
 signal wave_cleared(wave_index: int)
+## Arena가 웨이브 시간 제한이 끝났다고 알린다(적이 남아 있음). 다음 웨이브를 부를지는 RunManager가 정한다.
+signal wave_timed_out(wave_index: int)
 signal run_ended(victory: bool)
 signal player_health_changed(current: int, max_hp: int)
 signal player_died()

@@ -18,19 +18,27 @@ var _time_labels: Array[Label] = []
 var _cooldown_left: Array[float] = []
 var _cooldown_total: Array[float] = []
 var _shown_steps: Array[int] = []
+var _wave_text: String = ""
+## 웨이브 남은 시간(초). 0 이하면 표시하지 않는다. Arena와 따로 센다(표시용).
+var _wave_time_left: float = 0.0
+var _wave_shown_sec: int = -1
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var skill_bar: HBoxContainer = $SkillBar
+@onready var wave_label: Label = $WaveLabel
 
 
 func _ready() -> void:
 	Events.player_health_changed.connect(_on_player_health_changed)
+	Events.wave_started.connect(_on_wave_started)
+	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 	Events.skill_used.connect(_on_skill_used)
 	_on_skill_slots_changed([])
 
 
 func _process(delta: float) -> void:
+	_tick_wave_time(delta)
 	for i in _cooldown_left.size():
 		if _cooldown_left[i] <= 0.0:
 			continue
@@ -61,6 +69,30 @@ func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = skills[i] if i < skills.size() else null
 		_build_slot(Player.SKILL_ACTIONS[i], skill)
+
+
+func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
+	_wave_text = "웨이브 %d/%d" % [wave_index + 1, total]
+	_wave_time_left = wave.time_limit
+	_wave_shown_sec = -1
+	wave_label.text = _wave_text
+
+
+## 남은 초가 바뀔 때만 글자를 새로 만든다. 마지막 웨이브는 0이 되어도 "0:00"으로 남는다.
+func _tick_wave_time(delta: float) -> void:
+	if _wave_time_left <= 0.0 and _wave_shown_sec <= 0:
+		return
+	_wave_time_left = maxf(0.0, _wave_time_left - delta)
+	var sec: int = ceili(_wave_time_left)
+	if sec != _wave_shown_sec:
+		_wave_shown_sec = sec
+		wave_label.text = "%s  %d:%02d" % [_wave_text, floori(sec / 60.0), sec % 60]
+
+
+func _on_wave_cleared(wave_index: int) -> void:
+	_wave_time_left = 0.0
+	_wave_shown_sec = 0
+	wave_label.text = "웨이브 %d 클리어!" % (wave_index + 1)
 
 
 func _on_skill_used(index: int, cooldown: float) -> void:

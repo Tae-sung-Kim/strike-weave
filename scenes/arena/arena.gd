@@ -1,38 +1,111 @@
 extends Node2D
 # 책임: 적 생성, 전투, 클리어 판정. 다음에 무엇을 할지는 RunManager가 정하므로 시그널로만 알린다.
-# 지금은 시험용 적만 만든다(웨이브 스포너 전 단계).
+# RunManager의 wave_started를 받아 스폰하고, 그 웨이브의 적을 모두 잡으면 wave_cleared를 보낸다.
 
-## 시험용 적 목록. 오른쪽에 세로로 줄지어 놓는다.
-@export var test_enemies: Array[EnemyData] = []
-@export var test_column_x: float = 480.0
-@export var test_spacing: float = 60.0
-## shortcut: 시험용 재등장. 웨이브 스포너가 생기면 이 기능을 지운다.
-@export var test_enemy_respawn: bool = true
-@export var test_enemy_respawn_delay: float = 1.0
+## 적이 나오는 사각형(벽 안쪽). 이 사각형의 테두리 위 랜덤 지점에서 나온다.
+@export var spawn_area: Rect2 = Rect2(24, 24, 592, 312)
+## 플레이어와 이만큼(px) 이상 떨어진 곳에서만 나온다.
+@export var spawn_min_distance: float = 140.0
+## 거리 조건을 맞는 지점을 찾는 시도 횟수. 다 실패하면 시도한 지점 중 가장 먼 곳.
+@export var spawn_tries: int = 8
+
+var _wave_index: int = -1
+var _queue: Array[EnemyData] = []
+var _next: int = 0
+var _alive: int = 0
+var _max_alive: int = 0
+var _interval: float = 0.0
+var _spawn_timer: float = 0.0
+var _wave_active: bool = false
+var _has_time_limit: bool = false
+var _time_left: float = 0.0
 
 @onready var player: Player = $Player
+@onready var pool: EnemyPool = $EnemyPool
 
 
 func _ready() -> void:
-	if test_enemy_respawn:
-		Events.enemy_died.connect(_on_enemy_died)
-	for i in test_enemies.size():
-		_spawn_test_enemy(i)
+	Events.wave_started.connect(_on_wave_started)
+	Events.enemy_died.connect(_on_enemy_died)
+	# 다음 프레임에 알린다: HUD 등 다른 노드가 연결을 마친 뒤 첫 웨이브가 시작되게.
+	Events.arena_ready.emit.call_deferred()
 
 
-func _spawn_test_enemy(index: int) -> void:
-	var data: EnemyData = test_enemies[index]
-	assert(data.scene != null, "EnemyData.scene이 비어 있다")
-	var enemy: Enemy = data.scene.instantiate() as Enemy
-	enemy.data = data
-	enemy.target = player
-	var top: float = player.position.y - test_spacing * (test_enemies.size() - 1) / 2.0
-	enemy.position = Vector2(test_column_x, top + test_spacing * index)
-	add_child(enemy)
+func _physics_process(delta: float) -> void:
+	if _wave_active and _has_time_limit:
+		_time_left -= delta
+		if _time_left <= 0.0:
+			_has_time_limit = false
+			# 지역 변수로 넘긴다: 받는 쪽(RunManager)이 그 자리에서 다음 웨이브를 시작해 _wave_index가 바뀌면
+			# 뒤에 받는 쪽은 바뀐 값을 본다(GDScript가 멤버 변수를 인자로 직접 넘김).
+			var index: int = _wave_index
+			Events.wave_timed_out.emit(index)
+	if _next >= _queue.size():
+		return
+	_spawn_timer -= delta
+	if _spawn_timer > 0.0 or _alive >= _max_alive:
+		return
+	_spawn_timer = _interval
+	pool.acquire(_queue[_next], _pick_spawn_point(), player)
+	_next += 1
+	_alive += 1
 
 
-func _on_enemy_died(enemy_id: StringName) -> void:
-	for i in test_enemies.size():
-		if test_enemies[i].id == enemy_id:
-			get_tree().create_timer(test_enemy_respawn_delay).timeout.connect(_spawn_test_enemy.bind(i))
-			return
+func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
+	_wave_index = wave_index
+	# 앞 웨이브가 시간 초과로 넘어왔으면 살아 있는 적(_alive)과 아직 안 나온 적은 이어진다.
+	var queue: Array[EnemyData] = []
+	for i in range(_next, _queue.size()):
+		queue.append(_queue[i])
+	queue.append_array(WaveSchedule.build(wave))
+	_queue = queue
+	_next = 0
+	_max_alive = maxi(1, wave.max_alive)
+	_interval = wave.spawn_interval
+	_spawn_timer = 0.0
+	_wave_active = true
+	_has_time_limit = wave.time_limit > 0.0
+	_time_left = wave.time_limit
+	_check_cleared()
+
+
+func _on_enemy_died(_enemy_id: StringName) -> void:
+	_alive -= 1
+	_check_cleared()
+
+
+func _check_cleared() -> void:
+	if not _wave_active or _alive > 0 or _next < _queue.size():
+		return
+	_wave_active = false
+	_queue.clear()
+	_next = 0
+	var index: int = _wave_index
+	Events.wave_cleared.emit(index)
+
+
+func _pick_spawn_point() -> Vector2:
+	var best: Vector2 = spawn_area.position
+	var best_dist: float = -1.0
+	for i in spawn_tries:
+		var p: Vector2 = _random_edge_point()
+		var d: float = p.distance_to(player.global_position)
+		if d >= spawn_min_distance:
+			return p
+		if d > best_dist:
+			best = p
+			best_dist = d
+	return best
+
+
+func _random_edge_point() -> Vector2:
+	var r: Rect2 = spawn_area
+	match randi() % 4:
+		0:
+			return Vector2(randf_range(r.position.x, r.end.x), r.position.y)
+		1:
+			return Vector2(randf_range(r.position.x, r.end.x), r.end.y)
+		2:
+			return Vector2(r.position.x, randf_range(r.position.y, r.end.y))
+		_:
+			return Vector2(r.end.x, randf_range(r.position.y, r.end.y))

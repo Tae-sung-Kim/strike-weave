@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://resources/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" path="res://resources/wave_entry.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://data/enemies/charger.tres" id="3_none"]
+[ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="4_fire"]
+[ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="5_water"]
+[ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="6_lightning"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("2_entry")
+enemy = ExtResource("4_fire")
+count = 6
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("2_entry")
+enemy = ExtResource("5_water")
+count = 6
+
+[resource]
+script = ExtResource("1_wave")
+entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2")])
+spawn_interval = 0.8
+max_alive = 12
+time_limit = 90.0

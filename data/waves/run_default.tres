@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RunData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/run_data.gd" id="1_run"]
+[ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
+[ext_resource type="Resource" path="res://data/waves/wave_01.tres" id="3_w1"]
+[ext_resource type="Resource" path="res://data/waves/wave_02.tres" id="4_w2"]
+[ext_resource type="Resource" path="res://data/waves/wave_03.tres" id="5_w3"]
+
+[resource]
+script = ExtResource("1_run")
+waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3")])
+wave_break_time = 3.0
