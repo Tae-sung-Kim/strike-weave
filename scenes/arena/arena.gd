@@ -4,6 +4,9 @@ extends Node2D
 
 @export var test_enemy: EnemyData
 @export var test_enemy_position: Vector2 = Vector2(480, 180)
+## shortcut: 시험용 재등장. 웨이브 스포너가 생기면 이 기능을 지운다.
+@export var test_enemy_respawn: bool = true
+@export var test_enemy_respawn_delay: float = 1.0
 
 @onready var player: Player = $Player
 
@@ -11,9 +14,19 @@ extends Node2D
 func _ready() -> void:
 	if test_enemy == null:
 		return
+	if test_enemy_respawn:
+		Events.enemy_died.connect(_on_enemy_died)
+	_spawn_test_enemy()
+
+
+func _spawn_test_enemy() -> void:
 	assert(test_enemy.scene != null, "EnemyData.scene이 비어 있다")
 	var enemy: Enemy = test_enemy.scene.instantiate() as Enemy
 	enemy.data = test_enemy
 	enemy.target = player
 	enemy.position = test_enemy_position
 	add_child(enemy)
+
+
+func _on_enemy_died(_enemy_id: StringName) -> void:
+	get_tree().create_timer(test_enemy_respawn_delay).timeout.connect(_spawn_test_enemy)

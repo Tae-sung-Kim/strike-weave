@@ -1,0 +1,50 @@
+extends GutTest
+# SkillCombo: 순서 콤보 배율과 최종 배율 자르기.
+
+var table: ComboTable
+
+
+func _rule(from: StringName, to: StringName, m: float) -> ComboRule:
+	var r: ComboRule = ComboRule.new()
+	r.from_tag = from
+	r.to_tag = to
+	r.multiplier = m
+	return r
+
+
+func before_each() -> void:
+	table = ComboTable.new()
+	table.chain_time = 3.0
+	table.min_multiplier = 0.5
+	table.max_multiplier = 3.0
+	table.rules = [_rule(&"베기", &"찌르기", 1.5), _rule(&"찌르기", &"베기", 0.7), _rule(&"얼음", &"불", 2.0)]
+
+
+func test_no_previous_skill_is_one() -> void:
+	assert_eq(SkillCombo.sequence_multiplier([], [&"찌르기"], 0.0, table), 1.0)
+
+func test_slash_then_thrust_bonus() -> void:
+	assert_eq(SkillCombo.sequence_multiplier([&"베기"], [&"찌르기"], 1.0, table), 1.5)
+
+func test_thrust_then_slash_penalty() -> void:
+	assert_eq(SkillCombo.sequence_multiplier([&"찌르기"], [&"베기"], 1.0, table), 0.7)
+
+func test_expired_chain_is_one() -> void:
+	assert_eq(SkillCombo.sequence_multiplier([&"베기"], [&"찌르기"], 3.01, table), 1.0)
+	assert_eq(SkillCombo.sequence_multiplier([&"베기"], [&"찌르기"], 3.0, table), 1.5)
+
+func test_multi_tag_skill_matches() -> void:
+	# 불 베기(베기 + 불) → 찌르기
+	assert_eq(SkillCombo.sequence_multiplier([&"베기", &"불"], [&"찌르기"], 1.0, table), 1.5)
+
+func test_multiple_rules_multiply() -> void:
+	# 얼음 베기 → 불 찌르기: 베기→찌르기 1.5 × 얼음→불 2.0
+	assert_almost_eq(SkillCombo.sequence_multiplier([&"베기", &"얼음"], [&"찌르기", &"불"], 1.0, table), 3.0, 0.0001)
+
+func test_same_skill_no_rule_is_one() -> void:
+	assert_eq(SkillCombo.sequence_multiplier([&"베기"], [&"베기"], 1.0, table), 1.0)
+
+func test_final_multiplier_clamps() -> void:
+	assert_eq(SkillCombo.final_multiplier(4.0, 1.0, table), 3.0)
+	assert_eq(SkillCombo.final_multiplier(0.7, 0.5, table), 0.5)
+	assert_almost_eq(SkillCombo.final_multiplier(1.5, 1.0, table), 1.5, 0.0001)

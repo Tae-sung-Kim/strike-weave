@@ -13,8 +13,22 @@ extends CharacterBody2D
 @export var knockback_decay: float = 900.0
 @export var death_time: float = 0.15
 
+@export_group("Combo Popup")
+## true = 배율 숫자(회색 박스, 밸런스 확인용), false = 단어(출시용).
+@export var show_multiplier_numbers: bool = true
+@export var bonus_color: Color = Color(0.4, 1.0, 0.4)
+@export var penalty_color: Color = Color(1.0, 0.4, 0.4)
+@export var bonus_word: String = "효과적!"
+@export var penalty_word: String = "약함…"
+@export var popup_offset: Vector2 = Vector2(-12.0, -24.0)
+@export var popup_rise: float = 14.0
+@export var popup_time: float = 0.6
+
 ## 쫓아갈 대상. 생성하는 쪽(Arena)이 넣어 준다.
 var target: Node2D
+## 순서 콤보용 기억: 마지막에 맞은 스킬의 태그와 시각(초).
+var last_skill_tags: Array[StringName] = []
+var last_skill_time: float = -INF
 
 var _hp: int = 0
 var _dead: bool = false
@@ -38,6 +52,8 @@ func reset() -> void:
 	_hp = data.max_hp
 	_dead = false
 	_knockback = Vector2.ZERO
+	last_skill_tags = []
+	last_skill_time = -INF
 	visual.position = Vector2.ZERO
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
@@ -57,9 +73,17 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
-func take_damage(amount: int, knockback: Vector2) -> void:
+func remember_skill(tags: Array[StringName], time: float) -> void:
+	last_skill_tags = tags
+	last_skill_time = time
+
+
+## combo_multiplier가 1.0이 아니면 적 위에 배율(또는 단어)을 띄운다.
+func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0) -> void:
 	if _dead:
 		return
+	if not is_equal_approx(combo_multiplier, 1.0):
+		_show_combo_popup(combo_multiplier)
 	_hp -= amount
 	_knockback = knockback
 	_play_flash()
@@ -67,6 +91,29 @@ func take_damage(amount: int, knockback: Vector2) -> void:
 		_die()
 	else:
 		_play_shake()
+
+
+# shortcut: 팝업마다 Label을 새로 만든다. 웨이브에서 타격이 많아지면 scenes/effects/ 팝업 씬 + 풀로 옮긴다.
+func _show_combo_popup(multiplier: float) -> void:
+	var bonus: bool = multiplier > 1.0
+	var label: Label = Label.new()
+	if show_multiplier_numbers:
+		label.text = "×%.1f" % multiplier
+	else:
+		label.text = bonus_word if bonus else penalty_word
+	label.modulate = bonus_color if bonus else penalty_color
+	label.position = popup_offset
+	# 적이 죽어 사라져도 글자가 남도록 현재 씬(아레나)에 붙인다. 씬이 없으면(테스트) 자기 자신에.
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = self
+	else:
+		label.position += global_position
+	host.add_child(label)
+	var tween: Tween = label.create_tween()
+	tween.tween_property(label, "position:y", label.position.y - popup_rise, popup_time)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time)
+	tween.tween_callback(label.queue_free)
 
 
 func _play_flash() -> void:

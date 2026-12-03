@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: Q 스킬 손맛 확인 → `/feature 스킬 순서 콤보: 태그 규칙 표, 적별 마지막 스킬 기억` (GDD 2026-12-03 변경)
+- 다음 할 일: 스킬 순서 콤보 손맛 확인 → 몬스터 속성 + 상성 → `/feature 스킬 순서 콤보: 태그 규칙 표, 적별 마지막 스킬 기억` (GDD 2026-12-03 변경)
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
@@ -98,3 +98,9 @@
 - 검증: verify/test/shot 통과. 임시 통합 시험: 평타 10, Q 15, 모션 중·쿨타임 중 입력 무시 확인. godot-reviewer 위반 없음(메모: 회피 추가 시 모션 취소 경로 필요, MAX_HITS 32 상한 주석 추가).
 - 다음 할 일: 손맛 확인 → 스킬 순서 콤보(태그 규칙 표, 적별 마지막 스킬 기억, E 찌르기·R 불 베기).
 - 막힌 점: 없음. 무기 강화(`upgrade_level`)의 대미지 반영은 7~9주.
+
+## 2026-12-03 (스킬 순서 콤보)
+- 한 일: `SkillData.tags`, `ComboRule`/`ComboTable` Resource, `data/skills/combo_table.tres`(베기→찌르기 ×1.5, 찌르기→베기 ×0.7, 3초, 0.5~3.0). `scripts/skill_combo.gd`(sequence_multiplier, final_multiplier) + `tests/test_skill_combo.gd` 8개. E 찌르기(`thrust.tres`), R 불 베기(`fire_slash.tres`, 베기+불), Input Map `skill_2`/`skill_3`. 플레이어 `_hit_enemy`: 적 기억으로 배율 → DamageCalc, 평타는 무관. 적: `last_skill_tags/time`, `remember_skill`, 배율 팝업(숫자/단어 스위치). 아레나: 시험용 적 재등장(스위치, 1초, 웨이브 스포너 때 삭제).
+- 검증: verify/test(16개)/shot 통과. 실제 씬 시험: Q 15, 평타 10, E 18(×1.5), R 9(×0.7), 3초 뒤 Q 15. 재등장 확인. 리뷰 반영: 팝업 shortcut 주석(풀링 예정), `popup_offset` @export, 빈 줄 정리.
+- 다음 할 일: 손맛 확인 → 몬스터 속성 + 상성. 원거리 때 `_hit_enemy`의 콤보 부분을 투사체와 공용으로 옮긴다.
+- 막힌 점: 없음. 시간 기준이 실제 시간(일시정지 생기면 게임 시간으로).

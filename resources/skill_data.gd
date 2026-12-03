@@ -8,6 +8,8 @@ enum RangeType { MELEE, RANGED }
 @export var display_name: String
 @export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
+## 콤보 규칙용 이름표. 여러 개 가능(불 베기 = 베기 + 불). 평타는 비워 둔다.
+@export var tags: Array[StringName] = []
 @export var damage_multiplier: float = 1.0
 @export var area: float = 0.0
 @export var effects: Array[Resource] = []

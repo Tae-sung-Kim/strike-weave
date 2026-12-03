@@ -4,13 +4,15 @@ extends CharacterBody2D
 
 # shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
 const MAX_HITS: int = 32
-## 스킬 칸 입력 액션. 0번 = Q.
-const SKILL_ACTIONS: Array[StringName] = [&"skill_1"]
+## 스킬 칸 입력 액션. 0번 = Q, 1번 = E, 2번 = R.
+const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 
 @export var move_speed: float = 120.0
 @export var weapon: WeaponData
-## 스킬 칸. 0번 = Q.
+## 스킬 칸. 0번 = Q, 1번 = E, 2번 = R.
 @export var skills: Array[SkillData] = []
+## 순서 콤보 규칙 표.
+@export var combo_table: ComboTable
 ## 공격이 맞는 레이어(기본: enemy).
 @export_flags_2d_physics var hit_mask: int = 2
 
@@ -44,7 +46,7 @@ var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.ne
 
 
 func _ready() -> void:
-	assert(weapon != null and weapon.basic_attack != null, "Player에 weapon .tres(basic_attack 포함)를 연결해야 한다")
+	assert(weapon != null and weapon.basic_attack != null and combo_table != null, "Player에 weapon(basic_attack 포함)과 combo_table .tres를 연결해야 한다")
 	_cooldowns.resize(skills.size())
 	_cooldowns.fill(0.0)
 	_hit_query.shape = _hit_shape
@@ -85,15 +87,28 @@ func _physics_process(delta: float) -> void:
 ## 평타와 스킬 공용: 모션 잠금, 즉시 판정(대미지는 DamageCalc), 베기 이펙트.
 func _use(skill: SkillData) -> void:
 	_motion_left = skill.motion_time
-	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier)
 	# 스킬마다 범위가 달라서 Area2D 대신 즉시 질의한다(Area2D는 크기 변경이 다음 물리 프레임에 반영됨).
 	_hit_shape.radius = skill.area
 	_hit_query.transform = Transform2D(aim_angle, global_position + Vector2.from_angle(aim_angle) * skill.area)
 	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
 		var enemy: Enemy = hit["collider"] as Enemy
 		if enemy != null:
-			enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback)
+			_hit_enemy(enemy, skill)
 	_play_slash(skill)
+
+
+## 적 하나에 스킬을 맞힌다. 스킬(태그 있음)은 그 적의 기억으로 순서 콤보 배율을 구하고 기억을 갱신한다. 평타는 콤보와 무관.
+func _hit_enemy(enemy: Enemy, skill: SkillData) -> void:
+	var multiplier: float = 1.0
+	if not skill.tags.is_empty():
+		# shortcut: 실제 경과 시간이라 일시정지 중에도 흐른다. 일시정지가 생기면 게임 시간 기준으로 바꾼다.
+		var now: float = Time.get_ticks_msec() / 1000.0
+		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, skill.tags, now - enemy.last_skill_time, combo_table)
+		# 속성 상성은 몬스터 속성 기능에서 넣는다(지금은 1.0).
+		multiplier = SkillCombo.final_multiplier(sequence, 1.0, combo_table)
+		enemy.remember_skill(skill.tags, now)
+	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier, multiplier)
+	enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback, multiplier)
 
 
 func _play_slash(skill: SkillData) -> void:
