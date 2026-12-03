@@ -25,3 +25,5 @@ signal player_died()
 signal skill_slots_changed(skills: Array[SkillData])
 ## 스킬 칸 index의 스킬을 썼다. 남은 쿨타임은 받는 쪽이 센다(매 프레임 알리지 않는다).
 signal skill_used(index: int, cooldown: float)
+## 회피를 썼다(HUD 쿨타임 표시용).
+signal dodge_used(cooldown: float)

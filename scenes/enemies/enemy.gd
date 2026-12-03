@@ -1,6 +1,6 @@
 class_name Enemy
 extends CharacterBody2D
-# 책임: EnemyData대로 타깃 추적, 피격 연출(번쩍임·넉백·흔들림), 사망 알림.
+# 책임: EnemyData대로 이동(추적·공격 상태는 자식 EnemyAttacker), 피격 연출(번쩍임·넉백·흔들림), 사망 알림.
 # 사망 연출이 끝나면 released로 풀(EnemyPool)에 돌아간다. 다시 쓸 때 풀이 reset()을 부른다.
 
 ## 사망 연출이 끝났다. 풀이 받아서 트리에서 뺀다.
@@ -42,9 +42,11 @@ var _flash_tween: Tween
 @onready var visual: Node2D = $Visual
 @onready var body_material: ShaderMaterial = $Visual/Body.material
 @onready var collision: CollisionShape2D = $CollisionShape2D
+@onready var attacker: EnemyAttacker = $Attacker
 
 
 func _ready() -> void:
+	attacker.slammed.connect(_on_slammed)
 	reset()
 
 
@@ -62,6 +64,9 @@ func reset() -> void:
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
 	visual.modulate = data.tint
+	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
+	collision.scale = Vector2.ONE * data.visual_scale
+	attacker.reset(data.attack)
 	body_material.set_shader_parameter("flash_amount", 0.0)
 	collision.set_deferred("disabled", false)
 
@@ -69,12 +74,23 @@ func reset() -> void:
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
-	var chase: Vector2 = Vector2.ZERO
+	var move: Vector2 = Vector2.ZERO
 	if target != null:
-		chase = global_position.direction_to(target.global_position) * data.move_speed
-	velocity = chase + _knockback
+		move = attacker.update(delta, target.global_position - global_position, data.move_speed)
+	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
+
+
+## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지.
+func current_contact_damage() -> int:
+	return maxi(data.contact_damage, attacker.contact_damage())
+
+
+func _on_slammed(radius: float, damage: int) -> void:
+	var player: Player = target as Player
+	if player != null and global_position.distance_to(player.global_position) <= radius:
+		player.take_hit(damage, global_position)
 
 
 func remember_skill(tags: Array[StringName], time: float) -> void:
@@ -89,7 +105,7 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 	if not is_equal_approx(combo_multiplier, 1.0):
 		_show_combo_popup(combo_multiplier)
 	_hp -= amount
-	_knockback = knockback
+	_knockback = knockback * (1.0 - data.knockback_resist)
 	_play_flash()
 	if _hp <= 0:
 		_die()
@@ -143,6 +159,7 @@ func _play_shake() -> void:
 func _die() -> void:
 	_dead = true
 	collision.set_deferred("disabled", true)
+	attacker.reset(data.attack)
 	Events.enemy_died.emit(data.id, data.xp)
 	_kill(_visual_tween)
 	_visual_tween = create_tween()

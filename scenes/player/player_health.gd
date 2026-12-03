@@ -48,17 +48,27 @@ func grant_invuln(time: float) -> void:
 	visual.visible = true
 
 
-## 닿아 있는 적 중 가장 센 접촉 대미지 하나만 받는다.
+## 닿아 있는 적 중 가장 센 접촉 대미지 하나만 받는다(걷는 적은 0, 돌진 중인 적만).
 func _check_contact_damage() -> void:
 	var damage: int = 0
 	var from: Vector2 = global_position
 	for body in get_overlapping_bodies():
 		var enemy: Enemy = body as Enemy
-		if enemy != null and enemy.data.contact_damage > damage:
-			damage = enemy.data.contact_damage
+		if enemy == null:
+			continue
+		var hit: int = enemy.current_contact_damage()
+		if hit > damage:
+			damage = hit
 			from = enemy.global_position
 	if damage > 0:
 		_take_damage(damage, from)
+
+
+## 적 공격(내려찍기 등)이 맞혔다. 무적이면 무시한다.
+func take_hit(amount: int, from: Vector2) -> void:
+	if _invuln_left > 0.0 or _hp <= 0:
+		return
+	_take_damage(amount, from)
 
 
 func _take_damage(amount: int, from: Vector2) -> void:

@@ -1,0 +1,159 @@
+class_name EnemyAttacker
+extends Node2D
+# 책임: 적의 추적 → 준비(예고) → 공격 → 쉬기 상태와 예고 그림(돌진 선, 내려찍기 원, 몸 부풂·붉어짐).
+# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed로 알린다(맞았는지는 Enemy가 판정).
+
+signal slammed(radius: float, damage: int)
+
+enum State { CHASE, WINDUP, ACTIVE, RECOVER }
+
+## 준비 중 부풀고 붉어질 몸. Enemy 씬에서 연결한다(Visual의 Tween과 겹치지 않게 Body를 쓴다).
+@export var body: Node2D
+@export var windup_color: Color = Color(1.0, 0.25, 0.2)
+## 준비 중 몸이 붉어지는 정도(0~1)와 부푸는 배율.
+@export var windup_tint: float = 0.6
+@export var windup_swell: float = 1.2
+@export var windup_pulses: int = 3
+@export var telegraph_color: Color = Color(1.0, 0.2, 0.2, 0.7)
+@export var telegraph_fill_color: Color = Color(1.0, 0.2, 0.2, 0.3)
+@export var telegraph_width: float = 2.0
+@export var ring_width: float = 1.0
+@export var circle_points: int = 24
+
+var _attack: EnemyAttack
+var _state: State = State.CHASE
+var _timer: float = 0.0
+var _dir: Vector2 = Vector2.RIGHT
+var _dash_left: float = 0.0
+var _body_tween: Tween
+var _fill_tween: Tween
+var _line: Line2D
+var _ring: Line2D
+var _fill: Polygon2D
+
+
+func _ready() -> void:
+	_line = Line2D.new()
+	_line.width = telegraph_width
+	_line.default_color = telegraph_color
+	_line.points = PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+	add_child(_line)
+	_ring = Line2D.new()
+	_ring.width = ring_width
+	_ring.default_color = telegraph_color
+	_ring.closed = true
+	add_child(_ring)
+	_fill = Polygon2D.new()
+	_fill.color = telegraph_fill_color
+	add_child(_fill)
+	_hide_telegraphs()
+
+
+## 공격을 정하고 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때와 죽을 때 부른다.
+func reset(attack: EnemyAttack) -> void:
+	_attack = attack
+	_state = State.CHASE
+	_timer = 0.0
+	_dash_left = 0.0
+	_kill(_body_tween)
+	_kill(_fill_tween)
+	body.scale = Vector2.ONE
+	body.modulate = Color.WHITE
+	if _line != null:
+		_hide_telegraphs()
+		_fill.scale = Vector2.ONE
+	if attack != null and attack.kind == EnemyAttack.Kind.SLAM and _ring != null:
+		var pts: PackedVector2Array = []
+		for i in circle_points:
+			pts.append(Vector2.from_angle(TAU * i / circle_points) * attack.slam_radius)
+		_ring.points = pts
+		_fill.polygon = pts
+
+
+## 돌진 중에는 닿으면 대미지가 들어간다.
+func is_dashing() -> bool:
+	return _state == State.ACTIVE and _attack != null and _attack.kind == EnemyAttack.Kind.DASH
+
+
+func contact_damage() -> int:
+	return _attack.damage if is_dashing() else 0
+
+
+## 이번 프레임 이동 속도(넉백 제외). to_target = 타깃까지 벡터, speed = 추적 속도.
+func update(delta: float, to_target: Vector2, speed: float) -> Vector2:
+	match _state:
+		State.CHASE:
+			if _attack != null and to_target.length() <= _attack.trigger_range:
+				_start_windup(to_target)
+				return Vector2.ZERO
+			return to_target.normalized() * speed
+		State.WINDUP:
+			_timer -= delta
+			if _timer <= 0.0:
+				_start_active()
+			return Vector2.ZERO
+		State.ACTIVE:
+			_dash_left -= _attack.dash_speed * delta
+			if _dash_left <= 0.0:
+				_start_recover()
+				return Vector2.ZERO
+			return _dir * _attack.dash_speed
+		_:
+			_timer -= delta
+			if _timer <= 0.0:
+				_state = State.CHASE
+			return Vector2.ZERO
+
+
+func _start_windup(to_target: Vector2) -> void:
+	_state = State.WINDUP
+	_timer = _attack.windup_time
+	_dir = to_target.normalized() if to_target != Vector2.ZERO else Vector2.RIGHT
+	# 몸: 부풀었다 줄기를 windup_pulses번 반복하며 점점 붉어진다(Tween 하나로).
+	_kill(_body_tween)
+	_body_tween = create_tween()
+	_body_tween.tween_method(_set_windup, 0.0, 1.0, _attack.windup_time)
+	if _attack.kind == EnemyAttack.Kind.DASH:
+		_line.points = PackedVector2Array([Vector2.ZERO, _dir * _attack.dash_distance])
+		_line.show()
+	else:
+		_ring.show()
+		_fill.show()
+		_fill.scale = Vector2.ZERO
+		_kill(_fill_tween)
+		_fill_tween = create_tween()
+		_fill_tween.tween_property(_fill, "scale", Vector2.ONE, _attack.windup_time)
+
+
+func _set_windup(t: float) -> void:
+	body.scale = Vector2.ONE * (1.0 + (windup_swell - 1.0) * absf(sin(t * windup_pulses * PI)))
+	body.modulate = Color.WHITE.lerp(windup_color, windup_tint * t)
+
+
+func _start_active() -> void:
+	_kill(_body_tween)
+	body.scale = Vector2.ONE
+	body.modulate = Color.WHITE
+	_hide_telegraphs()
+	if _attack.kind == EnemyAttack.Kind.DASH:
+		_state = State.ACTIVE
+		_dash_left = _attack.dash_distance
+	else:
+		slammed.emit(_attack.slam_radius, _attack.damage)
+		_start_recover()
+
+
+func _start_recover() -> void:
+	_state = State.RECOVER
+	_timer = _attack.recover_time
+
+
+func _hide_telegraphs() -> void:
+	_line.hide()
+	_ring.hide()
+	_fill.hide()
+
+
+func _kill(tween: Tween) -> void:
+	if tween != null and tween.is_valid():
+		tween.kill()

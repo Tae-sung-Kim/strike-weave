@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/tank_slam.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"tank"
+display_name = "탱커형"
+max_hp = 120
+move_speed = 25.0
+contact_damage = 0
+xp = 3
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+knockback_resist = 0.7
+tint = Color(0.6, 0.48, 0.36, 1)
+visual_scale = 1.8
+element = &""

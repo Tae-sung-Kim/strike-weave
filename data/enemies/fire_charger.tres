@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
 
 [resource]
 script = ExtResource("1_enemy")
@@ -9,7 +10,8 @@ id = &"fire_charger"
 display_name = "불 돌진형"
 max_hp = 30
 move_speed = 40.0
-contact_damage = 5
+contact_damage = 0
 scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
 tint = Color(0.95, 0.3, 0.25, 1)
 element = &"불"

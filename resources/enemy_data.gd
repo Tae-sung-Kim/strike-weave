@@ -10,6 +10,10 @@ extends Resource
 ## 잡으면 바로 들어오는 경험치.
 @export var xp: int = 1
 @export var scene: PackedScene
+## 예고 후 공격. 없으면 쫓아오기만 한다.
+@export var attack: EnemyAttack
+## 넉백을 덜 받는 정도(0 = 그대로, 1 = 안 밀림).
+@export_range(0.0, 1.0) var knockback_resist: float = 0.0
 
 @export_group("Visual")
 ## Visual 노드 modulate. 회색 박스 도형에도 바로 적용된다.

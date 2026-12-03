@@ -1,5 +1,5 @@
 extends CanvasLayer
-# 책임: 전투 HUD 표시만 한다(체력 바, 스킬 칸 쿨타임). 값은 Events 시그널로 받는다.
+# 책임: 전투 HUD 표시만 한다(체력 바, 스킬 칸·회피 쿨타임). 값은 Events 시그널로 받는다.
 # 스킬 칸은 Godot 도형으로 코드에서 만든다. 쿨타임은 쓸 때 한 번 알림을 받고 여기서 센다.
 
 @export_group("Skill Slots")
@@ -12,6 +12,9 @@ extends CanvasLayer
 @export var outline_size: int = 2
 ## 남은 시간이 이보다 작으면 소수 한 자리로 보여 준다.
 @export var decimal_below: float = 1.0
+## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
+@export var dodge_color: Color = Color(0.55, 0.55, 0.65)
+@export var dodge_key_text: String = "회피"
 
 var _shades: Array[ColorRect] = []
 var _time_labels: Array[Label] = []
@@ -37,6 +40,7 @@ func _ready() -> void:
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 	Events.skill_used.connect(_on_skill_used)
+	Events.dodge_used.connect(_on_dodge_used)
 	_on_skill_slots_changed([])
 
 
@@ -74,10 +78,16 @@ func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	_shown_steps.clear()
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = skills[i] if i < skills.size() else null
-		_build_slot(Player.SKILL_ACTIONS[i], skill)
+		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.effect_color if skill != null else empty_color)
 		if i < old_left.size() and skill != null:
 			_cooldown_left[i] = old_left[i]
 			_cooldown_total[i] = old_total[i]
+	# 마지막 칸 = 회피.
+	var dodge: int = Player.SKILL_ACTIONS.size()
+	_build_slot(dodge_key_text, dodge_color)
+	if dodge < old_left.size():
+		_cooldown_left[dodge] = old_left[dodge]
+		_cooldown_total[dodge] = old_total[dodge]
 
 
 func _on_xp_changed(level: int, xp: int, xp_to_next: int) -> void:
@@ -117,10 +127,14 @@ func _on_skill_used(index: int, cooldown: float) -> void:
 	_cooldown_total[index] = cooldown
 
 
-func _build_slot(action: StringName, skill: SkillData) -> void:
+func _on_dodge_used(cooldown: float) -> void:
+	_on_skill_used(Player.SKILL_ACTIONS.size(), cooldown)
+
+
+func _build_slot(key_text: String, color: Color) -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.custom_minimum_size = slot_size
-	bg.color = skill.effect_color if skill != null else empty_color
+	bg.color = color
 	skill_bar.add_child(bg)
 
 	var shade: ColorRect = ColorRect.new()
@@ -128,7 +142,7 @@ func _build_slot(action: StringName, skill: SkillData) -> void:
 	shade.size = Vector2(slot_size.x, 0.0)
 	bg.add_child(shade)
 
-	var key: Label = _make_label(_key_text(action), key_font_size)
+	var key: Label = _make_label(key_text, key_font_size)
 	key.position = key_offset
 	bg.add_child(key)
 

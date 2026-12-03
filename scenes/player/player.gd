@@ -146,6 +146,7 @@ func _start_dodge() -> void:
 	_dodge_left = dodge_time
 	health.grant_invuln(dodge_invuln_time)
 	_dodge_cooldown_left = dodge_cooldown
+	Events.dodge_used.emit(dodge_cooldown)
 	_motion_left = 0.0
 	if _slash_tween != null and _slash_tween.is_valid():
 		_slash_tween.kill()
@@ -174,6 +175,11 @@ func _on_skill_slots_changed(new_skills: Array[SkillData]) -> void:
 	_cooldowns.resize(skills.size())
 	for i in range(old, _cooldowns.size()):
 		_cooldowns[i] = 0.0
+
+
+## 적 공격이 맞혔다(무적 처리는 PlayerHealth).
+func take_hit(amount: int, from: Vector2) -> void:
+	health.take_hit(amount, from)
 
 
 func _on_damaged(from: Vector2) -> void:

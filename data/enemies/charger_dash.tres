@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+kind = 0
+trigger_range = 30.0
+windup_time = 0.5
+damage = 10
+recover_time = 0.6
+dash_speed = 300.0
+dash_distance = 40.0

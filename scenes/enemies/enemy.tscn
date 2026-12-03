@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_enemy"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="2_flash"]
+[ext_resource type="Script" path="res://scenes/enemies/enemy_attacker.gd" id="3_attacker"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 resource_local_to_scene = true
@@ -24,3 +25,7 @@ polygon = PackedVector2Array(-7, -7, 7, -7, 7, 7, -7, 7)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
+
+[node name="Attacker" type="Node2D" parent="." node_paths=PackedStringArray("body")]
+script = ExtResource("3_attacker")
+body = NodePath("../Visual/Body")
