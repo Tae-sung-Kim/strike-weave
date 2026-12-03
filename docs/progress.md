@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: 체력·접촉 대미지 손맛 확인 → 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀 (지인 테스트는 10~11주 차로 옮김)
+- 다음 할 일: 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀 (지인 테스트는 10~11주 차로 옮김)
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
@@ -122,3 +122,9 @@
 - 검증: verify/test/shot 통과. 임시 시험: 닿으면 90, 무적 중 유지, 닿는 순간 회피 시 0.2초 안 깎임, 0이면 player_died. 버그 수정: 접촉 판정을 회피 입력 뒤로. 리뷰 반영: 첫 체력 알림을 call_deferred(HUD 연결 순서).
 - 다음 할 일: 손맛 확인 → 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀. player.gd 약 290줄이라 다음 기능 전에 체력/피격 부분 분리 검토.
 - 막힌 점: 없음.
+
+## 2026-12-03 (player.gd 분리)
+- 한 일: 체력·피격을 `scenes/player/player_health.gd`(`PlayerHealth`, Hurtbox Area2D에 붙음)로 분리. 체력, 접촉 판정, 맞은 뒤 무적·깜빡임·번쩍임, Events 알림은 PlayerHealth. Player는 `damaged`/`died` 시그널로 넉백·멈춤만, 회피 무적은 `health.grant_invuln`(깜빡임도 끊음). 접촉 판정 순서는 부모(Player) → 자식(Hurtbox) 처리 순서로 회피 우선 유지. player.gd 290 → 241줄.
+- 검증: verify/test 통과. 회귀 시험(닿으면 90, 무적, 사망 신호, 닿는 순간 회피, HUD 첫 값) 분리 전과 같음. 리뷰: 위반 없음, 회피 시 깜빡임 끊기·dodge_invuln_time 그룹 이동 반영. 넉백·사망이 한 프레임 늦게 적용되는 차이는 체감 없어 그대로.
+- 다음 할 일: 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀.
+- 막힌 점: `.tscn`에서 `@export` 노드 참조는 [node] 헤더에 `node_paths=PackedStringArray(...)`가 있어야 연결됨. 없으면 null이고 verify.sh는 못 잡음(실행 중 오류).

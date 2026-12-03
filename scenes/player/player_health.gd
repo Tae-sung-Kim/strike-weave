@@ -1,0 +1,91 @@
+class_name PlayerHealth
+extends Area2D
+# 책임: 플레이어 체력, 적 접촉 판정, 맞은 뒤 무적·깜빡임·번쩍임, 체력/사망 알림.
+# 넉백과 멈춤은 이동을 다루는 Player가 damaged/died 시그널을 받아서 한다.
+# Player의 _physics_process(회피 입력)가 먼저 돌고 자식인 이 노드가 나중에 돌아서, 닿은 순간 회피하면 무적이 먼저 걸린다.
+
+signal damaged(from: Vector2)
+signal died()
+
+@export var max_hp: int = 100
+## 맞은 뒤 무적 시간(초). 적과 닿아 있는 동안 매 프레임 깎이지 않게 한다.
+@export var hurt_invuln_time: float = 0.6
+@export var hurt_flash_time: float = 0.1
+## 맞은 뒤 무적 중 깜빡임 주기(초).
+@export var blink_interval: float = 0.08
+## 깜빡이고 번쩍일 겉모습. Player 씬에서 연결한다.
+@export var visual: Node2D
+@export var flash_body: CanvasItem
+
+var _hp: int = 0
+var _invuln_left: float = 0.0
+var _blink_left: float = 0.0
+var _flash_tween: Tween
+var _flash_material: ShaderMaterial
+
+
+func _ready() -> void:
+	assert(visual != null and flash_body != null, "PlayerHealth에 visual과 flash_body를 연결해야 한다")
+	_flash_material = flash_body.material as ShaderMaterial
+	_hp = max_hp
+	# 다음 프레임에 알린다: 다른 노드(HUD)의 _ready가 아직 연결 전일 수 있다.
+	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
+
+
+func _physics_process(delta: float) -> void:
+	_invuln_left = maxf(0.0, _invuln_left - delta)
+	_blink_left = maxf(0.0, _blink_left - delta)
+	visual.visible = _blink_left <= 0.0 or fmod(_blink_left, blink_interval * 2.0) < blink_interval
+	if _invuln_left <= 0.0:
+		_check_contact_damage()
+
+
+## 회피 등으로 잠깐 무적을 준다. 진행 중인 깜빡임은 끊는다(회피 연출과 겹치지 않게, 분리 전 동작).
+func grant_invuln(time: float) -> void:
+	_invuln_left = maxf(_invuln_left, time)
+	_blink_left = 0.0
+	visual.visible = true
+
+
+## 닿아 있는 적 중 가장 센 접촉 대미지 하나만 받는다.
+func _check_contact_damage() -> void:
+	var damage: int = 0
+	var from: Vector2 = global_position
+	for body in get_overlapping_bodies():
+		var enemy: Enemy = body as Enemy
+		if enemy != null and enemy.data.contact_damage > damage:
+			damage = enemy.data.contact_damage
+			from = enemy.global_position
+	if damage > 0:
+		_take_damage(damage, from)
+
+
+func _take_damage(amount: int, from: Vector2) -> void:
+	_hp = maxi(0, _hp - amount)
+	_invuln_left = hurt_invuln_time
+	_blink_left = hurt_invuln_time
+	Events.player_health_changed.emit(_hp, max_hp)
+	_play_flash()
+	damaged.emit(from)
+	if _hp <= 0:
+		_die()
+
+
+func _play_flash() -> void:
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	_set_flash(1.0)
+	_flash_tween = create_tween()
+	_flash_tween.tween_method(_set_flash, 1.0, 0.0, hurt_flash_time)
+
+
+func _set_flash(value: float) -> void:
+	_flash_material.set_shader_parameter("flash_amount", value)
+
+
+## 판을 끝낼지는 RunManager가 정한다. 여기서는 알리고 판정을 멈춘다.
+func _die() -> void:
+	set_physics_process(false)
+	visual.visible = true
+	died.emit()
+	Events.player_died.emit()

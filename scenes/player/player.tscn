@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/skills/fire_slash.tres" id="6_fire"]
 [ext_resource type="Resource" path="res://data/skills/combo_table.tres" id="7_table"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="8_flash"]
+[ext_resource type="Script" path="res://scenes/player/player_health.gd" id="9_health"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("8_flash")
@@ -36,10 +37,13 @@ polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("visual", "flash_body")]
 collision_layer = 0
 collision_mask = 2
 monitorable = false
+script = ExtResource("9_health")
+visual = NodePath("../Visual")
+flash_body = NodePath("../Visual/Body")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
 shape = SubResource("CircleShape2D_hurt")
