@@ -1,13 +1,116 @@
 extends CanvasLayer
-# 책임: 전투 HUD 표시만 한다(지금은 체력 바). 값은 Events 시그널로 받는다.
+# 책임: 전투 HUD 표시만 한다(체력 바, 스킬 칸 쿨타임). 값은 Events 시그널로 받는다.
+# 스킬 칸은 Godot 도형으로 코드에서 만든다. 쿨타임은 쓸 때 한 번 알림을 받고 여기서 센다.
+
+@export_group("Skill Slots")
+@export var slot_size: Vector2 = Vector2(28, 28)
+@export var empty_color: Color = Color(0.3, 0.3, 0.35, 0.5)
+@export var cooldown_shade: Color = Color(0, 0, 0, 0.65)
+@export var key_font_size: int = 8
+@export var time_font_size: int = 10
+@export var key_offset: Vector2 = Vector2(2, 0)
+@export var outline_size: int = 2
+## 남은 시간이 이보다 작으면 소수 한 자리로 보여 준다.
+@export var decimal_below: float = 1.0
+
+var _shades: Array[ColorRect] = []
+var _time_labels: Array[Label] = []
+var _cooldown_left: Array[float] = []
+var _cooldown_total: Array[float] = []
+var _shown_steps: Array[int] = []
 
 @onready var health_bar: ProgressBar = $HealthBar
+@onready var skill_bar: HBoxContainer = $SkillBar
 
 
 func _ready() -> void:
 	Events.player_health_changed.connect(_on_player_health_changed)
+	Events.skill_slots_changed.connect(_on_skill_slots_changed)
+	Events.skill_used.connect(_on_skill_used)
+	_on_skill_slots_changed([])
+
+
+func _process(delta: float) -> void:
+	for i in _cooldown_left.size():
+		if _cooldown_left[i] <= 0.0:
+			continue
+		_cooldown_left[i] = maxf(0.0, _cooldown_left[i] - delta)
+		var left: float = _cooldown_left[i]
+		_shades[i].size.y = slot_size.y * left / _cooldown_total[i]
+		# 보이는 숫자가 바뀔 때만 글자를 새로 만든다(매 프레임 문자열 할당을 피한다).
+		var step: int = ceili(left * 10.0) if left < decimal_below else ceili(left) * 10
+		if step != _shown_steps[i]:
+			_shown_steps[i] = step
+			_time_labels[i].text = "" if left <= 0.0 else ("%.1f" % (step / 10.0) if left < decimal_below else str(ceili(left)))
 
 
 func _on_player_health_changed(current: int, max_hp: int) -> void:
 	health_bar.max_value = max_hp
 	health_bar.value = current
+
+
+## 칸 수는 Player.SKILL_ACTIONS 기준. 빈 칸은 흐리게 그린다.
+func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
+	for child in skill_bar.get_children():
+		child.queue_free()
+	_shades.clear()
+	_time_labels.clear()
+	_cooldown_left.clear()
+	_cooldown_total.clear()
+	_shown_steps.clear()
+	for i in Player.SKILL_ACTIONS.size():
+		var skill: SkillData = skills[i] if i < skills.size() else null
+		_build_slot(Player.SKILL_ACTIONS[i], skill)
+
+
+func _on_skill_used(index: int, cooldown: float) -> void:
+	if index >= _cooldown_left.size() or cooldown <= 0.0:
+		return
+	_cooldown_left[index] = cooldown
+	_cooldown_total[index] = cooldown
+
+
+func _build_slot(action: StringName, skill: SkillData) -> void:
+	var bg: ColorRect = ColorRect.new()
+	bg.custom_minimum_size = slot_size
+	bg.color = skill.effect_color if skill != null else empty_color
+	skill_bar.add_child(bg)
+
+	var shade: ColorRect = ColorRect.new()
+	shade.color = cooldown_shade
+	shade.size = Vector2(slot_size.x, 0.0)
+	bg.add_child(shade)
+
+	var key: Label = _make_label(_key_text(action), key_font_size)
+	key.position = key_offset
+	bg.add_child(key)
+
+	var time: Label = _make_label("", time_font_size)
+	time.size = slot_size
+	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bg.add_child(time)
+
+	_shades.append(shade)
+	_time_labels.append(time)
+	_cooldown_left.append(0.0)
+	_cooldown_total.append(1.0)
+	_shown_steps.append(-1)
+
+
+func _make_label(text: String, font_size: int) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", outline_size)
+	return label
+
+
+## 키 글자는 Input Map에서 읽는다(키를 바꾸면 표시도 따라 바뀐다).
+func _key_text(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event != null:
+			return key_event.as_text_physical_keycode()
+	return "?"

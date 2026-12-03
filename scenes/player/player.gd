@@ -4,12 +4,12 @@ extends CharacterBody2D
 
 # shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
 const MAX_HITS: int = 32
-## 스킬 칸 입력 액션. 0번 = Q, 1번 = E, 2번 = R.
-const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
+## 스킬 칸 입력 액션. 0번 = Q, 1번 = E, 2번 = R, 3번 = F. 칸 수의 기준이다.
+const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 
 @export var move_speed: float = 120.0
 @export var weapon: WeaponData
-## 스킬 칸. 0번 = Q, 1번 = E, 2번 = R.
+## 스킬 칸. 0번 = Q, 1번 = E, 2번 = R, 3번 = F. 비우거나 짧으면 빈 칸.
 @export var skills: Array[SkillData] = []
 ## 순서 콤보 규칙 표.
 @export var combo_table: ComboTable
@@ -77,6 +77,8 @@ func _ready() -> void:
 	slash_effect.visible = false
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	# 다음 프레임에 알린다: HUD의 _ready가 아직 연결 전일 수 있다.
+	Events.skill_slots_changed.emit.call_deferred(skills)
 
 
 func _physics_process(delta: float) -> void:
@@ -118,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	for i in mini(skills.size(), SKILL_ACTIONS.size()):
 		if Input.is_action_just_pressed(SKILL_ACTIONS[i]) and skills[i] != null and _cooldowns[i] <= 0.0:
 			_cooldowns[i] = skills[i].cooldown
+			Events.skill_used.emit(i, skills[i].cooldown)
 			_use(skills[i])
 			return
 	if Input.is_action_just_pressed("attack"):

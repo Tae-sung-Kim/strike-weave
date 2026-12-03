@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀 (지인 테스트는 10~11주 차로 옮김)
+- 다음 할 일: 쿨타임 HUD 확인 → 웨이브 스포너 + 오브젝트 풀 (지인 테스트는 10~11주 차로 옮김)
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
@@ -126,5 +126,11 @@
 ## 2026-12-03 (player.gd 분리)
 - 한 일: 체력·피격을 `scenes/player/player_health.gd`(`PlayerHealth`, Hurtbox Area2D에 붙음)로 분리. 체력, 접촉 판정, 맞은 뒤 무적·깜빡임·번쩍임, Events 알림은 PlayerHealth. Player는 `damaged`/`died` 시그널로 넉백·멈춤만, 회피 무적은 `health.grant_invuln`(깜빡임도 끊음). 접촉 판정 순서는 부모(Player) → 자식(Hurtbox) 처리 순서로 회피 우선 유지. player.gd 290 → 241줄.
 - 검증: verify/test 통과. 회귀 시험(닿으면 90, 무적, 사망 신호, 닿는 순간 회피, HUD 첫 값) 분리 전과 같음. 리뷰: 위반 없음, 회피 시 깜빡임 끊기·dodge_invuln_time 그룹 이동 반영. 넉백·사망이 한 프레임 늦게 적용되는 차이는 체감 없어 그대로.
-- 다음 할 일: 쿨타임 HUD → 웨이브 스포너 + 오브젝트 풀.
+- 다음 할 일: 쿨타임 HUD 확인 → 웨이브 스포너 + 오브젝트 풀.
 - 막힌 점: `.tscn`에서 `@export` 노드 참조는 [node] 헤더에 `node_paths=PackedStringArray(...)`가 있어야 연결됨. 없으면 null이고 verify.sh는 못 잡음(실행 중 오류).
+
+## 2026-12-03 (쿨타임 HUD)
+- 한 일: 스킬 칸은 4칸(Q/E/R/F)으로 유지(5칸 + 숫자키 검토 후 사용자 결정). Input Map `skill_4`(F). `Events.skill_slots_changed`/`skill_used`(쓸 때 한 번만 알리고 HUD가 스스로 셈). HUD 아래 가운데에 칸 4개를 코드로 생성: 스킬 색 배경, 키 글자(Input Map에서 읽음), 위에서 줄어드는 어두운 막, 남은 초(바뀔 때만 갱신), 빈 칸 회색. 스킬마다 쿨타임은 각 `.tres` cooldown.
+- 검증: verify/test/shot 통과. 임시 시험: 4칸, Q/E/R이 각자 쿨로 줄어듦, 글자 3→2→1.0→0.9…→빈칸. 리뷰 반영: 글자 갱신 최적화, 위치·외곽선·소수 기준 @export. HUD가 칸 수를 `Player.SKILL_ACTIONS`에서 읽는 건 단일 기준이라 유지.
+- 다음 할 일: 확인 → 웨이브 스포너 + 오브젝트 풀. 쿨타임 감소 강화가 생기면 HUD가 따로 세는 값과 어긋나지 않게 skill_used에 실제 값을 넘긴다.
+- 막힌 점: 없음.

@@ -94,7 +94,7 @@ res://
 - 자식에서 부모를 `get_parent()`로 찾아 올라가지 않는다.
 
 ### 입력
-- 입력은 Input Map 액션 이름으로만 처리한다: `move_up`, `move_down`, `move_left`, `move_right`, `attack`, `dodge`, `pause`, 스킬 칸 `skill_1`~`skill_4`(Q/E/R/F, 추가 예정).
+- 입력은 Input Map 액션 이름으로만 처리한다: `move_up`, `move_down`, `move_left`, `move_right`, `attack`, `dodge`, `pause`, 스킬 칸 `skill_1`~`skill_4`(Q/E/R/F, 최대 4칸).
 - 키 코드(`KEY_W`, `MOUSE_BUTTON_LEFT`)를 코드에 직접 쓰지 않는다.
 
 ### 세이브
