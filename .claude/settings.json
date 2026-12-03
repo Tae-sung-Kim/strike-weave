@@ -6,8 +6,6 @@
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(git add:*)",
-      "Bash(git commit:*)",
       "Bash(.claude/test.sh:*)"
     ],
     "ask": [
@@ -18,7 +16,10 @@
       "Bash(rm -rf:*)",
       "Bash(git push:*)",
       "Edit(.godot/**)",
-      "Write(.godot/**)"
+      "Write(.godot/**)",
+      "Bash(git commit:*)",
+      "Bash(git -C * commit:*)",
+      "Bash(git -C * push:*)"
     ]
   },
   "hooks": {

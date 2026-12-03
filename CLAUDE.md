@@ -22,16 +22,12 @@ Strikeweave (가제): 2D 탑다운 액션 로그라이트. Godot 4 + GDScript, 1
 
 ## 기능 하나의 작업 흐름
 
-메인 에이전트가 PM 겸 구현자다. 아래 순서를 기능마다 지킨다.
+메인 에이전트가 PM 겸 구현자다. 기능은 `/feature <기능>`으로 시작하고, 그 명령의 그래프를 따른다.
 
-1. **범위 확인**: `docs/GDD.md` 12주 일정에서 지금 단계인지 확인한다. 기획이 모호하면 구현 전에 `grill-me`로 묻는다.
-2. **계획**: 바꿀 파일 목록과 내용을 보여주고 승인을 받는다.
-3. **API 확인**: 확신 없는 Godot API는 `godot-docs` 에이전트로 공식 문서를 확인한다.
-4. **구현**: 핵심 로직(콤보, 대미지, 세이브 변환)은 `scripts/`의 순수 함수로 두고 `tests/`에 GUT 테스트를 같이 쓴다.
-5. **검증**: `.claude/verify.sh`, 로직을 바꿨으면 `.claude/test.sh`.
-6. **리뷰**: 커밋 전에 `godot-reviewer` 에이전트로 규칙 위반을 확인하고, 위반을 고친다.
-7. **기록**: `/log`. 화면에서 확인할 것(손맛, 크기, 색)은 사람이 확인할 항목으로 따로 적는다.
-8. **커밋**: 기능 하나에 커밋 하나. push는 사람이 한다.
+- 순서: 범위 → 계획(🧑 승인) → API 확인 → 구현 → 검증 루프 → 리뷰 → 기록 → 사람 확인(🧑)
+- 자동 루프는 "구현 ↔ 검증/테스트"(최대 3회)와 "구현 ↔ 리뷰"(최대 2회)뿐이다. 한도를 넘으면 멈추고 사람에게 보고한다.
+- 기획 결정, 계획 승인, 화면·손맛 확인, 커밋은 사람이 한다. 자동으로 다음 기능으로 넘어가지 않는다.
+- **git commit과 git push는 절대 하지 않는다.** 끝나면 제안 커밋 메시지만 알려준다.
 
 ## 작업 원칙
 
@@ -153,6 +149,12 @@ res://
 
 - Windows, Claude Code CLI는 Git Bash에서 실행한다.
 - 경로는 `res://` 기준으로 쓴다. 절대 경로를 코드에 넣지 않는다.
+- Godot 4.7.x, `godot` 명령이 PATH에 있어야 한다. 새 PC에서는 `~/bin/godot` 래퍼를 만든다 (실행 파일 경로는 래퍼에만 둔다):
+  ```sh
+  printf '#!/bin/sh\nexec "/d/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe" "$@"\n' > ~/bin/godot && chmod +x ~/bin/godot
+  ```
+  콘솔 버전(`_console.exe`)을 써야 헤드리스 출력이 보인다. `godot`이 없으면 Stop hook은 검사를 건너뛰고 알린다.
+- Claude Code 플러그인: `mattpocock-skills@claude-plugins-official` (grill-me, grilling). 사용자 범위 설치라 PC마다 `claude plugin install`이 필요하다.
 
 ## 하지 말 것
 

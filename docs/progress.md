@@ -22,3 +22,13 @@
 - 다음 할 일: 회색 박스 1단계 화면 확인(집에서). GUT 설치. 커밋 이메일을 noreply로 변경(사용자).
 - 막힌 점: 없음.
 - 추가: GUT 9.7.1 설치(`addons/gut`, MIT), `.claude/test.sh`와 `/test`, 에이전트 `godot-reviewer`(규칙 리뷰)·`godot-docs`(API 확인), CLAUDE.md에 기능별 작업 흐름 8단계. 리뷰어로 회색 박스 1단계 검토 → 위반 없음.
+
+## 2026-12-03 (하네스 구조 정리: 루프 + 그래프)
+- 한 일: 기능 작업을 `/feature` 명령의 그래프(범위 → 계획🧑 → API 확인 → 구현 → 검증 루프 → 리뷰 → 기록 → 사람 확인🧑)로 명시. Stop hook을 verify + GUT test로 확장(실패 시 1회 자동 수정, 재실패 시 사람에게 알림). 첫 버전의 세션별 카운터는 session_id 파싱 버그(답변 본문 속 글자를 잡음)로 실제 hook에서 rm 오류가 나서 제거. git commit/push를 settings.json deny로 금지, CLAUDE.md에 명시.
+- 다음 할 일: 회색 박스 1단계 화면 확인(집). 이후 `/feature 회색 박스 2단계`.
+- 막힌 점: 없음.
+
+## 2026-12-03 (최종 점검)
+- 한 일: 문서 간 불일치 수정(GDD 검증/테스트 문구, HARNESS_PROMPT 참고용 안내, new-skill/new-enemy에 테스트·리뷰·커밋 금지 단계). godot-reviewer의 tools를 공식 형식(`Bash`)으로 수정. Stop hook이 godot 없을 때 막지 않고 알리도록 변경. CLAUDE.md에 새 PC 설정(godot 래퍼, 플러그인) 추가. CREDITS.md에 GUT 기록.
+- 다음 할 일: 집 PC에서 godot 래퍼·플러그인 설정 후 회색 박스 1단계 화면 확인. 이후 `/feature 회색 박스 2단계`.
+- 막힌 점: 없음.

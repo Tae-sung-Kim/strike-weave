@@ -1,6 +1,6 @@
 # Claude Code 하네스 요청 프롬프트
 
-> **완료됨, 참고용.** 하네스 구축은 끝났다. 이 문서의 `docs/GDD.md` 위치는 맞지만, 검증 명령은 `godot --headless --quit` 대신 `.claude/verify.sh`를 쓴다.
+> **완료됨, 참고용.** 하네스 구축은 끝났고 이후 바뀐 점이 있다: 검증은 `godot --headless --quit` 대신 `.claude/verify.sh`(+ `.claude/test.sh`), Claude의 `git commit`/`git push`는 금지(사람이 직접), 기능 작업은 `/feature`로 한다. 현재 규칙은 `CLAUDE.md`가 기준이다.
 
 사용 순서:
 1. Godot 에디터에서 프로젝트 생성 (렌더러 Compatibility, 버전 관리 Git) 후 화면/입력/충돌 레이어 설정을 끝낸다.
