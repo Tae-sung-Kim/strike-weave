@@ -21,6 +21,16 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3"]
 @export var bob_half_time: float = 0.12
 @export var squash_amount: float = 0.08
 
+@export_group("Dodge")
+@export var dodge_speed: float = 360.0
+@export var dodge_time: float = 0.18
+@export var dodge_cooldown: float = 1.2
+## 회피 중 Visual 모양(납작하게)과 투명도.
+@export var dodge_squash: Vector2 = Vector2(1.3, 0.7)
+@export var dodge_alpha: float = 0.5
+## 회피 시작 시 납작해지는 데 걸리는 시간 = dodge_time × 이 비율.
+@export var dodge_squash_ratio: float = 0.3
+
 @export_group("Slash Effect")
 ## 베기 부채꼴의 반각(도).
 @export var slash_half_angle_deg: float = 30.0
@@ -37,6 +47,9 @@ var _visual_tween: Tween
 var _slash_tween: Tween
 var _motion_left: float = 0.0
 var _cooldowns: Array[float] = []
+var _dodge_left: float = 0.0
+var _dodge_cooldown_left: float = 0.0
+var _dodge_dir: Vector2 = Vector2.RIGHT
 var _hit_shape: CircleShape2D = CircleShape2D.new()
 var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 
@@ -55,12 +68,27 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * move_speed
-	move_and_slide()
 	aim_angle = (get_global_mouse_position() - global_position).angle()
 	weapon_pivot.rotation = aim_angle
+	_tick_timers(delta)
 
+	# 회피 중에는 이동·공격·스킬 입력을 받지 않는다(벽에는 부딪힌다).
+	if _dodge_left > 0.0:
+		_dodge_left -= delta
+		velocity = _dodge_dir * dodge_speed
+		move_and_slide()
+		if _dodge_left <= 0.0:
+			_end_dodge()
+		return
+
+	var direction: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	# 회피는 모션 중에도 나간다(모션 취소).
+	if Input.is_action_just_pressed("dodge") and _dodge_cooldown_left <= 0.0:
+		_start_dodge(direction)
+		return
+
+	velocity = direction * move_speed
+	move_and_slide()
 	var moving: bool = direction != Vector2.ZERO
 	if moving != _is_moving:
 		_is_moving = moving
@@ -69,9 +97,6 @@ func _physics_process(delta: float) -> void:
 		else:
 			_stop_walk_bob()
 
-	_motion_left = maxf(0.0, _motion_left - delta)
-	for i in _cooldowns.size():
-		_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
 	# 모션 중에는 평타도 스킬도 받지 않는다(이동은 된다).
 	if _motion_left > 0.0:
 		return
@@ -82,6 +107,39 @@ func _physics_process(delta: float) -> void:
 			return
 	if Input.is_action_just_pressed("attack"):
 		_use(weapon.basic_attack)
+
+
+func _tick_timers(delta: float) -> void:
+	_motion_left = maxf(0.0, _motion_left - delta)
+	_dodge_cooldown_left = maxf(0.0, _dodge_cooldown_left - delta)
+	for i in _cooldowns.size():
+		_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
+
+
+## 이동 입력 방향으로, 서 있으면 마우스 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
+func _start_dodge(input_dir: Vector2) -> void:
+	_dodge_dir = input_dir.normalized() if input_dir != Vector2.ZERO else Vector2.from_angle(aim_angle)
+	_dodge_left = dodge_time
+	_dodge_cooldown_left = dodge_cooldown
+	_motion_left = 0.0
+	if _slash_tween != null and _slash_tween.is_valid():
+		_slash_tween.kill()
+	slash_effect.hide()
+	_kill_visual_tween()
+	_visual_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_visual_tween.tween_property(visual, "position:y", 0.0, dodge_time * dodge_squash_ratio)
+	_visual_tween.parallel().tween_property(visual, "scale", dodge_squash, dodge_time * dodge_squash_ratio)
+	_visual_tween.parallel().tween_property(visual, "modulate:a", dodge_alpha, dodge_time * dodge_squash_ratio)
+
+
+func _end_dodge() -> void:
+	_kill_visual_tween()
+	# 투명도는 바로 되돌린다(걷기 bob이 곧바로 이 Tween을 끊어도 반투명으로 남지 않게).
+	visual.modulate.a = 1.0
+	_visual_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_visual_tween.tween_property(visual, "scale", Vector2.ONE, bob_half_time)
+	# 다음 프레임에 이동 중이면 걷기 bob이 다시 시작되도록 한다.
+	_is_moving = false
 
 
 ## 평타와 스킬 공용: 모션 잠금, 즉시 판정(대미지는 DamageCalc), 베기 이펙트.
