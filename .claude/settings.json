@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(godot --headless:*)",
+      "Bash(.claude/verify.sh)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(git push:*)",
+      "Edit(.godot/**)",
+      "Write(.godot/**)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "sh .claude/stop-verify.sh" }
+        ]
+      }
+    ]
+  }
+}
