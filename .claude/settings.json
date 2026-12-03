@@ -9,17 +9,15 @@
       "Bash(.claude/test.sh:*)"
     ],
     "ask": [
-      "Edit(project.godot)",
-      "Write(project.godot)"
+      "Edit(project.godot)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
       "Bash(git push:*)",
       "Edit(.godot/**)",
-      "Write(.godot/**)",
       "Bash(git commit:*)",
-      "Bash(git -C * commit:*)",
-      "Bash(git -C * push:*)"
+      "Bash(git -C * commit*)",
+      "Bash(git -C * push*)"
     ]
   },
   "hooks": {
