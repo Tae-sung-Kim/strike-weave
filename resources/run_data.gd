@@ -1,7 +1,27 @@
 class_name RunData
 extends Resource
-# 한 판 정의: 웨이브 순서와 웨이브 사이 쉬는 시간.
+# 한 판 정의: 웨이브 순서, 웨이브 사이 흐름, 경험치·레벨업 수치.
 
 @export var waves: Array[WaveData] = []
-## shortcut: 선택 화면이 생기기 전까지 웨이브 사이는 이 시간만큼 쉬고 바로 다음 웨이브.
+## 레벨업이 없을 때 웨이브 사이 쉬는 시간(초).
 @export var wave_break_time: float = 3.0
+## 레벨업을 고른 뒤 다음 웨이브까지 쉬는 시간(초).
+@export var pick_break_time: float = 2.0
+## 웨이브 사이 회복량 = 최대 체력 × 이 비율.
+@export var heal_ratio: float = 0.3
+
+@export_group("Level Up")
+## 다음 레벨까지 경험치 = xp_base + xp_step × (레벨 - 1).
+@export var xp_base: int = 4
+@export var xp_step: int = 2
+## 판 시작 때 칸에 넣는 스킬(앞 칸부터).
+@export var start_skills: Array[SkillData] = []
+## 레벨업에서 새 스킬로 나올 수 있는 스킬.
+@export var skill_pool: Array[SkillData] = []
+@export var choice_count: int = 3
+## 강화 한 번: 대미지 배율 × (1 + 이 값).
+@export var upgrade_damage_step: float = 0.2
+## 강화 한 번: 쿨타임 × (1 - 이 값).
+@export var upgrade_cooldown_step: float = 0.1
+## 스킬 하나당 최대 강화 횟수.
+@export var max_upgrades: int = 3

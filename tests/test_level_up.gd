@@ -1,0 +1,87 @@
+extends GutTest
+# LevelUp: 경험치·레벨, 선택지, 적용.
+
+var run: RunData
+var slash: SkillData
+var thrust: SkillData
+var rng: RandomNumberGenerator
+
+
+func _skill(id: StringName) -> SkillData:
+	var s: SkillData = SkillData.new()
+	s.id = id
+	s.display_name = String(id)
+	s.damage_multiplier = 1.5
+	s.cooldown = 2.0
+	return s
+
+
+func before_each() -> void:
+	run = RunData.new()
+	slash = _skill(&"slash")
+	thrust = _skill(&"thrust")
+	run.skill_pool = [slash, thrust]
+	rng = RandomNumberGenerator.new()
+	rng.seed = 1
+
+
+func _slots(list: Array) -> Array[SkillData]:
+	var s: Array[SkillData] = []
+	s.assign(list)
+	return s
+
+
+func test_xp_curve() -> void:
+	assert_eq(LevelUp.xp_to_next(1, run), 4)
+	assert_eq(LevelUp.xp_to_next(3, run), 8)
+
+
+func test_add_xp_multi_level() -> void:
+	# 4 + 6 = 10 → 레벨 3, 남는 1
+	assert_eq(LevelUp.add_xp(1, 0, 11, run), [3, 1, 2])
+	assert_eq(LevelUp.add_xp(1, 2, 1, run), [1, 3, 0])
+
+
+func test_choices_unique_and_limited() -> void:
+	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng)
+	assert_eq(choices.size(), 3)
+	var keys: Dictionary = {}
+	for c in choices:
+		keys["%d_%s" % [c.kind, c.skill.id]] = true
+	assert_eq(keys.size(), 3, "중복 없음")
+
+
+func test_owned_skill_not_offered_as_new() -> void:
+	run.choice_count = 10
+	for c in LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng):
+		if c.kind == LevelUp.Kind.NEW_SKILL:
+			assert_eq(c.skill.id, &"thrust")
+
+
+func test_no_new_skill_when_full() -> void:
+	run.choice_count = 10
+	for c in LevelUp.make_choices(_slots([slash.duplicate()]), {}, run, rng):
+		assert_ne(c.kind, LevelUp.Kind.NEW_SKILL)
+
+
+func test_max_upgrades_stops_offers() -> void:
+	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate()]), {&"slash": 3}, run, rng)
+	assert_eq(choices.size(), 0)
+
+
+func test_apply_new_skill_copies() -> void:
+	var slots: Array[SkillData] = _slots([slash.duplicate(), null, null])
+	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.NEW_SKILL, thrust), slots, {}, run)
+	assert_eq(slots[1].id, &"thrust")
+	assert_ne(slots[1], thrust, "원본이 아니라 복사본")
+
+
+func test_apply_upgrades_copy_not_original() -> void:
+	var copy: SkillData = slash.duplicate()
+	var ups: Dictionary = {}
+	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.DAMAGE, copy), _slots([copy]), ups, run)
+	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.COOLDOWN, copy), _slots([copy]), ups, run)
+	assert_almost_eq(copy.damage_multiplier, 1.8, 0.001)
+	assert_almost_eq(copy.cooldown, 1.8, 0.001)
+	assert_eq(ups[&"slash"], 2)
+	assert_eq(slash.damage_multiplier, 1.5, "원본 그대로")

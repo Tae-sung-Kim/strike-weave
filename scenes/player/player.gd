@@ -9,8 +9,8 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 
 @export var move_speed: float = 120.0
 @export var weapon: WeaponData
-## 스킬 칸. 0번 = Q, 1번 = W, 2번 = E, 3번 = R, 4번 = F. 비우거나 짧으면 빈 칸.
-@export var skills: Array[SkillData] = []
+## 스킬 칸. 0번 = Q, 1번 = W, 2번 = E, 3번 = R, 4번 = F. null = 빈 칸. RunManager가 skill_slots_changed로 넣어 준다.
+var skills: Array[SkillData] = []
 ## 순서 콤보 규칙 표.
 @export var combo_table: ComboTable
 ## 공격이 맞는 레이어(기본: enemy).
@@ -71,15 +71,12 @@ var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.ne
 
 func _ready() -> void:
 	assert(weapon != null and weapon.basic_attack != null and combo_table != null, "Player에 weapon(basic_attack 포함)과 combo_table .tres를 연결해야 한다")
-	_cooldowns.resize(skills.size())
-	_cooldowns.fill(0.0)
 	_hit_query.shape = _hit_shape
 	_hit_query.collision_mask = hit_mask
 	slash_effect.visible = false
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
-	# 다음 프레임에 알린다: HUD의 _ready가 아직 연결 전일 수 있다.
-	Events.skill_slots_changed.emit.call_deferred(skills)
+	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -168,6 +165,15 @@ func _end_dodge() -> void:
 	_visual_tween.tween_property(visual, "scale", Vector2.ONE, bob_half_time)
 	# 다음 프레임에 이동 중이면 걷기 bob이 다시 시작되도록 한다.
 	_is_moving = false
+
+
+## 칸이 바뀌어도 칸별 남은 쿨타임은 유지한다.
+func _on_skill_slots_changed(new_skills: Array[SkillData]) -> void:
+	skills = new_skills
+	var old: int = _cooldowns.size()
+	_cooldowns.resize(skills.size())
+	for i in range(old, _cooldowns.size()):
+		_cooldowns[i] = 0.0
 
 
 func _on_damaged(from: Vector2) -> void:

@@ -26,11 +26,14 @@ var _wave_shown_sec: int = -1
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var skill_bar: HBoxContainer = $SkillBar
 @onready var wave_label: Label = $WaveLabel
+@onready var xp_bar: ProgressBar = $XpBar
+@onready var level_label: Label = $LevelLabel
 
 
 func _ready() -> void:
 	Events.player_health_changed.connect(_on_player_health_changed)
 	Events.wave_started.connect(_on_wave_started)
+	Events.xp_changed.connect(_on_xp_changed)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 	Events.skill_used.connect(_on_skill_used)
@@ -59,6 +62,9 @@ func _on_player_health_changed(current: int, max_hp: int) -> void:
 
 ## 칸 수는 Player.SKILL_ACTIONS 기준. 빈 칸은 흐리게 그린다.
 func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
+	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(레벨업 선택 뒤).
+	var old_left: Array[float] = _cooldown_left.duplicate()
+	var old_total: Array[float] = _cooldown_total.duplicate()
 	for child in skill_bar.get_children():
 		child.queue_free()
 	_shades.clear()
@@ -69,6 +75,15 @@ func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = skills[i] if i < skills.size() else null
 		_build_slot(Player.SKILL_ACTIONS[i], skill)
+		if i < old_left.size() and skill != null:
+			_cooldown_left[i] = old_left[i]
+			_cooldown_total[i] = old_total[i]
+
+
+func _on_xp_changed(level: int, xp: int, xp_to_next: int) -> void:
+	xp_bar.max_value = xp_to_next
+	xp_bar.value = xp
+	level_label.text = "Lv %d" % level
 
 
 func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:

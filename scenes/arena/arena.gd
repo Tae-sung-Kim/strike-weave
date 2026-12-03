@@ -69,7 +69,7 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_check_cleared()
 
 
-func _on_enemy_died(_enemy_id: StringName) -> void:
+func _on_enemy_died(_enemy_id: StringName, _xp: int) -> void:
 	_alive -= 1
 	_check_cleared()
 

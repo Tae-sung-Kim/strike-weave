@@ -30,6 +30,7 @@ func _ready() -> void:
 	_hp = max_hp
 	# 다음 프레임에 알린다: 다른 노드(HUD)의 _ready가 아직 연결 전일 수 있다.
 	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
+	Events.player_heal_granted.connect(_on_heal_granted)
 
 
 func _physics_process(delta: float) -> void:
@@ -81,6 +82,13 @@ func _play_flash() -> void:
 
 func _set_flash(value: float) -> void:
 	_flash_material.set_shader_parameter("flash_amount", value)
+
+
+func _on_heal_granted(ratio: float) -> void:
+	if _hp <= 0:
+		return
+	_hp = mini(max_hp, _hp + ceili(max_hp * ratio))
+	Events.player_health_changed.emit(_hp, max_hp)
 
 
 ## 판을 끝낼지는 RunManager가 정한다. 여기서는 알리고 판정을 멈춘다.

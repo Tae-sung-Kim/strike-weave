@@ -143,7 +143,7 @@ func _play_shake() -> void:
 func _die() -> void:
 	_dead = true
 	collision.set_deferred("disabled", true)
-	Events.enemy_died.emit(data.id)
+	Events.enemy_died.emit(data.id, data.xp)
 	_kill(_visual_tween)
 	_visual_tween = create_tween()
 	_visual_tween.tween_property(visual, "scale", Vector2.ZERO, death_time)

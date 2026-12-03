@@ -1,7 +1,7 @@
 # 책임: 씬 사이 전역 이벤트 시그널 허브. 로직은 두지 않고 시그널 선언만 한다.
 extends Node
 
-signal enemy_died(enemy_id: StringName)
+signal enemy_died(enemy_id: StringName, xp: int)
 ## 아레나가 준비됐다. RunManager가 받아서 첫 웨이브를 시작한다.
 signal arena_ready()
 ## RunManager가 index번 웨이브(0부터, 전체 total개)를 시작하라고 알린다. Arena가 스폰한다.
@@ -10,10 +10,18 @@ signal wave_started(wave_index: int, total: int, wave: WaveData)
 signal wave_cleared(wave_index: int)
 ## Arena가 웨이브 시간 제한이 끝났다고 알린다(적이 남아 있음). 다음 웨이브를 부를지는 RunManager가 정한다.
 signal wave_timed_out(wave_index: int)
+## 경험치·레벨이 바뀌었다(HUD 표시용).
+signal xp_changed(level: int, xp: int, xp_to_next: int)
+## 레벨업 선택지를 보여 달라(Array[LevelUp.Choice]와 카드 문구). 게임은 멈춰 있다.
+signal level_up_offered(choices: Array, texts: PackedStringArray)
+## 선택 화면에서 index번 선택지를 골랐다.
+signal level_up_chosen(index: int)
+## 웨이브 사이 회복: 최대 체력 × ratio.
+signal player_heal_granted(ratio: float)
 signal run_ended(victory: bool)
 signal player_health_changed(current: int, max_hp: int)
 signal player_died()
-## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null).
+## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null). RunManager가 보내고 Player·HUD가 받는다.
 signal skill_slots_changed(skills: Array[SkillData])
 ## 스킬 칸 index의 스킬을 썼다. 남은 쿨타임은 받는 쪽이 센다(매 프레임 알리지 않는다).
 signal skill_used(index: int, cooldown: float)
