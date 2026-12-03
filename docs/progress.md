@@ -59,3 +59,8 @@
 - 한 일: `.claude/shot.sh` + `.claude/verify/shot.tscn` 추가 — 실제 렌더러(Compatibility)로 `shaders/` 전체를 컴파일하고 씬 스크린샷을 `.claude/shots/shot.png`(gitignore)에 저장. 깨진 셰이더로 exit 1, 아레나 스크린샷 정상 확인. CLAUDE.md 검증 3단계와 `/feature` 검증 루프에 반영. CLAUDE.md "성능"에 풀 예외(적 1종 한두 마리 시험은 풀 없이, `reset()` 분리), `/new-enemy`에 반영. `/feature` 범위·구현 단계에 범위 분리·애니메이션 원칙 추가.
 - 다음 할 일: F5 손맛 확인 → 2단계.
 - 막힌 점: `settings.json`에 `Bash(.claude/shot.sh:*)` 허용 추가는 권한 분류기가 거부함 → 사용자가 직접 추가 필요.
+
+## 2026-12-03 (하네스 다이어트)
+- 한 일: Stop hook(`stop-verify.sh`)이 게임 파일(.gd/.tscn/.tres/.gdshader)이 안 바뀌었거나 마지막 통과 때와 같으면 Godot을 띄우지 않고 건너뜀(`.claude/.verify_stamp`, gitignore). 깨진 코드는 여전히 exit 2로 막는 것 확인. `/feature` 6 리뷰: 작은 변경(스크립트 1개, 약 20줄 이하, 새 파일·씬 구조 변경 없음)은 리뷰 생략.
+- 다음 할 일: `/feature 플레이어 노드 구조 정리: Visual/WeaponPivot 이전, 걷기 bob`
+- 막힌 점: 없음.

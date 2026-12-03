@@ -6,3 +6,4 @@ export_credentials.cfg
 *.tmp
 /builds/
 .claude/shots/
+.claude/.verify_stamp
