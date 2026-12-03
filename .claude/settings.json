@@ -7,7 +7,12 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(.claude/test.sh:*)"
+    ],
+    "ask": [
+      "Edit(project.godot)",
+      "Write(project.godot)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
@@ -20,7 +25,10 @@
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "sh .claude/stop-verify.sh" }
+          {
+            "type": "command",
+            "command": "sh .claude/stop-verify.sh"
+          }
         ]
       }
     ]

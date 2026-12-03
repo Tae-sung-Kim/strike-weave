@@ -1,3 +1,7 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+.claude/settings.local.json
+export_credentials.cfg
+*.tmp
+/builds/
