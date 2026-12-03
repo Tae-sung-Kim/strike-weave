@@ -2,11 +2,13 @@
 
 ## 현재 상태 (항상 최신으로 갱신)
 
-- 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료, 화면 손맛 확인 대기
-- 다음 할 일: F5 손맛 확인 → `/feature 회색 박스 2단계: 마우스 방향 공격 1타, 적 1종, 대미지 계산 함수와 테스트`
-- 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경
+- 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료, 화면 확인 완료(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤)
+- 다음 할 일: `/feature 플레이어 노드 구조 정리: Visual/WeaponPivot 이전, 걷기 bob` → `/feature 회색 박스 2단계: 마우스 방향 공격 1타, 적 1종, 대미지 계산 함수와 테스트`(피격 hit_flash·넉백 포함)
+- 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
+  - [ ] 2단계 첫 작업: 플레이어 노드 구조 정리 (`Body` → `Visual` 아래, `AimLine` → `WeaponPivot` 아래, 걷기 bob). `player.tscn`, `player.gd`만
+  - [ ] 피격 `hit_flash` + 넉백 + 흔들림은 적·대미지가 생기는 2단계 기능 안에서 함께
   - [ ] 오브젝트 풀 (적 여러 마리, 3~6주)
   - [ ] 테스트가 많아지면 Stop hook에서 test 제외, `/test`로만 실행
   - [ ] 배포 시 `addons/gut/`, `tests/`, `.claude/` 제외 (12주)
@@ -47,3 +49,13 @@
 - 한 일: 문서 간 불일치 수정(GDD 검증/테스트 문구, HARNESS_PROMPT 참고용 안내, new-skill/new-enemy에 테스트·리뷰·커밋 금지 단계). godot-reviewer의 tools를 공식 형식(`Bash`)으로 수정. Stop hook이 godot 없을 때 막지 않고 알리도록 변경. CLAUDE.md에 새 PC 설정(godot 래퍼, 플러그인) 추가. CREDITS.md에 GUT 기록.
 - 다음 할 일: 집 PC에서 godot 래퍼·플러그인 설정 후 회색 박스 1단계 화면 확인. 이후 `/feature 회색 박스 2단계`.
 - 막힌 점: 없음.
+
+## 2026-12-03 (코드 애니메이션 우선 규칙)
+- 한 일: CLAUDE.md에 "애니메이션 원칙 (그림 최소화)" 섹션 추가(`Visual`/`WeaponPivot` 구조, 동작별 Tween·셰이더 표현, Tween `kill()`, 풀 반환 시 초기화, 적 변형). 기존 "스프라이트 시트는 AnimatedSprite2D" 문장은 "기본은 Sprite2D 한 장, 프레임 애니메이션은 꼭 필요할 때만"으로 수정. 공용 셰이더 `shaders/hit_flash.gdshader`, `shaders/palette_swap.gdshader`(색 4개, 개별 uniform) 추가. `EnemyData`에 `tint`, `palette_colors`, `visual_scale`, `is_elite` 추가. `/new-enemy`에 "기존 적 + 변형 먼저 확인" 단계, `/new-skill`에 `WeaponPivot` Tween 공격 표현, `godot-reviewer` 체크리스트에 애니메이션 4항목 추가. 그림·이펙트도 먼저 Godot 안에서(Polygon2D, Line2D, _draw, 셰이더, CPUParticles2D) 만들고 외부 그림은 묻고 추가하는 규칙 추가.
+- 다음 할 일: 회색 박스 2단계에서 플레이어를 `Visual`/`WeaponPivot` 구조로 이전하고 공격 Tween 적용.
+- 막힌 점: 헤드리스(더미 렌더러)는 셰이더 문법 오류를 잡지 못함(깨진 셰이더로 시험해서 확인). 셰이더는 에디터에서 화면으로 확인해야 함.
+
+## 2026-12-03 (하네스: 화면 검사, 풀 예외)
+- 한 일: `.claude/shot.sh` + `.claude/verify/shot.tscn` 추가 — 실제 렌더러(Compatibility)로 `shaders/` 전체를 컴파일하고 씬 스크린샷을 `.claude/shots/shot.png`(gitignore)에 저장. 깨진 셰이더로 exit 1, 아레나 스크린샷 정상 확인. CLAUDE.md 검증 3단계와 `/feature` 검증 루프에 반영. CLAUDE.md "성능"에 풀 예외(적 1종 한두 마리 시험은 풀 없이, `reset()` 분리), `/new-enemy`에 반영. `/feature` 범위·구현 단계에 범위 분리·애니메이션 원칙 추가.
+- 다음 할 일: F5 손맛 확인 → 2단계.
+- 막힌 점: `settings.json`에 `Bash(.claude/shot.sh:*)` 허용 추가는 권한 분류기가 거부함 → 사용자가 직접 추가 필요.

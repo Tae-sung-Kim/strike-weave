@@ -5,3 +5,4 @@
 export_credentials.cfg
 *.tmp
 /builds/
+.claude/shots/
