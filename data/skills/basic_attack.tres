@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"basic_attack"
+display_name = "평타"
+range_type = 0
+damage_multiplier = 1.0
+area = 20.0
+motion_time = 0.3
+knockback = 150.0

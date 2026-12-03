@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: `/feature 스킬 1개 + 쿨타임 (Q 칸)` → `/feature 스킬 순서 콤보: 태그 규칙 표, 적별 마지막 스킬 기억` (GDD 2026-12-03 변경)
+- 다음 할 일: Q 스킬 손맛 확인 → `/feature 스킬 순서 콤보: 태그 규칙 표, 적별 마지막 스킬 기억` (GDD 2026-12-03 변경)
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
 - 나중에 할 일:
   - [ ] 조준선이 끊겨 보이면 `_process`로 이동 (2단계)
@@ -92,3 +92,9 @@
 - 한 일: grilling 23문항으로 전투 설계 확정, GDD 확정 사항(스킬 콤보, 스킬 사용, 태그와 속성, 몬스터 속성, 원거리, 규칙 알려 주기, 레벨업, 2주 차 구성)과 CLAUDE.md 전투 규칙에 반영.
 - 다음 할 일: `/feature 스킬 1개 + 쿨타임 (Q 칸)`
 - 막힌 점: 상성이 대등해지는 조건은 미정(GDD 미정 항목).
+
+## 2026-12-03 (스킬 1개 + 쿨타임)
+- 한 일: Input Map `skill_1`(Q). `SkillData`에 `cooldown`, `effect_color`. `WeaponData.basic_attack`(평타 = 무기 대미지 × 1.0, `basic_attack.tres`). `slash.tres`는 Q 베기(×1.5, area 24, cooldown 2, 하늘색). 플레이어: `skills` 배열(0=Q), 평타와 스킬이 `_use()` 공용, 모션 중 입력 무시, 칸별 쿨타임. 판정을 `Area2D`(`Hitbox` 삭제)에서 `intersect_shape` 즉시 질의로 변경(스킬마다 범위가 달라서). 위 2단계 기록의 `Hitbox`/`attack_skill`은 이제 없음.
+- 검증: verify/test/shot 통과. 임시 통합 시험: 평타 10, Q 15, 모션 중·쿨타임 중 입력 무시 확인. godot-reviewer 위반 없음(메모: 회피 추가 시 모션 취소 경로 필요, MAX_HITS 32 상한 주석 추가).
+- 다음 할 일: 손맛 확인 → 스킬 순서 콤보(태그 규칙 표, 적별 마지막 스킬 기억, E 찌르기·R 불 베기).
+- 막힌 점: 없음. 무기 강화(`upgrade_level`)의 대미지 반영은 7~9주.

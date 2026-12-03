@@ -9,3 +9,5 @@ enum WeaponType { DEFAULT }
 @export var weapon_type: WeaponType = WeaponType.DEFAULT
 @export var base_damage: int = 0
 @export var upgrade_level: int = 0
+## 이 무기의 평타. 무기 종류마다 평타가 다르다.
+@export var basic_attack: SkillData

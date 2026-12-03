@@ -1,10 +1,18 @@
 class_name Player
 extends CharacterBody2D
-# 책임: 이동 입력, 마우스 조준, 공격 1타(히트박스 + 베기 이펙트), 걷기 bob 연출(Visual만 움직임). 콤보는 아직 없다.
+# 책임: 이동 입력, 마우스 조준, 평타·스킬 사용(쿨타임, 모션 잠금, 대미지는 DamageCalc), 걷기 bob 연출(Visual만 움직임).
+
+# shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
+const MAX_HITS: int = 32
+## 스킬 칸 입력 액션. 0번 = Q.
+const SKILL_ACTIONS: Array[StringName] = [&"skill_1"]
 
 @export var move_speed: float = 120.0
 @export var weapon: WeaponData
-@export var attack_skill: SkillData
+## 스킬 칸. 0번 = Q.
+@export var skills: Array[SkillData] = []
+## 공격이 맞는 레이어(기본: enemy).
+@export_flags_2d_physics var hit_mask: int = 2
 
 @export_group("Walk Bob")
 @export var bob_height: float = 2.0
@@ -26,22 +34,21 @@ var _is_moving: bool = false
 var _visual_tween: Tween
 var _slash_tween: Tween
 var _motion_left: float = 0.0
+var _cooldowns: Array[float] = []
+var _hit_shape: CircleShape2D = CircleShape2D.new()
+var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 
 @onready var visual: Node2D = $Visual
 @onready var weapon_pivot: Node2D = $WeaponPivot
-@onready var hitbox: Area2D = $WeaponPivot/Hitbox
-@onready var hitbox_shape: CollisionShape2D = $WeaponPivot/Hitbox/CollisionShape2D
 @onready var slash_effect: Polygon2D = $WeaponPivot/SlashEffect
 
 
 func _ready() -> void:
-	assert(weapon != null and attack_skill != null, "Player에 weapon과 attack_skill .tres를 연결해야 한다")
-	# 히트박스와 베기 이펙트 크기는 스킬 데이터(area)에서 정한다.
-	var circle: CircleShape2D = CircleShape2D.new()
-	circle.radius = attack_skill.area
-	hitbox_shape.shape = circle
-	hitbox_shape.position = Vector2(attack_skill.area, 0.0)
-	slash_effect.polygon = _make_fan(attack_skill.area * 2.0, deg_to_rad(slash_half_angle_deg))
+	assert(weapon != null and weapon.basic_attack != null, "Player에 weapon .tres(basic_attack 포함)를 연결해야 한다")
+	_cooldowns.resize(skills.size())
+	_cooldowns.fill(0.0)
+	_hit_query.shape = _hit_shape
+	_hit_query.collision_mask = hit_mask
 	slash_effect.visible = false
 
 
@@ -61,30 +68,46 @@ func _physics_process(delta: float) -> void:
 			_stop_walk_bob()
 
 	_motion_left = maxf(0.0, _motion_left - delta)
-	if Input.is_action_just_pressed("attack") and _motion_left <= 0.0:
-		_attack()
+	for i in _cooldowns.size():
+		_cooldowns[i] = maxf(0.0, _cooldowns[i] - delta)
+	# 모션 중에는 평타도 스킬도 받지 않는다(이동은 된다).
+	if _motion_left > 0.0:
+		return
+	for i in mini(skills.size(), SKILL_ACTIONS.size()):
+		if Input.is_action_just_pressed(SKILL_ACTIONS[i]) and skills[i] != null and _cooldowns[i] <= 0.0:
+			_cooldowns[i] = skills[i].cooldown
+			_use(skills[i])
+			return
+	if Input.is_action_just_pressed("attack"):
+		_use(weapon.basic_attack)
 
 
-func _attack() -> void:
-	_motion_left = attack_skill.motion_time
-	var amount: int = DamageCalc.calculate(weapon.base_damage, attack_skill.damage_multiplier)
-	for body in hitbox.get_overlapping_bodies():
-		if body is Enemy:
-			var dir: Vector2 = global_position.direction_to(body.global_position)
-			(body as Enemy).take_damage(amount, dir * attack_skill.knockback)
-	_play_slash()
+## 평타와 스킬 공용: 모션 잠금, 즉시 판정(대미지는 DamageCalc), 베기 이펙트.
+func _use(skill: SkillData) -> void:
+	_motion_left = skill.motion_time
+	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier)
+	# 스킬마다 범위가 달라서 Area2D 대신 즉시 질의한다(Area2D는 크기 변경이 다음 물리 프레임에 반영됨).
+	_hit_shape.radius = skill.area
+	_hit_query.transform = Transform2D(aim_angle, global_position + Vector2.from_angle(aim_angle) * skill.area)
+	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
+		var enemy: Enemy = hit["collider"] as Enemy
+		if enemy != null:
+			enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback)
+	_play_slash(skill)
 
 
-func _play_slash() -> void:
+func _play_slash(skill: SkillData) -> void:
 	if _slash_tween != null and _slash_tween.is_valid():
 		_slash_tween.kill()
 	var swing: float = deg_to_rad(swing_angle_deg)
+	slash_effect.polygon = _make_fan(skill.area * 2.0, deg_to_rad(slash_half_angle_deg))
+	slash_effect.color = skill.effect_color
 	slash_effect.visible = true
 	slash_effect.rotation = -swing
 	slash_effect.modulate.a = 1.0
 	_slash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_slash_tween.tween_property(slash_effect, "rotation", swing, attack_skill.motion_time * swing_time_ratio)
-	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, attack_skill.motion_time)
+	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
 	_slash_tween.tween_callback(slash_effect.hide)
 
 
