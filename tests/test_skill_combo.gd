@@ -18,6 +18,7 @@ func before_each() -> void:
 	table.min_multiplier = 0.5
 	table.max_multiplier = 3.0
 	table.rules = [_rule(&"베기", &"찌르기", 1.5), _rule(&"찌르기", &"베기", 0.7), _rule(&"얼음", &"불", 2.0)]
+	table.affinity_rules = [_rule(&"물", &"불", 1.5), _rule(&"불", &"물", 0.7)]
 
 
 func test_no_previous_skill_is_one() -> void:
@@ -48,3 +49,25 @@ func test_final_multiplier_clamps() -> void:
 	assert_eq(SkillCombo.final_multiplier(4.0, 1.0, table), 3.0)
 	assert_eq(SkillCombo.final_multiplier(0.7, 0.5, table), 0.5)
 	assert_almost_eq(SkillCombo.final_multiplier(1.5, 1.0, table), 1.5, 0.0001)
+
+func test_affinity_strong() -> void:
+	assert_eq(SkillCombo.affinity_multiplier([&"물"], &"불", table), 1.5)
+
+func test_affinity_weak() -> void:
+	assert_eq(SkillCombo.affinity_multiplier([&"불"], &"물", table), 0.7)
+
+func test_affinity_same_element_is_one() -> void:
+	assert_eq(SkillCombo.affinity_multiplier([&"불"], &"불", table), 1.0)
+
+func test_affinity_neutral_enemy_is_one() -> void:
+	assert_eq(SkillCombo.affinity_multiplier([&"불"], &"", table), 1.0)
+
+func test_affinity_multi_tag_skill() -> void:
+	# 불 베기(베기 + 불) → 물 적
+	assert_eq(SkillCombo.affinity_multiplier([&"베기", &"불"], &"물", table), 0.7)
+
+func test_sequence_times_affinity_clamped() -> void:
+	# 베기→찌르기 1.5 × 물→불 1.5 = 2.25 (범위 안)
+	assert_almost_eq(SkillCombo.final_multiplier(1.5, 1.5, table), 2.25, 0.0001)
+	# 찌르기→베기 0.7 × 불→물 0.7 = 0.49 → 0.5로 자름
+	assert_eq(SkillCombo.final_multiplier(0.7, 0.7, table), 0.5)

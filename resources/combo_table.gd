@@ -8,3 +8,5 @@ extends Resource
 ## 최종 배율(순서 콤보 × 속성 상성)을 이 범위로 자른다.
 @export var min_multiplier: float = 0.5
 @export var max_multiplier: float = 3.0
+## 속성 상성: from_tag = 공격 태그, to_tag = 적 속성. 같은 속성·무속성은 규칙이 없으니 1.0.
+@export var affinity_rules: Array[ComboRule] = []

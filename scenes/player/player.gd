@@ -104,8 +104,8 @@ func _hit_enemy(enemy: Enemy, skill: SkillData) -> void:
 		# shortcut: 실제 경과 시간이라 일시정지 중에도 흐른다. 일시정지가 생기면 게임 시간 기준으로 바꾼다.
 		var now: float = Time.get_ticks_msec() / 1000.0
 		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, skill.tags, now - enemy.last_skill_time, combo_table)
-		# 속성 상성은 몬스터 속성 기능에서 넣는다(지금은 1.0).
-		multiplier = SkillCombo.final_multiplier(sequence, 1.0, combo_table)
+		var affinity: float = SkillCombo.affinity_multiplier(skill.tags, enemy.data.element, combo_table)
+		multiplier = SkillCombo.final_multiplier(sequence, affinity, combo_table)
 		enemy.remember_skill(skill.tags, now)
 	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback, multiplier)

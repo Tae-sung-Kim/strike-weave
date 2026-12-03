@@ -17,3 +17,5 @@ extends Resource
 ## Visual 노드 scale 배율. 엘리트/보스는 키워서 만든다.
 @export var visual_scale: float = 1.0
 @export var is_elite: bool = false
+## 속성(불, 물, 번개 등). 비어 있으면 무속성. 색은 tint로 맞춘다.
+@export var element: StringName = &""
