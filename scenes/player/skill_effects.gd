@@ -1,0 +1,158 @@
+class_name SkillEffects
+extends Node2D
+# 책임: 스킬 그림만(베기 부채꼴, 회전 원, 폭발·내려찍기 번쩍임, 무기 들어 올리기, 막기 호). 판정·대미지는 SkillCaster.
+# Player의 자식. 무기 쪽 그림은 WeaponPivot(조준 방향으로 돎) 아래에 그린다.
+
+## 베기 이펙트(부채꼴)와 그 부모(조준 방향으로 도는 WeaponPivot). Player 씬에서 연결한다.
+@export var slash_effect: Polygon2D
+@export var pivot: Node2D
+
+@export_group("Slash Effect")
+## 베기 부채꼴의 반각(도).
+@export var slash_half_angle_deg: float = 30.0
+## 휘두르는 각도(도). -값에서 +값으로 돈다.
+@export var swing_angle_deg: float = 45.0
+@export var slash_segments: int = 8
+## 휘두르는 시간 = motion_time × 이 비율. 나머지 시간은 사라지기만 한다.
+@export var swing_time_ratio: float = 0.5
+@export var spin_segments: int = 24
+
+@export_group("Explosion Effect")
+@export var explosion_time: float = 0.2
+@export var explosion_start_scale: float = 0.5
+@export var explosion_segments: int = 16
+
+@export_group("Slam Effect")
+## 내려찍기 들어 올릴 때 무기(pivot) 크기.
+@export var slam_raise_scale: float = 1.4
+
+@export_group("Guard Effect")
+@export var guard_radius: float = 14.0
+@export var guard_width: float = 2.0
+@export var guard_color: Color = Color(0.6, 0.85, 1.0, 0.9)
+@export var guard_flash_color: Color = Color(1, 1, 1, 1)
+@export var guard_flash_time: float = 0.1
+
+## 베기 궤적(무기 강화 3단계부터). Player가 넣어 준다. 없으면 그리지 않는다.
+var trail: Line2D
+
+var _slash_tween: Tween
+var _guard_tween: Tween
+var _explosion_tween: Tween
+var _raise_tween: Tween
+## 폭발·내려찍기 번쩍임(하나를 다시 씀). 월드 좌표에 그린다.
+var _explosion: Polygon2D
+var _guard: Line2D
+
+
+func _ready() -> void:
+	slash_effect.visible = false
+	_guard = Line2D.new()
+	_guard.width = guard_width
+	_guard.default_color = guard_color
+	_guard.hide()
+	pivot.add_child(_guard)
+	_explosion = Polygon2D.new()
+	_explosion.top_level = true
+	_explosion.hide()
+	add_child(_explosion)
+
+
+func play_slash(skill: SkillData) -> void:
+	var swing: float = deg_to_rad(swing_angle_deg)
+	_start_effect(skill, _make_fan(skill.area * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
+	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+	_slash_tween.tween_callback(slash_effect.hide)
+
+
+## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
+func play_spin(skill: SkillData) -> void:
+	_start_effect(skill, _make_fan(skill.area, PI, spin_segments), 0.0)
+	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+	_slash_tween.tween_callback(slash_effect.hide)
+
+
+## at(월드)에 반지름 radius 원이 커지며 사라진다.
+func play_explosion(color: Color, at: Vector2, radius: float) -> void:
+	_kill(_explosion_tween)
+	_explosion.polygon = _make_fan(radius, PI, explosion_segments)
+	_explosion.color = color
+	_explosion.global_position = at
+	_explosion.scale = Vector2.ONE * explosion_start_scale
+	_explosion.modulate.a = 1.0
+	_explosion.show()
+	_explosion_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_explosion_tween.tween_property(_explosion, "scale", Vector2.ONE, explosion_time)
+	_explosion_tween.parallel().tween_property(_explosion, "modulate:a", 0.0, explosion_time)
+	_explosion_tween.tween_callback(_explosion.hide)
+
+
+## 내려찍기 준비: time 동안 무기를 키운다.
+func raise_weapon(time: float) -> void:
+	_kill(_raise_tween)
+	_raise_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_raise_tween.tween_property(pivot, "scale", Vector2.ONE * slam_raise_scale, time)
+
+
+func lower_weapon() -> void:
+	_kill(_raise_tween)
+	pivot.scale = Vector2.ONE
+
+
+## 앞쪽 호(block_arc_deg)를 보여 준다. pivot과 함께 커서 쪽으로 돈다.
+func show_guard(skill: SkillData) -> void:
+	var half: float = deg_to_rad(skill.block_arc_deg) / 2.0
+	var points: PackedVector2Array = []
+	for i in slash_segments + 1:
+		points.append(Vector2.from_angle(lerpf(-half, half, float(i) / slash_segments)) * guard_radius)
+	_guard.points = points
+	_guard.default_color = guard_color
+	_guard.show()
+
+
+func flash_guard() -> void:
+	_kill(_guard_tween)
+	_guard.default_color = guard_flash_color
+	_guard_tween = create_tween()
+	_guard_tween.tween_property(_guard, "default_color", guard_color, guard_flash_time)
+
+
+func hide_guard() -> void:
+	_kill(_guard_tween)
+	_guard.hide()
+
+
+## 회피·사망: 베기 그림과 들어 올린 무기를 되돌린다(폭발 번쩍임은 그대로 사라지게 둔다).
+func cancel() -> void:
+	lower_weapon()
+	hide_guard()
+	_kill(_slash_tween)
+	slash_effect.hide()
+
+
+func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation: float) -> void:
+	_kill(_slash_tween)
+	slash_effect.polygon = polygon
+	if trail != null:
+		# 부채꼴의 바깥 호(가운데 점 제외)를 따라 그린다.
+		trail.points = polygon.slice(1)
+	slash_effect.color = skill.effect_color
+	slash_effect.visible = true
+	slash_effect.rotation = start_rotation
+	slash_effect.modulate.a = 1.0
+	_slash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _make_fan(radius: float, half_angle: float, segments: int) -> PackedVector2Array:
+	var points: PackedVector2Array = [Vector2.ZERO]
+	for i in segments + 1:
+		var a: float = lerpf(-half_angle, half_angle, float(i) / segments)
+		points.append(Vector2.from_angle(a) * radius)
+	return points
+
+
+func _kill(tween: Tween) -> void:
+	if tween != null and tween.is_valid():
+		tween.kill()

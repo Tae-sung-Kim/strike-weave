@@ -19,3 +19,4 @@ projectile_speed = 300.0
 projectile_range = 270.0
 pierce_count = 3
 projectile_scene = ExtResource("2_proj")
+unlock_cost = 150

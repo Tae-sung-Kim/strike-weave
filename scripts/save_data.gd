@@ -3,11 +3,11 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 2
+const VERSION: int = 3
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": []}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -31,6 +31,14 @@ static func migrate(data: Dictionary) -> Dictionary:
 		for id in raw:
 			levels[str(id)] = _non_negative_int(raw[id])
 	out["weapon_levels"] = levels
+	# v2 → v3: unlocked_skills(해금한 스킬 id 목록). 문자열만, 중복 없이.
+	var unlocked: Array = []
+	var raw_unlocked: Variant = out.get("unlocked_skills", [])
+	if raw_unlocked is Array:
+		for id in raw_unlocked:
+			if id is String and not unlocked.has(id):
+				unlocked.append(id)
+	out["unlocked_skills"] = unlocked
 	out["version"] = VERSION
 	return out
 

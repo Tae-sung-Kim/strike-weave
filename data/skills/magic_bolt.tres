@@ -20,3 +20,4 @@ projectile_range = 220.0
 pierce_count = 0
 explode_radius = 28.0
 projectile_scene = ExtResource("2_proj")
+unlock_cost = 120

@@ -25,3 +25,10 @@ func test_ranged_flight_time_and_scene() -> void:
 		assert_not_null(s.projectile_scene, "%s 투사체 씬" % s.id)
 		assert_gt(s.projectile_speed, 0.0, "%s 속도" % s.id)
 		assert_lte(s.projectile_range / s.projectile_speed, 1.0, "%s 날아가는 시간 ≤ 1초" % s.id)
+
+
+func test_slam_then_thrust_rule() -> void:
+	var table: ComboTable = load(DIR + "combo_table.tres")
+	var strong: Array[StringName] = [&"강타"]
+	var thrust: Array[StringName] = [&"찌르기"]
+	assert_almost_eq(SkillCombo.sequence_multiplier(strong, thrust, 0.0, table), 1.4, 0.0001, "강타 → 찌르기")

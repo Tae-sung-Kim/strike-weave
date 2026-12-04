@@ -43,7 +43,7 @@ func test_add_xp_multi_level() -> void:
 
 
 func test_choices_unique_and_limited() -> void:
-	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng)
+	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng, run.skill_pool)
 	assert_eq(choices.size(), 3)
 	var keys: Dictionary = {}
 	for c in choices:
@@ -53,7 +53,7 @@ func test_choices_unique_and_limited() -> void:
 
 func test_owned_skill_not_offered_as_new() -> void:
 	run.choice_count = 10
-	for c in LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng):
+	for c in LevelUp.make_choices(_slots([slash.duplicate(), null]), {}, run, rng, run.skill_pool):
 		if c.kind == LevelUp.Kind.NEW_SKILL:
 			assert_eq(c.skill.id, &"thrust")
 
@@ -61,7 +61,7 @@ func test_owned_skill_not_offered_as_new() -> void:
 func test_new_skill_offered_even_when_full() -> void:
 	run.choice_count = 10
 	var slots: Array[SkillData] = _slots([slash.duplicate()])
-	var news: Array = LevelUp.make_choices(slots, {}, run, rng).filter(func(c: LevelUp.Choice) -> bool: return c.kind == LevelUp.Kind.NEW_SKILL)
+	var news: Array = LevelUp.make_choices(slots, {}, run, rng, run.skill_pool).filter(func(c: LevelUp.Choice) -> bool: return c.kind == LevelUp.Kind.NEW_SKILL)
 	assert_eq(news.size(), 1)
 	assert_true(LevelUp.needs_slot(news[0], slots))
 	assert_false(LevelUp.needs_slot(news[0], _slots([slash.duplicate(), null])))
@@ -69,7 +69,7 @@ func test_new_skill_offered_even_when_full() -> void:
 
 func test_max_upgrades_stops_offers() -> void:
 	run.skill_pool = [slash]
-	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate()]), {&"slash": 3}, run, rng)
+	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate()]), {&"slash": 3}, run, rng, run.skill_pool)
 	assert_eq(choices.size(), 0)
 
 
@@ -95,7 +95,7 @@ func test_no_damage_upgrade_for_zero_damage_skill() -> void:
 	var guard: SkillData = _skill(&"guard")
 	guard.damage_multiplier = 0.0
 	run.choice_count = 10
-	var kinds: Array = LevelUp.make_choices(_slots([guard]), {}, run, rng).map(func(c: LevelUp.Choice) -> int: return c.kind)
+	var kinds: Array = LevelUp.make_choices(_slots([guard]), {}, run, rng, run.skill_pool).map(func(c: LevelUp.Choice) -> int: return c.kind)
 	assert_false(kinds.has(LevelUp.Kind.DAMAGE), "대미지 강화 없음")
 	assert_true(kinds.has(LevelUp.Kind.COOLDOWN))
 
@@ -114,3 +114,10 @@ func test_full_without_slot_does_nothing() -> void:
 	var slots: Array[SkillData] = _slots([slash.duplicate()])
 	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.NEW_SKILL, thrust), slots, {}, run)
 	assert_eq(slots[0].id, &"slash")
+
+
+func test_pool_param_limits_new_skills() -> void:
+	run.choice_count = 10
+	var pool: Array[SkillData] = [thrust]
+	var ids: Array = LevelUp.make_choices(_slots([null]), {}, run, rng, pool).map(func(c: LevelUp.Choice) -> StringName: return c.skill.id)
+	assert_eq(ids, [&"thrust"], "풀 밖 스킬(slash)은 안 나옴")

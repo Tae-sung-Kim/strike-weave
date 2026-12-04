@@ -67,7 +67,7 @@ func _ready() -> void:
 	# 판 밖 강화 단계는 판 시작 때 한 번 읽는다(판 중에는 바뀌지 않는다).
 	var level: int = SaveManager.get_weapon_level(weapon)
 	caster.damage = WeaponUpgrade.damage(weapon, level)
-	caster.trail = weapon_visual.apply(level)
+	caster.effects.trail = weapon_visual.apply(level)
 	caster.combo_table = combo_table
 	caster.hit_mask = hit_mask
 	health.block_filter = _try_block

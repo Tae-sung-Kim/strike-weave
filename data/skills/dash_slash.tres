@@ -17,3 +17,4 @@ cooldown = 5.0
 effect_color = Color(0.55, 1, 0.75, 0.8)
 dash_distance = 60.0
 dash_time = 0.15
+unlock_cost = 80

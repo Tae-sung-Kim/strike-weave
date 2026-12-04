@@ -24,6 +24,8 @@ var _kills: int = 0
 var _slots: Array[SkillData] = []
 ## 스킬 id → 강화 횟수.
 var _upgrades: Dictionary = {}
+## 이번 판 레벨업 카드에 나올 수 있는 스킬(판 시작 때 해금 상태로 정함).
+var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -49,6 +51,7 @@ func _on_arena_ready() -> void:
 	_pending = 0
 	_kills = 0
 	_upgrades.clear()
+	_pool = SkillUnlock.available(RUN.skill_pool, SaveManager.unlocked_skill_ids())
 	_rng.randomize()
 	_slots = []
 	_slots.resize(Player.SKILL_ACTIONS.size())
@@ -100,7 +103,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 func _offer_level_ups(run_id: int) -> bool:
 	var picked: bool = false
 	while _pending > 0:
-		var choices: Array[LevelUp.Choice] = LevelUp.make_choices(_slots, _upgrades, RUN, _rng)
+		var choices: Array[LevelUp.Choice] = LevelUp.make_choices(_slots, _upgrades, RUN, _rng, _pool)
 		if choices.is_empty():
 			_pending = 0
 			break

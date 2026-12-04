@@ -31,8 +31,8 @@ static func add_xp(level: int, xp: int, amount: int, run: RunData) -> Array[int]
 
 
 ## 후보(안 가진 새 스킬, 강화가 max 미만인 가진 스킬의 대미지·쿨타임) 중 랜덤 choice_count개, 중복 없음.
-## 칸이 다 차 있어도 새 스킬은 나온다(고르면 교체할 칸을 정한다).
-static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: RunData, rng: RandomNumberGenerator) -> Array[Choice]:
+## 칸이 다 차 있어도 새 스킬은 나온다(고르면 교체할 칸을 정한다). pool = 새 스킬 후보(해금된 것만, 비어 있으면 새 스킬 없음).
+static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: RunData, rng: RandomNumberGenerator, pool: Array[SkillData]) -> Array[Choice]:
 	var owned: Dictionary = {}
 	var candidates: Array[Choice] = []
 	for s in slots:
@@ -43,7 +43,7 @@ static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: Run
 				if s.damage_multiplier > 0.0:
 					candidates.append(Choice.new(Kind.DAMAGE, s))
 				candidates.append(Choice.new(Kind.COOLDOWN, s))
-	for s in run.skill_pool:
+	for s in pool:
 		if s != null and not owned.has(s.id):
 			candidates.append(Choice.new(Kind.NEW_SKILL, s))
 	# Fisher-Yates로 섞고 앞에서 자른다(rng를 받아 테스트에서 고정할 수 있게).

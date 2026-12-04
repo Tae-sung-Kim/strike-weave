@@ -33,7 +33,7 @@ var _glow: Line2D
 var _pulse_tween: Tween
 
 
-## 단계에 맞게 효과를 켠다. 베기 궤적은 SkillCaster가 그리므로 그 선을 돌려준다(trail_from 미만이면 null).
+## 단계에 맞게 효과를 켠다. 베기 궤적은 SkillEffects가 그리므로 그 선을 돌려준다(trail_from 미만이면 null).
 func apply(level: int) -> Line2D:
 	var color: Color = weapon_line.default_color
 	if level >= color_from:

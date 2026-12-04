@@ -69,6 +69,24 @@ func try_upgrade_weapon(weapon: WeaponData) -> bool:
 	return true
 
 
+## 복사본(바꿔도 세이브에 안 들어감). 해금은 try_unlock_skill로만.
+func unlocked_skill_ids() -> Array:
+	return data["unlocked_skills"].duplicate()
+
+
+## 재화를 내고 해금한 뒤 바로 저장한다. 이미 해금·기본·모자람·저장 실패(되돌림)면 false.
+func try_unlock_skill(skill: SkillData) -> bool:
+	if not SkillUnlock.can_unlock(get_currency(), skill, unlocked_skill_ids()):
+		return false
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= skill.unlock_cost
+	data["unlocked_skills"].append(String(skill.id))
+	if not save():
+		data = before
+		return false
+	return true
+
+
 func get_currency() -> int:
 	return data["currency"]
 

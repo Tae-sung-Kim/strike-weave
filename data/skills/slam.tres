@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"slam"
+display_name = "내려찍기"
+range_type = 0
+action = 4
+tags = Array[StringName]([&"강타"])
+damage_multiplier = 1.6
+area = 30.0
+motion_time = 0.35
+knockback = 220.0
+cooldown = 5.0
+unlock_cost = 100
+effect_color = Color(1, 0.75, 0.45, 0.7)
+hit_delay = 0.15
+hit_offset = 24.0

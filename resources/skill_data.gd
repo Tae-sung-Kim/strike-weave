@@ -3,8 +3,9 @@ extends Resource
 # 스킬 정의. 근접/원거리 모두 같은 대미지 계산을 거친다.
 
 enum RangeType { MELEE, RANGED }
-## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음).
-enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK }
+## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
+## SLAM = hit_delay 동안 들어 올린 뒤 앞쪽 hit_offset 지점에 반지름 area 원으로 내려찍기.
+enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM }
 
 @export var id: StringName
 @export var display_name: String
@@ -25,8 +26,16 @@ enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK }
 @export var cooldown: float = 0.0
 ## 예고 중인 적을 맞히면 그 적의 공격을 끊는다.
 @export var interrupts: bool = false
+## 판 밖 해금 비용(재화). 0 = 처음부터 레벨업 카드에 나온다.
+@export var unlock_cost: int = 0
 ## 베기 이펙트 색.
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
+
+@export_group("Slam")
+## 들어 올리는 시간(초). 이 뒤에 맞는다. 회피로 끊긴다.
+@export var hit_delay: float = 0.0
+## 판정 원 중심까지 앞쪽 거리(px).
+@export var hit_offset: float = 0.0
 
 @export_group("Dash Strike")
 @export var dash_distance: float = 0.0
