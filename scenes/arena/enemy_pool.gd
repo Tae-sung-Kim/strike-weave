@@ -7,6 +7,8 @@ extends Node2D
 var _idle: Dictionary = {}
 ## 쏘는 적에게 넘겨 줄 투사체 풀. Arena가 넣어 준다.
 var projectiles: ProjectilePool
+## 적에게 넘겨 줄 이펙트 풀. Arena가 넣어 준다.
+var effects: EffectPool
 
 ## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
 signal summon_requested(attack: EnemyAttack, at: Vector2)
@@ -28,6 +30,7 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 		enemy.reset()
 	enemy.target = target
 	enemy.projectiles = projectiles
+	enemy.effects = effects
 	enemy.position = at
 	add_child(enemy)
 	return enemy

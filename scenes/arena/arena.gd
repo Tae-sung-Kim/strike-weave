@@ -23,10 +23,12 @@ var _time_left: float = 0.0
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
+@onready var effect_pool: EffectPool = $EffectPool
 
 
 func _ready() -> void:
 	pool.projectiles = projectile_pool
+	pool.effects = effect_pool
 	player.caster.projectiles = projectile_pool
 	pool.summon_requested.connect(_on_summon_requested)
 	Events.wave_started.connect(_on_wave_started)

@@ -18,6 +18,14 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 @export var knockback_decay: float = 900.0
 @export var death_time: float = 0.15
 
+@export_group("Effects")
+## 맞을 때 불꽃(맞은 방향), 죽을 때 폭발(적 색). Enemy 씬에서 연결한다.
+@export var hit_effect: PackedScene
+@export var death_effect: PackedScene
+@export var spark_color: Color = Color(1.0, 0.95, 0.7)
+## 콤보 보너스(×1 초과)로 맞으면 이 색으로 두 배 터진다.
+@export var combo_spark_color: Color = Color(0.5, 1.0, 0.5)
+
 @export_group("Combo Popup")
 ## true = 배율 숫자(회색 박스, 밸런스 확인용), false = 단어(출시용).
 @export var show_multiplier_numbers: bool = true
@@ -31,6 +39,8 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 
 ## 쏘는 적이 투사체를 꺼낼 풀. 생성하는 쪽(Arena의 EnemyPool)이 넣어 준다.
 var projectiles: ProjectilePool
+## 타격·사망 이펙트 풀. EnemyPool이 넣어 준다. 없으면 이펙트 없이 동작한다.
+var effects: EffectPool
 ## 쫓아갈 대상. 생성하는 쪽(Arena)이 넣어 준다.
 var target: Node2D
 ## 순서 콤보용 기억: 마지막에 맞은 스킬의 태그와 시각(초).
@@ -189,6 +199,9 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 	if not is_equal_approx(combo_multiplier, 1.0):
 		_show_combo_popup(combo_multiplier)
 	_knockback = knockback * (1.0 - data.knockback_resist)
+	if effects != null and hit_effect != null:
+		var combo: bool = combo_multiplier > 1.0
+		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, 1.0, 2 if combo else 1)
 	_apply_damage(amount)
 	if not _dead:
 		_play_shake()
@@ -270,6 +283,8 @@ func _die() -> void:
 	collision.set_deferred("disabled", true)
 	attacker.reset(data.attack, data.attack_cycle)
 	Events.enemy_died.emit(data.id, data.xp)
+	if effects != null and death_effect != null:
+		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, data.visual_scale)
 	_kill(_visual_tween)
 	_visual_tween = create_tween()
 	_visual_tween.tween_property(visual, "scale", Vector2.ZERO, death_time)

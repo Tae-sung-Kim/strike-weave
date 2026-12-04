@@ -1,9 +1,11 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/enemies/enemy.gd" id="1_enemy"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="2_flash"]
 [ext_resource type="Script" path="res://scenes/enemies/enemy_attacker.gd" id="3_attacker"]
 [ext_resource type="Script" path="res://scenes/enemies/status_marks.gd" id="9_marks"]
+[ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="10_spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/death_burst.tscn" id="11_burst"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 resource_local_to_scene = true
@@ -17,6 +19,8 @@ collision_layer = 2
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("1_enemy")
+hit_effect = ExtResource("10_spark")
+death_effect = ExtResource("11_burst")
 
 [node name="Visual" type="Node2D" parent="."]
 
