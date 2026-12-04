@@ -2,6 +2,15 @@ extends CanvasLayer
 # 책임: 전투 HUD 표시만 한다(체력 바, 스킬 칸·회피 쿨타임). 값은 Events 시그널로 받는다.
 # 스킬 칸은 Godot 도형으로 코드에서 만든다. 쿨타임은 쓸 때 한 번 알림을 받고 여기서 센다.
 
+## HIT 수 끊기는 시간(chain_time)을 가져온다.
+@export var combo_table: ComboTable
+@export_group("Combo Count")
+## 이 수 이상일 때만 보여 준다.
+@export var combo_min_shown: int = 2
+@export var combo_format: String = "%d 콤보"
+@export var combo_punch_scale: float = 1.4
+@export var combo_punch_time: float = 0.12
+
 @export_group("Skill Slots")
 @export var slot_size: Vector2 = Vector2(28, 28)
 @export var empty_color: Color = Color(0.3, 0.3, 0.35, 0.5)
@@ -25,6 +34,9 @@ var _wave_text: String = ""
 ## 웨이브 남은 시간(초). 0 이하면 표시하지 않는다. Arena와 따로 센다(표시용).
 var _wave_time_left: float = 0.0
 var _wave_shown_sec: int = -1
+var _combo: ComboCounter
+var _combo_shown: int = 0
+var _combo_tween: Tween
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var skill_bar: HBoxContainer = $SkillBar
@@ -33,6 +45,7 @@ var _wave_shown_sec: int = -1
 @onready var level_label: Label = $LevelLabel
 @onready var boss_bar: ProgressBar = $BossBar
 @onready var boss_label: Label = $BossBar/BossLabel
+@onready var combo_label: Label = $ComboLabel
 
 
 func _ready() -> void:
@@ -44,11 +57,17 @@ func _ready() -> void:
 	Events.skill_used.connect(_on_skill_used)
 	Events.dodge_used.connect(_on_dodge_used)
 	Events.boss_health_changed.connect(_on_boss_health_changed)
+	Events.combo_landed.connect(_on_combo_landed)
+	_combo = ComboCounter.new(combo_table.chain_time)
+	combo_label.hide()
 	_on_skill_slots_changed([])
 
 
 func _process(delta: float) -> void:
 	_tick_wave_time(delta)
+	if _combo_shown > 0 and _combo.count(RunManager.game_time()) == 0:
+		_combo_shown = 0
+		combo_label.hide()
 	for i in _cooldown_left.size():
 		if _cooldown_left[i] <= 0.0:
 			continue
@@ -186,3 +205,20 @@ func _on_boss_health_changed(hp: int, max_hp: int, boss_name: String) -> void:
 	boss_bar.max_value = max_hp
 	boss_bar.value = hp
 	boss_label.text = boss_name
+
+
+## 보너스 타격이면 HIT 수를 올리고, combo_min_shown 이상이면 보여 주며 툭 튄다. 감소 타격은 수를 끊지 않는다.
+func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
+	if multiplier <= 1.0:
+		return
+	_combo_shown = _combo.hit(RunManager.game_time())
+	if _combo_shown < combo_min_shown:
+		return
+	combo_label.text = combo_format % _combo_shown
+	combo_label.pivot_offset = combo_label.size / 2.0
+	combo_label.show()
+	if _combo_tween != null and _combo_tween.is_valid():
+		_combo_tween.kill()
+	combo_label.scale = Vector2.ONE * combo_punch_scale
+	_combo_tween = create_tween()
+	_combo_tween.tween_property(combo_label, "scale", Vector2.ONE, combo_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

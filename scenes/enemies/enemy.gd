@@ -26,17 +26,6 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 ## 콤보 보너스(×1 초과)로 맞으면 이 색으로 두 배 터진다.
 @export var combo_spark_color: Color = Color(0.5, 1.0, 0.5)
 
-@export_group("Combo Popup")
-## true = 배율 숫자(회색 박스, 밸런스 확인용), false = 단어(출시용).
-@export var show_multiplier_numbers: bool = true
-@export var bonus_color: Color = Color(0.4, 1.0, 0.4)
-@export var penalty_color: Color = Color(1.0, 0.4, 0.4)
-@export var bonus_word: String = "효과적!"
-@export var penalty_word: String = "약함…"
-@export var popup_offset: Vector2 = Vector2(-12.0, -24.0)
-@export var popup_rise: float = 14.0
-@export var popup_time: float = 0.6
-
 ## 쏘는 적이 투사체를 꺼낼 풀. 생성하는 쪽(Arena의 EnemyPool)이 넣어 준다.
 var projectiles: ProjectilePool
 ## 타격·사망 이펙트 풀. EnemyPool이 넣어 준다. 없으면 이펙트 없이 동작한다.
@@ -192,12 +181,10 @@ func remember_skill(tags: Array[StringName], time: float) -> void:
 	_blocked_time = -INF
 
 
-## combo_multiplier가 1.0이 아니면 적 위에 배율(또는 단어)을 띄운다.
+## combo_multiplier > 1이면 불꽃이 콤보 색으로 두 배(배율 글자는 ComboPopups).
 func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0) -> void:
 	if _dead:
 		return
-	if not is_equal_approx(combo_multiplier, 1.0):
-		_show_combo_popup(combo_multiplier)
 	_knockback = knockback * (1.0 - data.knockback_resist)
 	if effects != null and hit_effect != null:
 		var combo: bool = combo_multiplier > 1.0
@@ -217,29 +204,6 @@ func _apply_damage(amount: int) -> void:
 	_update_phase()
 	if _hp <= 0:
 		_die()
-
-
-# shortcut: 팝업마다 Label을 새로 만든다. 웨이브에서 타격이 많아지면 scenes/effects/ 팝업 씬 + 풀로 옮긴다.
-func _show_combo_popup(multiplier: float) -> void:
-	var bonus: bool = multiplier > 1.0
-	var label: Label = Label.new()
-	if show_multiplier_numbers:
-		label.text = "×%.1f" % multiplier
-	else:
-		label.text = bonus_word if bonus else penalty_word
-	label.modulate = bonus_color if bonus else penalty_color
-	label.position = popup_offset
-	# 적이 죽어 사라져도 글자가 남도록 현재 씬(아레나)에 붙인다. 씬이 없으면(테스트) 자기 자신에.
-	var host: Node = get_tree().current_scene
-	if host == null:
-		host = self
-	else:
-		label.position += global_position
-	host.add_child(label)
-	var tween: Tween = label.create_tween()
-	tween.tween_property(label, "position:y", label.position.y - popup_rise, popup_time)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time)
-	tween.tween_callback(label.queue_free)
 
 
 func _play_flash() -> void:

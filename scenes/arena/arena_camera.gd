@@ -65,7 +65,9 @@ func hitstop(time: float) -> void:
 	Engine.time_scale = hitstop_scale
 
 
-func _on_combo_landed(multiplier: float) -> void:
+func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
+	if multiplier <= 1.0:
+		return
 	var t: float = clampf((multiplier - 1.0) / (combo_hitstop_full_multiplier - 1.0), 0.0, 1.0)
 	shake((multiplier - 1.0) * combo_shake_per_multiplier, combo_shake_time)
 	hitstop(lerpf(combo_hitstop_min, combo_hitstop_max, t))
