@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="RunData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="RunData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://resources/run_data.gd" id="1_run"]
 [ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
 [ext_resource type="Resource" path="res://data/waves/wave_01.tres" id="3_w1"]
 [ext_resource type="Resource" path="res://data/waves/wave_02.tres" id="4_w2"]
 [ext_resource type="Resource" path="res://data/waves/wave_03.tres" id="5_w3"]
+[ext_resource type="Resource" path="res://data/waves/wave_04.tres" id="5_w4"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="6_skill"]
 [ext_resource type="Resource" path="res://data/skills/slash.tres" id="7_slash"]
 [ext_resource type="Resource" path="res://data/skills/thrust.tres" id="8_thrust"]
@@ -15,7 +16,7 @@
 
 [resource]
 script = ExtResource("1_run")
-waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3")])
+waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4")])
 wave_break_time = 3.0
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("12_guard")])

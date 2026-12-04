@@ -1,10 +1,12 @@
 class_name EnemyAttacker
 extends Node2D
 # 책임: 적의 추적 → 준비(예고) → 공격 → 쉬기 상태와 예고 그림(돌진 선, 내려찍기 원, 몸 부풂·붉어짐).
-# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed, 쏘기는 shot으로 알린다(실제 판정·발사는 Enemy).
+# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed, 쏘기·원형 탄은 shot, 소환은 summoned로 알린다(실제 판정·발사·소환은 Enemy).
+# 공격 목록(cycle)이 있으면 쉬기가 끝날 때마다 다음 공격으로 바꾼다.
 
 signal slammed(radius: float, damage: int)
 signal shot(dir: Vector2, attack: EnemyAttack)
+signal summoned(attack: EnemyAttack)
 
 enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 
@@ -21,7 +23,12 @@ enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 @export var ring_width: float = 1.0
 @export var circle_points: int = 24
 
+## 준비·쉬기 시간을 이 값으로 나눈다(보스 단계). reset에서 1로 돌아간다.
+var speed_scale: float = 1.0
+
 var _attack: EnemyAttack
+var _cycle: Array[EnemyAttack] = []
+var _cycle_index: int = 0
 var _state: State = State.CHASE
 var _timer: float = 0.0
 var _dir: Vector2 = Vector2.RIGHT
@@ -50,9 +57,11 @@ func _ready() -> void:
 	_hide_telegraphs()
 
 
-## 공격을 정하고 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때와 죽을 때 부른다.
-func reset(attack: EnemyAttack) -> void:
-	_attack = attack
+## 공격(또는 차례로 쓸 공격 목록 cycle)을 정하고 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때와 죽을 때 부른다.
+func reset(attack: EnemyAttack, cycle: Array[EnemyAttack] = []) -> void:
+	_cycle = cycle
+	_cycle_index = 0
+	speed_scale = 1.0
 	_state = State.CHASE
 	_timer = 0.0
 	_dash_left = 0.0
@@ -63,12 +72,21 @@ func reset(attack: EnemyAttack) -> void:
 	if _line != null:
 		_hide_telegraphs()
 		_fill.scale = Vector2.ONE
-	if attack != null and attack.kind == EnemyAttack.Kind.SLAM and _ring != null:
+	_set_attack(cycle[0] if not cycle.is_empty() else attack)
+
+
+func _set_attack(attack: EnemyAttack) -> void:
+	_attack = attack
+	if attack != null and _uses_circle(attack) and _ring != null:
 		var pts: PackedVector2Array = []
 		for i in circle_points:
 			pts.append(Vector2.from_angle(TAU * i / circle_points) * attack.slam_radius)
 		_ring.points = pts
 		_fill.polygon = pts
+
+
+func _uses_circle(attack: EnemyAttack) -> bool:
+	return attack.kind == EnemyAttack.Kind.SLAM or attack.kind == EnemyAttack.Kind.RING or attack.kind == EnemyAttack.Kind.SUMMON
 
 
 ## 돌진 중에는 닿으면 대미지가 들어간다.
@@ -119,17 +137,20 @@ func update(delta: float, to_target: Vector2, speed: float) -> Vector2:
 			_timer -= delta
 			if _timer <= 0.0:
 				_state = State.CHASE
+				if not _cycle.is_empty():
+					_cycle_index = (_cycle_index + 1) % _cycle.size()
+					_set_attack(_cycle[_cycle_index])
 			return Vector2.ZERO
 
 
 func _start_windup(to_target: Vector2) -> void:
 	_state = State.WINDUP
-	_timer = _attack.windup_time
+	_timer = _attack.windup_time / speed_scale
 	_dir = to_target.normalized() if to_target != Vector2.ZERO else Vector2.RIGHT
 	# 몸: 부풀었다 줄기를 windup_pulses번 반복하며 점점 붉어진다(Tween 하나로).
 	_kill(_body_tween)
 	_body_tween = create_tween()
-	_body_tween.tween_method(_set_windup, 0.0, 1.0, _attack.windup_time)
+	_body_tween.tween_method(_set_windup, 0.0, 1.0, _timer)
 	if _attack.kind == EnemyAttack.Kind.DASH:
 		_line.points = PackedVector2Array([Vector2.ZERO, _dir * _attack.dash_distance])
 		_line.show()
@@ -142,7 +163,7 @@ func _start_windup(to_target: Vector2) -> void:
 		_fill.scale = Vector2.ZERO
 		_kill(_fill_tween)
 		_fill_tween = create_tween()
-		_fill_tween.tween_property(_fill, "scale", Vector2.ONE, _attack.windup_time)
+		_fill_tween.tween_property(_fill, "scale", Vector2.ONE, _timer)
 
 
 func _set_windup(t: float) -> void:
@@ -161,6 +182,13 @@ func _start_active() -> void:
 	elif _attack.kind == EnemyAttack.Kind.SHOOT:
 		shot.emit(_dir, _attack)
 		_start_recover()
+	elif _attack.kind == EnemyAttack.Kind.RING:
+		for i in _attack.ring_count:
+			shot.emit(_dir.rotated(TAU * i / _attack.ring_count), _attack)
+		_start_recover()
+	elif _attack.kind == EnemyAttack.Kind.SUMMON:
+		summoned.emit(_attack)
+		_start_recover()
 	else:
 		slammed.emit(_attack.slam_radius, _attack.damage)
 		_start_recover()
@@ -168,7 +196,7 @@ func _start_active() -> void:
 
 func _start_recover() -> void:
 	_state = State.RECOVER
-	_timer = _attack.recover_time
+	_timer = _attack.recover_time / speed_scale
 
 
 func _hide_telegraphs() -> void:

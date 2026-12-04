@@ -1,6 +1,8 @@
 # 책임: 씬 사이 전역 이벤트 시그널 허브. 로직은 두지 않고 시그널 선언만 한다.
 extends Node
 
+## 보스 체력이 바뀌었다(나올 때 포함). hp 0 = 보스 바를 숨긴다.
+signal boss_health_changed(hp: int, max_hp: int, boss_name: String)
 signal enemy_died(enemy_id: StringName, xp: int)
 ## 아레나가 준비됐다. RunManager가 받아서 첫 웨이브를 시작한다.
 signal arena_ready()

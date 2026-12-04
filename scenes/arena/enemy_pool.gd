@@ -8,6 +8,9 @@ var _idle: Dictionary = {}
 ## 쏘는 적에게 넘겨 줄 투사체 풀. Arena가 넣어 준다.
 var projectiles: ProjectilePool
 
+## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
+signal summon_requested(attack: EnemyAttack, at: Vector2)
+
 
 ## data의 적 하나를 꺼내 at에 놓는다. 쉬는 적이 없으면 새로 만든다.
 func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
@@ -17,6 +20,7 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 	if idle.is_empty():
 		enemy = data.scene.instantiate() as Enemy
 		enemy.released.connect(_on_released)
+		enemy.summon_requested.connect(summon_requested.emit)
 		enemy.data = data
 	else:
 		enemy = idle.pop_back()

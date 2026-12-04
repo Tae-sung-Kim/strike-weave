@@ -31,6 +31,8 @@ var _wave_shown_sec: int = -1
 @onready var wave_label: Label = $WaveLabel
 @onready var xp_bar: ProgressBar = $XpBar
 @onready var level_label: Label = $LevelLabel
+@onready var boss_bar: ProgressBar = $BossBar
+@onready var boss_label: Label = $BossBar/BossLabel
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 	Events.skill_used.connect(_on_skill_used)
 	Events.dodge_used.connect(_on_dodge_used)
+	Events.boss_health_changed.connect(_on_boss_health_changed)
 	_on_skill_slots_changed([])
 
 
@@ -175,3 +178,11 @@ func _key_text(action: StringName) -> String:
 		if key_event != null:
 			return key_event.as_text_physical_keycode()
 	return "?"
+
+
+## 보스 체력 바. 0이면(보스가 죽으면) 숨긴다.
+func _on_boss_health_changed(hp: int, max_hp: int, boss_name: String) -> void:
+	boss_bar.visible = hp > 0
+	boss_bar.max_value = max_hp
+	boss_bar.value = hp
+	boss_label.text = boss_name

@@ -96,3 +96,41 @@ func test_shoot_fires_once_toward_windup_direction() -> void:
 	assert_eq(shots, [Vector2(1, 0)], "예고 때 방향으로 한 발")
 	assert_eq(attacker._state, EnemyAttacker.State.RECOVER)
 	assert_eq(attacker.contact_damage(), 0)
+
+
+func test_ring_and_summon_cycle() -> void:
+	var ring: EnemyAttack = EnemyAttack.new()
+	ring.kind = EnemyAttack.Kind.RING
+	ring.trigger_range = 100.0
+	ring.windup_time = 0.5
+	ring.recover_time = 0.5
+	ring.ring_count = 4
+	var summon: EnemyAttack = EnemyAttack.new()
+	summon.kind = EnemyAttack.Kind.SUMMON
+	summon.trigger_range = 100.0
+	summon.windup_time = 0.5
+	summon.recover_time = 0.5
+	var summons: Array = []
+	attacker.summoned.connect(func(a: EnemyAttack) -> void: summons.append(a))
+	var cycle: Array[EnemyAttack] = [ring, summon]
+	attacker.reset(null, cycle)
+	attacker.update(0.1, Vector2(50, 0), 30.0)
+	assert_true(attacker._ring.visible, "원형 탄도 원으로 예고")
+	attacker.update(0.5, Vector2(50, 0), 30.0)
+	assert_eq(shots.size(), 4, "사방 4발")
+	assert_almost_eq(shots[1].angle(), PI / 2.0, 0.001)
+	attacker.update(0.5, Vector2(50, 0), 30.0)
+	assert_eq(attacker._attack, summon, "쉬기가 끝나면 다음 공격")
+	attacker.update(0.1, Vector2(50, 0), 30.0)
+	attacker.update(0.5, Vector2(50, 0), 30.0)
+	assert_eq(summons, [summon])
+	attacker.update(0.5, Vector2(50, 0), 30.0)
+	assert_eq(attacker._attack, ring, "처음으로 돌아감")
+
+
+func test_speed_scale_shortens_windup() -> void:
+	attacker.reset(slam)
+	attacker.speed_scale = 2.0
+	attacker.update(0.1, Vector2(30, 0), 25.0)
+	attacker.update(0.4, Vector2(30, 0), 25.0)
+	assert_eq(slams.size(), 1, "0.8초 예고가 0.4초로")

@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 ## 사망 연출이 끝났다. 풀이 받아서 트리에서 뺀다.
 signal released(enemy: Enemy)
+## 소환 공격: at 주변에 부하를 불러 달라. 풀(EnemyPool)을 거쳐 Arena가 만든다.
+signal summon_requested(attack: EnemyAttack, at: Vector2)
 
 @export var data: EnemyData
 
@@ -43,6 +45,8 @@ var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
 var _knockback: Vector2 = Vector2.ZERO
+## 보스 단계(BossPhase). 0 = 처음.
+var _phase: int = 0
 var _visual_tween: Tween
 var _flash_tween: Tween
 
@@ -55,6 +59,7 @@ var _flash_tween: Tween
 func _ready() -> void:
 	attacker.slammed.connect(_on_slammed)
 	attacker.shot.connect(_on_shot)
+	attacker.summoned.connect(_on_summoned)
 	reset()
 
 
@@ -69,14 +74,16 @@ func reset() -> void:
 	last_skill_tags = []
 	last_skill_time = -INF
 	_blocked_time = -INF
+	_phase = 0
 	visual.position = Vector2.ZERO
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
 	visual.modulate = data.tint
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
-	attacker.reset(data.attack)
+	attacker.reset(data.attack, data.attack_cycle)
 	body_material.set_shader_parameter("flash_amount", 0.0)
+	_report_boss_health()
 	collision.set_deferred("disabled", false)
 
 
@@ -85,7 +92,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var move: Vector2 = Vector2.ZERO
 	if target != null:
-		move = attacker.update(delta, target.global_position - global_position, data.move_speed)
+		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale)
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
@@ -106,6 +113,10 @@ func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:
 	if projectiles == null or attack.projectile_scene == null:
 		return
 	projectiles.acquire(attack.projectile_scene).launch(global_position, dir, attack.projectile_speed, attack.damage, attack.projectile_lifetime, self)
+
+
+func _on_summoned(attack: EnemyAttack) -> void:
+	summon_requested.emit(attack, global_position)
 
 
 ## 지금 상황 태그(콤보 규칙의 앞 태그로 쓰인다). 예고 중 = 예고중, 막힌 지 chain_time 이내 = 막힘.
@@ -145,6 +156,8 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 	_hp -= amount
 	_knockback = knockback * (1.0 - data.knockback_resist)
 	_play_flash()
+	_report_boss_health()
+	_update_phase()
 	if _hp <= 0:
 		_die()
 	else:
@@ -194,10 +207,23 @@ func _play_shake() -> void:
 	_visual_tween.tween_property(visual, "position", Vector2.ZERO, step)
 
 
+## 체력 구간을 넘으면 빨라진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
+func _update_phase() -> void:
+	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / data.max_hp, data.phase_thresholds)
+	if p > _phase:
+		_phase = p
+		attacker.speed_scale = BossPhase.speed_scale(p, data.phase_speed_step)
+
+
+func _report_boss_health() -> void:
+	if data.is_boss:
+		Events.boss_health_changed.emit(maxi(_hp, 0), data.max_hp, data.display_name)
+
+
 func _die() -> void:
 	_dead = true
 	collision.set_deferred("disabled", true)
-	attacker.reset(data.attack)
+	attacker.reset(data.attack, data.attack_cycle)
 	Events.enemy_died.emit(data.id, data.xp)
 	_kill(_visual_tween)
 	_visual_tween = create_tween()

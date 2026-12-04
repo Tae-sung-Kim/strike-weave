@@ -44,3 +44,4 @@ script = ExtResource("1_wave")
 entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e_tank"), SubResource("e_shooter")])
 spawn_interval = 0.8
 max_alive = 12
+time_limit = 90.0

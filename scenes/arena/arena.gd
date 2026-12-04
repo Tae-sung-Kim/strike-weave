@@ -27,6 +27,7 @@ var _time_left: float = 0.0
 
 func _ready() -> void:
 	pool.projectiles = projectile_pool
+	pool.summon_requested.connect(_on_summon_requested)
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
 	# 다음 프레임에 알린다: HUD 등 다른 노드가 연결을 마친 뒤 첫 웨이브가 시작되게.
@@ -69,6 +70,17 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_has_time_limit = wave.time_limit > 0.0
 	_time_left = wave.time_limit
 	_check_cleared()
+
+
+## 소환된 부하도 이 웨이브의 적이다(다 잡아야 클리어).
+func _on_summon_requested(attack: EnemyAttack, at: Vector2) -> void:
+	if attack.summon_enemy == null:
+		return
+	for i in attack.summon_count:
+		var offset: Vector2 = Vector2.from_angle(TAU * i / attack.summon_count) * attack.summon_radius
+		var p: Vector2 = (at + offset).clamp(spawn_area.position, spawn_area.end)
+		pool.acquire(attack.summon_enemy, p, player)
+		_alive += 1
 
 
 func _on_enemy_died(_enemy_id: StringName, _xp: int) -> void:
