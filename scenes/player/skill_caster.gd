@@ -43,6 +43,9 @@ func _ready() -> void:
 ## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
 func use(skill: SkillData, aim: float) -> float:
 	_hit_query.collision_mask = hit_mask
+	# 내려찍기는 내려칠 때(_do_slam) 낸다.
+	if skill.action != SkillData.Action.SLAM:
+		Sfx.play(skill.cast_sfx)
 	match skill.action:
 		SkillData.Action.DASH_STRIKE:
 			_dash_skill = skill
@@ -108,6 +111,7 @@ func try_block(from: Vector2, aim: float) -> bool:
 	if to_attacker != Vector2.ZERO and absf(angle_difference(aim, to_attacker.angle())) > half:
 		return false
 	effects.flash_guard()
+	Sfx.play(_block_skill.hit_sfx)
 	return true
 
 
@@ -171,6 +175,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
+	Sfx.play(skill.hit_sfx)
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
 
@@ -178,6 +183,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 ## 들어 올린 방향(쓸 때 정함)으로 내려찍는다. 근접과 같은 _strike, 넉백은 내 위치 기준.
 func _do_slam() -> void:
 	effects.lower_weapon()
+	Sfx.play(_slam_skill.cast_sfx)
 	var center: Vector2 = _slam_dir * _slam_skill.hit_offset
 	_strike(_slam_skill, center)
 	effects.play_explosion(_slam_skill.effect_color, global_position + center, _slam_skill.area)

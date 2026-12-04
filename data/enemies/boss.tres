@@ -25,3 +25,4 @@ element = &""
 is_boss = true
 phase_thresholds = PackedFloat32Array(0.5, 0.25)
 phase_speed_step = 0.25
+death_sfx = &"boss_die"

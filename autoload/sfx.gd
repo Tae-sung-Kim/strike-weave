@@ -1,0 +1,60 @@
+# 책임: 효과음 재생. 소리 파일이 없는 SfxData만 시작할 때 SfxSynth로 한 번 만들고, 재생기 몇 개를 돌려 쓴다.
+# 판 진행·플레이어 소리는 Events 시그널로 낸다. 스킬(쓸 때·맞힐 때·막을 때)과 적 사망은 데이터의 소리 id로 SkillCaster·Enemy가 부른다.
+extends Node
+
+const LIBRARY: SfxLibrary = preload("res://data/sfx/library.tres")
+## 동시에 날 수 있는 소리 수.
+const VOICES: int = 8
+## 콤보 소리: 배율 1 초과분만큼 피치를 올린다(×2 → 1 + 이 값).
+const COMBO_PITCH_PER_MULTIPLIER: float = 0.5
+
+var _streams: Dictionary = {}
+var _data: Dictionary = {}
+var _last_played: Dictionary = {}
+var _players: Array[AudioStreamPlayer] = []
+var _next: int = 0
+
+
+func _ready() -> void:
+	# 레벨업 선택·결과 화면(멈춤 중)에도 소리가 나야 한다.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for data in LIBRARY.sounds:
+		if data.streams.is_empty():
+			_streams[data.id] = SfxSynth.build(data)
+		_data[data.id] = data
+	for i in VOICES:
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		add_child(player)
+		_players.append(player)
+	Events.player_hurt.connect(func(_amount: int) -> void: play(&"player_hurt"))
+	Events.combo_landed.connect(_on_combo_landed)
+	Events.dodge_used.connect(func(_cooldown: float) -> void: play(&"dodge"))
+	Events.level_up_offered.connect(func(_c: Array, _t: PackedStringArray, _s: Array) -> void: play(&"level_up"))
+	Events.wave_started.connect(func(_i: int, _total: int, _wave: WaveData) -> void: play(&"wave_start"))
+	Events.run_ended.connect(func(victory: bool) -> void: play(&"victory" if victory else &"defeat"))
+
+
+## id 소리를 낸다. 없는 id이거나 min_interval 안에 다시 부르면 무시한다.
+func play(id: StringName, pitch: float = 1.0) -> void:
+	var data: SfxData = _data.get(id)
+	if data == null:
+		return
+	var now: float = Time.get_ticks_msec() / 1000.0
+	if now - _last_played.get(id, -INF) < data.min_interval:
+		return
+	_last_played[id] = now
+	var player: AudioStreamPlayer = _players[_next]
+	_next = (_next + 1) % _players.size()
+	if data.streams.is_empty():
+		player.stream = _streams[id]
+		player.volume_db = 0.0
+	else:
+		player.stream = data.streams.pick_random()
+		player.volume_db = linear_to_db(data.file_volume)
+	player.pitch_scale = pitch * (1.0 + randf_range(-data.pitch_jitter, data.pitch_jitter))
+	player.play()
+
+
+func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
+	if multiplier > 1.0:
+		play(&"combo", 1.0 + (multiplier - 1.0) * COMBO_PITCH_PER_MULTIPLIER)

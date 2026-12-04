@@ -21,3 +21,5 @@ pierce_count = 0
 explode_radius = 28.0
 projectile_scene = ExtResource("2_proj")
 unlock_cost = 120
+cast_sfx = &"magic_cast"
+hit_sfx = &"zap"

@@ -57,3 +57,9 @@ enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM }
 @export var explode_radius: float = 0.0
 ## 더 지나갈 수 있는 적 수. 0 = 처음 맞은 적에서 사라짐.
 @export var pierce_count: int = 0
+
+@export_group("Sound")
+## 쓸 때 소리(Sfx id). 내려찍기는 내려칠 때. 비우면 소리 없음.
+@export var cast_sfx: StringName = &"swing"
+## 맞혔을 때 소리. 막기 스킬은 막아 냈을 때.
+@export var hit_sfx: StringName = &"hit"

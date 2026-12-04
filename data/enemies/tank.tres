@@ -18,3 +18,4 @@ knockback_resist = 0.7
 tint = Color(0.6, 0.48, 0.36, 1)
 visual_scale = 1.8
 element = &""
+death_sfx = &"tank_die"

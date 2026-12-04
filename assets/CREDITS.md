@@ -5,3 +5,7 @@
 | 에셋 이름 | 작가 | 출처 URL | 라이선스 | 상업 이용 가능 여부 |
 | --- | --- | --- | --- | --- |
 | GUT (Godot Unit Test) 9.7.1 | Tom "Butch" Wesley 외 | https://github.com/bitwes/Gut | MIT | 가능 (개발용 애드온. 배포 빌드에서는 `addons/gut/`, `tests/` 제외) |
+| Impact Sounds 1.0 (`impact*`) | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 가능 (출처 표기 의무 없음) |
+| RPG Audio (`drawKnife*`, `knifeSlice*`, `cloth*`) | Kenney | https://kenney.nl/assets/rpg-audio | CC0 1.0 | 가능 (출처 표기 의무 없음) |
+| Sci-fi Sounds (`explosionCrunch*`, `forceField*`, `laserLarge*`, `laserSmall*`, `lowFrequency_explosion*`) | Kenney | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | 가능 (출처 표기 의무 없음) |
+| Digital Audio (`zap*`, `pepSound*`, `powerUp*`, `threeTone*`, `zapThreeTone*`) | Kenney | https://kenney.nl/assets/digital-audio | CC0 1.0 | 가능 (출처 표기 의무 없음) |

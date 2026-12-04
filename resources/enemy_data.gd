@@ -35,3 +35,5 @@ extends Resource
 @export var phase_speed_step: float = 0.25
 ## 속성(불, 물, 번개 등). 비어 있으면 무속성. 색은 tint로 맞춘다.
 @export var element: StringName = &""
+## 죽을 때 소리(Sfx id).
+@export var death_sfx: StringName = &"enemy_die"

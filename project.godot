@@ -22,6 +22,7 @@ config/icon="res://icon.svg"
 Events="*res://autoload/events.gd"
 RunManager="*res://autoload/run_manager.gd"
 SaveManager="*res://autoload/save_manager.gd"
+Sfx="*res://autoload/sfx.gd"
 
 [display]
 

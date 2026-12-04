@@ -18,3 +18,5 @@ unlock_cost = 100
 effect_color = Color(1, 0.75, 0.45, 0.7)
 hit_delay = 0.15
 hit_offset = 24.0
+cast_sfx = &"slam"
+hit_sfx = &"hit"

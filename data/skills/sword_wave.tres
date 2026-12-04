@@ -19,3 +19,5 @@ projectile_speed = 300.0
 projectile_range = 240.0
 pierce_count = 0
 projectile_scene = ExtResource("2_proj")
+cast_sfx = &"wave_shot"
+hit_sfx = &"sword_hit"

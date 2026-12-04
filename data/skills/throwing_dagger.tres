@@ -22,3 +22,5 @@ projectile_range = 250.0
 pierce_count = 0
 projectile_scene = ExtResource("2_proj")
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"
