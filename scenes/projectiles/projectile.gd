@@ -1,10 +1,14 @@
 class_name Projectile
 extends Area2D
-# 책임: 직선으로 날아가 몸(플레이어)에 닿으면 take_hit, 벽에 닿거나 수명이 끝나면 released로 풀(ProjectilePool)에 돌아간다.
-# 누구를 맞힐지는 씬의 충돌 레이어·마스크로 정한다(적 투사체 = enemy_projectile, 마스크 player + wall).
+# 책임: 직선으로 날아가 플레이어에 닿으면 take_hit, 적에 닿으면 쏜 쪽이 준 on_hit(대미지는 쏜 쪽이 근접과 같은 함수로),
+# 벽에 닿거나 수명이 끝나면 released로 풀(ProjectilePool)에 돌아간다.
+# 누구를 맞힐지는 씬의 충돌 레이어·마스크로 정한다(적 투사체 = 마스크 player + wall, 플레이어 투사체 = enemy + wall).
 
 ## 다 쓰였다. 풀이 받아서 트리에서 뺀다.
 signal released(projectile: Projectile)
+
+## true = 처음 적에 닿은 그 물리 프레임에 같이 닿은 적도 모두 맞히고 사라진다(넓은 검기). false = 처음 한 마리만.
+@export var hit_all_on_contact: bool = false
 
 var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 0
@@ -12,6 +16,11 @@ var _life_left: float = 0.0
 var _active: bool = false
 ## 쏜 적(막으면 막힘 표시). 없어도 된다.
 var _source: Enemy
+## 플레이어 투사체: 적을 맞혔을 때 부를 함수(enemy, 맞은 위치)와 더 지나갈 수 있는 적 수.
+var _on_hit: Callable
+var _pierce_left: int = 0
+## 다 쓰였고 이번 프레임 끝에 사라진다(hit_all_on_contact).
+var _spent: bool = false
 
 @onready var visual: Node2D = $Visual
 
@@ -32,10 +41,21 @@ func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: fl
 	set_deferred("monitoring", true)
 
 
+## 플레이어 스킬 투사체. on_hit(enemy: Enemy, at: Vector2)로 대미지를 맡기고 pierce마리 더 지나간다. color = 스킬 색.
+func launch_skill(from: Vector2, dir: Vector2, speed: float, lifetime: float, pierce: int, color: Color, on_hit: Callable) -> void:
+	launch(from, dir, speed, 0, lifetime)
+	_on_hit = on_hit
+	_pierce_left = pierce
+	visual.modulate = color
+
+
 ## 풀에서 다시 꺼낼 때와 돌아갈 때 처음 상태로.
 func reset() -> void:
 	_active = false
 	_source = null
+	_on_hit = Callable()
+	_pierce_left = 0
+	_spent = false
 	_velocity = Vector2.ZERO
 	_damage = 0
 	_life_left = 0.0
@@ -57,6 +77,23 @@ func _physics_process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if not _active:
 		return
+	var enemy: Enemy = body as Enemy
+	if enemy != null and _on_hit.is_valid():
+		# Area2D는 들어올 때 한 번만 알리므로 같은 적을 두 번 맞히지 않는다.
+		_on_hit.call(enemy, global_position)
+		if _spent:
+			return
+		if _pierce_left > 0:
+			_pierce_left -= 1
+			return
+		if hit_all_on_contact:
+			# 같은 프레임에 들어온 다른 적의 알림을 받은 뒤 사라진다.
+			_spent = true
+			_velocity = Vector2.ZERO
+			_finish_spent.call_deferred()
+			return
+		_finish()
+		return
 	var player: Player = body as Player
 	if player != null:
 		# 무적(회피)이면 그대로 지나가고, 맞거나 막히면 사라진다.
@@ -66,7 +103,16 @@ func _on_body_entered(body: Node2D) -> void:
 	_finish()
 
 
+## 지연 호출 사이에 벽·수명으로 끝나 풀에서 다시 꺼냈다면(reset으로 _spent = false) 새로 쏜 것을 끝내지 않는다.
+func _finish_spent() -> void:
+	if _spent:
+		_finish()
+
+
 func _finish() -> void:
+	# 지연 호출(hit_all_on_contact)과 벽·수명이 겹쳐도 한 번만 풀로 돌아간다.
+	if not _active:
+		return
 	_active = false
 	set_deferred("monitoring", false)
 	released.emit(self)

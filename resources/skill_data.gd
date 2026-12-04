@@ -41,4 +41,9 @@ enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK }
 @export_group("Ranged Only")
 @export var projectile_scene: PackedScene
 @export var projectile_speed: float = 0.0
+## 날아가는 거리(px). 수명 = 거리 ÷ 속도, 1초 이하(GDD).
+@export var projectile_range: float = 0.0
+## 맞은 자리 폭발 반지름(px). 0 = 폭발 없음(맞은 적만). 폭발이면 반지름 안의 적 모두 같은 대미지.
+@export var explode_radius: float = 0.0
+## 더 지나갈 수 있는 적 수. 0 = 처음 맞은 적에서 사라짐.
 @export var pierce_count: int = 0

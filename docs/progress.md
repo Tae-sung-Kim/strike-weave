@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: 무기 강화 F5 확인 → 스킬 해금(원거리·투사체 풀, 칸 가득 시 교체) (지인 테스트는 10~11주 차로 옮김)
+- 다음 할 일: 원거리 스킬 F5 확인 → start_skills 베기 하나로 되돌림(지금 시험용 5개) → 스킬 해금 (지인 테스트는 10~11주 차로 옮김)
   - 조작 확정(2026-12-03): 좌클릭 이동 + 우클릭 회피 + Space 평타(누르면 연속) + Q/W/E/R/F 스킬 5칸. 평타는 콤보 무관 유지. 콤보 숫자 표시(HIT)는 연출 단계 후보. WASD 삭제. 평타·스킬 쓰면 제자리 정지, 벽에 막히면 정지
   - 접촉 대미지 10 → 5(적 4종 .tres). 적 공격 예고 동작은 웨이브·적 종류 만들 때 넣는다
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
@@ -206,3 +206,9 @@
 - 한 일: `WeaponUpgrade`(순수: damage/cost/can_upgrade), `WeaponData`에 max_level 5·damage_per_level 2·upgrade_costs 50/100/200/350/500(`upgrade_level` 필드 삭제). 세이브 v2 `weapon_levels`(v1 → v2 변환, 값 정리), `SaveManager.get_weapon_level(weapon)`(최대로 자름)·`try_upgrade_weapon`(저장 실패 시 되돌림). 메인 화면 강화 줄("기본 무기 Lv n/5 · 대미지 a → b · 비용 c" + [강화], 모자라거나 최대면 꺼짐). `scenes/player/weapon_visual.gd`: 단계별 선 색 → 빛 테두리 → 베기 궤적 → 끝 불꽃(CPUParticles2D) → 금색·빛 숨쉬기(단계 기준은 @export). Player가 판 시작 때 단계를 읽어 caster.damage·궤적 반영.
 - 검증: verify/test 통과(66개, weapon_upgrade 4·save v2 2 추가). 임시 시험: 재화 160 → 강화 2번(50+100) 후 3번째 거절, 파일 {currency 10, default 2}, 메뉴 "Lv 2/5 · 14 → 16 · 비용 200" 버튼 꺼짐, 아레나 대미지 14·빛 있음·궤적 없음. shot: 5단계 금색 선 + 불꽃, 메인 화면(실제 세이브 재화 38이 v1에서 읽힘). 리뷰 반영: 단계 기준 @export, 최대 단계 자르기.
 - 남음: 강화 저장 실패 시 메뉴에 따로 알림 없음(값은 되돌아감).
+
+## 2026-12-04 (원거리 스킬)
+- 한 일: 원거리 스킬 4개(`data/skills/` sword_wave 검기, throwing_dagger 투척 단검, magic_bolt 마법탄, piercing_wave 관통 검기) + 투사체 씬 3개(`scenes/projectiles/` sword_wave 초승달, dagger, magic_bolt, 레이어 player_projectile, 마스크 적+벽, 색은 스킬 색). `Projectile.launch_skill`(적에 닿으면 on_hit, 관통 수만큼 지나감, reset에서 초기화). `SkillCaster._shoot`: 같은 베기 모션 + 투사체, 맞히면 근접과 같은 `_hit_enemy`(넉백 기준만 맞은 위치). `SkillData.projectile_range`(수명 = 거리 ÷ 속도). Arena가 플레이어에 투사체 풀을 넣음. 스킬 풀 10개. 데이터 규칙 테스트 `tests/test_skill_rules.gd`(원거리 날아가는 시간 ≤ 1초, 투사체 씬 있음).
+- 검증: verify/test 통과(68개). 임시 시험: 검기 9, 그 뒤 단검(베기→찌르기) 12, 관통 검기 5마리 중 앞 4마리 8씩, 마법탄→물 속성 15, 다 쓴 투사체는 풀로. shot: 투사체 4종 모양(3배 확대). 리뷰 위반 없음.
+- 남음: start_skills 시험용(베기 + 원거리 4) → 확인 뒤 베기 하나로.
+- 범위 추가(같은 날, F5 피드백 "원거리가 단일만"): 검기 판정 높이 22 → 40px + `Projectile.hit_all_on_contact`(처음 닿은 프레임에 같이 닿은 적 모두, 관통 없음). 마법탄 `SkillData.explode_radius` 28(맞은 자리 원 안 모두 같은 대미지, `_strike` 재사용, 노란 원 번쩍임). 투척 단검은 단일 유지, 관통 검기는 같은 넓은 판정. 임시 시험: 검기 줄(y -15/0/15) 9씩·40 떨어진 적 0·뒤 적 0, 마법탄 맞은 적·옆 적 10, 먼 적 0. 리뷰 반영: 폭발 시작 크기 @export, 지연 종료가 다시 꺼낸 투사체를 끝내지 않게.
