@@ -5,6 +5,8 @@ extends Node2D
 
 ## 씬(PackedScene)별로 쉬고 있는 적.
 var _idle: Dictionary = {}
+## 쏘는 적에게 넘겨 줄 투사체 풀. Arena가 넣어 준다.
+var projectiles: ProjectilePool
 
 
 ## data의 적 하나를 꺼내 at에 놓는다. 쉬는 적이 없으면 새로 만든다.
@@ -21,6 +23,7 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 		enemy.data = data
 		enemy.reset()
 	enemy.target = target
+	enemy.projectiles = projectiles
 	enemy.position = at
 	add_child(enemy)
 	return enemy

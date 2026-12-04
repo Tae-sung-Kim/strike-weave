@@ -64,11 +64,12 @@ func _check_contact_damage() -> void:
 		_take_damage(damage, from)
 
 
-## 적 공격(내려찍기 등)이 맞혔다. 무적이면 무시한다.
-func take_hit(amount: int, from: Vector2) -> void:
+## 적 공격(내려찍기·투사체 등)이 맞혔다. 무적이면 무시하고 false.
+func take_hit(amount: int, from: Vector2) -> bool:
 	if _invuln_left > 0.0 or _hp <= 0:
-		return
+		return false
 	_take_damage(amount, from)
+	return true
 
 
 func _take_damage(amount: int, from: Vector2) -> void:

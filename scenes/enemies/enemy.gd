@@ -27,6 +27,8 @@ signal released(enemy: Enemy)
 @export var popup_rise: float = 14.0
 @export var popup_time: float = 0.6
 
+## 쏘는 적이 투사체를 꺼낼 풀. 생성하는 쪽(Arena의 EnemyPool)이 넣어 준다.
+var projectiles: ProjectilePool
 ## 쫓아갈 대상. 생성하는 쪽(Arena)이 넣어 준다.
 var target: Node2D
 ## 순서 콤보용 기억: 마지막에 맞은 스킬의 태그와 시각(초).
@@ -47,6 +49,7 @@ var _flash_tween: Tween
 
 func _ready() -> void:
 	attacker.slammed.connect(_on_slammed)
+	attacker.shot.connect(_on_shot)
 	reset()
 
 
@@ -91,6 +94,12 @@ func _on_slammed(radius: float, damage: int) -> void:
 	var player: Player = target as Player
 	if player != null and global_position.distance_to(player.global_position) <= radius:
 		player.take_hit(damage, global_position)
+
+
+func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:
+	if projectiles == null or attack.projectile_scene == null:
+		return
+	projectiles.acquire(attack.projectile_scene).launch(global_position, dir, attack.projectile_speed, attack.damage, attack.projectile_lifetime)
 
 
 func remember_skill(tags: Array[StringName], time: float) -> void:

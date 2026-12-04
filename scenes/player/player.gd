@@ -177,9 +177,9 @@ func _on_skill_slots_changed(new_skills: Array[SkillData]) -> void:
 		_cooldowns[i] = 0.0
 
 
-## 적 공격이 맞혔다(무적 처리는 PlayerHealth).
-func take_hit(amount: int, from: Vector2) -> void:
-	health.take_hit(amount, from)
+## 적 공격이 맞혔다(무적 처리는 PlayerHealth). 실제로 맞았으면 true.
+func take_hit(amount: int, from: Vector2) -> bool:
+	return health.take_hit(amount, from)
 
 
 func _on_damaged(from: Vector2) -> void:

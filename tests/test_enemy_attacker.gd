@@ -5,10 +5,15 @@ var attacker: EnemyAttacker
 var dash: EnemyAttack
 var slam: EnemyAttack
 var slams: Array = []
+var shots: Array = []
 
 
 func _on_slammed(radius: float, damage: int) -> void:
 	slams.append([radius, damage])
+
+
+func _on_shot(dir: Vector2, _attack: EnemyAttack) -> void:
+	shots.append(dir)
 
 
 func before_each() -> void:
@@ -17,7 +22,9 @@ func before_each() -> void:
 	attacker.add_child(attacker.body)
 	add_child_autofree(attacker)
 	attacker.slammed.connect(_on_slammed)
+	attacker.shot.connect(_on_shot)
 	slams = []
+	shots = []
 	dash = EnemyAttack.new()
 	dash.kind = EnemyAttack.Kind.DASH
 	dash.trigger_range = 90.0
@@ -74,3 +81,18 @@ func test_reset_mid_windup() -> void:
 	assert_eq(attacker._state, EnemyAttacker.State.CHASE)
 	assert_false(attacker._ring.visible)
 	assert_eq(attacker.body.scale, Vector2.ONE)
+
+
+func test_shoot_fires_once_toward_windup_direction() -> void:
+	var shoot: EnemyAttack = EnemyAttack.new()
+	shoot.kind = EnemyAttack.Kind.SHOOT
+	shoot.trigger_range = 120.0
+	shoot.windup_time = 0.6
+	shoot.recover_time = 1.5
+	attacker.reset(shoot)
+	assert_eq(attacker.update(0.1, Vector2(100, 0), 35.0), Vector2.ZERO, "사거리 안이면 멈춤")
+	assert_true(attacker._line.visible, "예고 선")
+	attacker.update(0.6, Vector2(0, 100), 35.0)
+	assert_eq(shots, [Vector2(1, 0)], "예고 때 방향으로 한 발")
+	assert_eq(attacker._state, EnemyAttacker.State.RECOVER)
+	assert_eq(attacker.contact_damage(), 0)

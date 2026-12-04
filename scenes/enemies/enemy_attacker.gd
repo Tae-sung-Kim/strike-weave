@@ -1,9 +1,10 @@
 class_name EnemyAttacker
 extends Node2D
 # 책임: 적의 추적 → 준비(예고) → 공격 → 쉬기 상태와 예고 그림(돌진 선, 내려찍기 원, 몸 부풂·붉어짐).
-# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed로 알린다(맞았는지는 Enemy가 판정).
+# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed, 쏘기는 shot으로 알린다(실제 판정·발사는 Enemy).
 
 signal slammed(radius: float, damage: int)
+signal shot(dir: Vector2, attack: EnemyAttack)
 
 enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 
@@ -116,6 +117,9 @@ func _start_windup(to_target: Vector2) -> void:
 	if _attack.kind == EnemyAttack.Kind.DASH:
 		_line.points = PackedVector2Array([Vector2.ZERO, _dir * _attack.dash_distance])
 		_line.show()
+	elif _attack.kind == EnemyAttack.Kind.SHOOT:
+		_line.points = PackedVector2Array([Vector2.ZERO, _dir * _attack.aim_line_length])
+		_line.show()
 	else:
 		_ring.show()
 		_fill.show()
@@ -138,6 +142,9 @@ func _start_active() -> void:
 	if _attack.kind == EnemyAttack.Kind.DASH:
 		_state = State.ACTIVE
 		_dash_left = _attack.dash_distance
+	elif _attack.kind == EnemyAttack.Kind.SHOOT:
+		shot.emit(_dir, _attack)
+		_start_recover()
 	else:
 		slammed.emit(_attack.slam_radius, _attack.damage)
 		_start_recover()

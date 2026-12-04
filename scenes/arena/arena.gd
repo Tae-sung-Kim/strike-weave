@@ -22,9 +22,11 @@ var _time_left: float = 0.0
 
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
+@onready var projectile_pool: ProjectilePool = $ProjectilePool
 
 
 func _ready() -> void:
+	pool.projectiles = projectile_pool
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
 	# 다음 프레임에 알린다: HUD 등 다른 노드가 연결을 마친 뒤 첫 웨이브가 시작되게.

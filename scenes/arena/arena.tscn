@@ -1,10 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/arena/arena.gd" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
 [ext_resource type="Script" path="res://scenes/arena/enemy_pool.gd" id="9_pool"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="10_levelup"]
+[ext_resource type="Script" path="res://scenes/arena/projectile_pool.gd" id="11_proj_pool"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Top"]
 size = Vector2(640, 16)
@@ -76,6 +77,9 @@ color = Color(0.35, 0.35, 0.4, 1)
 
 [node name="EnemyPool" type="Node2D" parent="."]
 script = ExtResource("9_pool")
+
+[node name="ProjectilePool" type="Node2D" parent="."]
+script = ExtResource("11_proj_pool")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(320, 180)
