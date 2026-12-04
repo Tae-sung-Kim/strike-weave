@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/chill.tres" id="9_effect"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/sword_wave.tscn" id="2_proj"]
 
 [resource]
@@ -14,9 +16,10 @@ area = 10.0
 motion_time = 0.3
 knockback = 80.0
 cooldown = 6.0
-effect_color = Color(0.75, 0.55, 1, 0.9)
+effect_color = Color(0.55, 0.85, 1, 0.9)
 projectile_speed = 300.0
 projectile_range = 270.0
 pierce_count = 3
 projectile_scene = ExtResource("2_proj")
 unlock_cost = 150
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])

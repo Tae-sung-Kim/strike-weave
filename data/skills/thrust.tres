@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/bleed.tres" id="9_effect"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -15,3 +17,4 @@ knockback = 120.0
 cooldown = 3.0
 interrupts = true
 effect_color = Color(1, 0.95, 0.4, 0.8)
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])

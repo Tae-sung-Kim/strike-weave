@@ -160,6 +160,8 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
+	for effect in skill.effects:
+		enemy.apply_status(effect, amount)
 
 
 ## 들어 올린 방향(쓸 때 정함)으로 내려찍는다. 근접과 같은 _strike, 넉백은 내 위치 기준.

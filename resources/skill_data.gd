@@ -16,7 +16,8 @@ enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM }
 @export var tags: Array[StringName] = []
 @export var damage_multiplier: float = 1.0
 @export var area: float = 0.0
-@export var effects: Array[Resource] = []
+## 맞힐 때 거는 상태 효과(출혈·빙결 등).
+@export var effects: Array[StatusEffect] = []
 @export var effect_scene: PackedScene
 ## 공격 모션 시간(초). 모션 중에는 평타도 스킬도 받지 않는다.
 @export var motion_time: float = 0.3

@@ -47,6 +47,9 @@ var _blocked_time: float = -INF
 var _knockback: Vector2 = Vector2.ZERO
 ## 보스 단계(BossPhase). 0 = 처음.
 var _phase: int = 0
+## 보스 단계 속도 배율. 상태 효과(빙결) 배율과 곱해 attacker.speed_scale이 된다.
+var _phase_speed: float = 1.0
+var _status: StatusTracker = StatusTracker.new()
 var _visual_tween: Tween
 var _flash_tween: Tween
 
@@ -54,6 +57,7 @@ var _flash_tween: Tween
 @onready var body_material: ShaderMaterial = $Visual/Body.material
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var attacker: EnemyAttacker = $Attacker
+@onready var status_marks: StatusMarks = $StatusMarks
 
 
 func _ready() -> void:
@@ -75,6 +79,8 @@ func reset() -> void:
 	last_skill_time = -INF
 	_blocked_time = -INF
 	_phase = 0
+	_phase_speed = 1.0
+	_status.clear()
 	visual.position = Vector2.ZERO
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
@@ -82,12 +88,16 @@ func reset() -> void:
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
 	attacker.reset(data.attack, data.attack_cycle)
+	status_marks.show_state(false, false, data.visual_scale)
 	body_material.set_shader_parameter("flash_amount", 0.0)
 	_report_boss_health()
 	collision.set_deferred("disabled", false)
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return
+	_update_status(delta)
 	if _dead:
 		return
 	var move: Vector2 = Vector2.ZERO
@@ -126,7 +136,33 @@ func situation_tags(now: float, chain_time: float) -> Array[StringName]:
 		tags.append(SITUATION_WINDUP)
 	if now - _blocked_time <= chain_time:
 		tags.append(SITUATION_BLOCKED)
+	_status.append_tags(tags)
 	return tags
+
+
+## 상태 효과를 건다(스킬이 맞힌 뒤). hit_damage = 그 타격 대미지.
+func apply_status(effect: StatusEffect, hit_damage: int) -> void:
+	if _dead:
+		return
+	_status.apply(effect, hit_damage)
+	_refresh_status()
+
+
+func _update_status(delta: float) -> void:
+	var before: int = _status.count()
+	if before == 0:
+		return
+	var bleed: int = _status.update(delta)
+	if _status.count() != before:
+		_refresh_status()
+	if bleed > 0:
+		# 출혈: 번쩍임만(넉백·흔들림·팝업 없음).
+		_apply_damage(bleed)
+
+
+func _refresh_status() -> void:
+	attacker.speed_scale = _phase_speed * _status.speed_scale()
+	status_marks.show_state(_status.has(StatusEffect.Kind.BLEED), _status.has(StatusEffect.Kind.CHILL), data.visual_scale)
 
 
 ## 플레이어가 이 적의 공격을 막았다.
@@ -153,15 +189,22 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 		return
 	if not is_equal_approx(combo_multiplier, 1.0):
 		_show_combo_popup(combo_multiplier)
-	_hp -= amount
 	_knockback = knockback * (1.0 - data.knockback_resist)
+	_apply_damage(amount)
+	if not _dead:
+		_play_shake()
+
+
+## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
+func _apply_damage(amount: int) -> void:
+	if _dead:
+		return
+	_hp -= amount
 	_play_flash()
 	_report_boss_health()
 	_update_phase()
 	if _hp <= 0:
 		_die()
-	else:
-		_play_shake()
 
 
 # shortcut: 팝업마다 Label을 새로 만든다. 웨이브에서 타격이 많아지면 scenes/effects/ 팝업 씬 + 풀로 옮긴다.
@@ -212,7 +255,8 @@ func _update_phase() -> void:
 	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / data.max_hp, data.phase_thresholds)
 	if p > _phase:
 		_phase = p
-		attacker.speed_scale = BossPhase.speed_scale(p, data.phase_speed_step)
+		_phase_speed = BossPhase.speed_scale(p, data.phase_speed_step)
+		_refresh_status()
 
 
 func _report_boss_health() -> void:
@@ -222,6 +266,8 @@ func _report_boss_health() -> void:
 
 func _die() -> void:
 	_dead = true
+	_status.clear()
+	status_marks.show_state(false, false, data.visual_scale)
 	collision.set_deferred("disabled", true)
 	attacker.reset(data.attack, data.attack_cycle)
 	Events.enemy_died.emit(data.id, data.xp)

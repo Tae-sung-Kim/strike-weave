@@ -1,0 +1,64 @@
+class_name StatusTracker
+extends RefCounted
+# 순수 로직: 적 하나에 걸린 상태 효과(출혈·빙결)의 남은 시간, 출혈 대미지, 감속, 상황 태그. 노드·시간 함수를 쓰지 않는다.
+
+## kind → {effect, left, tick_left, tick_damage}
+var _active: Dictionary = {}
+
+
+## 효과를 건다. hit_damage = 이번에 맞힌 대미지(출혈 대미지 계산용). 이미 걸려 있으면 시간만 처음으로.
+func apply(effect: StatusEffect, hit_damage: int) -> void:
+	var entry: Dictionary = _active.get(effect.kind, {})
+	if entry.is_empty():
+		entry["tick_left"] = effect.tick_interval
+	entry["effect"] = effect
+	entry["left"] = effect.duration
+	entry["tick_damage"] = maxi(1, roundi(hit_damage * effect.tick_ratio))
+	_active[effect.kind] = entry
+
+
+## 시간을 흘린다. 이번에 들어갈 출혈 대미지 합을 돌려준다. 시간이 다 된 효과는 지운다.
+func update(delta: float) -> int:
+	if _active.is_empty():
+		return 0
+	var total: int = 0
+	for kind in _active.keys():
+		var entry: Dictionary = _active[kind]
+		var effect: StatusEffect = entry["effect"]
+		var step: float = minf(delta, entry["left"])
+		entry["left"] -= delta
+		if effect.kind == StatusEffect.Kind.BLEED and effect.tick_interval > 0.0:
+			entry["tick_left"] -= step
+			while entry["tick_left"] <= 0.000001:
+				total += entry["tick_damage"]
+				entry["tick_left"] += effect.tick_interval
+		if entry["left"] <= 0.000001:
+			_active.erase(kind)
+	return total
+
+
+## 이동·공격 속도 배율(빙결이면 1 - slow).
+func speed_scale() -> float:
+	var entry: Dictionary = _active.get(StatusEffect.Kind.CHILL, {})
+	return 1.0 - (entry["effect"] as StatusEffect).slow if not entry.is_empty() else 1.0
+
+
+## 걸린 효과 수(끝난 효과가 있는지 비교용).
+func count() -> int:
+	return _active.size()
+
+
+func has(kind: StatusEffect.Kind) -> bool:
+	return _active.has(kind)
+
+
+## 걸린 효과의 상황 태그를 tags에 더한다.
+func append_tags(tags: Array[StringName]) -> void:
+	for entry in _active.values():
+		var tag: StringName = (entry["effect"] as StatusEffect).tag
+		if tag != &"":
+			tags.append(tag)
+
+
+func clear() -> void:
+	_active.clear()

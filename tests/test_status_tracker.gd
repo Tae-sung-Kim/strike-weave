@@ -1,0 +1,66 @@
+extends GutTest
+# StatusTracker: 출혈 틱·감속·다시 걸기·태그.
+
+var bleed: StatusEffect
+var chill: StatusEffect
+var t: StatusTracker
+
+
+func before_each() -> void:
+	bleed = StatusEffect.new()
+	bleed.kind = StatusEffect.Kind.BLEED
+	bleed.duration = 3.0
+	bleed.tick_interval = 0.5
+	bleed.tick_ratio = 0.2
+	bleed.tag = &"출혈"
+	chill = StatusEffect.new()
+	chill.kind = StatusEffect.Kind.CHILL
+	chill.duration = 2.0
+	chill.slow = 0.4
+	chill.tag = &"빙결"
+	t = StatusTracker.new()
+
+
+func _run(seconds: float, step: float = 0.1) -> int:
+	var total: int = 0
+	for i in roundi(seconds / step):
+		total += t.update(step)
+	return total
+
+
+func test_bleed_six_ticks() -> void:
+	t.apply(bleed, 12)
+	assert_eq(_run(3.0), 6 * 2, "3초 / 0.5초 = 6틱, 12 × 0.2 = 2(반올림)")
+	assert_false(t.has(StatusEffect.Kind.BLEED), "끝나면 지움")
+
+
+func test_bleed_min_one_and_big_delta() -> void:
+	t.apply(bleed, 1)
+	assert_eq(t.update(1.0), 2, "한 번에 1초 = 2틱, 최소 1")
+
+
+func test_reapply_refreshes_time() -> void:
+	t.apply(bleed, 10)
+	_run(2.0)
+	t.apply(bleed, 10)
+	assert_eq(_run(3.0), 6 * 2)
+
+
+func test_chill_speed_and_tags() -> void:
+	t.apply(chill, 10)
+	t.apply(bleed, 10)
+	assert_almost_eq(t.speed_scale(), 0.6, 0.0001)
+	var tags: Array[StringName] = []
+	t.append_tags(tags)
+	# StringName 정렬은 글자 순이 아니라 순서 없이 비교한다.
+	assert_eq(tags.size(), 2)
+	assert_has(tags, &"빙결")
+	assert_has(tags, &"출혈")
+	_run(2.1)
+	assert_eq(t.speed_scale(), 1.0, "빙결 끝")
+
+
+func test_clear() -> void:
+	t.apply(chill, 10)
+	t.clear()
+	assert_eq(t.speed_scale(), 1.0)

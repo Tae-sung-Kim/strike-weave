@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/bleed.tres" id="9_effect"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
 
 [resource]
@@ -19,3 +21,4 @@ projectile_speed = 420.0
 projectile_range = 250.0
 pierce_count = 0
 projectile_scene = ExtResource("2_proj")
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
