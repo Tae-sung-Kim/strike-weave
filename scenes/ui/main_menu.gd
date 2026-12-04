@@ -26,6 +26,8 @@ extends Control
 @onready var currency_label: Label = $Currency
 @onready var start_button: Button = $Buttons/Start
 @onready var quit_button: Button = $Buttons/Quit
+@onready var settings_button: Button = $Buttons/Settings
+@onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var upgrade_label: Label = $Upgrade/Info
 @onready var upgrade_button: Button = $Upgrade/Button
 @onready var skill_list: VBoxContainer = $Skills
@@ -36,6 +38,8 @@ func _ready() -> void:
 	title.text = ProjectSettings.get_setting("application/config/name")
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
+	settings_button.pressed.connect(settings_menu.open)
+	settings_menu.closed.connect(settings_button.grab_focus)
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	_refresh()
 	start_button.grab_focus()

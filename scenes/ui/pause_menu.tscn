@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="90_settings"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 15
@@ -38,9 +39,9 @@ horizontal_alignment = 1
 [node name="Buttons" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 270.0
-offset_top = 145.0
+offset_top = 140.0
 offset_right = 370.0
-offset_bottom = 245.0
+offset_bottom = 270.0
 theme_override_constants/separation = 8
 
 [node name="Resume" type="Button" parent="Root/Buttons"]
@@ -48,6 +49,12 @@ custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "계속하기"
+
+[node name="Settings" type="Button" parent="Root/Buttons"]
+custom_minimum_size = Vector2(100, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "설정"
 
 [node name="Retry" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(100, 24)
@@ -60,3 +67,5 @@ custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "메인으로"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]

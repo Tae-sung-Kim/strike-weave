@@ -11,6 +11,7 @@ var _save_blocked: bool = false
 
 func _ready() -> void:
 	load_save()
+	GameSettings.apply(data["settings"])
 
 
 func load_save() -> void:
@@ -85,6 +86,17 @@ func try_unlock_skill(skill: SkillData) -> bool:
 		data = before
 		return false
 	return true
+
+
+## 설정 값(SaveData.DEFAULT_SETTINGS의 키).
+func get_setting(key: String) -> Variant:
+	return data["settings"][key]
+
+
+## 바꾸고 바로 적용한다. 저장은 부르는 쪽(설정 창을 닫을 때)이 save()로.
+func set_setting(key: String, value: Variant) -> void:
+	data["settings"][key] = value
+	GameSettings.apply(data["settings"])
 
 
 func get_currency() -> int:

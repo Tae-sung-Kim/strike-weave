@@ -4,6 +4,8 @@ extends CanvasLayer
 @onready var resume_button: Button = $Root/Buttons/Resume
 @onready var retry_button: Button = $Root/Buttons/Retry
 @onready var menu_button: Button = $Root/Buttons/Menu
+@onready var settings_button: Button = $Root/Buttons/Settings
+@onready var settings_menu: SettingsMenu = $SettingsMenu
 
 
 func _ready() -> void:
@@ -13,9 +15,14 @@ func _ready() -> void:
 	resume_button.pressed.connect(Events.pause_requested.emit)
 	retry_button.pressed.connect(Events.run_abandoned.emit.bind(true))
 	menu_button.pressed.connect(Events.run_abandoned.emit.bind(false))
+	settings_button.pressed.connect(settings_menu.open)
+	settings_menu.closed.connect(settings_button.grab_focus)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# 설정 창이 열려 있으면 Esc는 설정 창이 닫는다.
+	if settings_menu.visible:
+		return
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		Events.pause_requested.emit()

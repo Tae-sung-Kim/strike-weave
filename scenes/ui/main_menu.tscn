@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
 [ext_resource type="Resource" path="res://data/waves/run_default.tres" id="3_run"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="90_settings"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -51,9 +52,9 @@ horizontal_alignment = 1
 [node name="Buttons" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 270.0
-offset_top = 170.0
+offset_top = 160.0
 offset_right = 370.0
-offset_bottom = 240.0
+offset_bottom = 260.0
 theme_override_constants/separation = 10
 
 [node name="Start" type="Button" parent="Buttons"]
@@ -61,6 +62,12 @@ custom_minimum_size = Vector2(100, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "시작"
+
+[node name="Settings" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(100, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "설정"
 
 [node name="Quit" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(100, 26)
@@ -110,3 +117,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 12
 text = "스킬 해금"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]

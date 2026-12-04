@@ -16,6 +16,8 @@ var _life_left: float = 0.0
 var _active: bool = false
 ## 쏜 적(막으면 막힘 표시). 없어도 된다.
 var _source: Enemy
+## 쏠 때 쏜 적의 spawn_id. 쏜 적이 죽고 풀에서 다른 적으로 다시 쓰였으면 다르다.
+var _source_id: int = 0
 ## 플레이어 투사체: 적을 맞혔을 때 부를 함수(enemy, 맞은 위치)와 더 지나갈 수 있는 적 수.
 var _on_hit: Callable
 var _pierce_left: int = 0
@@ -32,6 +34,7 @@ func _ready() -> void:
 ## 쏜다. 위치·방향·속도·대미지·수명(초)·쏜 적.
 func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: float, source: Enemy = null) -> void:
 	_source = source
+	_source_id = source.spawn_id if source != null else 0
 	global_position = from
 	rotation = dir.angle()
 	_velocity = dir.normalized() * speed
@@ -97,7 +100,7 @@ func _on_body_entered(body: Node2D) -> void:
 	var player: Player = body as Player
 	if player != null:
 		# 무적(회피)이면 그대로 지나가고, 맞거나 막히면 사라진다.
-		var source: Enemy = _source if is_instance_valid(_source) else null
+		var source: Enemy = _source if is_instance_valid(_source) and _source.spawn_id == _source_id else null
 		if player.take_hit(_damage, global_position, source) == PlayerHealth.HitResult.IGNORED:
 			return
 	_finish()

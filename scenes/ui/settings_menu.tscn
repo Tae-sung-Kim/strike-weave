@@ -1,0 +1,85 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/settings_menu.gd" id="1_settings"]
+
+[node name="SettingsMenu" type="CanvasLayer"]
+layer = 25
+script = ExtResource("1_settings")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Back" type="ColorRect" parent="Root"]
+layout_mode = 0
+offset_left = 218.0
+offset_top = 80.0
+offset_right = 422.0
+offset_bottom = 270.0
+color = Color(0.1, 0.1, 0.13, 1)
+
+[node name="Panel" type="VBoxContainer" parent="Root"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 90.0
+offset_right = 410.0
+offset_bottom = 290.0
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Root/Panel"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 16
+text = "설정"
+horizontal_alignment = 1
+
+[node name="Shake" type="CheckButton" parent="Root/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "화면 흔들림"
+
+[node name="Hitstop" type="CheckButton" parent="Root/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "히트스톱(잠깐 멈춤)"
+
+[node name="Fullscreen" type="CheckButton" parent="Root/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "전체 화면"
+
+[node name="Volume" type="HBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Panel/Volume"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "음량"
+
+[node name="Slider" type="HSlider" parent="Root/Panel/Volume"]
+custom_minimum_size = Vector2(120, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+
+[node name="Close" type="Button" parent="Root/Panel"]
+custom_minimum_size = Vector2(100, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 11
+text = "닫기"

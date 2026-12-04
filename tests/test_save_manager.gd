@@ -1,0 +1,77 @@
+extends GutTest
+# SaveManager 파일 안전장치: 깨진 파일 → .bad, .tmp만 남았을 때 복구, 저장 실패 시 되돌림. 임시 경로만 쓴다.
+
+const PATH: String = "user://zz_test_save.json"
+
+var _orig_path: String
+var _orig_data: Dictionary
+
+
+func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data.duplicate(true)
+	SaveManager.save_path = PATH
+	_clean()
+
+
+func after_each() -> void:
+	_clean()
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
+	SaveManager._save_blocked = false
+
+
+func _clean() -> void:
+	for p in [PATH, PATH + ".tmp", PATH + ".bad"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+func _write(path: String, text: String) -> void:
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func test_save_then_load_roundtrip() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(42)
+	assert_true(SaveManager.save())
+	assert_false(FileAccess.file_exists(PATH + ".tmp"), "바꿔 넣은 뒤 .tmp는 남지 않음")
+	SaveManager.data = SaveData.defaults()
+	SaveManager.load_save()
+	assert_eq(SaveManager.get_currency(), 42)
+
+
+func test_broken_file_moves_to_bad() -> void:
+	_write(PATH, "{broken")
+	SaveManager.load_save()
+	assert_eq(SaveManager.data, SaveData.defaults(), "기본값으로 시작")
+	assert_true(FileAccess.file_exists(PATH + ".bad"), "깨진 파일은 .bad로 남김")
+	assert_false(FileAccess.file_exists(PATH), "본 파일 자리는 비움")
+	assert_true(SaveManager.save(), "옮겼으면 저장은 막히지 않음")
+
+
+func test_reads_tmp_when_main_missing() -> void:
+	_write(PATH + ".tmp", JSON.stringify({"version": SaveData.VERSION, "currency": 77}))
+	SaveManager.load_save()
+	assert_eq(SaveManager.get_currency(), 77)
+
+
+func test_failed_save_rolls_back_unlock_and_upgrade() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(1000)
+	SaveManager._save_blocked = true
+	var skill: SkillData = load("res://data/skills/spin_slash.tres")
+	var weapon: WeaponData = load("res://data/weapons/default.tres")
+	assert_false(SaveManager.try_unlock_skill(skill))
+	assert_false(SaveManager.try_upgrade_weapon(weapon))
+	assert_eq(SaveManager.get_currency(), 1000, "재화 그대로")
+	assert_eq(SaveManager.unlocked_skill_ids(), [], "해금 안 됨")
+	assert_eq(SaveManager.get_weapon_level(weapon), 0, "강화 안 됨")
+
+
+func test_blocked_save_returns_false() -> void:
+	SaveManager._save_blocked = true
+	assert_false(SaveManager.save())
+	assert_false(FileAccess.file_exists(PATH))

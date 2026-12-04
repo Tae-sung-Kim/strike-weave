@@ -35,6 +35,8 @@ var target: Node2D
 ## 순서 콤보용 기억: 마지막에 맞은 스킬의 태그와 시각(초).
 var last_skill_tags: Array[StringName] = []
 var last_skill_time: float = -INF
+## 풀에서 꺼낼 때마다 오른다. 옛 투사체가 재사용된 적을 "쏜 적"으로 착각하지 않게 비교한다.
+var spawn_id: int = 0
 
 const SITUATION_WINDUP: StringName = &"예고중"
 const SITUATION_BLOCKED: StringName = &"막힘"
@@ -68,6 +70,7 @@ func _ready() -> void:
 
 ## 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때 부른다(data를 먼저 넣는다).
 func reset() -> void:
+	spawn_id += 1
 	velocity = Vector2.ZERO
 	_kill(_visual_tween)
 	_kill(_flash_tween)
@@ -126,6 +129,10 @@ func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:
 
 func _on_summoned(attack: EnemyAttack) -> void:
 	summon_requested.emit(attack, global_position)
+
+
+func is_dead() -> bool:
+	return _dead
 
 
 ## 지금 상황 태그(콤보 규칙의 앞 태그로 쓰인다). 예고 중 = 예고중, 막힌 지 chain_time 이내 = 막힘.

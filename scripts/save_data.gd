@@ -3,11 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 3
+const VERSION: int = 4
+## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": []}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -39,6 +41,17 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if id is String and not unlocked.has(id):
 				unlocked.append(id)
 	out["unlocked_skills"] = unlocked
+	# v3 → v4: settings(흔들림·히트스톱·전체 화면·음량). 없거나 이상한 값은 기본값, 음량은 0~1로 자른다.
+	var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
+	var raw_settings: Variant = out.get("settings", {})
+	if raw_settings is Dictionary:
+		for key in ["shake", "hitstop", "fullscreen"]:
+			if raw_settings.get(key) is bool:
+				settings[key] = raw_settings[key]
+		var volume: Variant = raw_settings.get("volume")
+		if volume is int or volume is float:
+			settings["volume"] = clampf(float(volume), 0.0, 1.0)
+	out["settings"] = settings
 	out["version"] = VERSION
 	return out
 

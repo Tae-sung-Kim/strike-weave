@@ -1,0 +1,66 @@
+extends GutTest
+# 판 진행 흐름: 시간 초과로 넘어간 웨이브의 남은 적이 다음 웨이브에 이어지고, 다 잡으면 wave_cleared가 한 번만 온다.
+# RunManager·Arena를 실제로 띄우고 run_default의 웨이브 1·2 수치를 잠깐 줄였다가 되돌린다.
+
+var _saved: Array = []
+var _cleared: Array[int] = []
+
+
+func before_each() -> void:
+	gut.process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_cleared.clear()
+	_saved.clear()
+	for i in 2:
+		var w: WaveData = RunManager.RUN.waves[i]
+		_saved.append([w.time_limit, w.spawn_interval, w.max_alive])
+	var w0: WaveData = RunManager.RUN.waves[0]
+	w0.time_limit = 0.3
+	w0.spawn_interval = 0.05
+	w0.max_alive = 3
+	var w1: WaveData = RunManager.RUN.waves[1]
+	w1.time_limit = 999.0
+	w1.spawn_interval = 0.02
+	w1.max_alive = 50
+	Events.wave_cleared.connect(_on_cleared)
+
+
+func after_each() -> void:
+	Events.wave_cleared.disconnect(_on_cleared)
+	for i in 2:
+		var w: WaveData = RunManager.RUN.waves[i]
+		w.time_limit = _saved[i][0]
+		w.spawn_interval = _saved[i][1]
+		w.max_alive = _saved[i][2]
+	# 클리어 뒤 레벨업 선택 대기(멈춤)를 풀고, 이 판의 대기가 다음 테스트에 끼어들지 않게 한다.
+	RunManager._run_id += 1
+	Events.level_up_chosen.emit(0, -1)
+	get_tree().paused = false
+
+
+func _on_cleared(index: int) -> void:
+	_cleared.append(index)
+
+
+func test_timed_out_leftovers_carry_and_clear_once() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	var player: Player = arena.get_node("Player")
+	player.health.grant_invuln(999.0)
+	var pool: EnemyPool = arena.get_node("EnemyPool")
+	# 웨이브 1이 시간 초과로 넘어갈 때까지(남은 적이 생김).
+	var t0: int = Time.get_ticks_msec()
+	while RunManager._wave_index == 0 and Time.get_ticks_msec() - t0 < 3000:
+		await get_tree().physics_frame
+	assert_eq(RunManager._wave_index, 1, "시간 초과로 웨이브 2 시작")
+	assert_gt(arena._alive + arena._queue.size() - arena._next, 10, "웨이브 1의 남은 적이 이어짐(웨이브 2는 10마리)")
+	# 살아 있는 적을 계속 잡는다.
+	t0 = Time.get_ticks_msec()
+	while _cleared.is_empty() and Time.get_ticks_msec() - t0 < 8000:
+		for child in pool.get_children():
+			var enemy: Enemy = child as Enemy
+			if enemy != null and not enemy._dead:
+				enemy.take_damage(99999, Vector2.ZERO)
+		await get_tree().physics_frame
+	assert_eq(_cleared, [1] as Array[int], "웨이브 2로 한 번만 클리어(웨이브 1은 따로 클리어되지 않음)")
+	assert_eq(arena._alive, 0)

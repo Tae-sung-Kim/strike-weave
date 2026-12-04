@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_defaults() -> void:
-	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": []})
+	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_parse_broken_returns_null() -> void:
@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 3, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"]}
+	var d: Dictionary = {"version": 4, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -38,7 +38,7 @@ func test_migrate_does_not_change_input() -> void:
 
 func test_migrate_v1_to_v2() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 1, "currency": 7})
-	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": []})
+	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_migrate_sanitizes_weapon_levels() -> void:
@@ -52,3 +52,18 @@ func test_migrate_v2_to_v3_unlocked() -> void:
 	assert_eq(out["weapon_levels"], {"default": 1})
 	assert_eq(SaveData.migrate({"unlocked_skills": ["a", 3, "a", "b"]})["unlocked_skills"], ["a", "b"])
 	assert_eq(SaveData.migrate({"unlocked_skills": "a"})["unlocked_skills"], [])
+
+
+func test_migrate_v3_to_v4_settings_default() -> void:
+	var out: Dictionary = SaveData.migrate({"version": 3, "currency": 5})
+	assert_eq(out["version"], 4)
+	assert_eq(out["settings"], SaveData.DEFAULT_SETTINGS)
+
+
+func test_migrate_sanitizes_settings() -> void:
+	var out: Dictionary = SaveData.migrate({"settings": {"shake": "no", "hitstop": false, "fullscreen": 1, "volume": 7}})
+	assert_eq(out["settings"]["shake"], true, "bool 아니면 기본값")
+	assert_eq(out["settings"]["hitstop"], false)
+	assert_eq(out["settings"]["fullscreen"], false, "숫자 1은 bool 아님")
+	assert_eq(out["settings"]["volume"], 1.0, "0~1로 자름")
+	assert_eq(SaveData.migrate({"settings": [1]})["settings"], SaveData.DEFAULT_SETTINGS, "사전 아니면 기본값")

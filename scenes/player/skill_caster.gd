@@ -144,6 +144,9 @@ func _strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vect
 
 ## 적 하나에 스킬을 맞힌다(근접·원거리 공용). from = 넉백 기준점(기본: 내 위치). 배율 = 순서(그 적의 마지막 스킬) × 상황(그 적의 지금 상태) × 속성 상성. 평타는 콤보와 무관.
 func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
+	# 같은 프레임에 이미 죽은 적(충돌은 다음 프레임에 꺼짐)은 콤보 연출·HIT 수를 다시 내지 않는다.
+	if enemy.is_dead():
+		return
 	if from == Vector2.INF:
 		from = global_position
 	var multiplier: float = 1.0

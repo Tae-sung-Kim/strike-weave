@@ -49,6 +49,8 @@ func _process(_delta: float) -> void:
 
 
 func shake(strength: float, time: float) -> void:
+	if not SaveManager.get_setting("shake"):
+		return
 	var now: float = _now()
 	strength = minf(strength, max_shake)
 	# 더 센 흔들림이 진행 중이면 약한 것으로 덮지 않는다.
@@ -61,6 +63,8 @@ func shake(strength: float, time: float) -> void:
 
 ## 히트스톱. 진행 중이면 더 긴 쪽으로만 늘린다(한 프레임에 여러 적이 맞아도 한 번).
 func hitstop(time: float) -> void:
+	if not SaveManager.get_setting("hitstop"):
+		return
 	_stop_end = maxf(_stop_end, _now() + time)
 	Engine.time_scale = hitstop_scale
 
