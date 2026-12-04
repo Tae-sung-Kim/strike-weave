@@ -1,11 +1,27 @@
 class_name SkillEffects
 extends Node2D
 # 책임: 스킬 그림만(베기 부채꼴, 회전 원, 폭발·내려찍기 번쩍임, 무기 들어 올리기, 막기 호). 판정·대미지는 SkillCaster.
-# Player의 자식. 무기 쪽 그림은 WeaponPivot(조준 방향으로 돎) 아래에 그린다.
+# Player의 자식. 무기 쪽 그림은 WeaponPivot(조준 방향으로 돎) 아래에 그린다. 칼은 WeaponPivot/Hand 아래라 Hand만 돌려 휘두른다.
 
 ## 베기 이펙트(부채꼴)와 그 부모(조준 방향으로 도는 WeaponPivot). Player 씬에서 연결한다.
 @export var slash_effect: Polygon2D
 @export var pivot: Node2D
+## 칼을 쥔 손(WeaponPivot의 자식). 평소엔 rest 각도, 공격 때 휘두르기·찌르기·회전·들어올리기.
+@export var hand: Node2D
+
+@export_group("Hand Motion")
+## 평소 칼 각도(조준 방향 기준, 도). 옆으로 내려 든 자세.
+@export var rest_angle_deg: float = 70.0
+## 휘두를 때 칼이 도는 반각(도). 칠 때마다 방향이 바뀐다.
+@export var hand_swing_deg: float = 80.0
+@export var thrust_back: float = 4.0
+@export var thrust_reach: float = 9.0
+## 내려찍기 들어 올린 각도(도, 머리 위 뒤쪽).
+@export var raise_angle_deg: float = -130.0
+## 막기 자세 각도(도, 앞을 가로막음).
+@export var guard_angle_deg: float = -90.0
+## 모션이 끝나고 평소 자세로 돌아가는 시간.
+@export var return_time: float = 0.12
 
 @export_group("Slash Effect")
 ## 베기 부채꼴의 반각(도).
@@ -40,6 +56,9 @@ var _slash_tween: Tween
 var _guard_tween: Tween
 var _explosion_tween: Tween
 var _raise_tween: Tween
+var _hand_tween: Tween
+## 휘두르는 방향(1 / -1). 칠 때마다 바뀐다.
+var _side: float = 1.0
 ## 폭발·내려찍기 번쩍임(하나를 다시 씀). 월드 좌표에 그린다.
 var _explosion: Polygon2D
 var _guard: Line2D
@@ -56,12 +75,19 @@ func _ready() -> void:
 	_explosion.top_level = true
 	_explosion.hide()
 	add_child(_explosion)
+	_rest()
 
 
 func play_slash(skill: SkillData) -> void:
-	var swing: float = deg_to_rad(swing_angle_deg)
+	_side = -_side
+	var swing: float = deg_to_rad(swing_angle_deg) * _side
 	_start_effect(skill, _make_fan(skill.area * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
 	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
+	if skill.motion == SkillData.Motion.THRUST:
+		_thrust(skill.motion_time)
+	else:
+		var arc: float = deg_to_rad(hand_swing_deg) * _side
+		_hand_motion(-arc, arc, skill.motion_time)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
 	_slash_tween.tween_callback(slash_effect.hide)
 
@@ -70,6 +96,7 @@ func play_slash(skill: SkillData) -> void:
 func play_spin(skill: SkillData) -> void:
 	_start_effect(skill, _make_fan(skill.area, PI, spin_segments), 0.0)
 	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
+	_hand_motion(0.0, TAU, skill.motion_time)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
 	_slash_tween.tween_callback(slash_effect.hide)
 
@@ -94,11 +121,16 @@ func raise_weapon(time: float) -> void:
 	_kill(_raise_tween)
 	_raise_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_raise_tween.tween_property(pivot, "scale", Vector2.ONE * slam_raise_scale, time)
+	_kill(_hand_tween)
+	_hand_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_property(hand, "rotation", deg_to_rad(raise_angle_deg), time)
 
 
 func lower_weapon() -> void:
 	_kill(_raise_tween)
 	pivot.scale = Vector2.ONE
+	# 머리 위에서 앞으로 내리친 뒤 평소 자세로.
+	_hand_motion(hand.rotation, 0.0, return_time * 2.0)
 
 
 ## 앞쪽 호(block_arc_deg)를 보여 준다. pivot과 함께 커서 쪽으로 돈다.
@@ -110,6 +142,9 @@ func show_guard(skill: SkillData) -> void:
 	_guard.points = points
 	_guard.default_color = guard_color
 	_guard.show()
+	_kill(_hand_tween)
+	_hand_tween = create_tween()
+	_hand_tween.tween_property(hand, "rotation", deg_to_rad(guard_angle_deg), return_time)
 
 
 func flash_guard() -> void:
@@ -122,12 +157,15 @@ func flash_guard() -> void:
 func hide_guard() -> void:
 	_kill(_guard_tween)
 	_guard.hide()
+	_to_rest()
 
 
 ## 회피·사망: 베기 그림과 들어 올린 무기를 되돌린다(폭발 번쩍임은 그대로 사라지게 둔다).
 func cancel() -> void:
-	lower_weapon()
+	_kill(_raise_tween)
+	pivot.scale = Vector2.ONE
 	hide_guard()
+	_rest()
 	_kill(_slash_tween)
 	slash_effect.hide()
 
@@ -151,6 +189,47 @@ func _make_fan(radius: float, half_angle: float, segments: int) -> PackedVector2
 		var a: float = lerpf(-half_angle, half_angle, float(i) / segments)
 		points.append(Vector2.from_angle(a) * radius)
 	return points
+
+
+## 칼을 from → to 각도로 휘두르고(motion_time × swing_time_ratio), 남은 시간 뒤 평소 자세로.
+func _hand_motion(from: float, to: float, motion_time: float) -> void:
+	_kill(_hand_tween)
+	hand.position = Vector2.ZERO
+	hand.rotation = from
+	_hand_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_property(hand, "rotation", to, motion_time * swing_time_ratio)
+	_hand_tween.tween_interval(motion_time * (1.0 - swing_time_ratio))
+	_hand_tween.tween_callback(_to_rest)
+
+
+## 찌르기: 칼을 조준 방향으로 두고 뒤로 당겼다가 앞으로 쭉.
+func _thrust(motion_time: float) -> void:
+	_kill(_hand_tween)
+	hand.rotation = 0.0
+	hand.position = Vector2.ZERO
+	var step: float = motion_time * swing_time_ratio / 2.0
+	_hand_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	_hand_tween.tween_property(hand, "position:x", -thrust_back, step).set_ease(Tween.EASE_IN)
+	_hand_tween.tween_property(hand, "position:x", thrust_reach, step).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_interval(motion_time * (1.0 - swing_time_ratio))
+	_hand_tween.tween_callback(_to_rest)
+
+
+## 평소 자세로 부드럽게 돌아간다.
+func _to_rest() -> void:
+	_kill(_hand_tween)
+	# 회전 베기 뒤(TAU)에 거꾸로 한 바퀴 되감지 않게 -PI~PI로 맞춘다.
+	hand.rotation = wrapf(hand.rotation, -PI, PI)
+	_hand_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_property(hand, "rotation", deg_to_rad(rest_angle_deg), return_time)
+	_hand_tween.parallel().tween_property(hand, "position", Vector2.ZERO, return_time)
+
+
+## 바로 평소 자세(시작·취소).
+func _rest() -> void:
+	_kill(_hand_tween)
+	hand.rotation = deg_to_rad(rest_angle_deg)
+	hand.position = Vector2.ZERO
 
 
 func _kill(tween: Tween) -> void:

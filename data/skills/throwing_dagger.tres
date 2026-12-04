@@ -24,3 +24,4 @@ projectile_scene = ExtResource("2_proj")
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 cast_sfx = &"stab"
 hit_sfx = &"stab_hit"
+motion = 1

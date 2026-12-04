@@ -6,12 +6,15 @@ enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
 ## SLAM = hit_delay 동안 들어 올린 뒤 앞쪽 hit_offset 지점에 반지름 area 원으로 내려찍기.
 enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM }
+## 칼 모션. 회전·내려찍기·막기는 action으로 정해진다.
+enum Motion { SWING, THRUST }
 
 @export var id: StringName
 @export var display_name: String
 @export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
 @export var action: Action = Action.STRIKE
+@export var motion: Motion = Motion.SWING
 ## 콤보 규칙용 이름표. 여러 개 가능(불 베기 = 베기 + 불). 평타는 비워 둔다.
 @export var tags: Array[StringName] = []
 @export var damage_multiplier: float = 1.0

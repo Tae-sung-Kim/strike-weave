@@ -18,6 +18,11 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 @export var knockback_decay: float = 900.0
 @export var death_time: float = 0.15
 
+@export_group("Walk Bob")
+## 이동 중 몸(Visual/Body)이 통통 튀는 높이(px)와 빠르기. 그림자는 바닥에 남는다.
+@export var walk_bob_height: float = 1.5
+@export var walk_bob_speed: float = 14.0
+
 @export_group("Effects")
 ## 맞을 때 불꽃(맞은 방향), 죽을 때 폭발(적 색). Enemy 씬에서 연결한다.
 @export var hit_effect: PackedScene
@@ -52,9 +57,11 @@ var _phase: int = 0
 var _phase_speed: float = 1.0
 var _status: StatusTracker = StatusTracker.new()
 var _visual_tween: Tween
+var _bob_t: float = 0.0
 var _flash_tween: Tween
 
 @onready var visual: Node2D = $Visual
+@onready var body: Node2D = $Visual/Body
 @onready var body_material: ShaderMaterial = $Visual/Body.material
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var attacker: EnemyAttacker = $Attacker
@@ -84,6 +91,8 @@ func reset() -> void:
 	_phase_speed = 1.0
 	_status.clear()
 	visual.position = Vector2.ZERO
+	body.position = Vector2.ZERO
+	_bob_t = 0.0
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
 	visual.modulate = data.tint
@@ -108,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
+	_walk_bob(delta, move)
 
 
 ## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지.
@@ -266,3 +276,12 @@ func _die() -> void:
 func _kill(tween: Tween) -> void:
 	if tween != null and tween.is_valid():
 		tween.kill()
+
+
+func _walk_bob(delta: float, move: Vector2) -> void:
+	if move == Vector2.ZERO:
+		_bob_t = 0.0
+		body.position.y = move_toward(body.position.y, 0.0, walk_bob_height * delta * 10.0)
+		return
+	_bob_t += delta * walk_bob_speed
+	body.position.y = -absf(sin(_bob_t)) * walk_bob_height

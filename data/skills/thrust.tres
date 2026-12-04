@@ -20,3 +20,4 @@ effect_color = Color(1, 0.95, 0.4, 0.8)
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 cast_sfx = &"stab"
 hit_sfx = &"stab_hit"
+motion = 1

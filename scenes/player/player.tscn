@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scenes/player/weapon_visual.gd" id="12_wvisual"]
 [ext_resource type="Script" path="res://scenes/player/skill_effects.gd" id="13_effects"]
 [ext_resource type="Script" path="res://scenes/effects/blink.gd" id="20_blink"]
+[ext_resource type="Script" path="res://scenes/effects/sway.gd" id="21_sway"]
 [ext_resource type="Shader" path="res://shaders/weapon_glow.gdshader" id="14_glow"]
 [ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="15_spark"]
 [ext_resource type="PackedScene" path="res://scenes/effects/death_burst.tscn" id="16_burst"]
@@ -20,6 +21,9 @@ shader = ExtResource("8_flash")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 resource_local_to_scene = true
 shader = ExtResource("14_glow")
+
+[sub_resource type="Gradient" id="Gradient_aim"]
+colors = PackedColorArray(1, 1, 1, 0.45, 1, 1, 1, 0)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
 radius = 9.0
@@ -89,9 +93,11 @@ color = Color(0.85, 0.25, 0.25, 1)
 polygon = PackedVector2Array(-5.5, 4, 5.5, 4, 5, 5.8, -5, 5.8)
 
 [node name="ScarfTail" type="Polygon2D" parent="Visual/Body"]
+script = ExtResource("21_sway")
+position = Vector2(4.5, 5)
 use_parent_material = true
 color = Color(0.75, 0.2, 0.2, 1)
-polygon = PackedVector2Array(3, 5, 6, 5, 7, 8.5, 5, 8)
+polygon = PackedVector2Array(-1.5, 0, 1.5, 0, 2.5, 3.5, 0.5, 3)
 
 [node name="Eyes" type="Node2D" parent="Visual/Body"]
 script = ExtResource("20_blink")
@@ -137,7 +143,14 @@ script = ExtResource("10_mover")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 
-[node name="Blade" type="Polygon2D" parent="WeaponPivot"]
+[node name="AimLine" type="Line2D" parent="WeaponPivot"]
+points = PackedVector2Array(12, 0, 34, 0)
+width = 1.0
+gradient = SubResource("Gradient_aim")
+
+[node name="Hand" type="Node2D" parent="WeaponPivot"]
+
+[node name="Blade" type="Polygon2D" parent="WeaponPivot/Hand"]
 material = SubResource("ShaderMaterial_glow")
 color = Color(0.75, 0.75, 0.8, 1)
 polygon = PackedVector2Array(2, -1, 7, -1, 7, -4, 9, -4, 9, -2, 24, -2, 28, 0, 24, 2, 9, 2, 9, 4, 7, 4, 7, 1, 2, 1)
@@ -145,10 +158,11 @@ polygon = PackedVector2Array(2, -1, 7, -1, 7, -4, 9, -4, 9, -2, 24, -2, 28, 0, 2
 [node name="SlashEffect" type="Polygon2D" parent="WeaponPivot"]
 color = Color(1, 1, 1, 0.7)
 
-[node name="SkillEffects" type="Node2D" parent="." node_paths=PackedStringArray("slash_effect", "pivot")]
+[node name="SkillEffects" type="Node2D" parent="." node_paths=PackedStringArray("slash_effect", "pivot", "hand")]
 script = ExtResource("13_effects")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")
 pivot = NodePath("../WeaponPivot")
+hand = NodePath("../WeaponPivot/Hand")
 
 [node name="SkillCaster" type="Node2D" parent="." node_paths=PackedStringArray("effects")]
 script = ExtResource("11_caster")
@@ -156,7 +170,7 @@ effects = NodePath("../SkillEffects")
 
 [node name="WeaponVisual" type="Node" parent="." node_paths=PackedStringArray("blade", "slash_effect")]
 script = ExtResource("12_wvisual")
-blade = NodePath("../WeaponPivot/Blade")
+blade = NodePath("../WeaponPivot/Hand/Blade")
 hit_spark_scene = ExtResource("15_spark")
 hit_burst_scene = ExtResource("16_burst")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")
