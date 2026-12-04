@@ -14,6 +14,9 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 @export var flash_time: float = 0.1
 @export var shake_strength: float = 2.0
 @export var shake_time: float = 0.12
+## 맞는 순간 몸 크기(가로, 세로 배율, 기준 data.visual_scale). squash_time 동안 튕기며 돌아온다.
+@export var squash_scale: Vector2 = Vector2(1.3, 0.7)
+@export var squash_time: float = 0.18
 ## 넉백 속도가 줄어드는 정도(px/s²).
 @export var knockback_decay: float = 900.0
 @export var death_time: float = 0.15
@@ -234,13 +237,16 @@ func _set_flash(value: float) -> void:
 	body_material.set_shader_parameter("flash_amount", value)
 
 
+## 떨림(position)과 찌그러짐(scale)을 한 Tween에서 동시에.
 func _play_shake() -> void:
 	_kill(_visual_tween)
-	_visual_tween = create_tween()
+	visual.scale = squash_scale * data.visual_scale
+	_visual_tween = create_tween().set_parallel(true)
 	var step: float = shake_time / 3.0
 	_visual_tween.tween_property(visual, "position", Vector2(shake_strength, 0.0), step)
-	_visual_tween.tween_property(visual, "position", Vector2(-shake_strength, 0.0), step)
-	_visual_tween.tween_property(visual, "position", Vector2.ZERO, step)
+	_visual_tween.tween_property(visual, "position", Vector2(-shake_strength, 0.0), step).from(Vector2(shake_strength, 0.0)).set_delay(step)
+	_visual_tween.tween_property(visual, "position", Vector2.ZERO, step).from(Vector2(-shake_strength, 0.0)).set_delay(step * 2.0)
+	_visual_tween.tween_property(visual, "scale", Vector2.ONE * data.visual_scale, squash_time).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## 체력 구간을 넘으면 빨라진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.

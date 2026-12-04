@@ -195,6 +195,7 @@ res://
   3. PowerShell과 Git Bash를 둘 다 새로 열고 `godot --version`이 나오는지 확인한다.
 
   콘솔 버전(`_console.exe`)을 써야 헤드리스 출력이 보인다. `godot`이 없으면 Stop hook은 검사를 건너뛰고 알린다.
+- macOS(보조 PC): 앱 안 실행 파일을 PATH에 링크한다(`ln -s <Godot.app 경로>/Contents/MacOS/Godot /opt/homebrew/bin/godot`). 저장소의 `.sh`에는 실행 권한이 없어 Stop hook이 `Permission denied`로 실패하므로, 한 번 `git config core.fileMode false && chmod +x .claude/*.sh`를 한다(권한 변경이 diff에 안 잡힌다).
 - Claude Code 플러그인: `mattpocock-skills@claude-plugins-official` (grill-me, grilling). 사용자 범위 설치라 PC마다 `claude plugin install`이 필요하다.
 
 ## 하지 말 것

@@ -37,6 +37,8 @@ signal player_died()
 signal player_hurt(amount: int)
 ## 스킬이 배율 ×1이 아닌 콤보(보너스·감소)로 맞혔다. at = 맞은 적 위치. 맞은 적마다 보낸다.
 signal combo_landed(multiplier: float, at: Vector2)
+## 플레이어 공격(평타 포함)이 적에게 amount 대미지를 줬다. multiplier = 최종 콤보 배율, is_skill = 스킬(평타 아님). 대미지 숫자·작은 흔들림용.
+signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 ## 플레이어 공격(평타 포함)이 적을 맞혔다. 맞은 적마다 보낸다(HUD HIT 수).
 signal enemy_hit_landed
 ## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null). RunManager가 보내고 Player·HUD가 받는다.

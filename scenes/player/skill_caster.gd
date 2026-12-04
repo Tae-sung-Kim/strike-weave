@@ -174,6 +174,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
+	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not skill.tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	Sfx.play(skill.hit_sfx)
 	Events.enemy_hit_landed.emit()

@@ -1,6 +1,6 @@
 class_name ArenaCamera
 extends Camera2D
-# 책임: 손맛 연출. 콤보 보너스·플레이어 피격 때 화면 흔들림(offset)과 히트스톱(Engine.time_scale을 잠깐 낮춤).
+# 책임: 손맛 연출. 모든 타격(작게)·콤보 보너스·플레이어 피격 때 화면 흔들림(offset)과 히트스톱(Engine.time_scale을 잠깐 낮춤).
 # 시간은 실제 시간으로 잰다(히트스톱 중에도 정확히 끝나게). 멈춤 중에도 끝나도록 PROCESS_MODE_ALWAYS.
 
 @export_group("Shake")
@@ -10,6 +10,10 @@ extends Camera2D
 @export var hurt_shake: float = 3.0
 @export var hurt_shake_time: float = 0.2
 @export var max_shake: float = 4.0
+## 모든 타격의 작은 흔들림(콤보 보너스는 아래 콤보 값이 더 세서 덮는다).
+@export var basic_hit_shake: float = 0.6
+@export var skill_hit_shake: float = 1.2
+@export var hit_shake_time: float = 0.08
 
 @export_group("Hitstop")
 ## 히트스톱 중 게임 속도.
@@ -19,6 +23,9 @@ extends Camera2D
 @export var combo_hitstop_max: float = 0.08
 @export var combo_hitstop_full_multiplier: float = 3.0
 @export var hurt_hitstop: float = 0.06
+## 모든 타격의 짧은 히트스톱(초). 평타는 아주 짧게, 스킬은 조금 길게.
+@export var basic_hit_hitstop: float = 0.012
+@export var skill_hit_hitstop: float = 0.03
 
 var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
@@ -30,6 +37,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.player_hurt.connect(_on_player_hurt)
+	Events.damage_dealt.connect(_on_damage_dealt)
 
 
 func _exit_tree() -> void:
@@ -75,6 +83,11 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	var t: float = clampf((multiplier - 1.0) / (combo_hitstop_full_multiplier - 1.0), 0.0, 1.0)
 	shake((multiplier - 1.0) * combo_shake_per_multiplier, combo_shake_time)
 	hitstop(lerpf(combo_hitstop_min, combo_hitstop_max, t))
+
+
+func _on_damage_dealt(_amount: int, _at: Vector2, _multiplier: float, is_skill: bool) -> void:
+	shake(skill_hit_shake if is_skill else basic_hit_shake, hit_shake_time)
+	hitstop(skill_hit_hitstop if is_skill else basic_hit_hitstop)
 
 
 func _on_player_hurt(_amount: int) -> void:
