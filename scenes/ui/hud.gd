@@ -7,9 +7,15 @@ extends CanvasLayer
 @export_group("Combo Count")
 ## 이 수 이상일 때만 보여 준다.
 @export var combo_min_shown: int = 2
-@export var combo_format: String = "%d 콤보"
+@export var combo_format: String = "%d COMBO"
 @export var combo_punch_scale: float = 1.4
 @export var combo_punch_time: float = 0.12
+
+@export_group("Hit Count")
+## 평타 포함 모든 타격 수. 이 시간(초, 게임 시간) 안에 다음 타격이 없으면 끊긴다.
+@export var hit_chain_time: float = 2.0
+@export var hit_min_shown: int = 2
+@export var hit_format: String = "%d HIT"
 
 @export_group("Skill Slots")
 @export var slot_size: Vector2 = Vector2(28, 28)
@@ -37,6 +43,9 @@ var _wave_shown_sec: int = -1
 var _combo: ComboCounter
 var _combo_shown: int = 0
 var _combo_tween: Tween
+var _hits: ComboCounter
+var _hits_shown: int = 0
+var _hit_tween: Tween
 
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var skill_bar: HBoxContainer = $SkillBar
@@ -46,6 +55,7 @@ var _combo_tween: Tween
 @onready var boss_bar: ProgressBar = $BossBar
 @onready var boss_label: Label = $BossBar/BossLabel
 @onready var combo_label: Label = $ComboLabel
+@onready var hit_label: Label = $HitLabel
 
 
 func _ready() -> void:
@@ -60,6 +70,9 @@ func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
 	_combo = ComboCounter.new(combo_table.chain_time)
 	combo_label.hide()
+	Events.enemy_hit_landed.connect(_on_enemy_hit_landed)
+	_hits = ComboCounter.new(hit_chain_time)
+	hit_label.hide()
 	_on_skill_slots_changed([])
 
 
@@ -68,6 +81,9 @@ func _process(delta: float) -> void:
 	if _combo_shown > 0 and _combo.count(RunManager.game_time()) == 0:
 		_combo_shown = 0
 		combo_label.hide()
+	if _hits_shown > 0 and _hits.count(RunManager.game_time()) == 0:
+		_hits_shown = 0
+		hit_label.hide()
 	for i in _cooldown_left.size():
 		if _cooldown_left[i] <= 0.0:
 			continue
@@ -214,11 +230,23 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	_combo_shown = _combo.hit(RunManager.game_time())
 	if _combo_shown < combo_min_shown:
 		return
-	combo_label.text = combo_format % _combo_shown
-	combo_label.pivot_offset = combo_label.size / 2.0
-	combo_label.show()
-	if _combo_tween != null and _combo_tween.is_valid():
-		_combo_tween.kill()
-	combo_label.scale = Vector2.ONE * combo_punch_scale
-	_combo_tween = create_tween()
-	_combo_tween.tween_property(combo_label, "scale", Vector2.ONE, combo_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_combo_tween = _punch(combo_label, combo_format % _combo_shown, _combo_tween)
+
+
+func _on_enemy_hit_landed() -> void:
+	_hits_shown = _hits.hit(RunManager.game_time())
+	if _hits_shown >= hit_min_shown:
+		_hit_tween = _punch(hit_label, hit_format % _hits_shown, _hit_tween)
+
+
+## 글자를 바꿔 보여 주고 툭 튀게 한다. 이전 Tween은 끊고 새 Tween을 돌려준다.
+func _punch(label: Label, text: String, old: Tween) -> Tween:
+	label.text = text
+	label.pivot_offset = label.size / 2.0
+	label.show()
+	if old != null and old.is_valid():
+		old.kill()
+	label.scale = Vector2.ONE * combo_punch_scale
+	var tween: Tween = create_tween()
+	tween.tween_property(label, "scale", Vector2.ONE, combo_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return tween

@@ -176,6 +176,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	Sfx.play(skill.hit_sfx)
+	Events.enemy_hit_landed.emit()
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
 

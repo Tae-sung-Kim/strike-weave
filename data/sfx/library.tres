@@ -164,7 +164,8 @@ volume = 0.3
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("2_sfx")
 id = &"swing"
-streams = Array[AudioStream]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2")])
+streams = Array[AudioStream]([ExtResource("a10"), ExtResource("a11"), ExtResource("a12"), ExtResource("a13")])
+file_volume = 1.8
 wave = 2
 freq_start = 6000.0
 freq_end = 2500.0
@@ -178,6 +179,7 @@ min_interval = 0.03
 script = ExtResource("2_sfx")
 id = &"hit"
 streams = Array[AudioStream]([ExtResource("a5"), ExtResource("a6"), ExtResource("a7"), ExtResource("a8"), ExtResource("a9")])
+file_volume = 1
 wave = 0
 freq_start = 220.0
 freq_end = 80.0
