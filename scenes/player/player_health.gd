@@ -87,6 +87,7 @@ func _take_damage(amount: int, from: Vector2) -> void:
 	_invuln_left = hurt_invuln_time
 	_blink_left = hurt_invuln_time
 	Events.player_health_changed.emit(_hp, max_hp)
+	Events.player_hurt.emit(amount)
 	_play_flash()
 	damaged.emit(from)
 	if _hp <= 0:

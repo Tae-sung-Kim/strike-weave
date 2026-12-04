@@ -153,6 +153,8 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), skill.tags, combo_table)
 		var affinity: float = SkillCombo.affinity_multiplier(skill.tags, enemy.data.element, combo_table)
 		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, combo_table)
+		if multiplier > 1.0:
+			Events.combo_landed.emit(multiplier)
 		enemy.remember_skill(skill.tags, now)
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
