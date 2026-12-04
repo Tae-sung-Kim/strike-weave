@@ -17,7 +17,10 @@ extends Control
 @export var owned_text: String = "보유"
 ## %d = 비용.
 @export var unlock_format: String = "%d 해금"
-@export var skill_font_size: int = 10
+@export var skill_font_size: int = 12
+## 제목이 위아래로 떠 있는 거리(px)와 한 번 오르내리는 시간.
+@export var title_float: float = 3.0
+@export var title_float_time: float = 1.6
 @export var swatch_size: Vector2 = Vector2(8, 8)
 ## 해금 버튼 크기(줄 높이를 정한다).
 @export var unlock_button_size: Vector2 = Vector2(64, 18)
@@ -28,9 +31,9 @@ extends Control
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_button: Button = $Buttons/Settings
 @onready var settings_menu: SettingsMenu = $SettingsMenu
-@onready var upgrade_label: Label = $Upgrade/Info
-@onready var upgrade_button: Button = $Upgrade/Button
-@onready var skill_list: VBoxContainer = $Skills
+@onready var upgrade_label: Label = $UpgradePanel/Upgrade/Info
+@onready var upgrade_button: Button = $UpgradePanel/Upgrade/Button
+@onready var skill_list: VBoxContainer = $SkillsPanel/Skills
 
 
 func _ready() -> void:
@@ -43,6 +46,7 @@ func _ready() -> void:
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	_refresh()
 	start_button.grab_focus()
+	_float_title()
 
 
 func _refresh() -> void:
@@ -106,3 +110,10 @@ func _on_unlock_pressed(skill: SkillData) -> void:
 func _on_upgrade_pressed() -> void:
 	SaveManager.try_upgrade_weapon(weapon)
 	_refresh()
+
+
+func _float_title() -> void:
+	var base: float = title.position.y
+	var tween: Tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(title, "position:y", base - title_float, title_float_time)
+	tween.tween_property(title, "position:y", base, title_float_time)
