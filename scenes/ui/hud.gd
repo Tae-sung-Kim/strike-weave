@@ -30,6 +30,11 @@ extends CanvasLayer
 ## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
 @export var dodge_color: Color = Color(0.55, 0.55, 0.65)
 @export var dodge_key_text: String = "회피"
+## 칸 밑 스킬 이름, 칸 안 아래쪽 태그 첫 글자(콤보 순서를 보기 쉽게).
+@export var name_font_size: int = 7
+@export var name_color: Color = Color(0.9, 0.9, 0.95)
+@export var tag_font_size: int = 8
+@export var max_tags_shown: int = 2
 
 var _shades: Array[ColorRect] = []
 var _time_labels: Array[Label] = []
@@ -116,7 +121,7 @@ func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	_shown_steps.clear()
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = skills[i] if i < skills.size() else null
-		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.effect_color if skill != null else empty_color)
+		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.effect_color if skill != null else empty_color, skill)
 		if i < old_left.size() and skill != null:
 			_cooldown_left[i] = old_left[i]
 			_cooldown_total[i] = old_total[i]
@@ -169,7 +174,7 @@ func _on_dodge_used(cooldown: float) -> void:
 	_on_skill_used(Player.SKILL_ACTIONS.size(), cooldown)
 
 
-func _build_slot(key_text: String, color: Color) -> void:
+func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> void:
 	var bg: ColorRect = ColorRect.new()
 	bg.custom_minimum_size = slot_size
 	bg.color = color
@@ -189,6 +194,30 @@ func _build_slot(key_text: String, color: Color) -> void:
 	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bg.add_child(time)
+
+	if skill != null:
+		var tag_text: String = ""
+		for tag in skill.tags.slice(0, max_tags_shown):
+			tag_text += String(tag).left(1)
+		var tags: Label = _make_label(tag_text, tag_font_size)
+		tags.size = slot_size
+		tags.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		tags.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		bg.add_child(tags)
+		# 칸 너비를 넘으면 띄어쓰기에서 줄을 바꾼다(예: 투척 / 단검). 띄어쓰기 없는 이름은 칸 사이 간격까지 조금 넘친다.
+		var title: Label = _make_label(skill.display_name, name_font_size)
+		title.add_theme_color_override("font_color", name_color)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# 자동 줄바꿈은 한글 글자 사이에서도 끊어서 직접 띄어쓰기를 줄바꿈으로 바꾼다.
+		var font: Font = title.get_theme_font("font")
+		if font.get_string_size(skill.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_font_size).x > slot_size.x:
+			title.text = skill.display_name.replace(" ", "
+")
+		title.add_theme_constant_override("line_spacing", -2)
+		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다(상자가 좁으면 오른쪽으로만 늘어난다).
+		title.size = Vector2(slot_size.x * 3.0, 0.0)
+		title.position = Vector2(-slot_size.x, slot_size.y - 1.0)
+		bg.add_child(title)
 
 	_shades.append(shade)
 	_time_labels.append(time)
