@@ -1,0 +1,147 @@
+class_name SkillSlotBar
+extends HBoxContainer
+# 책임: HUD 아래쪽 스킬 칸(Q~F)과 회피 칸 그리기, 칸별 쿨타임 표시. HUD가 build/start_cooldown을 부른다.
+# 칸은 Godot 도형(Panel + StyleBoxFlat)으로 코드에서 만든다. 글자 크기는 테마 종류로 고른다(LabelTiny 8px는 영문·숫자만, 한글은 LabelSmall 10px부터 선명).
+
+@export var slot_size: Vector2 = Vector2(30, 30)
+@export var empty_color: Color = Color(0.3, 0.3, 0.35, 0.5)
+@export var cooldown_shade: Color = Color(0, 0, 0, 0.65)
+## 칸 바탕은 스킬 색을 이만큼 어둡게, 테두리는 이만큼 밝게.
+@export var fill_darken: float = 0.35
+@export var border_lighten: float = 0.3
+@export var key_offset: Vector2 = Vector2(2, 1)
+@export var outline_size: int = 2
+## 남은 시간이 이보다 작으면 소수 한 자리로 보여 준다.
+@export var decimal_below: float = 1.0
+## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
+@export var dodge_color: Color = Color(0.55, 0.55, 0.65)
+@export var dodge_key_text: String = "회피"
+## 칸 밑 스킬 이름, 칸 안 아래쪽 태그 첫 글자(콤보 순서를 보기 쉽게).
+@export var name_color: Color = Color(0.9, 0.9, 0.95)
+@export var max_tags_shown: int = 2
+
+var _shades: Array[ColorRect] = []
+var _time_labels: Array[Label] = []
+var _cooldown_left: Array[float] = []
+var _cooldown_total: Array[float] = []
+var _shown_steps: Array[int] = []
+
+
+func _process(delta: float) -> void:
+	for i in _cooldown_left.size():
+		if _cooldown_left[i] <= 0.0:
+			continue
+		_cooldown_left[i] = maxf(0.0, _cooldown_left[i] - delta)
+		var left: float = _cooldown_left[i]
+		_shades[i].size.y = slot_size.y * left / _cooldown_total[i]
+		# 보이는 숫자가 바뀔 때만 글자를 새로 만든다(매 프레임 문자열 할당을 피한다).
+		var step: int = ceili(left * 10.0) if left < decimal_below else ceili(left) * 10
+		if step != _shown_steps[i]:
+			_shown_steps[i] = step
+			_time_labels[i].text = "" if left <= 0.0 else ("%.1f" % (step / 10.0) if left < decimal_below else str(ceili(left)))
+
+
+## 칸 수는 Player.SKILL_ACTIONS 기준 + 마지막 회피 칸. 빈 칸은 흐리게 그린다.
+func build(skills: Array[SkillData]) -> void:
+	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(레벨업 선택 뒤).
+	var old_left: Array[float] = _cooldown_left.duplicate()
+	var old_total: Array[float] = _cooldown_total.duplicate()
+	for child in get_children():
+		child.queue_free()
+	_shades.clear()
+	_time_labels.clear()
+	_cooldown_left.clear()
+	_cooldown_total.clear()
+	_shown_steps.clear()
+	for i in Player.SKILL_ACTIONS.size():
+		var skill: SkillData = skills[i] if i < skills.size() else null
+		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.effect_color if skill != null else empty_color, skill)
+		if i < old_left.size() and skill != null:
+			_cooldown_left[i] = old_left[i]
+			_cooldown_total[i] = old_total[i]
+	var dodge: int = Player.SKILL_ACTIONS.size()
+	_build_slot(dodge_key_text, dodge_color)
+	if dodge < old_left.size():
+		_cooldown_left[dodge] = old_left[dodge]
+		_cooldown_total[dodge] = old_total[dodge]
+
+
+## index = 스킬 칸 번호. 회피는 Player.SKILL_ACTIONS.size().
+func start_cooldown(index: int, cooldown: float) -> void:
+	if index >= _cooldown_left.size() or cooldown <= 0.0:
+		return
+	_cooldown_left[index] = cooldown
+	_cooldown_total[index] = cooldown
+
+
+func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> void:
+	var slot: Panel = Panel.new()
+	slot.custom_minimum_size = slot_size
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = color.darkened(fill_darken) if skill != null else Color(color, color.a * 0.6)
+	style.set_border_width_all(1)
+	style.border_width_bottom = 2
+	style.border_color = color.lightened(border_lighten) if skill != null else color
+	slot.add_theme_stylebox_override("panel", style)
+	add_child(slot)
+
+	var shade: ColorRect = ColorRect.new()
+	shade.color = cooldown_shade
+	shade.size = Vector2(slot_size.x, 0.0)
+	slot.add_child(shade)
+
+	var key: Label = _make_label(key_text, &"LabelTiny" if key_text.length() == 1 else &"LabelSmall")
+	key.position = key_offset
+	slot.add_child(key)
+
+	var time: Label = _make_label("", &"LabelMedium")
+	time.size = slot_size
+	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(time)
+
+	if skill != null:
+		var tag_text: String = ""
+		for tag in skill.tags.slice(0, max_tags_shown):
+			tag_text += String(tag).left(1)
+		var tags: Label = _make_label(tag_text, &"LabelSmall")
+		tags.size = slot_size - Vector2(2, 1)
+		tags.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		tags.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		slot.add_child(tags)
+		# 칸 너비를 넘으면 띄어쓰기에서 줄을 바꾼다(예: 투척 / 단검). 자동 줄바꿈은 한글 글자 사이에서도 끊는다.
+		var title: Label = _make_label(skill.display_name, &"LabelSmall")
+		title.add_theme_color_override("font_color", name_color)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var font: Font = title.get_theme_font("font")
+		var font_size: int = title.get_theme_font_size("font_size")
+		if font.get_string_size(skill.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
+			title.text = skill.display_name.replace(" ", "\n")
+		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다.
+		title.size = Vector2(slot_size.x * 3.0, 0.0)
+		title.position = Vector2(-slot_size.x, slot_size.y + 1.0)
+		slot.add_child(title)
+
+	_shades.append(shade)
+	_time_labels.append(time)
+	_cooldown_left.append(0.0)
+	_cooldown_total.append(1.0)
+	_shown_steps.append(-1)
+
+
+func _make_label(text: String, variation: StringName) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.theme_type_variation = variation
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", outline_size)
+	return label
+
+
+## 키 글자는 Input Map에서 읽는다(키를 바꾸면 표시도 따라 바뀐다).
+func _key_text(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event != null:
+			return key_event.as_text_physical_keycode()
+	return "?"

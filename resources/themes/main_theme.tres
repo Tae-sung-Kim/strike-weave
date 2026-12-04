@@ -1,6 +1,9 @@
-[gd_resource type="Theme" load_steps=12 format=3]
+[gd_resource type="Theme" load_steps=15 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri7.ttf" id="2_f7"]
+[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri9.ttf" id="3_f9"]
+[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
 content_margin_left = 6.0
@@ -152,3 +155,18 @@ HSlider/styles/grabber_area_highlight = SubResource("slider_fill_hi")
 CheckBox/colors/font_color = Color(0.92, 0.88, 0.78, 1)
 CheckBox/colors/font_hover_color = Color(1, 0.92, 0.6, 1)
 CheckBox/styles/focus = SubResource("check_focus")
+LabelSmall/base_type = &"Label"
+LabelSmall/font_sizes/font_size = 10
+LabelSmall/fonts/font = ExtResource("3_f9")
+LabelTiny/base_type = &"Label"
+LabelTiny/font_sizes/font_size = 8
+LabelTiny/fonts/font = ExtResource("2_f7")
+LabelMedium/base_type = &"Label"
+LabelMedium/font_sizes/font_size = 10
+LabelMedium/fonts/font = ExtResource("3_f9")
+LabelBold/base_type = &"Label"
+LabelBold/font_sizes/font_size = 12
+LabelBold/fonts/font = ExtResource("4_bold")
+LabelTitle/base_type = &"Label"
+LabelTitle/font_sizes/font_size = 24
+LabelTitle/fonts/font = ExtResource("4_bold")
