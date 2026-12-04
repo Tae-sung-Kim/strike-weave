@@ -27,8 +27,11 @@ const MAX_HITS: int = 32
 @export var guard_flash_color: Color = Color(1, 1, 1, 1)
 @export var guard_flash_time: float = 0.1
 
-## Player가 _ready에서 넣어 준다.
+## Player가 _ready에서 넣어 준다. damage = 강화 단계가 반영된 무기 대미지.
 var weapon: WeaponData
+var damage: int = 0
+## 베기 궤적(무기 강화 3단계부터). 없으면 그리지 않는다.
+var trail: Line2D
 var combo_table: ComboTable
 var hit_mask: int = 2
 
@@ -141,7 +144,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData) -> void:
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier, multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback, multiplier)
 
 
@@ -164,6 +167,9 @@ func _play_spin(skill: SkillData) -> void:
 func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation: float) -> void:
 	_kill(_slash_tween)
 	slash_effect.polygon = polygon
+	if trail != null:
+		# 부채꼴의 바깥 호(가운데 점 제외)를 따라 그린다.
+		trail.points = polygon.slice(1)
 	slash_effect.color = skill.effect_color
 	slash_effect.visible = true
 	slash_effect.rotation = start_rotation

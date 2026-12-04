@@ -50,6 +50,25 @@ func save() -> bool:
 	return true
 
 
+## 저장된 강화 단계(없으면 0). 최대 단계를 넘는 값(손으로 고친 파일, 최대가 줄어든 경우)은 최대로 자른다.
+func get_weapon_level(weapon: WeaponData) -> int:
+	return mini(data["weapon_levels"].get(String(weapon.id), 0), weapon.max_level)
+
+
+## 재화를 내고 한 단계 올린 뒤 바로 저장한다. 모자라거나 최대거나 저장에 실패하면(되돌림) false.
+func try_upgrade_weapon(weapon: WeaponData) -> bool:
+	var level: int = get_weapon_level(weapon)
+	if not WeaponUpgrade.can_upgrade(get_currency(), weapon, level):
+		return false
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= WeaponUpgrade.cost(weapon, level)
+	data["weapon_levels"][String(weapon.id)] = level + 1
+	if not save():
+		data = before
+		return false
+	return true
+
+
 func get_currency() -> int:
 	return data["currency"]
 

@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_defaults() -> void:
-	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0})
+	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}})
 
 
 func test_parse_broken_returns_null() -> void:
@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 1, "currency": 42}
+	var d: Dictionary = {"version": 2, "currency": 42, "weapon_levels": {"default": 3}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -34,3 +34,13 @@ func test_migrate_does_not_change_input() -> void:
 	var d: Dictionary = {"currency": -1}
 	SaveData.migrate(d)
 	assert_eq(d, {"currency": -1})
+
+
+func test_migrate_v1_to_v2() -> void:
+	var out: Dictionary = SaveData.migrate({"version": 1, "currency": 7})
+	assert_eq(out, {"version": 2, "currency": 7, "weapon_levels": {}})
+
+
+func test_migrate_sanitizes_weapon_levels() -> void:
+	assert_eq(SaveData.migrate({"weapon_levels": {"default": 2.0, "bad": "x", "neg": -3}})["weapon_levels"], {"default": 2, "bad": 0, "neg": 0})
+	assert_eq(SaveData.migrate({"weapon_levels": [1, 2]})["weapon_levels"], {}, "객체가 아니면 비움")

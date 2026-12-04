@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/player/player_health.gd" id="9_health"]
 [ext_resource type="Script" path="res://scenes/player/mouse_mover.gd" id="10_mover"]
 [ext_resource type="Script" path="res://scenes/player/skill_caster.gd" id="11_caster"]
+[ext_resource type="Script" path="res://scenes/player/weapon_visual.gd" id="12_wvisual"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("8_flash")
@@ -62,3 +63,8 @@ color = Color(1, 1, 1, 0.7)
 script = ExtResource("11_caster")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")
 pivot = NodePath("../WeaponPivot")
+
+[node name="WeaponVisual" type="Node" parent="." node_paths=PackedStringArray("weapon_line", "slash_effect")]
+script = ExtResource("12_wvisual")
+weapon_line = NodePath("../WeaponPivot/AimLine")
+slash_effect = NodePath("../WeaponPivot/SlashEffect")

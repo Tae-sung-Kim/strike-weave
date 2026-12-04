@@ -56,6 +56,7 @@ var _knockback: Vector2 = Vector2.ZERO
 @onready var visual: Node2D = $Visual
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var caster: SkillCaster = $SkillCaster
+@onready var weapon_visual: WeaponVisual = $WeaponVisual
 @onready var health: PlayerHealth = $Hurtbox
 @onready var mover: MouseMover = $MouseMover
 
@@ -63,6 +64,10 @@ var _knockback: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	assert(weapon != null and weapon.basic_attack != null and combo_table != null, "Player에 weapon(basic_attack 포함)과 combo_table .tres를 연결해야 한다")
 	caster.weapon = weapon
+	# 판 밖 강화 단계는 판 시작 때 한 번 읽는다(판 중에는 바뀌지 않는다).
+	var level: int = SaveManager.get_weapon_level(weapon)
+	caster.damage = WeaponUpgrade.damage(weapon, level)
+	caster.trail = weapon_visual.apply(level)
 	caster.combo_table = combo_table
 	caster.hit_mask = hit_mask
 	health.block_filter = _try_block

@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -10,6 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+weapon = ExtResource("2_weapon")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -63,3 +65,25 @@ custom_minimum_size = Vector2(100, 26)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "종료"
+
+[node name="Upgrade" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 270.0
+offset_right = 520.0
+offset_bottom = 294.0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Info" type="Label" parent="Upgrade"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 11
+vertical_alignment = 1
+
+[node name="Button" type="Button" parent="Upgrade"]
+custom_minimum_size = Vector2(60, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "강화"
