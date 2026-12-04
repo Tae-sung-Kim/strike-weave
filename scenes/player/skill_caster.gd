@@ -15,6 +15,12 @@ var weapon: WeaponData
 var damage: int = 0
 ## 원거리 스킬 투사체를 꺼낼 풀. Arena가 넣어 준다.
 var projectiles: ProjectilePool
+## 타격 이펙트 풀(Arena가 넣어 줌)과 무기 강화 단계별 타격 이펙트(Player가 WeaponVisual 값으로 넣어 줌). 장면이 null이면 없음.
+var effect_pool: EffectPool
+var hit_spark: PackedScene
+var hit_burst: PackedScene
+var hit_burst_size: float = 1.0
+var hit_color: Color = Color.WHITE
 var combo_table: ComboTable
 var hit_mask: int = 2
 
@@ -164,6 +170,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
+	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
 
@@ -179,3 +186,13 @@ func _do_slam() -> void:
 func _end_block() -> void:
 	_block_left = 0.0
 	effects.hide_guard()
+
+
+## 무기 강화 단계별 타격 이펙트(적의 기본 불꽃 위에 더한다).
+func _play_weapon_hit(at: Vector2, dir: Vector2) -> void:
+	if effect_pool == null:
+		return
+	if hit_spark != null:
+		effect_pool.play(hit_spark, at, dir, hit_color)
+	if hit_burst != null:
+		effect_pool.play(hit_burst, at, Vector2.ZERO, hit_color, hit_burst_size)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
@@ -9,9 +9,16 @@
 [ext_resource type="Script" path="res://scenes/player/skill_caster.gd" id="11_caster"]
 [ext_resource type="Script" path="res://scenes/player/weapon_visual.gd" id="12_wvisual"]
 [ext_resource type="Script" path="res://scenes/player/skill_effects.gd" id="13_effects"]
+[ext_resource type="Shader" path="res://shaders/weapon_glow.gdshader" id="14_glow"]
+[ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="15_spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/death_burst.tscn" id="16_burst"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("8_flash")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+resource_local_to_scene = true
+shader = ExtResource("14_glow")
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hurt"]
 radius = 9.0
@@ -52,10 +59,10 @@ script = ExtResource("10_mover")
 
 [node name="WeaponPivot" type="Node2D" parent="."]
 
-[node name="AimLine" type="Line2D" parent="WeaponPivot"]
-points = PackedVector2Array(0, 0, 24, 0)
-width = 2.0
-default_color = Color(1, 0.8, 0.2, 1)
+[node name="Blade" type="Polygon2D" parent="WeaponPivot"]
+material = SubResource("ShaderMaterial_glow")
+color = Color(0.75, 0.75, 0.8, 1)
+polygon = PackedVector2Array(2, -1, 7, -1, 7, -4, 9, -4, 9, -2, 24, -2, 28, 0, 24, 2, 9, 2, 9, 4, 7, 4, 7, 1, 2, 1)
 
 [node name="SlashEffect" type="Polygon2D" parent="WeaponPivot"]
 color = Color(1, 1, 1, 0.7)
@@ -69,7 +76,9 @@ pivot = NodePath("../WeaponPivot")
 script = ExtResource("11_caster")
 effects = NodePath("../SkillEffects")
 
-[node name="WeaponVisual" type="Node" parent="." node_paths=PackedStringArray("weapon_line", "slash_effect")]
+[node name="WeaponVisual" type="Node" parent="." node_paths=PackedStringArray("blade", "slash_effect")]
 script = ExtResource("12_wvisual")
-weapon_line = NodePath("../WeaponPivot/AimLine")
+blade = NodePath("../WeaponPivot/Blade")
+hit_spark_scene = ExtResource("15_spark")
+hit_burst_scene = ExtResource("16_burst")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")

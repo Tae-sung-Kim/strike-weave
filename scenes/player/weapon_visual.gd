@@ -1,72 +1,116 @@
 class_name WeaponVisual
 extends Node
-# 책임: 무기 강화 단계별 겉모습. 그림 없이 Line2D·CPUParticles2D·Tween으로 단계마다 하나씩 더한다.
-# 기본 단계: 1 = 무기 선 색, 2 = 빛 테두리, 3 = 베기 궤적, 4 = 끝 불꽃, 5 = 금색 + 빛 숨쉬기(단계는 @export).
+# 책임: 무기 강화 단계별 겉모습. 그림 없이 Polygon2D(칼)·셰이더(빛)·Line2D(궤적)·CPUParticles2D(불꽃)·Tween으로 단계마다 더한다.
+# 기본 단계: 1 = 칼날 색, 2 = 빛(셰이더 + 뒤 빛), 3 = 그라데이션 궤적, 4 = 끝 불꽃 + 타격 불꽃, 5 = 금색 + 숨쉬기 + 빠른 빛 + 타격 폭발.
+# 타격 이펙트는 SkillCaster가 그린다(hit_* 값을 apply 뒤에 Player가 넘긴다).
 
-## 무기(조준선)와 베기 이펙트. Player 씬에서 연결한다.
-@export var weapon_line: Line2D
+## 칼(ShaderMaterial = weapon_glow)과 베기 이펙트. Player 씬에서 연결한다.
+@export var blade: Polygon2D
 @export var slash_effect: Polygon2D
+## 칼끝(불꽃 위치, 칼 로컬 좌표).
+@export var tip: Vector2 = Vector2(28, 0)
 
 @export_group("From Level")
 @export var color_from: int = 1
 @export var glow_from: int = 2
 @export var trail_from: int = 3
 @export var sparks_from: int = 4
-## 금색, 불꽃 두 배, 빛 숨쉬기.
+## 금색, 불꽃 두 배, 빛 숨쉬기, 빠른 빛 띠, 타격 폭발.
 @export var max_look_from: int = 5
 
 @export_group("Look")
 @export var level_1_color: Color = Color(1.0, 0.6, 0.2)
 @export var max_level_color: Color = Color(1.0, 0.85, 0.35)
-@export var glow_width: float = 6.0
-@export var glow_alpha: float = 0.35
-@export var trail_width: float = 1.5
-@export var trail_color: Color = Color(1, 1, 1, 0.9)
+@export var glow_color: Color = Color(1.0, 0.9, 0.6)
+@export var sweep_speed: float = 0.67
+## 최대 단계에서 빛 띠 속도 배율.
+@export var max_sweep_multiplier: float = 2.0
+## 칼 뒤 빛(같은 모양을 키워 반투명으로).
+@export var back_glow_scale: Vector2 = Vector2(1.1, 1.8)
+@export var back_glow_alpha: float = 0.7
+## 뒤 빛 색을 칼날 색보다 이만큼 밝게(더하기 블렌드라 어두우면 갈색 테두리처럼 보인다).
+@export var back_glow_lighten: float = 0.4
+@export var trail_width: float = 3.0
+## 궤적 끝 굵기 비율(1 → 이 값으로 가늘어짐).
+@export var trail_end_width: float = 0.2
 @export var spark_amount: int = 12
 @export var spark_lifetime: float = 0.4
 @export var spark_speed: float = 18.0
 @export var spark_color: Color = Color(1.0, 0.55, 0.15)
 @export var pulse_time: float = 0.6
-@export var pulse_min_alpha: float = 0.15
+@export var pulse_min_alpha: float = 0.1
 
-var _glow: Line2D
+@export_group("Hit Effect")
+## 단계 sparks_from부터 타격 지점에 무기 색 불꽃을 더한다. 최대 단계는 hit_burst_scene(금색 폭발)도.
+@export var hit_spark_scene: PackedScene
+@export var hit_burst_scene: PackedScene
+@export var hit_burst_size: float = 0.6
+
+## apply 뒤 값(SkillCaster로 넘김). 장면이 null이면 그리지 않는다.
+var hit_spark: PackedScene
+var hit_burst: PackedScene
+var hit_color: Color = Color.WHITE
+
+var _back_glow: Polygon2D
+## 뒤 빛·궤적은 더하기 블렌드(어두운 배경에서 빛나 보이게).
+var _additive: CanvasItemMaterial
 var _pulse_tween: Tween
 
 
-## 단계에 맞게 효과를 켠다. 베기 궤적은 SkillEffects가 그리므로 그 선을 돌려준다(trail_from 미만이면 null).
+## 단계에 맞게 효과를 켠다. 베기 궤적은 SkillEffects가 점을 넣으므로 그 선을 돌려준다(trail_from 미만이면 null).
 func apply(level: int) -> Line2D:
-	var color: Color = weapon_line.default_color
+	var max_look: bool = level >= max_look_from
+	_additive = CanvasItemMaterial.new()
+	_additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var color: Color = blade.color
 	if level >= color_from:
 		color = level_1_color
-	if level >= max_look_from:
+	if max_look:
 		color = max_level_color
-	weapon_line.default_color = color
+	blade.color = color
+	var material: ShaderMaterial = blade.material as ShaderMaterial
 	if level >= glow_from:
-		_glow = Line2D.new()
-		_glow.points = weapon_line.points
-		_glow.width = glow_width
-		_glow.default_color = Color(color, glow_alpha)
-		_glow.show_behind_parent = true
-		weapon_line.add_child(_glow)
+		material.set_shader_parameter("glow_amount", 1.0)
+		material.set_shader_parameter("glow_color", glow_color)
+		material.set_shader_parameter("sweep_speed", sweep_speed * (max_sweep_multiplier if max_look else 1.0))
+		_back_glow = Polygon2D.new()
+		_back_glow.polygon = blade.polygon
+		_back_glow.scale = back_glow_scale
+		_back_glow.color = Color(color.lightened(back_glow_lighten), back_glow_alpha)
+		_back_glow.show_behind_parent = true
+		_back_glow.material = _additive
+		blade.add_child(_back_glow)
 	var trail: Line2D = null
 	if level >= trail_from:
 		trail = Line2D.new()
 		trail.width = trail_width
-		trail.default_color = trail_color
+		var gradient: Gradient = Gradient.new()
+		gradient.set_color(0, Color(color, 0.0))
+		gradient.set_color(1, Color(color, 1.0))
+		trail.gradient = gradient
+		var curve: Curve = Curve.new()
+		curve.add_point(Vector2(0.0, trail_end_width))
+		curve.add_point(Vector2(1.0, 1.0))
+		trail.width_curve = curve
+		trail.material = _additive
 		slash_effect.add_child(trail)
 	if level >= sparks_from:
 		var sparks: CPUParticles2D = CPUParticles2D.new()
-		sparks.position = weapon_line.points[weapon_line.points.size() - 1]
-		sparks.amount = spark_amount * (2 if level >= max_look_from else 1)
+		sparks.position = tip
+		sparks.amount = spark_amount * (2 if max_look else 1)
 		sparks.lifetime = spark_lifetime
 		sparks.spread = 180.0
 		sparks.gravity = Vector2.ZERO
 		sparks.initial_velocity_min = spark_speed * 0.5
 		sparks.initial_velocity_max = spark_speed
 		sparks.color = spark_color
-		weapon_line.add_child(sparks)
-	if level >= max_look_from and _glow != null:
-		_pulse_tween = create_tween().set_loops()
-		_pulse_tween.tween_property(_glow, "modulate:a", pulse_min_alpha / glow_alpha, pulse_time)
-		_pulse_tween.tween_property(_glow, "modulate:a", 1.0, pulse_time)
+		blade.add_child(sparks)
+		hit_spark = hit_spark_scene
+		hit_color = color
+	if max_look:
+		hit_burst = hit_burst_scene
+		if _back_glow != null:
+			_pulse_tween = create_tween().set_loops()
+			_pulse_tween.tween_property(_back_glow, "modulate:a", pulse_min_alpha / back_glow_alpha, pulse_time)
+			_pulse_tween.tween_property(_back_glow, "modulate:a", 1.0, pulse_time)
 	return trail

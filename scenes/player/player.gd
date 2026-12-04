@@ -68,6 +68,10 @@ func _ready() -> void:
 	var level: int = SaveManager.get_weapon_level(weapon)
 	caster.damage = WeaponUpgrade.damage(weapon, level)
 	caster.effects.trail = weapon_visual.apply(level)
+	caster.hit_spark = weapon_visual.hit_spark
+	caster.hit_burst = weapon_visual.hit_burst
+	caster.hit_burst_size = weapon_visual.hit_burst_size
+	caster.hit_color = weapon_visual.hit_color
 	caster.combo_table = combo_table
 	caster.hit_mask = hit_mask
 	health.block_filter = _try_block

@@ -30,6 +30,7 @@ func _ready() -> void:
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
 	player.caster.projectiles = projectile_pool
+	player.caster.effect_pool = effect_pool
 	pool.summon_requested.connect(_on_summon_requested)
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
