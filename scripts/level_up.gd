@@ -30,25 +30,22 @@ static func add_xp(level: int, xp: int, amount: int, run: RunData) -> Array[int]
 	return [level, xp, gained]
 
 
-## 후보(빈 칸이 있으면 안 가진 새 스킬, 강화가 max 미만인 가진 스킬의 대미지·쿨타임) 중 랜덤 choice_count개, 중복 없음.
+## 후보(안 가진 새 스킬, 강화가 max 미만인 가진 스킬의 대미지·쿨타임) 중 랜덤 choice_count개, 중복 없음.
+## 칸이 다 차 있어도 새 스킬은 나온다(고르면 교체할 칸을 정한다).
 static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: RunData, rng: RandomNumberGenerator) -> Array[Choice]:
 	var owned: Dictionary = {}
-	var has_empty: bool = false
 	var candidates: Array[Choice] = []
 	for s in slots:
-		if s == null:
-			has_empty = true
-		else:
+		if s != null:
 			owned[s.id] = true
 			if upgrades.get(s.id, 0) < run.max_upgrades:
 				# 막기처럼 대미지가 없는 스킬은 대미지 강화를 내지 않는다.
 				if s.damage_multiplier > 0.0:
 					candidates.append(Choice.new(Kind.DAMAGE, s))
 				candidates.append(Choice.new(Kind.COOLDOWN, s))
-	if has_empty:
-		for s in run.skill_pool:
-			if s != null and not owned.has(s.id):
-				candidates.append(Choice.new(Kind.NEW_SKILL, s))
+	for s in run.skill_pool:
+		if s != null and not owned.has(s.id):
+			candidates.append(Choice.new(Kind.NEW_SKILL, s))
 	# Fisher-Yates로 섞고 앞에서 자른다(rng를 받아 테스트에서 고정할 수 있게).
 	for i in range(candidates.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)
@@ -59,13 +56,22 @@ static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: Run
 	return candidates
 
 
-## 선택을 적용한다. 새 스킬은 복사본을 첫 빈 칸에 넣는다(원본 .tres는 바꾸지 않는다). 강화는 칸의 복사본을 고친다.
-static func apply(choice: Choice, slots: Array[SkillData], upgrades: Dictionary, run: RunData) -> void:
+## 칸이 다 차 있어 새 스킬을 넣으려면 교체할 칸을 골라야 하는가.
+static func needs_slot(choice: Choice, slots: Array[SkillData]) -> bool:
+	return choice.kind == Kind.NEW_SKILL and not slots.has(null)
+
+
+## 선택을 적용한다. 새 스킬은 복사본을 slot 칸에 넣는다(-1이면 첫 빈 칸). 버린 스킬의 강화 기록은 지운다.
+## 원본 .tres는 바꾸지 않는다. 강화는 칸의 복사본을 고친다.
+static func apply(choice: Choice, slots: Array[SkillData], upgrades: Dictionary, run: RunData, slot: int = -1) -> void:
 	match choice.kind:
 		Kind.NEW_SKILL:
-			var i: int = slots.find(null)
-			if i >= 0:
-				slots[i] = choice.skill.duplicate()
+			var i: int = slot if slot >= 0 and slot < slots.size() else slots.find(null)
+			if i < 0:
+				return
+			if slots[i] != null:
+				upgrades.erase(slots[i].id)
+			slots[i] = choice.skill.duplicate()
 		Kind.DAMAGE:
 			choice.skill.damage_multiplier *= 1.0 + run.upgrade_damage_step
 			upgrades[choice.skill.id] = upgrades.get(choice.skill.id, 0) + 1

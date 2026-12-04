@@ -58,13 +58,17 @@ func test_owned_skill_not_offered_as_new() -> void:
 			assert_eq(c.skill.id, &"thrust")
 
 
-func test_no_new_skill_when_full() -> void:
+func test_new_skill_offered_even_when_full() -> void:
 	run.choice_count = 10
-	for c in LevelUp.make_choices(_slots([slash.duplicate()]), {}, run, rng):
-		assert_ne(c.kind, LevelUp.Kind.NEW_SKILL)
+	var slots: Array[SkillData] = _slots([slash.duplicate()])
+	var news: Array = LevelUp.make_choices(slots, {}, run, rng).filter(func(c: LevelUp.Choice) -> bool: return c.kind == LevelUp.Kind.NEW_SKILL)
+	assert_eq(news.size(), 1)
+	assert_true(LevelUp.needs_slot(news[0], slots))
+	assert_false(LevelUp.needs_slot(news[0], _slots([slash.duplicate(), null])))
 
 
 func test_max_upgrades_stops_offers() -> void:
+	run.skill_pool = [slash]
 	var choices: Array = LevelUp.make_choices(_slots([slash.duplicate()]), {&"slash": 3}, run, rng)
 	assert_eq(choices.size(), 0)
 
@@ -92,4 +96,21 @@ func test_no_damage_upgrade_for_zero_damage_skill() -> void:
 	guard.damage_multiplier = 0.0
 	run.choice_count = 10
 	var kinds: Array = LevelUp.make_choices(_slots([guard]), {}, run, rng).map(func(c: LevelUp.Choice) -> int: return c.kind)
-	assert_eq(kinds, [LevelUp.Kind.COOLDOWN])
+	assert_false(kinds.has(LevelUp.Kind.DAMAGE), "대미지 강화 없음")
+	assert_true(kinds.has(LevelUp.Kind.COOLDOWN))
+
+
+func test_replace_slot_clears_upgrades() -> void:
+	var copy: SkillData = slash.duplicate()
+	var slots: Array[SkillData] = _slots([copy])
+	var ups: Dictionary = {&"slash": 2}
+	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.NEW_SKILL, thrust), slots, ups, run, 0)
+	assert_eq(slots[0].id, &"thrust")
+	assert_ne(slots[0], thrust, "복사본")
+	assert_false(ups.has(&"slash"), "버린 스킬 강화 기록 삭제")
+
+
+func test_full_without_slot_does_nothing() -> void:
+	var slots: Array[SkillData] = _slots([slash.duplicate()])
+	LevelUp.apply(LevelUp.Choice.new(LevelUp.Kind.NEW_SKILL, thrust), slots, {}, run)
+	assert_eq(slots[0].id, &"slash")

@@ -100,11 +100,11 @@ func _offer_level_ups(run_id: int) -> bool:
 		var texts: PackedStringArray = []
 		for c in choices:
 			texts.append(LevelUp.describe(c, RUN))
-		Events.level_up_offered.emit(choices, texts)
-		var index: int = await Events.level_up_chosen
+		Events.level_up_offered.emit(choices, texts, _slots)
+		var picked_args: Array = await Events.level_up_chosen
 		if run_id != _run_id:
 			return picked
-		LevelUp.apply(choices[clampi(index, 0, choices.size() - 1)], _slots, _upgrades, RUN)
+		LevelUp.apply(choices[clampi(picked_args[0], 0, choices.size() - 1)], _slots, _upgrades, RUN, picked_args[1])
 		_pending -= 1
 		picked = true
 		Events.skill_slots_changed.emit(_slots)

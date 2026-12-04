@@ -12,10 +12,10 @@ signal wave_cleared(wave_index: int)
 signal wave_timed_out(wave_index: int)
 ## 경험치·레벨이 바뀌었다(HUD 표시용).
 signal xp_changed(level: int, xp: int, xp_to_next: int)
-## 레벨업 선택지를 보여 달라(Array[LevelUp.Choice]와 카드 문구). 게임은 멈춰 있다.
-signal level_up_offered(choices: Array, texts: PackedStringArray)
-## 선택 화면에서 index번 선택지를 골랐다.
-signal level_up_chosen(index: int)
+## 레벨업 선택지를 보여 달라(Array[LevelUp.Choice], 카드 문구, 지금 칸 Array[SkillData]). 게임은 멈춰 있다.
+signal level_up_offered(choices: Array, texts: PackedStringArray, slots: Array)
+## 선택 화면에서 index번 선택지를 골랐다. slot = 새 스킬을 넣을(교체할) 칸, -1이면 빈 칸 자동.
+signal level_up_chosen(index: int, slot: int)
 ## 웨이브 사이 회복: 최대 체력 × ratio.
 signal player_heal_granted(ratio: float)
 signal run_ended(victory: bool)
