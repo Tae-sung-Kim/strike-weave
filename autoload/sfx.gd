@@ -1,4 +1,5 @@
 # 책임: 효과음 재생. 소리 파일이 없는 SfxData만 시작할 때 SfxSynth로 한 번 만들고, 재생기 몇 개를 돌려 쓴다.
+# 버튼은 씬에 들어올 때 자동으로 마우스 올림·키보드 선택(ui_hover)과 누름(ui_click) 소리를 붙인다.
 # 판 진행·플레이어 소리는 Events 시그널로 낸다. 스킬(쓸 때·맞힐 때·막을 때)과 적 사망은 데이터의 소리 id로 SkillCaster·Enemy가 부른다.
 extends Node
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	Events.dodge_used.connect(func(_cooldown: float) -> void: play(&"dodge"))
 	Events.level_up_offered.connect(func(_c: Array, _t: PackedStringArray, _s: Array) -> void: play(&"level_up"))
 	Events.wave_started.connect(func(_i: int, _total: int, _wave: WaveData) -> void: play(&"wave_start"))
+	get_tree().node_added.connect(_on_node_added)
 	Events.run_ended.connect(func(victory: bool) -> void: play(&"victory" if victory else &"defeat"))
 
 
@@ -58,3 +60,17 @@ func play(id: StringName, pitch: float = 1.0) -> void:
 func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	if multiplier > 1.0:
 		play(&"combo", 1.0 + (multiplier - 1.0) * COMBO_PITCH_PER_MULTIPLIER)
+
+
+func _on_node_added(node: Node) -> void:
+	var button: BaseButton = node as BaseButton
+	if button == null:
+		return
+	button.mouse_entered.connect(_on_button_hovered.bind(button))
+	button.focus_entered.connect(_on_button_hovered.bind(button))
+	button.pressed.connect(play.bind(&"ui_click"))
+
+
+func _on_button_hovered(button: BaseButton) -> void:
+	if not button.disabled:
+		play(&"ui_hover")

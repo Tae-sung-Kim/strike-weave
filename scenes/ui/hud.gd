@@ -18,6 +18,9 @@ extends CanvasLayer
 @export var hit_format: String = "%d HIT"
 ## 체력 숫자. 순서: 지금, 최대.
 @export var hp_format: String = "%d/%d"
+## 맞으면 체력 바 뒤 흰 잔상이 이만큼 기다렸다가 이 시간 동안 따라 줄어든다.
+@export var hp_trail_delay: float = 0.3
+@export var hp_trail_time: float = 0.4
 
 
 var _wave_text: String = ""
@@ -30,8 +33,10 @@ var _combo_tween: Tween
 var _hits: ComboCounter
 var _hits_shown: int = 0
 var _hit_tween: Tween
+var _trail_tween: Tween
 
 @onready var health_bar: ProgressBar = $StatusPanel/HealthBar
+@onready var health_trail: ProgressBar = $StatusPanel/HealthTrail
 @onready var skill_bar: SkillSlotBar = $SkillBar
 @onready var hp_label: Label = $StatusPanel/HpLabel
 @onready var wave_label: Label = $WavePanel/WaveLabel
@@ -74,6 +79,15 @@ func _process(delta: float) -> void:
 func _on_player_health_changed(current: int, max_hp: int) -> void:
 	health_bar.max_value = max_hp
 	health_bar.value = current
+	health_trail.max_value = max_hp
+	if _trail_tween != null and _trail_tween.is_valid():
+		_trail_tween.kill()
+	if current >= health_trail.value:
+		health_trail.value = current
+	else:
+		_trail_tween = create_tween()
+		_trail_tween.tween_interval(hp_trail_delay)
+		_trail_tween.tween_property(health_trail, "value", float(current), hp_trail_time)
 	hp_label.text = hp_format % [current, max_hp]
 
 

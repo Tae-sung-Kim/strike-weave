@@ -33,8 +33,12 @@ var _upgrades: Dictionary = {}
 var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+var _fade: ScreenFade
+var _changing_scene: bool = false
 
 func _ready() -> void:
+	_fade = ScreenFade.new()
+	add_child(_fade)
 	Events.arena_ready.connect(_on_arena_ready)
 	Events.enemy_died.connect(_on_enemy_died)
 	Events.wave_cleared.connect(_on_wave_cleared)
@@ -57,7 +61,7 @@ func game_time() -> float:
 
 ## 판 진행 중에만(레벨업 선택·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
 func _on_pause_requested() -> void:
-	if _ended or _choosing or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
+	if _ended or _choosing or _changing_scene or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
 		return
 	_set_menu_paused(not _menu_paused)
 
@@ -209,9 +213,19 @@ func _grant_reward(victory: bool) -> int:
 	return reward
 
 
+## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.
 func _go_to(scene_path: String) -> void:
+	if _changing_scene:
+		return
+	_changing_scene = true
 	# 쉬던 타이머·선택 대기가 새 씬에 끼어들지 않게.
 	_run_id += 1
 	_menu_paused = false
+	# 덮는 동안은 멈춤 상태 그대로 둔다(결과 화면 뒤 전투가 다시 움직이지 않게).
+	await _fade.cover()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)
+	# 씬 교체는 프레임 끝에 일어난다. 새 씬이 들어온 뒤에 다시 받는다(그 사이 연타·Esc 무시).
+	await get_tree().process_frame
+	_changing_scene = false
+	_fade.reveal()

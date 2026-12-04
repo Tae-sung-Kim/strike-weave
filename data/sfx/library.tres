@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SfxLibrary" load_steps=114 format=3]
+[gd_resource type="Resource" script_class="SfxLibrary" load_steps=120 format=3]
 
 [ext_resource type="Script" path="res://resources/sfx_library.gd" id="1_lib"]
 [ext_resource type="Script" path="res://resources/sfx_data.gd" id="2_sfx"]
@@ -79,6 +79,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/threeTone2.ogg" id="a79"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zapThreeToneUp.ogg" id="a80"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/zapThreeToneDown.ogg" id="a81"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tick_002.ogg" id="u0"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tick_004.ogg" id="u1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/click_001.ogg" id="u2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/click_002.ogg" id="u3"]
 
 [sub_resource type="Resource" id="sword_swing_l"]
 script = ExtResource("2_sfx")
@@ -498,6 +502,22 @@ pitch_jitter = 0
 min_interval = 0.5
 layer = SubResource("boss_die_l")
 
+[sub_resource type="Resource" id="ui_hover"]
+script = ExtResource("2_sfx")
+id = &"ui_hover"
+streams = Array[AudioStream]([ExtResource("u0"), ExtResource("u1")])
+file_volume = 0.6
+pitch_jitter = 0.05
+min_interval = 0.03
+
+[sub_resource type="Resource" id="ui_click"]
+script = ExtResource("2_sfx")
+id = &"ui_click"
+streams = Array[AudioStream]([ExtResource("u2"), ExtResource("u3")])
+file_volume = 0.9
+pitch_jitter = 0.05
+min_interval = 0.05
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("swing"), SubResource("hit"), SubResource("combo"), SubResource("enemy_die"), SubResource("player_hurt"), SubResource("dodge"), SubResource("level_up"), SubResource("wave_start"), SubResource("victory"), SubResource("defeat"), SubResource("sword_swing"), SubResource("sword_hit"), SubResource("stab"), SubResource("stab_hit"), SubResource("fire_swing"), SubResource("fire_hit"), SubResource("spin"), SubResource("dash"), SubResource("slam"), SubResource("wave_shot"), SubResource("magic_cast"), SubResource("zap"), SubResource("block"), SubResource("tank_die"), SubResource("boss_die")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("swing"), SubResource("hit"), SubResource("combo"), SubResource("enemy_die"), SubResource("player_hurt"), SubResource("dodge"), SubResource("level_up"), SubResource("wave_start"), SubResource("victory"), SubResource("defeat"), SubResource("sword_swing"), SubResource("sword_hit"), SubResource("stab"), SubResource("stab_hit"), SubResource("fire_swing"), SubResource("fire_hit"), SubResource("spin"), SubResource("dash"), SubResource("slam"), SubResource("wave_shot"), SubResource("magic_cast"), SubResource("zap"), SubResource("block"), SubResource("tank_die"), SubResource("boss_die"), SubResource("ui_hover"), SubResource("ui_click")])

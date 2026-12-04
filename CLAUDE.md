@@ -186,12 +186,14 @@ res://
 
 ## 개발 환경
 
-- Windows, Claude Code CLI는 Git Bash에서 실행한다.
+- Windows. 터미널은 PowerShell을 기본으로 쓴다. Claude Code는 PowerShell에서 켜도 셸 명령(Bash 도구, hook)을 Git Bash로 실행하므로 Git for Windows는 깔려 있어야 한다.
+- 하네스 스크립트(`.claude/*.sh`)와 Stop hook(`sh .claude/stop-verify.sh`)은 POSIX sh 문법이다. Claude Code 안에서는 그대로 돌고, PowerShell에서 직접 돌릴 때는 `sh .claude/verify.sh`처럼 앞에 `sh`를 붙인다(Git의 `sh`가 PATH에 있어야 한다).
 - 경로는 `res://` 기준으로 쓴다. 절대 경로를 코드에 넣지 않는다.
-- Godot 4.7.x, `godot` 명령이 PATH에 있어야 한다. 새 PC에서는 `~/bin/godot` 래퍼를 만든다 (실행 파일 경로는 래퍼에만 둔다):
-  ```sh
-  printf '#!/bin/sh\nexec "/d/Godot_v4.7.2-stable_win64/Godot_v4.7.2-stable_win64_console.exe" "$@"\n' > ~/bin/godot && chmod +x ~/bin/godot
-  ```
+- Godot 4.7.x. `godot`은 Windows PATH에 등록한 `godot.exe`를 쓴다. 별칭(`.bashrc`)이나 `~/bin` 래퍼에 의존하지 않는다. 새 PC에서는:
+  1. 콘솔 버전 실행 파일(`Godot_v4.7.2-stable_win64_console.exe`)을 `godot.exe`라는 이름으로 복사한다(예: `D:\tools\godot\godot.exe`).
+  2. 그 폴더를 Windows 환경 변수 PATH에 추가한다.
+  3. PowerShell과 Git Bash를 둘 다 새로 열고 `godot --version`이 나오는지 확인한다.
+
   콘솔 버전(`_console.exe`)을 써야 헤드리스 출력이 보인다. `godot`이 없으면 Stop hook은 검사를 건너뛰고 알린다.
 - Claude Code 플러그인: `mattpocock-skills@claude-plugins-official` (grill-me, grilling). 사용자 범위 설치라 PC마다 `claude plugin install`이 필요하다.
 

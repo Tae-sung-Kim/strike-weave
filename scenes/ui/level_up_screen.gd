@@ -11,6 +11,10 @@ extends CanvasLayer
 @export var tag_color: Color = Color(0.65, 0.65, 0.75)
 @export var hover_scale: float = 1.06
 @export var hover_time: float = 0.08
+## 카드가 차례로 튀어나오는 시간과 카드 사이 간격, 제목이 내려오는 거리.
+@export var card_pop_time: float = 0.22
+@export var card_pop_stagger: float = 0.07
+@export var title_drop: float = 16.0
 ## 새 스킬 색이 없을 때(강화 카드도 스킬 색을 쓴다).
 @export var fallback_color: Color = Color(0.6, 0.6, 0.6)
 @export var pick_title: String = "레벨 업! 하나를 고르세요"
@@ -21,6 +25,8 @@ var _choices: Array = []
 var _texts: PackedStringArray = []
 var _slots: Array = []
 var _picked: int = -1
+var _title_tween: Tween
+var _title_y: float
 
 @onready var title: Label = $Root/Title
 @onready var cards: HBoxContainer = $Root/Cards
@@ -28,6 +34,7 @@ var _picked: int = -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_title_y = title.position.y
 	hide()
 	Events.level_up_offered.connect(_on_level_up_offered)
 
@@ -36,8 +43,9 @@ func _on_level_up_offered(choices: Array, texts: PackedStringArray, slots: Array
 	_choices = choices
 	_texts = texts
 	_slots = slots
-	_show_cards()
 	show()
+	_show_cards()
+	_drop_title()
 
 
 func _show_cards() -> void:
@@ -46,6 +54,7 @@ func _show_cards() -> void:
 	for i in _choices.size():
 		var choice: LevelUp.Choice = _choices[i]
 		cards.add_child(_make_button(_texts[i], choice.skill.effect_color if choice.skill != null else fallback_color, card_size, _on_card_pressed.bind(i), choice.skill))
+	_pop_cards()
 
 
 ## 교체할 칸 고르기: 칸마다 키와 스킬 이름, 끝에 취소.
@@ -58,6 +67,7 @@ func _show_slots(choice: LevelUp.Choice) -> void:
 		var text: String = "%s\n%s" % [key, skill.display_name if skill != null else "-"]
 		cards.add_child(_make_button(text, skill.effect_color if skill != null else fallback_color, slot_button_size, _on_slot_pressed.bind(i)))
 	cards.add_child(_make_button(cancel_text, fallback_color, slot_button_size, _show_cards))
+	_pop_cards()
 
 
 ## text의 첫 줄은 작은 금색 머리글, 나머지는 본문. skill이 있으면 태그를 맨 아래에 적는다.
@@ -99,6 +109,30 @@ func _make_label(text: String, variation: StringName, at: Vector2, width: float)
 	label.size = Vector2(width, 0.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
+
+
+## 카드가 아주 작게 시작해 차례로 튀어나온다. hover와 같은 Tween 칸(meta)을 써서 겹치지 않는다(골라도 그 자리에서 이어 커짐).
+func _pop_cards() -> void:
+	var i: int = 0
+	for child in cards.get_children():
+		var card: Button = child as Button
+		# 0이면 입력 변환이 역행렬을 못 만들 수 있어 아주 작게 시작한다.
+		card.scale = Vector2.ONE * 0.01
+		var tween: Tween = card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.tween_interval(card_pop_stagger * i)
+		tween.tween_property(card, "scale", Vector2.ONE, card_pop_time)
+		card.set_meta(&"hover_tween", tween)
+		i += 1
+
+
+func _drop_title() -> void:
+	if _title_tween != null and _title_tween.is_valid():
+		_title_tween.kill()
+	title.position.y = _title_y - title_drop
+	title.modulate.a = 0.0
+	_title_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_title_tween.tween_property(title, "position:y", _title_y, card_pop_time)
+	_title_tween.tween_property(title, "modulate:a", 1.0, card_pop_time)
 
 
 ## 카드 하나에 Tween 하나: 새로 시작하기 전에 이전 것을 끊는다.
