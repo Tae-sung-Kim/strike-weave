@@ -1,2 +1,58 @@
 # 책임: user://save.json 읽기/쓰기와 version 변환의 유일한 창구. 판 밖 데이터(무기 강화, 설정, 해금)만 저장한다.
+# 변환·파싱은 SaveData(순수 함수). 깨진 파일은 .bad로 옮겨 남기고 새로 시작한다(덮어써서 잃지 않게).
 extends Node
+
+## 테스트에서 바꿔 쓸 수 있게 변수로 둔다.
+var save_path: String = "user://save.json"
+var data: Dictionary = SaveData.defaults()
+## 깨진 파일을 .bad로 못 옮겼으면 이번 실행 동안 저장하지 않는다(덮어써서 잃지 않게).
+var _save_blocked: bool = false
+
+
+func _ready() -> void:
+	load_save()
+
+
+func load_save() -> void:
+	data = SaveData.defaults()
+	_save_blocked = false
+	var path: String = save_path
+	# 바꿔 넣기 도중 꺼져 본 파일이 없고 .tmp만 남았으면 그것을 읽는다.
+	if not FileAccess.file_exists(path):
+		path = save_path + ".tmp"
+		if not FileAccess.file_exists(path):
+			return
+	var parsed: Variant = SaveData.parse(FileAccess.get_file_as_string(path))
+	if parsed == null:
+		push_warning("세이브 파일이 깨져 %s.bad로 옮기고 새로 시작한다" % path)
+		if DirAccess.rename_absolute(path, save_path + ".bad") != OK:
+			push_error("깨진 세이브를 옮기지 못해 이번 실행 동안 저장하지 않는다: %s" % path)
+			_save_blocked = true
+		return
+	data = SaveData.migrate(parsed)
+
+
+## 임시 파일에 다 쓴 뒤 바꿔 넣는다. 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
+func save() -> bool:
+	if _save_blocked:
+		return false
+	var tmp: String = save_path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	if file == null:
+		push_error("세이브 쓰기 실패: %s (%s)" % [tmp, error_string(FileAccess.get_open_error())])
+		return false
+	file.store_string(SaveData.stringify(data))
+	file.close()
+	var err: Error = DirAccess.rename_absolute(tmp, save_path)
+	if err != OK:
+		push_error("세이브 바꿔 넣기 실패: %s" % error_string(err))
+		return false
+	return true
+
+
+func get_currency() -> int:
+	return data["currency"]
+
+
+func add_currency(amount: int) -> void:
+	data["currency"] = maxi(0, data["currency"] + amount)

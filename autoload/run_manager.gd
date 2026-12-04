@@ -3,9 +3,11 @@
 extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
+const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
+const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
-## 판이 끝난 뒤(승리·패배) 다시 시작할 때까지 기다리는 시간(초).
-@export var restart_delay: float = 1.0
+## 판이 끝난 뒤(승리·패배) 결과 화면이 뜰 때까지 기다리는 시간(초). 마지막 순간을 보여 준다.
+@export var result_delay: float = 1.0
 
 var _wave_index: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
@@ -17,6 +19,7 @@ var _level: int = 1
 var _xp: int = 0
 ## 쌓아 둔 레벨업 수. 웨이브를 클리어하면 이만큼 고른다.
 var _pending: int = 0
+var _kills: int = 0
 ## 판 안 스킬 칸(복사본, null = 빈 칸). 강화는 이 복사본을 고친다.
 var _slots: Array[SkillData] = []
 ## 스킬 id → 강화 횟수.
@@ -30,6 +33,9 @@ func _ready() -> void:
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.wave_timed_out.connect(_on_wave_timed_out)
 	Events.player_died.connect(_on_player_died)
+	Events.run_start_requested.connect(_go_to.bind(ARENA_SCENE))
+	Events.retry_requested.connect(_go_to.bind(ARENA_SCENE))
+	Events.main_menu_requested.connect(_go_to.bind(MENU_SCENE))
 
 
 func _on_arena_ready() -> void:
@@ -41,6 +47,7 @@ func _on_arena_ready() -> void:
 	_level = 1
 	_xp = 0
 	_pending = 0
+	_kills = 0
 	_upgrades.clear()
 	_rng.randomize()
 	_slots = []
@@ -59,6 +66,7 @@ func _start_wave() -> void:
 func _on_enemy_died(_enemy_id: StringName, xp: int) -> void:
 	if _ended:
 		return
+	_kills += 1
 	var result: Array[int] = LevelUp.add_xp(_level, _xp, xp, RUN)
 	_level = result[0]
 	_xp = result[1]
@@ -132,6 +140,26 @@ func _end_run(victory: bool) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
-	# shortcut: 결과 화면 없이 같은 씬을 다시 시작한다. 결과 화면이 생기면 그쪽으로 보낸다.
-	await get_tree().create_timer(restart_delay).timeout
-	get_tree().reload_current_scene()
+	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
+	var cleared: int = RUN.waves.size() if victory else _wave_index
+	var reward: int = RunReward.reward(_kills, cleared, victory, RUN)
+	SaveManager.add_currency(reward)
+	if not SaveManager.save():
+		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
+	var result: Dictionary = {
+		"victory": victory, "wave": _wave_index + 1, "total_waves": RUN.waves.size(),
+		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
+	}
+	var run_id: int = _run_id
+	await get_tree().create_timer(result_delay).timeout
+	if run_id != _run_id:
+		return
+	get_tree().paused = true
+	Events.run_result_ready.emit(result)
+
+
+func _go_to(scene_path: String) -> void:
+	# 쉬던 타이머·선택 대기가 새 씬에 끼어들지 않게.
+	_run_id += 1
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene_path)

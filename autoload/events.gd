@@ -21,6 +21,12 @@ signal level_up_chosen(index: int, slot: int)
 ## 웨이브 사이 회복: 최대 체력 × ratio.
 signal player_heal_granted(ratio: float)
 signal run_ended(victory: bool)
+## 결과 화면에 보여 줄 판 결과: victory, wave, total_waves, kills, level, reward, currency. 게임은 멈춰 있다.
+signal run_result_ready(result: Dictionary)
+## 메인 화면의 시작, 결과 화면의 다시 하기·메인으로. 화면 전환은 RunManager가 한다.
+signal run_start_requested
+signal retry_requested
+signal main_menu_requested
 signal player_health_changed(current: int, max_hp: int)
 signal player_died()
 ## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null). RunManager가 보내고 Player·HUD가 받는다.

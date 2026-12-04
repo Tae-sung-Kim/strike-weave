@@ -3,6 +3,9 @@ extends CharacterBody2D
 # 책임: 이동·회피 입력, 마우스 조준, 평타·스킬 입력(쿨타임, 모션 잠금), 걷기 bob 연출(Visual만 움직임).
 # 스킬 실행(판정·이펙트·돌진·막기)은 자식 SkillCaster가 한다.
 
+## 몸 충돌 레이어 번호. 회피 중에는 둘 다 끈다: 내가 적에 막히지 않고, 적도 나를 피해 밀려나지 않게.
+const PLAYER_LAYER: int = 1
+const ENEMY_LAYER: int = 2
 ## 스킬 칸 입력 액션. 0번 = Q, 1번 = W, 2번 = E, 3번 = R, 4번 = F. 칸 수의 기준이다.
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5"]
 
@@ -139,6 +142,8 @@ func _tick_timers(delta: float) -> void:
 func _start_dodge() -> void:
 	_dodge_dir = Vector2.from_angle(aim_angle)
 	_dodge_left = dodge_time
+	set_collision_mask_value(ENEMY_LAYER, false)
+	set_collision_layer_value(PLAYER_LAYER, false)
 	health.grant_invuln(dodge_invuln_time)
 	_dodge_cooldown_left = dodge_cooldown
 	Events.dodge_used.emit(dodge_cooldown)
@@ -152,6 +157,8 @@ func _start_dodge() -> void:
 
 
 func _end_dodge() -> void:
+	set_collision_mask_value(ENEMY_LAYER, true)
+	set_collision_layer_value(PLAYER_LAYER, true)
 	_kill_visual_tween()
 	# 투명도는 바로 되돌린다(걷기 bob이 곧바로 이 Tween을 끊어도 반투명으로 남지 않게).
 	visual.modulate.a = 1.0

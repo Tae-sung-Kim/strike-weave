@@ -3,7 +3,7 @@
 ## 현재 상태 (항상 최신으로 갱신)
 
 - 단계: 1~2주 차 회색 박스. 1단계(이동 + 조준) 완료·화면 확인(2026-12-03: 조준선이 마우스를 따라 움직임, WASD 이동, 벽 충돌 시 멈춤, 걷기 bob 확인). 2단계(공격 1타, 적 1종, 대미지 계산) 완료·손맛 확인(적당함)
-- 다음 할 일: 보스 F5 확인 → 결과 화면 + 메인 화면 + 세이브(판 밖 구조 grilling) → 무기 강화 → 스킬 해금(원거리·투사체 풀, 칸 가득 시 교체) (지인 테스트는 10~11주 차로 옮김)
+- 다음 할 일: 결과·메인 화면 F5 확인 → 무기 강화(메인 화면에서 재화로 5단계) → 스킬 해금(원거리·투사체 풀, 칸 가득 시 교체) (지인 테스트는 10~11주 차로 옮김)
   - 조작 확정(2026-12-03): 좌클릭 이동 + 우클릭 회피 + Space 평타(누르면 연속) + Q/W/E/R/F 스킬 5칸. 평타는 콤보 무관 유지. 콤보 숫자 표시(HIT)는 연출 단계 후보. WASD 삭제. 평타·스킬 쓰면 제자리 정지, 벽에 막히면 정지
   - 접촉 대미지 10 → 5(적 4종 .tres). 적 공격 예고 동작은 웨이브·적 종류 만들 때 넣는다
 - 사람이 할 일: 집 PC 설정(godot 래퍼, mattpocock-skills), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
@@ -189,3 +189,14 @@
 - 한 일: 4웨이브 = 보스 "수문장" 단독(탱커 모양 3배·금색, 체력 800, 속도 30). `EnemyData.attack_cycle`로 돌진 → 원형 탄(12발) → 소환(돌진형 3마리)을 차례로 씀. `EnemyAttack.Kind` RING·SUMMON 추가(원으로 예고). 소환은 Enemy → EnemyPool → Arena 시그널로 꺼내고 `_alive`에 더해 클리어 판정에 포함. `scripts/boss_phase.gd`(체력 50%·25% → 단계, 단계마다 ×1.25)로 이동·예고·쉬기 시간이 빨라짐. `Events.boss_health_changed` → HUD 상단 보스 체력 바(0이면 숨김). 웨이브 3에 90초 제한. GDD 기록.
 - 검증: verify/test 통과(52개, boss_phase 3·attacker 2 추가). shot: 웨이브 1/4 표시, 보스 바 숨김 확인. 임시 시험: 보스 바 800/800, 원형 탄 12발, 소환 3마리 + alive 4, 40% 배율 1.25, 20% 1.5625, 죽으면 바 0. 리뷰 위반 없음.
 - 남음: 소환은 max_alive를 무시함(의도). 찌르기·막기 끊기가 보스 원형 탄·소환 예고도 끊음 — F5에서 너무 쉬우면 `EnemyAttack`에 끊기 면역 필드를 검토.
+
+## 2026-12-04 (결과 화면 + 메인 화면 + 세이브)
+- 한 일: 게임은 메인 화면(`scenes/ui/main_menu.tscn`: 제목 = 프로젝트 이름, 재화, 시작·종료)부터. 판이 끝나면 1초 뒤 멈추고 결과 화면(`result_screen`: 승패, 웨이브, 처치, 레벨, 얻은·보유 재화, 다시 하기·메인으로). 화면 전환은 RunManager `_go_to`만. 재화 = `RunReward.reward`(처치×1 + 지나온 웨이브×10 + 승리 50, RunData). 세이브: `SaveData`(순수: defaults/parse/migrate v0→v1/stringify), `SaveManager`(읽기, .tmp에 쓰고 바꿔 넣기, 깨진 파일은 .bad, .tmp만 남았으면 복구, .bad로 못 옮기면 그 실행 동안 저장 막음). 판 끝에 저장. project.godot: 이름 Strikeweave, 세이브 폴더는 `custom_user_dir_name="strike-weave"`로 고정(이름을 바꾸면 user:// 폴더가 옮겨지는 것 방지).
+- 검증: verify/test 통과(60개, save_data 6·run_reward 3 추가). shot: 메인 화면. 임시 시험: 저장 두 번 덮어쓰기·.tmp 안 남음, 깨진 파일 → .bad + 0, .tmp 복구, 패배 → 결과(처치 5 + 웨이브 2 = 25) 표시·멈춤·파일 저장. 리뷰 반영: .bad 이동 실패 시 저장 막기, .tmp 복구, 저장 실패 경고.
+- 남음: 결과 화면은 스크린샷 못 봄(F5). `Events.run_ended`는 지금 듣는 곳 없음(남겨 둠). 이전 이름으로 생긴 `%APPDATA%/Godot/app_userdata/Strikeweave` 폴더(로그·캐시뿐)는 지워도 됨.
+- 막힌 점: GUT 임시 테스트가 멈춘 트리에서 wait_seconds로 멈춤 → gut과 테스트 스크립트 둘 다 PROCESS_MODE_ALWAYS. `JSON.parse_string`은 깨진 입력에 엔진 오류를 찍어 GUT가 실패 처리 → `JSON.new().parse()`.
+
+## 2026-12-04 (플레이어·적 몸 충돌)
+- 한 일: 플레이어와 적이 서로 막힘(player mask 4 → 6, enemy mask 6 → 7). 회피 중에는 플레이어의 적 mask와 자기 layer를 둘 다 꺼서 적 사이로 빠져나가고 적도 밀려나지 않음(`_start_dodge`/`_end_dodge`). 돌진 베기는 적에 닿으면 그 자리에서 멈춤.
+- 검증: verify/test 통과(60개). 임시 시험: 30px 앞 적에 걸어가면 16.6px에서 막힘, 회피로 통과하고 적 위치 그대로, 끝나면 mask 6·layer 1. 리뷰 생략(작은 변경).
+- 남음: 회피 중 player layer가 꺼져 적 총알도 몸에 안 닿음(회피 무적 0.2초 > 회피 0.18초라 결과는 같음).

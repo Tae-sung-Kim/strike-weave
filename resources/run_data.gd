@@ -25,3 +25,9 @@ extends Resource
 @export var upgrade_cooldown_step: float = 0.1
 ## 스킬 하나당 최대 강화 횟수.
 @export var max_upgrades: int = 3
+
+@export_group("Reward")
+## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.
+@export var reward_per_kill: int = 1
+@export var reward_per_wave: int = 10
+@export var victory_bonus: int = 50

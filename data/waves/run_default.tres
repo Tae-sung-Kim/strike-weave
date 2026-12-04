@@ -20,3 +20,6 @@ waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), 
 wave_break_time = 3.0
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("12_guard")])
+reward_per_kill = 1
+reward_per_wave = 10
+victory_bonus = 50
