@@ -10,6 +10,8 @@ var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 0
 var _life_left: float = 0.0
 var _active: bool = false
+## 쏜 적(막으면 막힘 표시). 없어도 된다.
+var _source: Enemy
 
 @onready var visual: Node2D = $Visual
 
@@ -18,8 +20,9 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
-## 쏜다. 위치·방향·속도·대미지·수명(초).
-func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: float) -> void:
+## 쏜다. 위치·방향·속도·대미지·수명(초)·쏜 적.
+func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: float, source: Enemy = null) -> void:
+	_source = source
 	global_position = from
 	rotation = dir.angle()
 	_velocity = dir.normalized() * speed
@@ -32,6 +35,7 @@ func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: fl
 ## 풀에서 다시 꺼낼 때와 돌아갈 때 처음 상태로.
 func reset() -> void:
 	_active = false
+	_source = null
 	_velocity = Vector2.ZERO
 	_damage = 0
 	_life_left = 0.0
@@ -55,8 +59,9 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 	var player: Player = body as Player
 	if player != null:
-		# 무적(회피)이면 맞지 않고 그대로 지나간다.
-		if not player.take_hit(_damage, global_position):
+		# 무적(회피)이면 그대로 지나가고, 맞거나 막히면 사라진다.
+		var source: Enemy = _source if is_instance_valid(_source) else null
+		if player.take_hit(_damage, global_position, source) == PlayerHealth.HitResult.IGNORED:
 			return
 	_finish()
 

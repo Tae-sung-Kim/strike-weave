@@ -13,4 +13,5 @@ area = 22.0
 motion_time = 0.3
 knockback = 120.0
 cooldown = 3.0
+interrupts = true
 effect_color = Color(1, 0.95, 0.4, 0.8)

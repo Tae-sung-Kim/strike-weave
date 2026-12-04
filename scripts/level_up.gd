@@ -41,7 +41,9 @@ static func make_choices(slots: Array[SkillData], upgrades: Dictionary, run: Run
 		else:
 			owned[s.id] = true
 			if upgrades.get(s.id, 0) < run.max_upgrades:
-				candidates.append(Choice.new(Kind.DAMAGE, s))
+				# 막기처럼 대미지가 없는 스킬은 대미지 강화를 내지 않는다.
+				if s.damage_multiplier > 0.0:
+					candidates.append(Choice.new(Kind.DAMAGE, s))
 				candidates.append(Choice.new(Kind.COOLDOWN, s))
 	if has_empty:
 		for s in run.skill_pool:

@@ -1,6 +1,12 @@
 class_name SkillCombo
 extends RefCounted
-# 스킬 순서 콤보 계산(순수 함수). 근접/원거리 공용.
+# 스킬 순서·상황 콤보 계산(순수 함수). 근접/원거리 공용. 규칙 태그 "*"는 아무 태그와 맞는다.
+
+const ANY: StringName = &"*"
+
+
+static func _matches(rule_tag: StringName, tags: Array[StringName]) -> bool:
+	return rule_tag == ANY or rule_tag in tags
 
 
 ## 앞 스킬 태그 → 뒤 스킬 태그로 맞는 규칙의 배율을 모두 곱한다. 앞 스킬이 없거나 시간이 지났으면 1.0.
@@ -9,9 +15,14 @@ static func sequence_multiplier(prev_tags: Array[StringName], next_tags: Array[S
 		return 1.0
 	var result: float = 1.0
 	for rule in table.rules:
-		if rule.from_tag in prev_tags and rule.to_tag in next_tags:
+		if _matches(rule.from_tag, prev_tags) and _matches(rule.to_tag, next_tags):
 			result *= rule.multiplier
 	return result
+
+
+## 상황 태그(적이 지금 예고 중 = 예고중, 막힌 직후 = 막힘 등) → 뒤 태그. 시간 제한 없이 지금 상태로 본다.
+static func situation_multiplier(situation_tags: Array[StringName], next_tags: Array[StringName], table: ComboTable) -> float:
+	return sequence_multiplier(situation_tags, next_tags, 0.0, table)
 
 
 
@@ -26,6 +37,6 @@ static func affinity_multiplier(attack_tags: Array[StringName], enemy_element: S
 	return result
 
 
-## 순서 콤보 배율 × 속성 상성 배율을 표의 범위로 자른다.
+## 콤보 배율(순서 × 상황) × 속성 상성 배율을 표의 범위로 자른다.
 static func final_multiplier(sequence: float, affinity: float, table: ComboTable) -> float:
 	return clampf(sequence * affinity, table.min_multiplier, table.max_multiplier)

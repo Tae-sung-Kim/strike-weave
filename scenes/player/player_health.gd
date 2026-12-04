@@ -5,6 +5,8 @@ extends Area2D
 # Player의 _physics_process(회피 입력)가 먼저 돌고 자식인 이 노드가 나중에 돌아서, 닿은 순간 회피하면 무적이 먼저 걸린다.
 
 signal damaged(from: Vector2)
+## take_hit 결과: 맞음 / 무적이라 무시 / 막음.
+enum HitResult { HIT, IGNORED, BLOCKED }
 signal died()
 
 @export var max_hp: int = 100
@@ -22,6 +24,8 @@ var _invuln_left: float = 0.0
 var _blink_left: float = 0.0
 var _flash_tween: Tween
 var _flash_material: ShaderMaterial
+## 막기 판정(from 위치 → 막았으면 true). Player가 넣어 준다. 비어 있으면 막지 않는다.
+var block_filter: Callable
 
 
 func _ready() -> void:
@@ -52,6 +56,7 @@ func grant_invuln(time: float) -> void:
 func _check_contact_damage() -> void:
 	var damage: int = 0
 	var from: Vector2 = global_position
+	var source: Enemy = null
 	for body in get_overlapping_bodies():
 		var enemy: Enemy = body as Enemy
 		if enemy == null:
@@ -60,16 +65,21 @@ func _check_contact_damage() -> void:
 		if hit > damage:
 			damage = hit
 			from = enemy.global_position
+			source = enemy
 	if damage > 0:
-		_take_damage(damage, from)
+		take_hit(damage, from, source)
 
 
-## 적 공격(내려찍기·투사체 등)이 맞혔다. 무적이면 무시하고 false.
-func take_hit(amount: int, from: Vector2) -> bool:
+## 적 공격(접촉·내려찍기·투사체)이 맞혔다. 무적이면 무시, 막는 중이고 앞쪽이면 막고 원인 적에 막힘 표시.
+func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 	if _invuln_left > 0.0 or _hp <= 0:
-		return false
+		return HitResult.IGNORED
+	if block_filter.is_valid() and block_filter.call(from):
+		if source != null:
+			source.mark_blocked()
+		return HitResult.BLOCKED
 	_take_damage(amount, from)
-	return true
+	return HitResult.HIT
 
 
 func _take_damage(amount: int, from: Vector2) -> void:

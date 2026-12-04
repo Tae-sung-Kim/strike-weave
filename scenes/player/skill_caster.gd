@@ -1,0 +1,208 @@
+class_name SkillCaster
+extends Node2D
+# 책임: 평타·스킬 실행(판정, 대미지는 DamageCalc, 콤보는 SkillCombo), 돌진 베기 미끄러짐, 회전 베기, 막기, 베기·막기 이펙트.
+# Player의 자식(원점 = 플레이어 위치). 입력·이동·쿨타임은 Player가 한다. 돌진 속도는 update()로 돌려준다.
+
+# shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
+const MAX_HITS: int = 32
+
+## 베기 이펙트(부채꼴)와 그 부모(조준 방향으로 도는 WeaponPivot). Player 씬에서 연결한다.
+@export var slash_effect: Polygon2D
+@export var pivot: Node2D
+
+@export_group("Slash Effect")
+## 베기 부채꼴의 반각(도).
+@export var slash_half_angle_deg: float = 30.0
+## 휘두르는 각도(도). -값에서 +값으로 돈다.
+@export var swing_angle_deg: float = 45.0
+@export var slash_segments: int = 8
+## 휘두르는 시간 = motion_time × 이 비율. 나머지 시간은 사라지기만 한다.
+@export var swing_time_ratio: float = 0.5
+@export var spin_segments: int = 24
+
+@export_group("Guard Effect")
+@export var guard_radius: float = 14.0
+@export var guard_width: float = 2.0
+@export var guard_color: Color = Color(0.6, 0.85, 1.0, 0.9)
+@export var guard_flash_color: Color = Color(1, 1, 1, 1)
+@export var guard_flash_time: float = 0.1
+
+## Player가 _ready에서 넣어 준다.
+var weapon: WeaponData
+var combo_table: ComboTable
+var hit_mask: int = 2
+
+var _slash_tween: Tween
+var _guard_tween: Tween
+var _hit_shape: CircleShape2D = CircleShape2D.new()
+var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+var _guard: Line2D
+var _dash_skill: SkillData
+var _dash_dir: Vector2 = Vector2.ZERO
+var _dash_left: float = 0.0
+var _block_skill: SkillData
+var _block_left: float = 0.0
+
+
+func _ready() -> void:
+	_hit_query.shape = _hit_shape
+	slash_effect.visible = false
+	_guard = Line2D.new()
+	_guard.width = guard_width
+	_guard.default_color = guard_color
+	_guard.hide()
+	pivot.add_child(_guard)
+
+
+## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
+func use(skill: SkillData, aim: float) -> float:
+	_hit_query.collision_mask = hit_mask
+	match skill.action:
+		SkillData.Action.DASH_STRIKE:
+			_dash_skill = skill
+			_dash_dir = Vector2.from_angle(aim)
+			_dash_left = skill.dash_time
+			return skill.dash_time + skill.motion_time
+		SkillData.Action.SPIN:
+			_strike(skill, Vector2.ZERO)
+			_play_spin(skill)
+		SkillData.Action.BLOCK:
+			_block_skill = skill
+			_block_left = skill.block_time
+			_show_guard(skill)
+			return skill.block_time
+		_:
+			_strike(skill, Vector2.from_angle(aim) * skill.area)
+			_play_slash(skill)
+	return skill.motion_time
+
+
+## 매 물리 프레임. 돌진 중이면 미끄러질 속도를, 아니면 ZERO를 돌려준다. 돌진이 끝나는 프레임에 앞을 벤다.
+func update(delta: float, aim: float) -> Vector2:
+	if _block_left > 0.0:
+		_block_left -= delta
+		if _block_left <= 0.0:
+			_end_block()
+	if _dash_left <= 0.0:
+		return Vector2.ZERO
+	_dash_left -= delta
+	if _dash_left <= 0.0:
+		_strike(_dash_skill, Vector2.from_angle(aim) * _dash_skill.area)
+		_play_slash(_dash_skill)
+		return Vector2.ZERO
+	return _dash_dir * (_dash_skill.dash_distance / _dash_skill.dash_time)
+
+
+func is_dashing() -> bool:
+	return _dash_left > 0.0
+
+
+## 막는 중이고 from(월드 위치)이 커서 쪽 반원 안이면 막는다. aim = 지금 조준 각도.
+func try_block(from: Vector2, aim: float) -> bool:
+	if _block_left <= 0.0:
+		return false
+	var to_attacker: Vector2 = from - global_position
+	var half: float = deg_to_rad(_block_skill.block_arc_deg) / 2.0
+	if to_attacker != Vector2.ZERO and absf(angle_difference(aim, to_attacker.angle())) > half:
+		return false
+	_flash_guard()
+	return true
+
+
+## 회피 등으로 진행 중인 돌진·막기·이펙트를 끊는다.
+func cancel() -> void:
+	_dash_left = 0.0
+	_end_block()
+	_kill(_slash_tween)
+	slash_effect.hide()
+
+
+## 원 하나(중심 = 내 위치 + offset, 반지름 = area) 안의 적을 모두 맞힌다.
+func _strike(skill: SkillData, offset: Vector2) -> void:
+	_hit_shape.radius = skill.area
+	_hit_query.transform = Transform2D(0.0, global_position + offset)
+	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
+		var enemy: Enemy = hit["collider"] as Enemy
+		if enemy != null:
+			_hit_enemy(enemy, skill)
+
+
+## 적 하나에 스킬을 맞힌다. 배율 = 순서(그 적의 마지막 스킬) × 상황(그 적의 지금 상태) × 속성 상성. 평타는 콤보와 무관.
+func _hit_enemy(enemy: Enemy, skill: SkillData) -> void:
+	var multiplier: float = 1.0
+	if not skill.tags.is_empty():
+		# shortcut: 실제 경과 시간이라 일시정지 중에도 흐른다. 일시정지가 생기면 게임 시간 기준으로 바꾼다.
+		var now: float = Time.get_ticks_msec() / 1000.0
+		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, skill.tags, now - enemy.last_skill_time, combo_table)
+		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), skill.tags, combo_table)
+		var affinity: float = SkillCombo.affinity_multiplier(skill.tags, enemy.data.element, combo_table)
+		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, combo_table)
+		enemy.remember_skill(skill.tags, now)
+	# 끊기는 배율 계산(예고중) 뒤에 한다.
+	if skill.interrupts:
+		enemy.interrupt_attack()
+	var amount: int = DamageCalc.calculate(weapon.base_damage, skill.damage_multiplier, multiplier)
+	enemy.take_damage(amount, global_position.direction_to(enemy.global_position) * skill.knockback, multiplier)
+
+
+func _play_slash(skill: SkillData) -> void:
+	var swing: float = deg_to_rad(swing_angle_deg)
+	_start_effect(skill, _make_fan(skill.area * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
+	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+	_slash_tween.tween_callback(slash_effect.hide)
+
+
+## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
+func _play_spin(skill: SkillData) -> void:
+	_start_effect(skill, _make_fan(skill.area, PI, spin_segments), 0.0)
+	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+	_slash_tween.tween_callback(slash_effect.hide)
+
+
+func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation: float) -> void:
+	_kill(_slash_tween)
+	slash_effect.polygon = polygon
+	slash_effect.color = skill.effect_color
+	slash_effect.visible = true
+	slash_effect.rotation = start_rotation
+	slash_effect.modulate.a = 1.0
+	_slash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _make_fan(radius: float, half_angle: float, segments: int) -> PackedVector2Array:
+	var points: PackedVector2Array = [Vector2.ZERO]
+	for i in segments + 1:
+		var a: float = lerpf(-half_angle, half_angle, float(i) / segments)
+		points.append(Vector2.from_angle(a) * radius)
+	return points
+
+
+## 앞쪽 호(block_arc_deg)를 보여 준다. pivot과 함께 커서 쪽으로 돈다.
+func _show_guard(skill: SkillData) -> void:
+	var half: float = deg_to_rad(skill.block_arc_deg) / 2.0
+	var points: PackedVector2Array = []
+	for i in slash_segments + 1:
+		points.append(Vector2.from_angle(lerpf(-half, half, float(i) / slash_segments)) * guard_radius)
+	_guard.points = points
+	_guard.default_color = guard_color
+	_guard.show()
+
+
+func _flash_guard() -> void:
+	_kill(_guard_tween)
+	_guard.default_color = guard_flash_color
+	_guard_tween = create_tween()
+	_guard_tween.tween_property(_guard, "default_color", guard_color, guard_flash_time)
+
+
+func _end_block() -> void:
+	_block_left = 0.0
+	_kill(_guard_tween)
+	_guard.hide()
+
+
+func _kill(tween: Tween) -> void:
+	if tween != null and tween.is_valid():
+		tween.kill()

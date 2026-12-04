@@ -35,8 +35,13 @@ var target: Node2D
 var last_skill_tags: Array[StringName] = []
 var last_skill_time: float = -INF
 
+const SITUATION_WINDUP: StringName = &"예고중"
+const SITUATION_BLOCKED: StringName = &"막힘"
+
 var _hp: int = 0
 var _dead: bool = false
+## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
+var _blocked_time: float = -INF
 var _knockback: Vector2 = Vector2.ZERO
 var _visual_tween: Tween
 var _flash_tween: Tween
@@ -63,6 +68,7 @@ func reset() -> void:
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
 	last_skill_time = -INF
+	_blocked_time = -INF
 	visual.position = Vector2.ZERO
 	visual.rotation = 0.0
 	visual.scale = Vector2.ONE * data.visual_scale
@@ -93,18 +99,41 @@ func current_contact_damage() -> int:
 func _on_slammed(radius: float, damage: int) -> void:
 	var player: Player = target as Player
 	if player != null and global_position.distance_to(player.global_position) <= radius:
-		player.take_hit(damage, global_position)
+		player.take_hit(damage, global_position, self)
 
 
 func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:
 	if projectiles == null or attack.projectile_scene == null:
 		return
-	projectiles.acquire(attack.projectile_scene).launch(global_position, dir, attack.projectile_speed, attack.damage, attack.projectile_lifetime)
+	projectiles.acquire(attack.projectile_scene).launch(global_position, dir, attack.projectile_speed, attack.damage, attack.projectile_lifetime, self)
 
 
+## 지금 상황 태그(콤보 규칙의 앞 태그로 쓰인다). 예고 중 = 예고중, 막힌 지 chain_time 이내 = 막힘.
+func situation_tags(now: float, chain_time: float) -> Array[StringName]:
+	var tags: Array[StringName] = []
+	if attacker.is_winding_up():
+		tags.append(SITUATION_WINDUP)
+	if now - _blocked_time <= chain_time:
+		tags.append(SITUATION_BLOCKED)
+	return tags
+
+
+## 플레이어가 이 적의 공격을 막았다.
+func mark_blocked() -> void:
+	# shortcut: 실제 시간 기준(SkillCaster와 같음).
+	_blocked_time = Time.get_ticks_msec() / 1000.0
+
+
+## 예고 중이면 공격을 끊는다(끊는 스킬에 맞았을 때).
+func interrupt_attack() -> void:
+	attacker.interrupt()
+
+
+## 스킬에 맞았다. 막힘 반격은 한 번만.
 func remember_skill(tags: Array[StringName], time: float) -> void:
 	last_skill_tags = tags
 	last_skill_time = time
+	_blocked_time = -INF
 
 
 ## combo_multiplier가 1.0이 아니면 적 위에 배율(또는 단어)을 띄운다.

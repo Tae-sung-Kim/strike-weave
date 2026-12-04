@@ -76,6 +76,22 @@ func is_dashing() -> bool:
 	return _state == State.ACTIVE and _attack != null and _attack.kind == EnemyAttack.Kind.DASH
 
 
+func is_winding_up() -> bool:
+	return _state == State.WINDUP
+
+
+## 예고 중이면 끊고 쉬기로 보낸다.
+func interrupt() -> void:
+	if _state != State.WINDUP:
+		return
+	_kill(_body_tween)
+	_kill(_fill_tween)
+	body.scale = Vector2.ONE
+	body.modulate = Color.WHITE
+	_hide_telegraphs()
+	_start_recover()
+
+
 func contact_damage() -> int:
 	return _attack.damage if is_dashing() else 0
 

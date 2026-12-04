@@ -3,11 +3,14 @@ extends Resource
 # 스킬 정의. 근접/원거리 모두 같은 대미지 계산을 거친다.
 
 enum RangeType { MELEE, RANGED }
+## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음).
+enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK }
 
 @export var id: StringName
 @export var display_name: String
 @export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
+@export var action: Action = Action.STRIKE
 ## 콤보 규칙용 이름표. 여러 개 가능(불 베기 = 베기 + 불). 평타는 비워 둔다.
 @export var tags: Array[StringName] = []
 @export var damage_multiplier: float = 1.0
@@ -20,8 +23,20 @@ enum RangeType { MELEE, RANGED }
 @export var knockback: float = 0.0
 ## 쿨타임(초). 쓴 순간부터 돈다. 평타는 0.
 @export var cooldown: float = 0.0
+## 예고 중인 적을 맞히면 그 적의 공격을 끊는다.
+@export var interrupts: bool = false
 ## 베기 이펙트 색.
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
+
+@export_group("Dash Strike")
+@export var dash_distance: float = 0.0
+@export var dash_time: float = 0.0
+
+@export_group("Block")
+## 막는 시간(초). 이 동안 제자리에 선다.
+@export var block_time: float = 0.0
+## 막는 범위(도). 커서 방향 기준 앞쪽.
+@export var block_arc_deg: float = 180.0
 
 @export_group("Ranged Only")
 @export var projectile_scene: PackedScene

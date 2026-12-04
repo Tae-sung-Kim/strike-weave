@@ -85,3 +85,11 @@ func test_apply_upgrades_copy_not_original() -> void:
 	assert_almost_eq(copy.cooldown, 1.8, 0.001)
 	assert_eq(ups[&"slash"], 2)
 	assert_eq(slash.damage_multiplier, 1.5, "원본 그대로")
+
+
+func test_no_damage_upgrade_for_zero_damage_skill() -> void:
+	var guard: SkillData = _skill(&"guard")
+	guard.damage_multiplier = 0.0
+	run.choice_count = 10
+	var kinds: Array = LevelUp.make_choices(_slots([guard]), {}, run, rng).map(func(c: LevelUp.Choice) -> int: return c.kind)
+	assert_eq(kinds, [LevelUp.Kind.COOLDOWN])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ComboTable" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="ComboTable" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://resources/combo_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://resources/combo_rule.gd" id="2_rule"]
@@ -50,10 +50,27 @@ script = ExtResource("2_rule")
 from_tag = &"번개"
 to_tag = &"불"
 multiplier = 0.7
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2_rule")
+from_tag = &"예고중"
+to_tag = &"찌르기"
+multiplier = 1.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2_rule")
+from_tag = &"막힘"
+to_tag = &"*"
+multiplier = 2.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2_rule")
+from_tag = &"돌진"
+to_tag = &"범위"
+multiplier = 1.3
 
 [resource]
 script = ExtResource("1_table")
-rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2")])
+rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3")])
 chain_time = 3.0
 min_multiplier = 0.5
 max_multiplier = 3.0
