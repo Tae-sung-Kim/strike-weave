@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_boss.tscn" id="2_scene"]
 [ext_resource type="Script" path="res://resources/enemy_attack.gd" id="3_attack_script"]
 [ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="4_dash"]
 [ext_resource type="Resource" path="res://data/enemies/boss_ring.tres" id="5_ring"]

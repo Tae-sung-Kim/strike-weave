@@ -21,6 +21,8 @@ var skills: Array[SkillData] = []
 @export_group("Walk Bob")
 @export var bob_height: float = 2.0
 @export var bob_half_time: float = 0.12
+## 눈이 조준 방향으로 움직이는 거리(px).
+@export var eye_look: float = 1.2
 @export var squash_amount: float = 0.08
 
 @export_group("Hurt")
@@ -54,6 +56,7 @@ var _dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 
 @onready var visual: Node2D = $Visual
+@onready var eyes: Node2D = $Visual/Body/Eyes
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var caster: SkillCaster = $SkillCaster
 @onready var weapon_visual: WeaponVisual = $WeaponVisual
@@ -85,6 +88,7 @@ func _physics_process(delta: float) -> void:
 		return
 	aim_angle = (get_global_mouse_position() - global_position).angle()
 	weapon_pivot.rotation = aim_angle
+	eyes.position = Vector2.from_angle(aim_angle) * eye_look
 	_tick_timers(delta)
 	# 돌진 베기 중에는 미끄러지기만 한다(회피로 끊을 수 있다).
 	var dash: Vector2 = caster.update(delta, aim_angle)

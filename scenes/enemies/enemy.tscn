@@ -24,9 +24,19 @@ death_effect = ExtResource("11_burst")
 
 [node name="Visual" type="Node2D" parent="."]
 
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+color = Color(0, 0, 0, 0.35)
+polygon = PackedVector2Array(7, 8, 6.3, 9.1, 4.4, 10, 1.6, 10.4, -1.6, 10.4, -4.4, 10, -6.3, 9.1, -7, 8, -6.3, 6.9, -4.4, 6, -1.6, 5.6, 1.6, 5.6, 4.4, 6, 6.3, 6.9)
+
 [node name="Body" type="Polygon2D" parent="Visual"]
 material = SubResource("ShaderMaterial_flash")
-polygon = PackedVector2Array(-7, -7, 7, -7, 7, 7, -7, 7)
+polygon = PackedVector2Array(7.5, 0, 6.9, 2.9, 5.3, 5.3, 2.9, 6.9, 0, 7.5, -2.9, 6.9, -5.3, 5.3, -6.9, 2.9, -7.5, 0, -6.9, -2.9, -5.3, -5.3, -2.9, -6.9, 0, -7.5, 2.9, -6.9, 5.3, -5.3, 6.9, -2.9)
+
+[node name="Outline" type="Polygon2D" parent="Visual/Body"]
+show_behind_parent = true
+scale = Vector2(1.2, 1.2)
+color = Color(0.07, 0.07, 0.09, 1)
+polygon = PackedVector2Array(7.5, 0, 6.9, 2.9, 5.3, 5.3, 2.9, 6.9, 0, 7.5, -2.9, 6.9, -5.3, 5.3, -6.9, 2.9, -7.5, 0, -6.9, -2.9, -5.3, -5.3, -2.9, -6.9, 0, -7.5, 2.9, -6.9, 5.3, -5.3, 6.9, -2.9)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
