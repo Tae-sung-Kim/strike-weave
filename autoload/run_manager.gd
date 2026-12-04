@@ -14,6 +14,11 @@ var _wave_index: int = 0
 var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
 var _ended: bool = false
+## 레벨업 선택 중(일시정지 메뉴를 열지 않는다).
+var _choosing: bool = false
+var _menu_paused: bool = false
+## 게임 시간(초). 멈춘 동안(일시정지·레벨업) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
+var _game_time: float = 0.0
 
 var _level: int = 1
 var _xp: int = 0
@@ -38,11 +43,45 @@ func _ready() -> void:
 	Events.run_start_requested.connect(_go_to.bind(ARENA_SCENE))
 	Events.retry_requested.connect(_go_to.bind(ARENA_SCENE))
 	Events.main_menu_requested.connect(_go_to.bind(MENU_SCENE))
+	Events.pause_requested.connect(_on_pause_requested)
+	Events.run_abandoned.connect(_on_run_abandoned)
+
+
+func _process(delta: float) -> void:
+	_game_time += delta
+
+
+func game_time() -> float:
+	return _game_time
+
+
+## 판 진행 중에만(레벨업 선택·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
+func _on_pause_requested() -> void:
+	if _ended or _choosing or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
+		return
+	_set_menu_paused(not _menu_paused)
+
+
+func _set_menu_paused(paused: bool) -> void:
+	_menu_paused = paused
+	get_tree().paused = paused
+	Events.pause_changed.emit(paused)
+
+
+## 일시정지 메뉴에서 그만둔다: 죽었을 때와 같은 보상을 저장하고 결과 화면 없이 넘어간다.
+func _on_run_abandoned(retry: bool) -> void:
+	if _ended:
+		return
+	_ended = true
+	_grant_reward(false)
+	_go_to(ARENA_SCENE if retry else MENU_SCENE)
 
 
 func _on_arena_ready() -> void:
 	_run_id += 1
 	_ended = false
+	_choosing = false
+	_menu_paused = false
 	# 선택 화면 중에 씬이 다시 시작돼도 멈춘 채로 시작하지 않게.
 	get_tree().paused = false
 	_wave_index = 0
@@ -92,7 +131,8 @@ func _on_wave_cleared(wave_index: int) -> void:
 	if run_id != _run_id:
 		return
 	Events.player_heal_granted.emit(RUN.heal_ratio)
-	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time).timeout
+	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
+	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time, false).timeout
 	if run_id != _run_id:
 		return
 	_wave_index += 1
@@ -107,6 +147,7 @@ func _offer_level_ups(run_id: int) -> bool:
 		if choices.is_empty():
 			_pending = 0
 			break
+		_choosing = true
 		get_tree().paused = true
 		var texts: PackedStringArray = []
 		for c in choices:
@@ -115,6 +156,7 @@ func _offer_level_ups(run_id: int) -> bool:
 		var picked_args: Array = await Events.level_up_chosen
 		if run_id != _run_id:
 			return picked
+		_choosing = false
 		LevelUp.apply(choices[clampi(picked_args[0], 0, choices.size() - 1)], _slots, _upgrades, RUN, picked_args[1])
 		_pending -= 1
 		picked = true
@@ -143,12 +185,7 @@ func _end_run(victory: bool) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
-	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	var cleared: int = RUN.waves.size() if victory else _wave_index
-	var reward: int = RunReward.reward(_kills, cleared, victory, RUN)
-	SaveManager.add_currency(reward)
-	if not SaveManager.save():
-		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
+	var reward: int = _grant_reward(victory)
 	var result: Dictionary = {
 		"victory": victory, "wave": _wave_index + 1, "total_waves": RUN.waves.size(),
 		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
@@ -161,8 +198,20 @@ func _end_run(victory: bool) -> void:
 	Events.run_result_ready.emit(result)
 
 
+## 판 보상을 재화에 더하고 저장한다. 더한 양을 돌려준다.
+func _grant_reward(victory: bool) -> int:
+	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
+	var cleared: int = RUN.waves.size() if victory else _wave_index
+	var reward: int = RunReward.reward(_kills, cleared, victory, RUN)
+	SaveManager.add_currency(reward)
+	if not SaveManager.save():
+		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
+	return reward
+
+
 func _go_to(scene_path: String) -> void:
 	# 쉬던 타이머·선택 대기가 새 씬에 끼어들지 않게.
 	_run_id += 1
+	_menu_paused = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)

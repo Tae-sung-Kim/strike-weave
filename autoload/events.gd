@@ -27,6 +27,10 @@ signal run_result_ready(result: Dictionary)
 signal run_start_requested
 signal retry_requested
 signal main_menu_requested
+## 일시정지 메뉴: Esc·계속하기 = 전환 요청, 결과 = 멈췄는지(RunManager가 정함). 포기 = 다시 하기(true)·메인으로(false).
+signal pause_requested
+signal pause_changed(paused: bool)
+signal run_abandoned(retry: bool)
 signal player_health_changed(current: int, max_hp: int)
 signal player_died()
 ## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null). RunManager가 보내고 Player·HUD가 받는다.

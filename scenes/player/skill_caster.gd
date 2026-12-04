@@ -148,8 +148,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		from = global_position
 	var multiplier: float = 1.0
 	if not skill.tags.is_empty():
-		# shortcut: 실제 경과 시간이라 일시정지 중에도 흐른다. 일시정지가 생기면 게임 시간 기준으로 바꾼다.
-		var now: float = Time.get_ticks_msec() / 1000.0
+		var now: float = RunManager.game_time()
 		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, skill.tags, now - enemy.last_skill_time, combo_table)
 		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), skill.tags, combo_table)
 		var affinity: float = SkillCombo.affinity_multiplier(skill.tags, enemy.data.element, combo_table)

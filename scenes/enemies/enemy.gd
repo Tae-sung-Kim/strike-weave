@@ -167,8 +167,7 @@ func _refresh_status() -> void:
 
 ## 플레이어가 이 적의 공격을 막았다.
 func mark_blocked() -> void:
-	# shortcut: 실제 시간 기준(SkillCaster와 같음).
-	_blocked_time = Time.get_ticks_msec() / 1000.0
+	_blocked_time = RunManager.game_time()
 
 
 ## 예고 중이면 공격을 끊는다(끊는 스킬에 맞았을 때).
