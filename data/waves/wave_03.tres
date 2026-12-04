@@ -12,36 +12,36 @@
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_entry")
 enemy = ExtResource("3_none")
-count = 4
+count = 3
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("2_entry")
 enemy = ExtResource("4_fire")
-count = 4
+count = 3
 
 [sub_resource type="Resource" id="e3"]
 script = ExtResource("2_entry")
 enemy = ExtResource("5_water")
-count = 4
+count = 3
 
 [sub_resource type="Resource" id="e4"]
 script = ExtResource("2_entry")
 enemy = ExtResource("6_lightning")
-count = 4
+count = 3
 
-[sub_resource type="Resource" id="e_tank"]
+[sub_resource type="Resource" id="e5"]
 script = ExtResource("2_entry")
 enemy = ExtResource("7_tank")
-count = 2
+count = 1
 
-[sub_resource type="Resource" id="e_shooter"]
+[sub_resource type="Resource" id="e6"]
 script = ExtResource("2_entry")
 enemy = ExtResource("8_shooter")
-count = 4
+count = 2
 
 [resource]
 script = ExtResource("1_wave")
-entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e_tank"), SubResource("e_shooter")])
+entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6")])
 spawn_interval = 0.8
 max_alive = 12
 time_limit = 90.0
