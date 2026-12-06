@@ -20,7 +20,7 @@
   - [x] 4. (2026-12-04) 오래된 적 투사체의 막힘 표시: 쏜 적이 죽고 풀에서 새 적으로 재사용된 뒤 옛 투사체를 막으면 새 적에 막힘(×2)이 붙음. Enemy reset에서 spawn_id += 1, 투사체가 발사 때 저장해 다르면 source = null(`scenes/projectiles/projectile.gd:95-97`). 4줄.
   - [x] 5. (2026-12-04 `scenes/arena/node_pool.gd`) 풀 3개 중복 정리: enemy_pool·projectile_pool·effect_pool의 `_idle`·`_park`·PREDELETE를 NodePool 하나로, 각자 acquire만 남김. 약 -40줄. 지금 동작 문제는 없음.
   - 점검에서 훑어보기만 한 것: main_menu·level_up_screen·hud 앞부분, enemy_attacker, mouse_mover, weapon_visual. F5 실행은 안 함.
-- 작업 방식(사용자 결정): **답변 끝마다 "📋 F5 확인 대기" 목록(아직 [ ]인 항목, 없으면 없음)을 보여 준다(사용자가 그만하라고 할 때까지).** 기능마다 F5 확인을 기다리지 않는다. 끝날 때 확인 항목을 아래 "F5 확인 모음"에 추가한다. 계획 승인은 계속 받고, 커밋·푸시는 사용자가 한다. 사용자가 F5로 확인할 스킬이 있으면 시작 칸에 넣어 바로 쓸 수 있게 해 달라고 할 수 있음.
+- 작업 방식(사용자 결정): **답변 끝마다 "📋 F5 확인 대기" 목록(아직 [ ]인 항목, 없으면 없음)을 보여 준다(사용자가 그만하라고 할 때까지). 단, 사용자가 `!`로 git 등 명령만 실행한 턴에는 한 줄만 답하고 F5 목록은 생략(토큰 절약).** 기능마다 F5 확인을 기다리지 않는다. 끝날 때 확인 항목을 아래 "F5 확인 모음"에 추가한다. 계획 승인은 계속 받고, 커밋·푸시는 사용자가 한다. 사용자가 F5로 확인할 스킬이 있으면 시작 칸에 넣어 바로 쓸 수 있게 해 달라고 할 수 있음.
 - 파일 크기 주의: enemy.gd 293줄(다음에 손대면 먼저 분리), skill_caster.gd 약 206줄, run_manager.gd 약 217줄, hud.gd 224줄(300줄 넘기 전에 분리).
   - 조작 확정(2026-12-03): 좌클릭 이동 + 우클릭 회피 + Space 평타(누르면 연속) + Q/W/E/R/F 스킬 5칸. 평타는 콤보 무관 유지. WASD 삭제. 평타·스킬 쓰면 제자리 정지, 벽에 막히면 정지
 - 사람이 할 일: Mac에서 arena.tscn을 에디터로 열어 둔 상태면 저장하지 말고 다시 열기(옮겨진 벽이 다시 저장되지 않게). 새 PC 설정(CLAUDE.md 개발 환경(Windows·macOS): godot.exe를 Windows PATH에, mattpocock-skills 플러그인. 선택: token-optimizer·ponytail·ui-ux-pro-max·frontend-design·caveman 플러그인), 커밋 이메일 noreply로 변경, `.claude/settings.json` allow에 `Bash(.claude/shot.sh:*)` 추가
