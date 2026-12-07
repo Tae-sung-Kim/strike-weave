@@ -117,9 +117,6 @@ func stash_runes() -> Dictionary:
 	return data["stash"]["runes"].duplicate()
 
 
-func unlocked_rune_ids() -> Array:
-	return data["unlocked_runes"].duplicate()
-
 
 ## 이번 판에 줍은 아이템을 보관함에 넣는다: 룬은 룬 개수, 스킬은 스킬 조각 개수. 저장은 부르는 쪽이 한다.
 func add_drops(items: Array) -> void:
@@ -139,18 +136,18 @@ func _add_stash(kind: String, id: StringName, amount: int) -> void:
 		counts.erase(String(id))
 
 
-## 재화를 내고 룬 합성을 한 번 굴린다. 재료 룬은 성공·실패와 상관없이 보관함에서 사라지고, 성공하면 결과 룬이 영구 해금된다(드랍 풀).
+## 재화를 내고 룬 합성을 한 번 굴린다. 재료 룬은 성공·실패와 상관없이 보관함에서 사라지고, 성공하면 결과 룬이 보관함에 1개 들어간다(반복 가능).
 ## 조합할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
 func try_fuse_runes(recipe: RuneRecipe, rng: RandomNumberGenerator = null) -> Fusion.Result:
-	if not RuneFusion.can_fuse(get_currency(), recipe, stash_runes(), unlocked_rune_ids()):
+	if not RuneFusion.can_fuse(get_currency(), recipe, stash_runes()):
 		return Fusion.Result.CANNOT
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= recipe.cost
-	_add_stash("runes", recipe.a.id, -1)
-	_add_stash("runes", recipe.b.id, -1)
+	_add_stash("runes", recipe.a.id, -recipe.count_a)
+	_add_stash("runes", recipe.b.id, -recipe.count_b)
 	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
 	if success:
-		data["unlocked_runes"].append(String(recipe.result.id))
+		_add_stash("runes", recipe.result.id, 1)
 	if not save():
 		data = before
 		return Fusion.Result.CANNOT
@@ -261,3 +258,14 @@ func get_currency() -> int:
 
 func add_currency(amount: int) -> void:
 	data["currency"] = maxi(0, data["currency"] + amount)
+
+
+## 장착과 룬 보관 개수를 한 번에 바꾸고 저장한다(룬을 박거나 부술 때). 저장 실패면 되돌리고 false.
+func set_loadout_and_runes(entries: Array, runes: Dictionary) -> bool:
+	var before: Dictionary = data.duplicate(true)
+	data["loadout"] = entries.duplicate(true)
+	data["stash"]["runes"] = runes.duplicate()
+	if not save():
+		data = before
+		return false
+	return true

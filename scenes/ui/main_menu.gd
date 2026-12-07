@@ -18,6 +18,7 @@ extends Control
 @onready var weapon_button: Button = $Buttons/Weapon
 @onready var skills_button: Button = $Buttons/Skills
 @onready var equip_button: Button = $Buttons/Equip
+@onready var rune_button: Button = $Buttons/Rune
 @onready var tier_prev: Button = $Buttons/TierPrev
 @onready var tier_next: Button = $Buttons/TierNext
 @onready var tier_label: Label = $Buttons/TierLabel
@@ -27,6 +28,7 @@ extends Control
 @onready var weapon_screen: WeaponScreen = $WeaponScreen
 @onready var skill_screen: SkillScreen = $SkillScreen
 @onready var equip_screen: EquipScreen = $EquipScreen
+@onready var rune_screen: RuneScreen = $RuneScreen
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _ready() -> void:
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
 	_link(skills_button, skill_screen.open, skill_screen.closed)
 	_link(equip_button, equip_screen.open, equip_screen.closed)
+	_link(rune_button, rune_screen.open, rune_screen.closed)
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))

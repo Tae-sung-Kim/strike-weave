@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal closed
 
-## 스킬 목록(run.skill_pool), 스킬 조합표(run.fusions), 룬 합성표(run.rune_fusions).
+## 스킬 목록(run.skill_pool)과 스킬 조합표(run.fusions). 룬 합성은 RuneScreen.
 @export var run: RunData
 ## 글자는 모두 번역 키(translations/strings.csv).
 @export var currency_format: String = "MENU_CURRENCY"
@@ -26,6 +26,7 @@ signal closed
 ## 순서: 재료 A, 재료 B, 결과(또는 ???).
 @export var recipe_format: String = "FUSE_PREVIEW"
 @export var pick_text: String = "FUSE_PICK"
+@export var unpick_text: String = "FUSE_UNPICK"
 @export var pick_hint: String = "FUSE_PICK_HINT"
 @export var unknown_text: String = "FUSE_UNKNOWN"
 @export var none_text: String = "FUSE_NONE"
@@ -35,15 +36,11 @@ signal closed
 @export var upgrade_max_text: String = "SKILL_UPGRADE_MAX"
 ## 스킬 줄의 조각 칸 폭(px).
 @export var shards_width: float = 80.0
-@export var rune_header: String = "RUNE_FUSE_HEADER"
-@export var rune_stash_format: String = "RUNE_STASH"
-@export var rune_stash_none: String = "RUNE_STASH_NONE"
 @export var header_color: Color = Color(1, 0.86, 0.5)
 @export var stash_color: Color = Color(0.7, 0.75, 0.85)
 ## 결과 글자(번역 키)와 색. 성공률이 100% 미만일 때 성공률(rate_format)을 줄에 붙인다.
 @export var fuse_ok_text: String = "FUSE_RESULT_OK"
 @export var fuse_fail_text: String = "FUSE_RESULT_FAIL"
-@export var rune_fail_text: String = "RUNE_FUSE_RESULT_FAIL"
 @export var upgrade_ok_text: String = "SKILL_UPGRADE_RESULT_OK"
 @export var upgrade_fail_text: String = "SKILL_UPGRADE_RESULT_FAIL"
 @export var rate_format: String = "FUSE_RATE"
@@ -110,7 +107,6 @@ func _refresh() -> void:
 		msg.add_theme_color_override("font_color", _message_color)
 		recipe_list.add_child(msg)
 	recipe_list.add_child(_make_preview_row(currency, ids))
-	_add_rune_section(currency)
 
 
 ## 헤더(첫 자식)는 두고 줄을 지운다.
@@ -181,60 +177,9 @@ func _fixed_label(text: String, width: float = 0.0) -> Label:
 	return label
 
 
-## 룬 합성: 헤더, 보관한 룬 개수, 합성표 줄. 재료 룬은 합성하면 성공·실패와 상관없이 사라진다.
-func _add_rune_section(currency: int) -> void:
-	var stash: Dictionary = SaveManager.stash_runes()
-	var header: Label = Label.new()
-	header.text = tr(rune_header)
-	header.add_theme_color_override("font_color", header_color)
-	recipe_list.add_child(header)
-	var counts: PackedStringArray = []
-	for rune in _runes():
-		var n: int = stash.get(String(rune.id), 0)
-		if n > 0:
-			counts.append("%s ×%d" % [tr(rune.display_name), n])
-	var stash_label: Label = _label(tr(rune_stash_format) % (", ".join(counts) if not counts.is_empty() else tr(rune_stash_none)), true)
-	stash_label.add_theme_color_override("font_color", stash_color)
-	recipe_list.add_child(stash_label)
-	var unlocked: Array = SaveManager.unlocked_rune_ids()
-	for recipe in run.rune_fusions:
-		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
-			recipe_list.add_child(_make_rune_row(recipe, currency, stash, unlocked))
-
-
-## 보관함에 나올 수 있는 룬 종류(기본 드랍 룬 + 합성표 재료·결과).
-func _runes() -> Array[ElementData]:
-	var out: Array[ElementData] = run.drop_runes.duplicate()
-	for r in run.rune_fusions:
-		if r == null:
-			continue
-		for e in [r.a, r.b, r.result]:
-			if e != null and not out.has(e):
-				out.append(e)
-	return out
-
-
-func _make_rune_row(recipe: RuneRecipe, currency: int, stash: Dictionary, unlocked: Array) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_child(_swatch(recipe.result.color))
-	row.add_child(_label(tr(recipe_format) % [tr(recipe.a.display_name), tr(recipe.b.display_name), tr(recipe.result.display_name)] + _rate_text(recipe.success_rate), true))
-	if unlocked.has(String(recipe.result.id)):
-		row.add_child(_fixed_label(tr(fused_text)))
-	else:
-		var button: Button = _button(tr(fuse_format) % recipe.cost, not RuneFusion.can_fuse(currency, recipe, stash, unlocked))
-		button.pressed.connect(_on_rune_fuse_pressed.bind(recipe))
-		row.add_child(button)
-	return row
-
-
-func _on_rune_fuse_pressed(recipe: RuneRecipe) -> void:
-	_report(SaveManager.try_fuse_runes(recipe), fuse_ok_text, rune_fail_text)
-	_refresh()
-
-
 ## 조합 재료로 고르는 토글(해금한 스킬 줄). 켜면 고른 것에 들어간다.
 func _make_pick_button(skill: SkillData) -> Button:
-	var button: Button = _button(tr(pick_text), false)
+	var button: Button = _button(tr(unpick_text if _picked.has(skill) else pick_text), false)
 	button.toggle_mode = true
 	button.button_pressed = _picked.has(skill)
 	button.toggled.connect(_on_pick_toggled.bind(skill))

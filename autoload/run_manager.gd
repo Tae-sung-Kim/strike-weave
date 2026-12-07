@@ -109,13 +109,12 @@ func _on_arena_ready() -> void:
 	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type()):
 		_pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), RUN))
 	_rune_pool = RUN.drop_runes.duplicate()
-	_rune_pool.append_array(RuneFusion.unlocked_results(RUN.rune_fusions, SaveManager.unlocked_rune_ids()))
 	_rng.randomize()
 	_slots = []
 	_slots.resize(Player.SKILL_ACTIONS.size())
 	# 메인 화면에서 영구 장착한 스킬(룬 포함)로 시작한다. 장착이 하나도 없으면 시작 스킬.
 	var equipped: Array[SkillData] = LoadoutSetup.resolve(LoadoutSetup.fit(SaveManager.get_loadout(), _slots.size()),
-		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), SaveManager.stash_runes(), weapon_type())
+		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), weapon_type())
 	if equipped.all(func(s: SkillData) -> bool: return s == null):
 		equipped = LoadoutSetup.usable(RUN.start_skills, weapon_type())
 	for i in mini(equipped.size(), _slots.size()):

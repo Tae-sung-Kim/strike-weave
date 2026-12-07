@@ -47,7 +47,6 @@ func test_find_by_tags_any_order() -> void:
 func test_can_fuse_needs_materials_cost_and_new_result() -> void:
 	assert_true(SkillUnlock.can_fuse(200, recipe, ["b"]))
 	assert_false(SkillUnlock.can_fuse(199, recipe, ["b"]), "재화 모자람")
-	assert_false(SkillUnlock.can_fuse(999, recipe, ["b", "ab"]), "이미 해금")
 
 
 func test_fusion_results() -> void:
@@ -110,13 +109,12 @@ func _rune_recipe(x: ElementData, y: ElementData, z: ElementData) -> RuneRecipe:
 
 func test_rune_fusion_conditions() -> void:
 	var r: RuneRecipe = _rune_recipe(_rune(&"fire"), _rune(&"bolt"), _rune(&"plasma"))
-	assert_false(RuneFusion.can_fuse(999, r, {"fire": 1}, []), "재료 하나 모자람")
-	assert_true(RuneFusion.can_fuse(100, r, {"fire": 1, "bolt": 1}, []))
-	assert_false(RuneFusion.can_fuse(99, r, {"fire": 1, "bolt": 1}, []), "재화 모자람")
-	assert_false(RuneFusion.can_fuse(999, r, {"fire": 1, "bolt": 1}, ["plasma"]), "이미 해금")
+	assert_false(RuneFusion.can_fuse(999, r, {"fire": 1}), "재료 하나 모자람")
+	assert_true(RuneFusion.can_fuse(100, r, {"fire": 1, "bolt": 1}))
+	assert_false(RuneFusion.can_fuse(99, r, {"fire": 1, "bolt": 1}), "재화 모자람")
 	var same: RuneRecipe = _rune_recipe(_rune(&"water"), _rune(&"water"), _rune(&"ice"))
-	assert_false(RuneFusion.can_fuse(999, same, {"water": 1}, []), "같은 룬은 둘 필요")
-	assert_true(RuneFusion.can_fuse(999, same, {"water": 2}, []))
+	assert_false(RuneFusion.can_fuse(999, same, {"water": 1}), "같은 룬은 둘 필요")
+	assert_true(RuneFusion.can_fuse(999, same, {"water": 2}))
 
 
 func test_rune_fusion_consumes_materials_even_on_failure() -> void:
@@ -131,11 +129,10 @@ func test_rune_fusion_consumes_materials_even_on_failure() -> void:
 	assert_eq(SaveManager.get_currency(), 400, "재화 차감")
 	assert_eq(SaveManager.stash_count("runes", &"fire"), 1, "재료 소비")
 	assert_eq(SaveManager.stash_count("runes", &"bolt"), 0)
-	assert_false(SaveManager.unlocked_rune_ids().has("plasma"))
 	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.CANNOT, "재료 없음")
 
 
-func test_rune_fusion_success_unlocks_rune() -> void:
+func test_rune_fusion_success_gives_rune_and_repeats() -> void:
 	SaveManager.data = SaveData.defaults()
 	SaveManager.add_currency(500)
 	var fire: ElementData = _rune(&"fire")
@@ -143,8 +140,11 @@ func test_rune_fusion_success_unlocks_rune() -> void:
 	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
 	SaveManager.add_drops([fire, bolt])
 	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS)
-	assert_true(SaveManager.unlocked_rune_ids().has("plasma"))
-	assert_eq(RuneFusion.unlocked_results([r] as Array[RuneRecipe], SaveManager.unlocked_rune_ids()).size(), 1)
+	assert_eq(SaveManager.stash_count("runes", &"plasma"), 1, "결과 룬이 보관함에 들어간다")
+	assert_eq(SaveManager.stash_count("runes", &"fire"), 0, "재료 소비")
+	SaveManager.add_drops([fire, bolt])
+	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS, "반복 합성")
+	assert_eq(SaveManager.stash_count("runes", &"plasma"), 2)
 
 
 func test_add_drops_runes_and_skill_shards() -> void:
@@ -202,3 +202,41 @@ func test_new_recipes_resolve() -> void:
 	assert_eq(Fusion.find(s.call("dash_slash"), s.call("slash"), run.fusions).result.id, &"gale_slash")
 	assert_eq(Fusion.find(s.call("slam"), s.call("launch_slash"), run.fusions).result.id, &"quake_smash")
 	assert_eq(Fusion.find(s.call("guard"), s.call("thrust"), run.fusions).result.id, &"counter_thrust")
+
+
+func test_rune_fusion_material_counts() -> void:
+	var r: RuneRecipe = _rune_recipe(_rune(&"fire"), _rune(&"bolt"), _rune(&"plasma"))
+	r.count_a = 3
+	r.count_b = 2
+	assert_false(RuneFusion.can_fuse(999, r, {"fire": 2, "bolt": 2}), "불이 모자람")
+	assert_false(RuneFusion.can_fuse(999, r, {"fire": 3, "bolt": 1}), "번개가 모자람")
+	assert_true(RuneFusion.can_fuse(999, r, {"fire": 3, "bolt": 2}))
+	var same: RuneRecipe = _rune_recipe(_rune(&"water"), _rune(&"water"), _rune(&"ice"))
+	same.count_a = 2
+	same.count_b = 2
+	assert_false(RuneFusion.can_fuse(999, same, {"water": 3}), "같은 룬은 개수를 합쳐 4개")
+	assert_true(RuneFusion.can_fuse(999, same, {"water": 4}))
+
+
+func test_rune_fusion_consumes_counts() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	var fire: ElementData = _rune(&"fire")
+	var bolt: ElementData = _rune(&"bolt")
+	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
+	r.count_a = 3
+	r.count_b = 2
+	for i in 4:
+		SaveManager.add_drops([fire])
+	SaveManager.add_drops([bolt, bolt, bolt])
+	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.stash_count("runes", &"fire"), 1)
+	assert_eq(SaveManager.stash_count("runes", &"bolt"), 1)
+	assert_eq(SaveManager.stash_count("runes", &"plasma"), 1)
+
+
+func test_default_rune_recipes_are_rare() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for r in run.rune_fusions:
+		assert_gt(r.count_a, 1, "합성 룬은 재료를 여러 개 쓴다")
+		assert_lt(r.success_rate, 1.0, "실패도 있다")

@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 10
+const VERSION: int = 11
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
@@ -109,6 +109,15 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out["unlocked_weapons"] = unlocked_weapons
 	var selected_weapon: Variant = out.get("selected_weapon", "")
 	out["selected_weapon"] = selected_weapon if selected_weapon is String else ""
+	# v10 → v11: 룬은 칸에 박을 때 보관함에서 소비된다. 옛 세이브에 이미 박혀 있던 룬은 보관함 개수에서 한 번 뺀다(0 아래로는 안 내려감).
+	if _non_negative_int(data.get("version", 0)) < 11:
+		for e in loadout:
+			if e["rune"] != "":
+				var left: int = stash["runes"].get(e["rune"], 0) - 1
+				if left > 0:
+					stash["runes"][e["rune"]] = left
+				else:
+					stash["runes"].erase(e["rune"])
 	out["version"] = VERSION
 	return out
 

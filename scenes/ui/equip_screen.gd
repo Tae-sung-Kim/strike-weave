@@ -10,6 +10,8 @@ signal closed
 @export var currency_format: String = "MENU_CURRENCY"
 @export var empty_text: String = "EQUIP_EMPTY"
 @export var no_rune_text: String = "EQUIP_NO_RUNE"
+## 룬이 사라지는 동작을 처음 눌렀을 때 버튼에 뜨는 글자(한 번 더 누르면 실행).
+@export var confirm_text: String = "EQUIP_CONFIRM_LOSE"
 @export var rune_format: String = "EQUIP_RUNE_ROW"
 @export var skill_format: String = "%s · %s"
 @export var slot_size: Vector2 = Vector2(84, 44)
@@ -21,6 +23,8 @@ signal closed
 
 var _entries: Array = []
 var _selected: int = 0
+## 룬이 사라지는 동작을 한 번 눌러 확인을 기다리는 중인 키("skill:id", "rune:id", "rune:"). 비면 없음.
+var _confirm_key: String = ""
 var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -130,6 +134,8 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
 	button.text = prefix + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
+	if _confirm_key == "skill:" + String(skill.id):
+		button.text = tr(confirm_text)
 	if at >= 0:
 		button.modulate = dim_color
 	button.pressed.connect(_on_skill_pressed.bind(skill))
@@ -146,14 +152,15 @@ func _slot_of(skill_id: String) -> int:
 
 func _make_no_rune_row() -> Button:
 	var button: Button = Button.new()
-	button.text = tr(no_rune_text)
+	button.text = tr(confirm_text) if _confirm_key == "rune:" else tr(no_rune_text)
+	button.disabled = _entries[_selected]["rune"] == ""
 	button.custom_minimum_size.y = row_height
 	button.add_theme_font_size_override("font_size", font_size)
 	button.pressed.connect(_on_rune_pressed.bind(""))
 	return button
 
 
-## 룬 줄: 이름 × (남은 개수). 이 칸 말고 다른 칸이 쓰는 만큼은 뺀다. 남지 않으면 꺼진다.
+## 룬 줄: 이름 × 보관 개수. 누르면 칸에 박고 1개 소비한다. 칸에 이미 룬이 있거나 보관함에 없으면 꺼진다(먼저 "룬 빼기"로 부순다).
 func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	var swatch: ColorRect = ColorRect.new()
@@ -161,14 +168,14 @@ func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	swatch.color = rune.color
 	row.add_child(swatch)
-	var left: int = LoadoutSetup.rune_available(_entries, _selected, String(rune.id), stash)
+	var left: int = stash.get(String(rune.id), 0)
 	var button: Button = Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.y = row_height
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_font_size_override("font_size", font_size)
 	button.text = tr(rune_format) % [tr(rune.display_name), left]
-	button.disabled = left <= 0 or _entries[_selected]["skill"] == ""
+	button.disabled = left <= 0 or _entries[_selected]["skill"] == "" or _entries[_selected]["rune"] != ""
 	button.pressed.connect(_on_rune_pressed.bind(String(rune.id)))
 	row.add_child(button)
 	return row
@@ -176,23 +183,40 @@ func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 
 func _on_slot_pressed(i: int) -> void:
 	_selected = i
+	_confirm_key = ""
 	_refresh()
 
 
 ## 고른 칸에 스킬을 끼운다. 이미 그 칸에 있는 스킬을 다시 누르면 비운다.
+## 룬이 사라지는 동작(칸 비우기, 룬이 박힌 다른 칸에서 옮겨 오기)은 한 번 더 눌러야 실행된다.
 func _on_skill_pressed(skill: SkillData) -> void:
 	var id: String = String(skill.id)
-	_entries = LoadoutSetup.equip_skill(_entries, _selected, "" if _entries[_selected]["skill"] == id else id)
+	var new_id: String = "" if _entries[_selected]["skill"] == id else id
+	if LoadoutSetup.lost_rune(_entries, _selected, new_id) != "" and _confirm_key != "skill:" + id:
+		_confirm_key = "skill:" + id
+		_refresh()
+		return
+	_confirm_key = ""
+	_entries = LoadoutSetup.equip_skill(_entries, _selected, new_id)
 	_save_and_refresh()
 
 
+## 룬을 박는다(보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 부순다(사라지고 돌려받지 못함, 한 번 더 눌러야 실행).
 func _on_rune_pressed(rune_id: String) -> void:
-	_entries = LoadoutSetup.equip_rune(_entries, _selected, rune_id, SaveManager.stash_runes())
-	_save_and_refresh()
+	if rune_id == "" and _confirm_key != "rune:":
+		_confirm_key = "rune:"
+		_refresh()
+		return
+	_confirm_key = ""
+	var result: Dictionary = LoadoutSetup.equip_rune(_entries, _selected, rune_id, SaveManager.stash_runes())
+	_entries = result["entries"]
+	_save_and_refresh(result["stash"])
 
 
-func _save_and_refresh() -> void:
-	if not SaveManager.set_loadout(_entries):
+## 장착을 저장한다. runes(Dictionary)를 주면 룬 보관 개수도 함께 바꾼다(룬을 박을 때, 빈 Dictionary도 해당). 저장 실패면 저장된 쪽으로 되돌린다.
+func _save_and_refresh(runes: Variant = null) -> void:
+	var ok: bool = SaveManager.set_loadout_and_runes(_entries, runes) if runes is Dictionary else SaveManager.set_loadout(_entries)
+	if not ok:
 		_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())  # 저장 실패면 화면도 저장된 쪽으로 되돌린다
 	_refresh()
 

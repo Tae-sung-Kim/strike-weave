@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 10, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadout": [{"skill": "slam", "rune": "fire"}], "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "unlocked_runes": ["plasma"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
+	var d: Dictionary = {"version": 11, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadout": [{"skill": "slam", "rune": "fire"}], "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "unlocked_runes": ["plasma"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -80,7 +80,7 @@ func test_migrate_v4_to_v5_language() -> void:
 
 func test_migrate_v5_to_v6_stash_and_runes() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 5, "currency": 1})
-	assert_eq(out["version"], 10)
+	assert_eq(out["version"], SaveData.VERSION)
 	assert_eq(out["skill_levels"], {})
 	assert_eq(out["stash"], {"runes": {}, "shards": {}})
 	assert_eq(out["unlocked_runes"], [])
@@ -92,3 +92,10 @@ func test_migrate_sanitizes_stash() -> void:
 	assert_eq(out["stash"]["runes"], {"fire": 2}, "음수·문자·0은 버림")
 	assert_eq(out["stash"]["shards"], {}, "사전 아니면 빈 값")
 	assert_eq(out["unlocked_runes"], ["a"])
+
+
+func test_migrate_v10_subtracts_equipped_runes_once() -> void:
+	var old: Dictionary = {"version": 10, "loadout": [{"skill": "a", "rune": "fire"}, {"skill": "b", "rune": "water"}], "stash": {"runes": {"fire": 2, "water": 1}, "shards": {}}}
+	var out: Dictionary = SaveData.migrate(old)
+	assert_eq(out["stash"]["runes"], {"fire": 1}, "박혀 있던 룬만큼 보관함에서 뺌, 0이면 사라짐")
+	assert_eq(SaveData.migrate(out)["stash"]["runes"], {"fire": 1}, "다시 변환해도 또 빼지 않음")

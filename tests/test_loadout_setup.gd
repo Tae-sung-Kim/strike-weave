@@ -25,34 +25,62 @@ func test_equip_skill_moves_between_slots() -> void:
 
 func test_clearing_skill_removes_rune() -> void:
 	var e: Array = LoadoutSetup.equip_skill(LoadoutSetup.empty(2), 0, "slash")
-	e = LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})
+	e = LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})["entries"]
 	assert_eq(e[0]["rune"], "fire")
 	e = LoadoutSetup.equip_skill(e, 0, "")
-	assert_eq(e[0]["rune"], "")
+	assert_eq(e[0]["rune"], "", "칸을 비우면 룬도 사라짐")
 
 
-func test_rune_needs_skill_and_stock() -> void:
+func test_equip_rune_consumes_stash() -> void:
+	var e: Array = LoadoutSetup.equip_skill(LoadoutSetup.empty(2), 0, "a")
+	var stash: Dictionary = {"fire": 2, "water": 1}
+	var out: Dictionary = LoadoutSetup.equip_rune(e, 0, "fire", stash)
+	assert_eq(out["entries"][0]["rune"], "fire")
+	assert_eq(out["stash"]["fire"], 1, "1개 소비")
+	assert_eq(stash["fire"], 2, "입력은 그대로")
+	var again: Dictionary = LoadoutSetup.equip_rune(out["entries"], 0, "fire", out["stash"])
+	assert_eq(again["stash"]["fire"], 1, "같은 룬을 또 박아도 소비 없음")
+	var swapped: Dictionary = LoadoutSetup.equip_rune(out["entries"], 0, "water", out["stash"])
+	assert_eq(swapped["entries"][0]["rune"], "water")
+	assert_false(swapped["stash"].has("water"), "마지막 1개는 키째 사라짐")
+	assert_eq(swapped["stash"]["fire"], 1, "박혀 있던 불 룬은 돌아오지 않고 사라짐")
+
+
+func test_equip_rune_needs_skill_and_stock() -> void:
 	var e: Array = LoadoutSetup.empty(2)
-	assert_eq(LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})[0]["rune"], "", "스킬 없는 칸")
-	e = LoadoutSetup.equip_skill(LoadoutSetup.equip_skill(e, 0, "a"), 1, "b")
-	e = LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})
-	e = LoadoutSetup.equip_rune(e, 1, "fire", {"fire": 1})
-	assert_eq(e[1]["rune"], "", "한 개뿐이라 두 칸엔 못 끼움")
-	assert_eq(LoadoutSetup.rune_available(e, 1, "fire", {"fire": 1}), 0)
-	assert_eq(LoadoutSetup.rune_available(e, 0, "fire", {"fire": 1}), 1, "자기 칸이 쓰는 건 셈에서 뺌")
+	assert_eq(LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})["entries"][0]["rune"], "", "스킬 없는 칸")
+	e = LoadoutSetup.equip_skill(e, 0, "a")
+	assert_eq(LoadoutSetup.equip_rune(e, 0, "fire", {})["entries"][0]["rune"], "", "보관함에 없음")
 
 
-func test_resolve_skips_locked_unknown_and_missing_runes() -> void:
+func test_break_rune_destroys_it() -> void:
+	var e: Array = LoadoutSetup.equip_skill(LoadoutSetup.empty(1), 0, "a")
+	var out: Dictionary = LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})
+	var broken: Dictionary = LoadoutSetup.equip_rune(out["entries"], 0, "", out["stash"])
+	assert_eq(broken["entries"][0]["rune"], "")
+	assert_false(broken["stash"].has("fire"), "돌려받지 못함")
+
+
+func test_lost_rune_rules() -> void:
+	var e: Array = LoadoutSetup.equip_skill(LoadoutSetup.equip_skill(LoadoutSetup.empty(2), 0, "a"), 1, "b")
+	e = LoadoutSetup.equip_rune(e, 0, "fire", {"fire": 1})["entries"]
+	assert_eq(LoadoutSetup.lost_rune(e, 0, ""), "fire", "칸 비우기")
+	assert_eq(LoadoutSetup.lost_rune(e, 0, "c"), "", "다른 스킬로 바꾸면 룬은 칸에 남음")
+	assert_eq(LoadoutSetup.lost_rune(e, 1, "a"), "fire", "룬이 박힌 스킬을 다른 칸으로 옮기면 사라짐")
+	assert_eq(LoadoutSetup.equip_skill(e, 0, "c")[0]["rune"], "fire")
+
+
+func test_resolve_skips_locked_and_unknown() -> void:
 	var a: SkillData = _skill(&"a")
 	var locked: SkillData = _skill(&"b", 100)
 	var fire: ElementData = _rune(&"fire")
 	var c: SkillData = _skill(&"c")
-	var entries: Array = [{"skill": "a", "rune": "fire"}, {"skill": "b", "rune": ""}, {"skill": "zzz", "rune": ""}, {"skill": "c", "rune": "fire"}, {"skill": "a", "rune": ""}]
-	var out: Array[SkillData] = LoadoutSetup.resolve(entries, [a, locked, c] as Array[SkillData], [fire] as Array[ElementData], [], {"fire": 1})
-	assert_eq(out[0].element, fire)
+	var entries: Array = [{"skill": "a", "rune": "fire"}, {"skill": "b", "rune": ""}, {"skill": "zzz", "rune": ""}, {"skill": "c", "rune": ""}, {"skill": "a", "rune": ""}]
+	var out: Array[SkillData] = LoadoutSetup.resolve(entries, [a, locked, c] as Array[SkillData], [fire] as Array[ElementData], [])
+	assert_eq(out[0].element, fire, "룬은 칸에 박혀 있어 보관함과 상관없음")
 	assert_null(out[1], "해금 전")
 	assert_null(out[2], "모르는 id")
-	assert_null(out[3].element, "룬은 보관 개수만큼만")
+	assert_null(out[3].element)
 	assert_eq(a.element, null, "원본은 그대로")
 	assert_null(out[4], "같은 스킬이 두 칸이면 첫 칸만")
 
@@ -81,10 +109,10 @@ func test_weapon_specific_skill_filter() -> void:
 	assert_eq(LoadoutSetup.usable(skills, WeaponData.WeaponType.BOW).size(), 1)
 	var entries: Array = [{"skill": "s", "rune": ""}, {"skill": "c", "rune": ""}]
 	var runes: Array[ElementData] = []
-	var bow: Array[SkillData] = LoadoutSetup.resolve(entries, skills, runes, [], {}, WeaponData.WeaponType.BOW)
+	var bow: Array[SkillData] = LoadoutSetup.resolve(entries, skills, runes, [], WeaponData.WeaponType.BOW)
 	assert_null(bow[0], "검 전용 칸은 활에서 빈 칸")
 	assert_eq(bow[1], common)
-	assert_eq(LoadoutSetup.resolve(entries, skills, runes, [], {})[0], sword_only, "검으로 돌아오면 그대로")
+	assert_eq(LoadoutSetup.resolve(entries, skills, runes, [])[0], sword_only, "검으로 돌아오면 그대로")
 	assert_eq(entries[0]["skill"], "s", "장착 기록은 지우지 않음")
 
 

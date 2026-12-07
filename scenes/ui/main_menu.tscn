@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/weapon_screen.tscn" id="91_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
 [ext_resource type="PackedScene" path="res://scenes/ui/equip_screen.tscn" id="93_equip"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rune_screen.tscn" id="94_rune"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
@@ -121,17 +122,25 @@ text = "MENU_START"
 [node name="Weapon" type="Button" parent="Buttons" unique_id=2127294484]
 layout_mode = 0
 offset_top = 52.0
-offset_right = 98.0
+offset_right = 64.0
 offset_bottom = 80.0
 text = "MENU_WEAPON"
 
 [node name="Equip" type="Button" parent="Buttons" unique_id=553233407]
 layout_mode = 0
-offset_left = 102.0
+offset_left = 68.0
+offset_top = 52.0
+offset_right = 132.0
+offset_bottom = 80.0
+text = "MENU_EQUIP"
+
+[node name="Rune" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 136.0
 offset_top = 52.0
 offset_right = 200.0
 offset_bottom = 80.0
-text = "MENU_EQUIP"
+text = "MENU_RUNES"
 
 [node name="Skills" type="Button" parent="Buttons" unique_id=500920034]
 layout_mode = 0
@@ -187,3 +196,5 @@ text = ">"
 [node name="SkillScreen" parent="." unique_id=586536678 instance=ExtResource("92_skills")]
 
 [node name="EquipScreen" parent="." unique_id=1888269944 instance=ExtResource("93_equip")]
+
+[node name="RuneScreen" parent="." instance=ExtResource("94_rune")]

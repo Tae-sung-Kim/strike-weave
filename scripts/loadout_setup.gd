@@ -1,7 +1,7 @@
 class_name LoadoutSetup
 extends RefCounted
 # 순수 함수: 영구 스킬 칸 장착(메인 화면). 장착 = 칸마다 {"skill": 스킬 id, "rune": 룬 id} 목록(세이브 loadout).
-# 규칙: 해금한 스킬만, 한 스킬은 한 칸에만, 룬은 보관함 개수만큼만(끼워도 소비되지 않고, 칸마다 하나). 룬은 스킬이 있는 칸에만.
+# 규칙: 해금한 스킬만, 한 스킬은 한 칸에만, 룬은 칸마다 하나이고 박을 때 보관함에서 소비된다(빼거나 바꾸면 사라진다). 룬은 스킬이 있는 칸에만.
 
 
 static func empty(slot_count: int) -> Array:
@@ -35,32 +35,40 @@ static func equip_skill(entries: Array, slot: int, skill_id: String) -> Array:
 	return out
 
 
-## 룬이 남아 있나: 보관 개수에서 (이 칸 말고) 다른 칸이 쓰는 개수를 뺀 값.
-static func rune_available(entries: Array, slot: int, rune_id: String, stash_runes: Dictionary) -> int:
-	var used: int = 0
+## 이 장착 변경으로 사라지는 룬 id(없으면 ""). skill_id가 ""이면 slot을 비우는 것, 아니면 그 스킬을 slot에 끼우는 것.
+## 같은 칸에서 다른 스킬로 바꾸면 룬은 칸에 남는다. 칸을 비우거나 스킬을 다른 칸에서 옮겨 오면 룬은 사라진다.
+static func lost_rune(entries: Array, slot: int, skill_id: String) -> String:
+	if slot < 0 or slot >= entries.size():
+		return ""
+	if skill_id == "":
+		return entries[slot]["rune"]
 	for i in entries.size():
-		if i != slot and entries[i]["rune"] == rune_id:
-			used += 1
-	return stash_runes.get(rune_id, 0) - used
+		if i != slot and entries[i]["skill"] == skill_id and entries[i]["rune"] != "":
+			return entries[i]["rune"]
+	return ""
 
 
-## 칸에 룬을 끼운다(빈 id면 뺀다). 스킬이 없는 칸이거나 룬이 모자라면 바꾸지 않고 그대로 돌려준다.
-static func equip_rune(entries: Array, slot: int, rune_id: String, stash_runes: Dictionary) -> Array:
+## 칸에 룬을 박는다(보관함에서 1개 소비). 이미 박힌 룬은 사라진다. rune_id가 ""이면 박힌 룬만 부순다.
+## 스킬이 없는 칸, 같은 룬, 보관함에 없는 룬이면 바꾸지 않는다. 돌려주는 값: {"entries": 장착, "stash": 룬 보관 개수}(입력은 그대로).
+static func equip_rune(entries: Array, slot: int, rune_id: String, stash_runes: Dictionary) -> Dictionary:
 	var out: Array = entries.duplicate(true)
+	var stash: Dictionary = stash_runes.duplicate()
 	if slot < 0 or slot >= out.size():
-		return out
+		return {"entries": out, "stash": stash}
 	if rune_id == "":
 		out[slot]["rune"] = ""
-	elif out[slot]["skill"] != "" and rune_available(entries, slot, rune_id, stash_runes) > 0:
+	elif out[slot]["skill"] != "" and out[slot]["rune"] != rune_id and stash.get(rune_id, 0) > 0:
+		stash[rune_id] -= 1
+		if stash[rune_id] <= 0:
+			stash.erase(rune_id)
 		out[slot]["rune"] = rune_id
-	return out
+	return {"entries": out, "stash": stash}
 
 
-## 판 시작 칸: 장착 id를 실제 스킬·룬으로 바꾼다. 해금 안 됐거나 현재 무기(weapon_type)로 못 쓰는 스킬, 모르는 id, 모자란 룬은 빈 칸·무속성으로 둔다(세이브가 바뀌었어도 안전).
-## 돌려주는 스킬은 원본(.tres)이다. 부르는 쪽이 복사해서 쓴다.
-static func resolve(entries: Array, skills: Array[SkillData], runes: Array[ElementData], unlocked_ids: Array, stash_runes: Dictionary, weapon_type: WeaponData.WeaponType = WeaponData.WeaponType.DEFAULT) -> Array[SkillData]:
+## 판 시작 칸: 장착 id를 실제 스킬·룬으로 바꾼다. 해금 안 됐거나 현재 무기(weapon_type)로 못 쓰는 스킬, 모르는 id는 빈 칸, 모르는 룬은 무속성으로 둔다(세이브가 바뀌었어도 안전).
+## 룬은 칸에 박혀 있어 보관함 개수와 상관없다. 돌려주는 스킬은 원본(.tres)이다. 부르는 쪽이 복사해서 쓴다.
+static func resolve(entries: Array, skills: Array[SkillData], runes: Array[ElementData], unlocked_ids: Array, weapon_type: WeaponData.WeaponType = WeaponData.WeaponType.DEFAULT) -> Array[SkillData]:
 	var out: Array[SkillData] = []
-	var used: Dictionary = {}
 	var taken: Dictionary = {}
 	for e in entries:
 		var skill: SkillData = null
@@ -69,11 +77,10 @@ static func resolve(entries: Array, skills: Array[SkillData], runes: Array[Eleme
 				taken[e["skill"]] = true
 				skill = s
 				break
-		if skill != null and e["rune"] != "" and used.get(e["rune"], 0) < stash_runes.get(e["rune"], 0):
+		if skill != null and e["rune"] != "":
 			for r in runes:
 				if String(r.id) == e["rune"]:
 					skill = skill.with_element(r)
-					used[e["rune"]] = used.get(e["rune"], 0) + 1
 					break
 		out.append(skill)
 	return out

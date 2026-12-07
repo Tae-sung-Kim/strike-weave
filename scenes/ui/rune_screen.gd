@@ -1,0 +1,164 @@
+class_name RuneScreen
+extends CanvasLayer
+# 책임: 메인 화면의 룬 합성 창. 보관한 룬 개수와 합성표(룬 + 룬 → 새 룬)를 보인다.
+# 합성하면 재료 룬과 재화가 사라지고(실패해도), 성공하면 결과 룬이 보관함에 1개 들어간다. 재료만 있으면 몇 번이든 한다.
+# 줄은 코드로 만든다. open()으로 열고 닫으면 closed. Esc = 닫기.
+
+signal closed
+
+## 룬 합성표(run.rune_fusions)와 기본 드랍 룬(run.drop_runes).
+@export var run: RunData
+## 글자는 모두 번역 키(translations/strings.csv).
+@export var currency_format: String = "MENU_CURRENCY"
+@export var stash_header: String = "RUNE_STASH_HEADER"
+## 순서: 재료 A 이름·보유·필요, 재료 B 이름·보유·필요, 결과. 재료가 모자라면 빨강.
+@export var recipe_format: String = "RUNE_RECIPE"
+@export var cost_format: String = "RUNE_FUSE_COST"
+@export var rate_format: String = "FUSE_RATE"
+@export var ok_text: String = "RUNE_FUSE_RESULT_OK"
+@export var fail_text: String = "RUNE_FUSE_RESULT_FAIL"
+## 룬 칩: 크기, 가진 게 없을 때의 투명도.
+@export var chip_size: Vector2 = Vector2(84, 22)
+@export var chip_empty_alpha: float = 0.35
+@export var ok_color: Color = Color(1.0, 0.85, 0.3)
+@export var fail_color: Color = Color(1.0, 0.45, 0.4)
+@export var font_size: int = 11
+@export var swatch_size: Vector2 = Vector2(8, 8)
+@export var button_size: Vector2 = Vector2(72, 20)
+
+## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
+var _message: String = ""
+var _message_color: Color = Color.WHITE
+
+@onready var currency_label: Label = $Root/Panel/Currency
+@onready var stash_box: VBoxContainer = $Root/Panel/Stash
+@onready var recipe_list: VBoxContainer = $Root/Panel/Scroll/Recipes
+@onready var close_button: Button = $Root/Panel/Close
+
+
+func _ready() -> void:
+	hide()
+	close_button.pressed.connect(close)
+
+
+func open() -> void:
+	_message = ""
+	_refresh()
+	show()
+	close_button.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _refresh() -> void:
+	var currency: int = SaveManager.get_currency()
+	var stash: Dictionary = SaveManager.stash_runes()
+	currency_label.text = tr(currency_format) % currency
+	_refresh_stash(stash)
+	for i in range(recipe_list.get_child_count() - 1, -1, -1):
+		var old: Node = recipe_list.get_child(i)
+		recipe_list.remove_child(old)
+		old.queue_free()
+	if _message != "":
+		var msg: Label = _label(_message, true)
+		msg.add_theme_color_override("font_color", _message_color)
+		recipe_list.add_child(msg)
+	for recipe in run.rune_fusions:
+		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
+			recipe_list.add_child(_make_row(recipe, currency, stash))
+
+
+func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var swatch: ColorRect = ColorRect.new()
+	swatch.custom_minimum_size = swatch_size
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.color = recipe.result.color
+	row.add_child(swatch)
+	var need_a: int = RuneFusion.need_a(recipe)
+	var need_b: int = RuneFusion.need_b(recipe)
+	var have_a: int = mini(stash.get(String(recipe.a.id), 0), need_a)
+	var have_b: int = mini(stash.get(String(recipe.b.id), 0), need_b)
+	var text: String = tr(recipe_format) % [tr(recipe.a.display_name), have_a, need_a, tr(recipe.b.display_name), have_b, need_b, tr(recipe.result.display_name)]
+	if recipe.success_rate < 1.0:
+		text += tr(rate_format) % roundi(recipe.success_rate * 100.0)
+	var label: Label = _label(text, true)
+	if not RuneFusion.materials_ready(recipe, stash):
+		label.add_theme_color_override("font_color", fail_color)
+	row.add_child(label)
+	var button: Button = Button.new()
+	button.text = tr(cost_format) % recipe.cost
+	button.custom_minimum_size = button_size
+	button.add_theme_font_size_override("font_size", font_size)
+	button.disabled = not RuneFusion.can_fuse(currency, recipe, stash)
+	button.pressed.connect(_on_fuse_pressed.bind(recipe))
+	row.add_child(button)
+	return row
+
+
+func _on_fuse_pressed(recipe: RuneRecipe) -> void:
+	match SaveManager.try_fuse_runes(recipe):
+		Fusion.Result.SUCCESS:
+			_message = tr(ok_text) % tr(recipe.result.display_name)
+			_message_color = ok_color
+		Fusion.Result.FAIL:
+			_message = tr(fail_text)
+			_message_color = fail_color
+		_:
+			_message = ""
+	_refresh()
+
+
+## 영어처럼 긴 언어에서도 패널을 넘지 않게 끝을 … 으로 자른다.
+func _label(text: String, expand: bool) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	if expand:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+## 보관함: 룬마다 색 테두리 칩(이름 + 개수). 가진 게 없는 룬은 흐리게 보여 어떤 룬이 있는지 한눈에 본다.
+func _refresh_stash(stash: Dictionary) -> void:
+	for i in range(stash_box.get_child_count() - 1, -1, -1):
+		var old: Node = stash_box.get_child(i)
+		stash_box.remove_child(old)
+		old.queue_free()
+	stash_box.add_child(_label(tr(stash_header), false))
+	var flow: HFlowContainer = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 4)
+	flow.add_theme_constant_override("v_separation", 4)
+	for rune in LoadoutSetup.all_runes(run):
+		flow.add_child(_make_chip(rune, stash.get(String(rune.id), 0)))
+	stash_box.add_child(flow)
+
+
+func _make_chip(rune: ElementData, count: int) -> PanelContainer:
+	var chip: PanelContainer = PanelContainer.new()
+	chip.custom_minimum_size = chip_size
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(rune.color, 0.18)
+	style.border_color = rune.color
+	style.set_border_width_all(1)
+	style.set_content_margin_all(2)
+	chip.add_theme_stylebox_override("panel", style)
+	var text: Label = _label("%s ×%d" % [tr(rune.display_name), count], true)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.add_child(text)
+	if count <= 0:
+		chip.modulate.a = chip_empty_alpha
+	return chip
