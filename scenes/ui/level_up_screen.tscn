@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/level_up_screen.gd" id="1_screen"]
+[ext_resource type="Script" path="res://scenes/ui/light_rays.gd" id="2_rays"]
 
 [node name="LevelUpScreen" type="CanvasLayer"]
 layer = 10
@@ -22,6 +23,25 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.02, 0.05, 0.7)
+
+[node name="Rays" type="Control" parent="Root"]
+mouse_filter = 2
+layout_mode = 0
+offset_left = 220.0
+offset_top = -12.0
+offset_right = 420.0
+offset_bottom = 188.0
+script = ExtResource("2_rays")
+
+[node name="Flash" type="ColorRect" parent="Root"]
+mouse_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)
 
 [node name="Title" type="Label" parent="Root"]
 layout_mode = 0

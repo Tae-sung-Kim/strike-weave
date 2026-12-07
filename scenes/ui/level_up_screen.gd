@@ -20,6 +20,10 @@ extends CanvasLayer
 @export var pick_title: String = "레벨 업! 하나를 고르세요"
 @export var slot_title: String = "%s: 어느 칸과 바꿀까요?"
 @export var cancel_text: String = "취소"
+## 레벨업 화면이 뜰 때 화면 번쩍임(처음 투명도, 사라지는 시간)과 빛줄기가 나타나는 시간.
+@export var flash_alpha: float = 0.6
+@export var flash_time: float = 0.35
+@export var rays_fade_time: float = 0.4
 
 var _choices: Array = []
 var _texts: PackedStringArray = []
@@ -27,9 +31,12 @@ var _slots: Array = []
 var _picked: int = -1
 var _title_tween: Tween
 var _title_y: float
+var _flash_tween: Tween
 
 @onready var title: Label = $Root/Title
 @onready var cards: HBoxContainer = $Root/Cards
+@onready var flash: ColorRect = $Root/Flash
+@onready var rays: Control = $Root/Rays
 
 
 func _ready() -> void:
@@ -46,6 +53,7 @@ func _on_level_up_offered(choices: Array, texts: PackedStringArray, slots: Array
 	show()
 	_show_cards()
 	_drop_title()
+	_play_flash()
 
 
 func _show_cards() -> void:
@@ -140,6 +148,7 @@ func _hover(button: Button, to: float) -> void:
 	# 카드를 지울 때(remove_child) 나가는 신호가 와도 트리 밖에서는 Tween을 만들지 않는다.
 	if not button.is_inside_tree():
 		return
+	button.set_meta(&"rest_scale", to)  # ButtonFeel이 눌렀다 뗄 때 이 크기로 돌아온다
 	var old: Tween = button.get_meta(&"hover_tween", null)
 	if old != null and old.is_valid():
 		old.kill()
@@ -180,3 +189,14 @@ func _key_text(action: StringName) -> String:
 		if key_event != null:
 			return key_event.as_text_physical_keycode()
 	return ""
+
+
+## 화면이 하얗게 번쩍이고 빛줄기가 서서히 나타난다(같은 Tween 하나, 이전 것은 끊는다).
+func _play_flash() -> void:
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	flash.color.a = flash_alpha
+	rays.modulate.a = 0.0
+	_flash_tween = create_tween().set_parallel()
+	_flash_tween.tween_property(flash, "color:a", 0.0, flash_time).set_ease(Tween.EASE_OUT)
+	_flash_tween.tween_property(rays, "modulate:a", 1.0, rays_fade_time)

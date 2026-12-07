@@ -10,8 +10,12 @@ extends CanvasLayer
 
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
+## 숫자가 0부터 세어 올라가는 시간(초, 팝 뒤에 시작).
+@export var count_time: float = 0.8
 
 var _pop_tween: Tween
+var _count_tween: Tween
+var _result: Dictionary = {}
 
 @onready var root: Control = $Root
 @onready var title: Label = $Root/Title
@@ -32,10 +36,13 @@ func _on_run_result_ready(result: Dictionary) -> void:
 	var victory: bool = result["victory"]
 	title.text = victory_text if victory else defeat_text
 	title.add_theme_color_override("font_color", victory_color if victory else defeat_color)
-	body.text = body_format % [result["wave"], result["total_waves"], result["kills"], result["level"], result["reward"], result["currency"]]
+	_result = result
+	_show_count(0.0)
 	show()
 	_pop_in()
+	_count_up()
 	retry_button.grab_focus()
+
 
 ## 패널이 작고 흐리게 시작해 커지며 나타난다(멈춤 중에도 돈다).
 func _pop_in() -> void:
@@ -47,3 +54,18 @@ func _pop_in() -> void:
 	_pop_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pop_tween.tween_property(root, "scale", Vector2.ONE, pop_time)
 	_pop_tween.tween_property(root, "modulate:a", 1.0, pop_time * 0.6)
+
+
+## 웨이브·처치·레벨·얻은 재화가 0부터 함께 올라간다. 전체 웨이브와 보유 재화(얻기 전 + 오른 만큼)는 같이 맞춘다.
+func _count_up() -> void:
+	if _count_tween != null and _count_tween.is_valid():
+		_count_tween.kill()
+	_count_tween = create_tween()
+	_count_tween.tween_interval(pop_time)
+	_count_tween.tween_method(_show_count, 0.0, 1.0, count_time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _show_count(t: float) -> void:
+	var reward: int = roundi(_result["reward"] * t)
+	var base_currency: int = _result["currency"] - _result["reward"]
+	body.text = body_format % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]
