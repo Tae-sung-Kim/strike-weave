@@ -5,7 +5,8 @@ extends Resource
 enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
 ## SLAM = hit_delay 동안 들어 올린 뒤 앞쪽 hit_offset 지점에 반지름 area 원으로 내려찍기.
-enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM }
+## LEAP = 돌진처럼 커서 쪽으로 dash_distance를 날아가며(몸은 jump_height만큼 포물선) 착지 때 내 주변 반지름 area 원을 친다.
+enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP }
 ## 칼 모션. 회전·내려찍기·막기는 action으로 정해진다.
 enum Motion { SWING, THRUST }
 
@@ -45,9 +46,12 @@ enum Motion { SWING, THRUST }
 ## 판정 원 중심까지 앞쪽 거리(px).
 @export var hit_offset: float = 0.0
 
-@export_group("Dash Strike")
+@export_group("Dash Strike / Leap")
 @export var dash_distance: float = 0.0
 @export var dash_time: float = 0.0
+## 도약: 몸이 뜨는 높이(px)와 착지 때 터뜨릴 이펙트(먼지 등, EffectPool).
+@export var jump_height: float = 0.0
+@export var land_effect: PackedScene
 
 @export_group("Block")
 ## 막는 시간(초). 이 동안 제자리에 선다.

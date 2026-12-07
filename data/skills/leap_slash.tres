@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/effects/landing_dust.tscn" id="2_land"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"leap_slash"
+display_name = "도약 베기"
+range_type = 0
+action = 5
+tags = Array[StringName]([&"도약"])
+damage_multiplier = 1.6
+area = 30.0
+motion_time = 0.2
+knockback = 220.0
+cooldown = 6.0
+unlock_cost = 100
+effect_color = Color(1, 0.85, 0.5, 0.75)
+dash_distance = 70.0
+dash_time = 0.35
+jump_height = 22.0
+land_effect = ExtResource("2_land")
+cast_sfx = &"slam"
+hit_sfx = &"hit"

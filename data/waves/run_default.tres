@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="RunData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="RunData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://resources/run_data.gd" id="1_run"]
 [ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
@@ -21,13 +21,15 @@
 [ext_resource type="Resource" path="res://data/skills/magic_bolt.tres" id="15_bolt"]
 [ext_resource type="Resource" path="res://data/skills/piercing_wave.tres" id="16_pierce"]
 [ext_resource type="Resource" path="res://data/skills/slam.tres" id="17_slam"]
+[ext_resource type="Resource" path="res://data/skills/leap_slash.tres" id="18_leap"]
+[ext_resource type="Resource" path="res://data/skills/launch_slash.tres" id="19_launch"]
 
 [resource]
 script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 wave_break_time = 3.0
-start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
-skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce")])
+start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("19_launch"), ExtResource("18_leap"), ExtResource("17_slam"), ExtResource("11_spin")])
+skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
 reward_per_kill = 1
 reward_per_wave = 10
 victory_bonus = 50

@@ -91,3 +91,10 @@ func test_sequence_situation_affinity_product_clamped() -> void:
 	var seq: float = SkillCombo.sequence_multiplier([&"베기"], [&"찌르기"], 1.0, table)
 	var sit: float = SkillCombo.situation_multiplier([&"막힘"], [&"찌르기"], table)
 	assert_eq(SkillCombo.final_multiplier(seq * sit, 1.5, table), 3.0, "1.5 × 2 × 1.5 = 4.5 → 3.0")
+
+
+func test_air_combo_rules_in_data() -> void:
+	var data: ComboTable = load("res://data/skills/combo_table.tres")
+	var air: Array[StringName] = [&"공중"]
+	assert_almost_eq(SkillCombo.situation_multiplier(air, [&"베기"] as Array[StringName], data), 1.3, 0.001, "공중 → 아무 스킬 ×1.3")
+	assert_almost_eq(SkillCombo.situation_multiplier(air, [&"도약"] as Array[StringName], data), 1.3 * 1.5, 0.001, "공중 → 도약 베기는 ×1.5가 더 붙음")

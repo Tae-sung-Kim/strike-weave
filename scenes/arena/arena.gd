@@ -8,6 +8,8 @@ extends Node2D
 @export var spawn_min_distance: float = 140.0
 ## 거리 조건을 맞는 지점을 찾는 시도 횟수. 다 실패하면 시도한 지점 중 가장 먼 곳.
 @export var spawn_tries: int = 8
+## 마지막 적이 죽은 뒤 클리어를 알리기까지 기다리는 시간(초). 사망 연출이 끝나고 선택 창이 뜨게 Enemy.death_time보다 길게.
+@export var clear_delay: float = 0.5
 
 var _wave_index: int = -1
 var _queue: Array[EnemyData] = []
@@ -99,6 +101,11 @@ func _check_cleared() -> void:
 	_queue.clear()
 	_next = 0
 	var index: int = _wave_index
+	# Arena가 먼저 사라지면(씬 전환) 연결도 끊겨 알리지 않는다(Arena 메서드라서). 지난 웨이브 알림은 RunManager가 무시한다.
+	get_tree().create_timer(clear_delay).timeout.connect(_emit_cleared.bind(index))
+
+
+func _emit_cleared(index: int) -> void:
 	Events.wave_cleared.emit(index)
 
 

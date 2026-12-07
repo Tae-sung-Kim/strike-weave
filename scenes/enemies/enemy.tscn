@@ -45,6 +45,7 @@ shape = SubResource("RectangleShape2D_body")
 script = ExtResource("3_attacker")
 body = NodePath("../Visual/Body")
 
-[node name="StatusMarks" type="Node2D" parent="." node_paths=PackedStringArray("body")]
+[node name="StatusMarks" type="Node2D" parent="." node_paths=PackedStringArray("body", "shadow")]
 script = ExtResource("9_marks")
 body = NodePath("../Visual/Body")
+shadow = NodePath("../Visual/Shadow")

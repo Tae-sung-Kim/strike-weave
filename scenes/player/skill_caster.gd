@@ -7,6 +7,9 @@ extends Node2D
 # shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
 const MAX_HITS: int = 32
 
+## 도약 시작. Player가 몸·칼을 time 동안 height만큼 포물선으로 띄운다(그림자는 바닥).
+signal leap_started(time: float, height: float)
+
 ## 스킬 그림. Player 씬에서 연결한다.
 @export var effects: SkillEffects
 
@@ -43,14 +46,16 @@ func _ready() -> void:
 ## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
 func use(skill: SkillData, aim: float) -> float:
 	_hit_query.collision_mask = hit_mask
-	# 내려찍기는 내려칠 때(_do_slam) 낸다.
-	if skill.action != SkillData.Action.SLAM:
+	# 내려찍기·도약은 내려칠 때·착지할 때 낸다.
+	if skill.action != SkillData.Action.SLAM and skill.action != SkillData.Action.LEAP:
 		Sfx.play(skill.cast_sfx)
 	match skill.action:
-		SkillData.Action.DASH_STRIKE:
+		SkillData.Action.DASH_STRIKE, SkillData.Action.LEAP:
 			_dash_skill = skill
 			_dash_dir = Vector2.from_angle(aim)
 			_dash_left = skill.dash_time
+			if skill.action == SkillData.Action.LEAP:
+				leap_started.emit(skill.dash_time, skill.jump_height)
 			return skill.dash_time + skill.motion_time
 		SkillData.Action.SPIN:
 			_strike(skill, Vector2.ZERO)
@@ -92,8 +97,11 @@ func update(delta: float, aim: float) -> Vector2:
 		return Vector2.ZERO
 	_dash_left -= delta
 	if _dash_left <= 0.0:
-		_strike(_dash_skill, Vector2.from_angle(aim) * _dash_skill.area)
-		effects.play_slash(_dash_skill)
+		if _dash_skill.action == SkillData.Action.LEAP:
+			_land()
+		else:
+			_strike(_dash_skill, Vector2.from_angle(aim) * _dash_skill.area)
+			effects.play_slash(_dash_skill)
 		return Vector2.ZERO
 	return _dash_dir * (_dash_skill.dash_distance / _dash_skill.dash_time)
 
@@ -192,6 +200,15 @@ func _do_slam() -> void:
 	var center: Vector2 = _slam_dir * _slam_skill.hit_offset
 	_strike(_slam_skill, center)
 	effects.play_explosion(_slam_skill.effect_color, global_position + center, _slam_skill.area)
+
+
+## 도약 착지: 내 주변 원(area)을 치고 충격파(내려찍기와 같은 번쩍 원)와 착지 이펙트(먼지).
+func _land() -> void:
+	Sfx.play(_dash_skill.cast_sfx)
+	_strike(_dash_skill, Vector2.ZERO)
+	effects.play_explosion(_dash_skill.effect_color, global_position, _dash_skill.area)
+	if _dash_skill.land_effect != null and effect_pool != null:
+		effect_pool.play(_dash_skill.land_effect, global_position, Vector2.ZERO, Color.WHITE)
 
 
 func _end_block() -> void:

@@ -120,7 +120,8 @@ func _physics_process(delta: float) -> void:
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
-	_walk_bob(delta, move)
+	if not _status.stunned():  # 공중 상태의 띄운 몸을 걷기 흔들림이 덮어쓰지 않게
+		_walk_bob(delta, move)
 
 
 ## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지(감전으로 멈춘 돌진은 제외).

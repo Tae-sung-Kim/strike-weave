@@ -89,3 +89,16 @@ func test_shock_stuns_without_damage_or_slow() -> void:
 	assert_eq(t.speed_scale(), 1.0, "감전은 감속 값을 안 바꿈(경직은 stunned로)")
 	assert_eq(_run(0.6), 0, "감전은 틱 대미지 없음")
 	assert_false(t.stunned(), "끝나면 풀림")
+
+
+func test_airborne_stuns_and_reports_time_left() -> void:
+	var air: StatusEffect = StatusEffect.new()
+	air.kind = StatusEffect.Kind.AIRBORNE
+	air.duration = 1.0
+	t.apply(air, 10)
+	assert_true(t.stunned(), "공중 = 경직")
+	assert_eq(_run(0.4), 0, "공중은 틱 대미지 없음")
+	assert_almost_eq(t.time_left(StatusEffect.Kind.AIRBORNE), 0.6, 0.001, "남은 시간")
+	assert_eq(t.time_left(StatusEffect.Kind.BURN), 0.0, "없는 효과는 0")
+	_run(0.6)
+	assert_false(t.stunned(), "끝나면 풀림")

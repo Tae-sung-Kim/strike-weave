@@ -54,8 +54,13 @@ var _dodge_cooldown_left: float = 0.0
 var _dodge_dir: Vector2 = Vector2.RIGHT
 var _dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
+var _leap_tween: Tween
+## 도약 전 몸·칼 높이(돌아올 자리).
+var _body_y: float = 0.0
+var _pivot_y: float = 0.0
 
 @onready var visual: Node2D = $Visual
+@onready var body: Node2D = $Visual/Body
 @onready var eyes: Node2D = $Visual/Body/Eyes
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var caster: SkillCaster = $SkillCaster
@@ -80,6 +85,9 @@ func _ready() -> void:
 	health.block_filter = _try_block
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	caster.leap_started.connect(_on_leap_started)
+	_body_y = body.position.y
+	_pivot_y = weapon_pivot.position.y
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 
 
@@ -153,6 +161,7 @@ func _tick_timers(delta: float) -> void:
 
 ## 커서 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
 func _start_dodge() -> void:
+	_end_leap()
 	_dodge_dir = Vector2.from_angle(aim_angle)
 	_dodge_left = dodge_time
 	set_collision_mask_value(ENEMY_LAYER, false)
@@ -208,6 +217,7 @@ func _on_died() -> void:
 	_dead = true
 	velocity = Vector2.ZERO
 	caster.cancel()
+	_end_leap()
 	_kill_visual_tween()
 
 
@@ -226,6 +236,31 @@ func _stop_walk_bob() -> void:
 	_visual_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_visual_tween.tween_property(visual, "position:y", 0.0, bob_half_time)
 	_visual_tween.parallel().tween_property(visual, "scale", Vector2.ONE, bob_half_time)
+
+
+## 도약: 몸(Body)과 칼(WeaponPivot)만 포물선으로 띄운다(그림자는 Visual에 남아 바닥). 나는 동안 적 몸을 뛰어넘는다.
+func _on_leap_started(time: float, height: float) -> void:
+	_end_leap()
+	set_collision_mask_value(ENEMY_LAYER, false)
+	_leap_tween = create_tween()
+	_leap_tween.tween_method(_set_leap_lift.bind(height), 0.0, 1.0, time)
+	_leap_tween.tween_callback(_end_leap)
+
+
+func _set_leap_lift(t: float, height: float) -> void:
+	var lift: float = sin(t * PI) * height
+	body.position.y = _body_y - lift
+	weapon_pivot.position.y = _pivot_y - lift
+
+
+## 도약을 끝내거나 끊는다(회피 등). 몸·칼 높이와 적 충돌을 되돌린다.
+func _end_leap() -> void:
+	if _leap_tween != null and _leap_tween.is_valid():
+		_leap_tween.kill()
+	body.position.y = _body_y
+	weapon_pivot.position.y = _pivot_y
+	if _dodge_left <= 0.0:
+		set_collision_mask_value(ENEMY_LAYER, true)
 
 
 func _kill_visual_tween() -> void:

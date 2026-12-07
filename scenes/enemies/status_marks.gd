@@ -2,8 +2,20 @@ class_name StatusMarks
 extends Node2D
 # 책임: 적 상태 효과 표시(출혈 빨간 원, 빙결 하늘색 원·서리 가루, 화상 불꽃, 감전 번개 줄기)와 몸 색. 그림만, 상태는 Enemy의 StatusTracker.
 
-## 상태 중 몸(Body.self_modulate) 색을 바꿀 대상. Enemy 씬에서 연결한다.
-@export var body: CanvasItem
+## 상태 중 몸 색(self_modulate)을 바꾸고 공중에 띄울 대상(Visual/Body). Enemy 씬에서 연결한다.
+@export var body: Node2D
+## 공중 상태 때 몸이 뜨는 높이(px)와 올라가는/떨어지는 시간(초).
+@export var lift_height: float = 30.0
+## 공중일 때 바닥 그림자(좁아지고 옅어져 "떴다"가 보이게. 원점 아래에 있어 가로만 줄임)와 그 가로 배율·투명도, 몸이 뒤집히듯 도는 각도(도).
+@export var shadow: Node2D
+@export var lift_shadow_scale: float = 0.55
+@export var lift_shadow_alpha: float = 0.5
+@export var lift_tumble_deg: float = 25.0
+@export var lift_rise_time: float = 0.18
+## 오르기·떨어지기가 공중 시간에서 차지할 수 있는 최대 비율(짧은 공중이면 줄어듦).
+@export var lift_rise_max_ratio: float = 0.33
+## 남은 시간이 예상보다 이만큼(초) 넘게 늘었을 때만 다시 띄운 것으로 본다.
+@export var lift_retrigger_margin: float = 0.05
 @export var bleed_color: Color = Color(1.0, 0.25, 0.25, 0.9)
 @export var chill_color: Color = Color(0.5, 0.85, 1.0, 0.9)
 @export var chill_body_tint: Color = Color(0.7, 0.85, 1.0)
@@ -38,6 +50,10 @@ var _chill: Line2D
 var _flames: CPUParticles2D
 var _frost: CPUParticles2D
 var _arcs: LightningArcs
+var _lift_tween: Tween
+## 지금 띄우기 Tween을 만들 때의 남은 시간(다시 띄웠는지 비교용).
+var _lift_for: float = 0.0
+var _lift_start_ms: int = 0
 
 
 func _ready() -> void:
@@ -54,7 +70,8 @@ func show_state(status: StatusTracker, size: float) -> void:
 	scale = Vector2.ONE * size
 	var chilled: bool = status != null and status.has(StatusEffect.Kind.CHILL)
 	var burning: bool = status != null and status.has(StatusEffect.Kind.BURN)
-	var shocked: bool = status != null and status.stunned()
+	var shocked: bool = status != null and status.has(StatusEffect.Kind.SHOCK)
+	_lift(status.time_left(StatusEffect.Kind.AIRBORNE) if status != null else 0.0)
 	_bleed.visible = status != null and status.has(StatusEffect.Kind.BLEED)
 	_chill.visible = chilled
 	_flames.emitting = burning
@@ -66,6 +83,42 @@ func show_state(status: StatusTracker, size: float) -> void:
 	var tint: Color = burn_body_tint if burning else Color.WHITE
 	tint = chill_body_tint if chilled else tint
 	body.self_modulate = shock_body_tint if shocked else tint
+
+
+## 공중: 남은 시간(air_left) 동안 몸을 띄웠다가 떨어뜨린다(그림자·발밑 원은 바닥에). 0이면 끊는다.
+## 다시 띄우면(남은 시간이 늘면) 새로 시작, 다른 효과 만료로 다시 불리면 이어 간다. Enemy는 경직 중 걷기 흔들림을 멈춰 이 높이를 덮어쓰지 않는다.
+func _lift(air_left: float) -> void:
+	if air_left <= 0.0:
+		_kill_lift()
+		return
+	# 같은 공중(다른 효과가 끝나 다시 불림)이면 이어 간다. 남은 시간이 늘었을 때(다시 띄움)만 새로 시작.
+	var elapsed: float = (Time.get_ticks_msec() - _lift_start_ms) / 1000.0
+	if _lift_for > 0.0 and air_left <= _lift_for - elapsed + lift_retrigger_margin:
+		return
+	_kill_lift()
+	_lift_for = air_left
+	_lift_start_ms = Time.get_ticks_msec()
+	var rise: float = minf(lift_rise_time, air_left * lift_rise_max_ratio)
+	_lift_tween = create_tween()
+	_lift_tween.tween_property(body, "position:y", -lift_height, rise).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_lift_tween.parallel().tween_property(body, "rotation", deg_to_rad(lift_tumble_deg), rise)
+	_lift_tween.parallel().tween_property(shadow, "scale:x", lift_shadow_scale, rise)
+	_lift_tween.parallel().tween_property(shadow, "modulate:a", lift_shadow_alpha, rise)
+	_lift_tween.tween_interval(air_left - rise * 2.0)
+	_lift_tween.tween_property(body, "position:y", 0.0, rise).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_lift_tween.parallel().tween_property(body, "rotation", 0.0, rise)
+	_lift_tween.parallel().tween_property(shadow, "scale:x", 1.0, rise)
+	_lift_tween.parallel().tween_property(shadow, "modulate:a", 1.0, rise)
+
+
+func _kill_lift() -> void:
+	_lift_for = 0.0
+	if _lift_tween != null and _lift_tween.is_valid():
+		_lift_tween.kill()
+	body.position.y = 0.0
+	body.rotation = 0.0
+	shadow.scale = Vector2.ONE
+	shadow.modulate.a = 1.0
 
 
 func _make_ring(color: Color, r: float) -> Line2D:
