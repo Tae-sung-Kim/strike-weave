@@ -49,6 +49,7 @@ res://
 │   ├── projectiles/   # 원거리 스킬 투사체 씬
 │   └── ui/            # HUD, 스킬 선택 화면, 메뉴
 ├── scripts/           # 씬에 붙지 않는 순수 로직 (콤보 계산, 대미지 계산)
+├── translations/      # strings.csv (키, 한국어, 영어)
 ├── data/
 │   ├── skills/        # SkillData .tres
 │   ├── weapons/       # WeaponData .tres
@@ -113,6 +114,7 @@ res://
 - 노드 참조는 `@onready var sprite: Sprite2D = $Sprite2D` 형태로 맨 위에 모은다.
 - 에디터에서 조정할 값은 `@export`로 노출한다.
 - 한 스크립트가 300줄을 넘으면 분리를 제안한다.
+- 화면에 보이는 글자(버튼, 라벨, 카드, 알림)는 코드나 `.tscn`에 한글·영어를 직접 쓰지 말고 번역 키로 쓴다. 키와 번역은 `translations/strings.csv`(keys,ko,en)에만 추가하고, 코드는 `tr()`로 읽는다. 고친 뒤 `godot --headless --import`로 번역 파일을 다시 만든다. 스킬·속성·태그·적 이름도 데이터에는 키(`display_name`)만 둔다.
 
 ## 렌더링과 픽셀 아트 설정
 
