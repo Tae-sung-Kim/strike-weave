@@ -1,0 +1,17 @@
+class_name ElementData
+extends Resource
+# 속성 룬 하나(불·물·번개 등). 스킬 칸에 하나 끼우면 콤보 태그·상태 효과·그림이 더해진다(SkillData.element).
+# 상성은 tag로 ComboTable.affinity_rules가 정한다.
+
+@export var id: StringName
+@export var display_name: String
+## 콤보·상성 규칙용 이름표(예: 불). 스킬 태그에 더해진다.
+@export var tag: StringName
+## 베기·투사체·폭발 색. 스킬 effect_color 대신 쓴다.
+@export var color: Color = Color(1, 1, 1, 0.8)
+## 맞힐 때 더 거는 상태 효과(화상·빙결·감전 등).
+@export var effects: Array[StatusEffect] = []
+## 베기 부채꼴 재질(비우면 단색), 휘두를 때 파티클, 맞은 자리 이펙트(EffectPool). 비우면 없음.
+@export var slash_material: Material
+@export var swing_particles: PackedScene
+@export var hit_effect: PackedScene

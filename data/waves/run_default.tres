@@ -1,6 +1,10 @@
-[gd_resource type="Resource" script_class="RunData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="RunData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://resources/run_data.gd" id="1_run"]
+[ext_resource type="Script" path="res://resources/element_data.gd" id="30_elscript"]
+[ext_resource type="Resource" path="res://data/elements/fire.tres" id="31_fire"]
+[ext_resource type="Resource" path="res://data/elements/water.tres" id="32_water"]
+[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="33_bolt"]
 [ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
 [ext_resource type="Resource" path="res://data/waves/wave_01.tres" id="3_w1"]
 [ext_resource type="Resource" path="res://data/waves/wave_02.tres" id="4_w2"]
@@ -12,7 +16,6 @@
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="6_skill"]
 [ext_resource type="Resource" path="res://data/skills/slash.tres" id="7_slash"]
 [ext_resource type="Resource" path="res://data/skills/thrust.tres" id="8_thrust"]
-[ext_resource type="Resource" path="res://data/skills/fire_slash.tres" id="9_fire"]
 [ext_resource type="Resource" path="res://data/skills/dash_slash.tres" id="10_dash"]
 [ext_resource type="Resource" path="res://data/skills/spin_slash.tres" id="11_spin"]
 [ext_resource type="Resource" path="res://data/skills/guard.tres" id="12_guard"]
@@ -28,8 +31,9 @@
 script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 wave_break_time = 3.0
-start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("19_launch"), ExtResource("18_leap"), ExtResource("17_slam"), ExtResource("11_spin")])
-skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
+start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
+skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
+drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt")])
 reward_per_kill = 1
 reward_per_wave = 10
 victory_bonus = 50

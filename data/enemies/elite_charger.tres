@@ -18,4 +18,5 @@ xp = 4
 knockback_resist = 0.5
 visual_scale = 1.5
 is_elite = true
+drop_chance = 1.0
 element = &""

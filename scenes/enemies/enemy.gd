@@ -272,7 +272,7 @@ func _die() -> void:
 	status_marks.show_state(null, data.visual_scale)
 	collision.set_deferred("disabled", true)
 	attacker.reset(data.attack, data.attack_cycle)
-	Events.enemy_died.emit(data.id, data.xp)
+	Events.enemy_died.emit(data, global_position)
 	Sfx.play(data.death_sfx)
 	if effects != null and death_effect != null:
 		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, data.visual_scale)

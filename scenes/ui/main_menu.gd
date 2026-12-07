@@ -79,10 +79,10 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var swatch: ColorRect = ColorRect.new()
 	swatch.custom_minimum_size = swatch_size
 	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = skill.effect_color
+	swatch.color = skill.color()
 	row.add_child(swatch)
 	var label: Label = Label.new()
-	label.text = skill_format % [skill.display_name, " ".join(skill.tags)]
+	label.text = skill_format % [skill.title(), " ".join(skill.combo_tags())]
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", skill_font_size)
 	row.add_child(label)

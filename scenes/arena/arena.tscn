@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cyo1mndi6n774" path="res://scenes/effects/damage_numbers.gd" id="15_dmgnum"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="98_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="99_result"]
+[ext_resource type="PackedScene" path="res://scenes/arena/pickup.tscn" id="16_pickup"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Top"]
 size = Vector2(640, 16)
@@ -27,6 +28,7 @@ size = Vector2(16, 360)
 
 [node name="Arena" type="Node2D" unique_id=1315983297]
 script = ExtResource("1_arena")
+pickup_scene = ExtResource("16_pickup")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1493882750]
 position = Vector2(320, 180)
@@ -84,6 +86,8 @@ offset_top = -180.0
 offset_right = 8.0
 offset_bottom = 180.0
 color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="Pickups" type="Node2D" parent="."]
 
 [node name="EnemyPool" type="Node2D" parent="." unique_id=422399602]
 script = ExtResource("9_pool")

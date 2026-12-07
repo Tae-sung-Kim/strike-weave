@@ -16,13 +16,12 @@ enum Motion { SWING, THRUST }
 @export var range_type: RangeType = RangeType.MELEE
 @export var action: Action = Action.STRIKE
 @export var motion: Motion = Motion.SWING
-## 콤보 규칙용 이름표. 여러 개 가능(불 베기 = 베기 + 불). 평타는 비워 둔다.
+## 콤보 규칙용 이름표. 여러 개 가능(베기 + 범위). 속성 태그(불 등)는 element가 더한다. 평타는 비워 둔다.
 @export var tags: Array[StringName] = []
 @export var damage_multiplier: float = 1.0
 @export var area: float = 0.0
-## 맞힐 때 거는 상태 효과(출혈·빙결 등).
+## 맞힐 때 거는 상태 효과(출혈 등). 속성 효과(화상·빙결·감전)는 element가 더한다.
 @export var effects: Array[StatusEffect] = []
-@export var effect_scene: PackedScene
 ## 공격 모션 시간(초). 모션 중에는 평타도 스킬도 받지 않는다.
 @export var motion_time: float = 0.3
 ## 맞은 적을 밀어내는 초기 속도(px/s).
@@ -33,12 +32,10 @@ enum Motion { SWING, THRUST }
 @export var interrupts: bool = false
 ## 판 밖 해금 비용(재화). 0 = 처음부터 레벨업 카드에 나온다.
 @export var unlock_cost: int = 0
-## 베기 이펙트 색.
+## 베기 이펙트 색(속성이 있으면 속성 색).
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
-## 베기·회전 부채꼴 재질(예: 불꽃 셰이더). 비우면 단색 effect_color. ShaderMaterial이면 쓸 때마다 radius(부채꼴 반지름) 파라미터를 넣어 준다.
-@export var slash_material: Material
-## 휘두를 때 부채꼴 호를 따라 뿌릴 파티클(CPUParticles2D 씬, 방향 있는 점 방출). 비우면 없음.
-@export var swing_particles: PackedScene
+## 칸에 끼운 속성 룬(불 베기 = 베기 + 불). 비우면 무속성. 칸의 복사본에서 바꿔 끼운다(with_element).
+@export var element: ElementData
 
 @export_group("Slam")
 ## 들어 올리는 시간(초). 이 뒤에 맞는다. 회피로 끊긴다.
@@ -74,3 +71,28 @@ enum Motion { SWING, THRUST }
 @export var cast_sfx: StringName = &"swing"
 ## 맞혔을 때 소리. 막기 스킬은 막아 냈을 때.
 @export var hit_sfx: StringName = &"hit"
+
+
+## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).
+func combo_tags() -> Array[StringName]:
+	var result: Array[StringName] = tags.duplicate()
+	if element != null and element.tag != &"" and not result.has(element.tag):
+		result.append(element.tag)
+	return result
+
+
+## 그림 색: 속성이 있으면 속성 색.
+func color() -> Color:
+	return element.color if element != null else effect_color
+
+
+## 속성 룬을 바꿔 끼운 복사본. 원본(.tres)은 그대로. e = null이면 속성을 뺀다.
+func with_element(e: ElementData) -> SkillData:
+	var copy: SkillData = duplicate()
+	copy.element = e
+	return copy
+
+
+## 보이는 이름: 룬 이름 + 스킬 이름(불 베기, 번개 마법탄). 룬이 없으면 스킬 이름.
+func title() -> String:
+	return "%s %s" % [element.display_name, display_name] if element != null else display_name

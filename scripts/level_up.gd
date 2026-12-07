@@ -83,8 +83,8 @@ static func apply(choice: Choice, slots: Array[SkillData], upgrades: Dictionary,
 static func describe(choice: Choice, run: RunData) -> String:
 	match choice.kind:
 		Kind.NEW_SKILL:
-			return "새 스킬\n%s" % choice.skill.display_name
+			return "새 스킬\n%s" % choice.skill.title()
 		Kind.DAMAGE:
-			return "%s 강화\n대미지 +%d%%" % [choice.skill.display_name, roundi(run.upgrade_damage_step * 100.0)]
+			return "%s 강화\n대미지 +%d%%" % [choice.skill.title(), roundi(run.upgrade_damage_step * 100.0)]
 		_:
-			return "%s 강화\n쿨타임 -%d%%" % [choice.skill.display_name, roundi(run.upgrade_cooldown_step * 100.0)]
+			return "%s 강화\n쿨타임 -%d%%" % [choice.skill.title(), roundi(run.upgrade_cooldown_step * 100.0)]

@@ -26,6 +26,12 @@ extends Resource
 ## 스킬 하나당 최대 강화 횟수.
 @export var max_upgrades: int = 3
 
+@export_group("Drop")
+## 떨어질 수 있는 속성 룬. 스킬은 skill_pool 중 해금됐고 칸·가방에 없는 것.
+@export var drop_runes: Array[ElementData] = []
+## 드랍이 룬일 확률(나머지는 스킬. 줄 스킬이 없으면 룬).
+@export_range(0.0, 1.0) var rune_drop_ratio: float = 0.6
+
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.
 @export var reward_per_kill: int = 1

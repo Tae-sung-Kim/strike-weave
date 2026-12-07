@@ -53,19 +53,19 @@ func _show_cards() -> void:
 	title.text = pick_title
 	for i in _choices.size():
 		var choice: LevelUp.Choice = _choices[i]
-		cards.add_child(_make_button(_texts[i], choice.skill.effect_color if choice.skill != null else fallback_color, card_size, _on_card_pressed.bind(i), choice.skill))
+		cards.add_child(_make_button(_texts[i], choice.skill.color() if choice.skill != null else fallback_color, card_size, _on_card_pressed.bind(i), choice.skill))
 	_pop_cards()
 
 
 ## 교체할 칸 고르기: 칸마다 키와 스킬 이름, 끝에 취소.
 func _show_slots(choice: LevelUp.Choice) -> void:
 	_clear()
-	title.text = slot_title % choice.skill.display_name
+	title.text = slot_title % choice.skill.title()
 	for i in _slots.size():
 		var skill: SkillData = _slots[i]
 		var key: String = _key_text(Player.SKILL_ACTIONS[i]) if i < Player.SKILL_ACTIONS.size() else ""
-		var text: String = "%s\n%s" % [key, skill.display_name if skill != null else "-"]
-		cards.add_child(_make_button(text, skill.effect_color if skill != null else fallback_color, slot_button_size, _on_slot_pressed.bind(i)))
+		var text: String = "%s\n%s" % [key, skill.title() if skill != null else "-"]
+		cards.add_child(_make_button(text, skill.color() if skill != null else fallback_color, slot_button_size, _on_slot_pressed.bind(i)))
 	cards.add_child(_make_button(cancel_text, fallback_color, slot_button_size, _show_cards))
 	_pop_cards()
 
@@ -88,8 +88,8 @@ func _make_button(text: String, color: Color, size: Vector2, on_pressed: Callabl
 	if lines.size() > 1:
 		var body: Label = _make_label(lines[1], &"", Vector2(0, size.y * 0.5 - 8.0), size.x)
 		button.add_child(body)
-	if skill != null and not skill.tags.is_empty():
-		var tags: Label = _make_label(" · ".join(skill.tags), &"LabelSmall", Vector2(0, size.y - 16.0), size.x)
+	if skill != null and not skill.combo_tags().is_empty():
+		var tags: Label = _make_label(" · ".join(skill.combo_tags()), &"LabelSmall", Vector2(0, size.y - 16.0), size.x)
 		tags.add_theme_color_override("font_color", tag_color)
 		button.add_child(tags)
 	for c in button.get_children():

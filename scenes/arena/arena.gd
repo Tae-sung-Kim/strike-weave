@@ -10,6 +10,11 @@ extends Node2D
 @export var spawn_tries: int = 8
 ## 마지막 적이 죽은 뒤 클리어를 알리기까지 기다리는 시간(초). 사망 연출이 끝나고 선택 창이 뜨게 Enemy.death_time보다 길게.
 @export var clear_delay: float = 0.5
+## 클리어 때 남은 바닥 아이템이 하나씩 빨려 오는 시차(초)와, 다 들어온 뒤 창을 열기까지 쉬는 시간(초).
+@export var pickup_fly_stagger: float = 0.08
+@export var pickup_settle_time: float = 0.3
+## 바닥 아이템 씬(Pickup). RunManager가 정한 드랍을 놓는다.
+@export var pickup_scene: PackedScene
 
 var _wave_index: int = -1
 var _queue: Array[EnemyData] = []
@@ -26,6 +31,7 @@ var _time_left: float = 0.0
 @onready var pool: EnemyPool = $EnemyPool
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
 @onready var effect_pool: EffectPool = $EffectPool
+@onready var pickups: Node2D = $Pickups
 
 
 func _ready() -> void:
@@ -36,6 +42,7 @@ func _ready() -> void:
 	pool.summon_requested.connect(_on_summon_requested)
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
+	Events.loot_dropped.connect(_on_loot_dropped)
 	# 다음 프레임에 알린다: HUD 등 다른 노드가 연결을 마친 뒤 첫 웨이브가 시작되게.
 	Events.arena_ready.emit.call_deferred()
 
@@ -89,7 +96,7 @@ func _on_summon_requested(attack: EnemyAttack, at: Vector2) -> void:
 		_alive += 1
 
 
-func _on_enemy_died(_enemy_id: StringName, _xp: int) -> void:
+func _on_enemy_died(_data: EnemyData, _at: Vector2) -> void:
 	_alive -= 1
 	_check_cleared()
 
@@ -102,7 +109,23 @@ func _check_cleared() -> void:
 	_next = 0
 	var index: int = _wave_index
 	# Arena가 먼저 사라지면(씬 전환) 연결도 끊겨 알리지 않는다(Arena 메서드라서). 지난 웨이브 알림은 RunManager가 무시한다.
-	get_tree().create_timer(clear_delay).timeout.connect(_emit_cleared.bind(index))
+	get_tree().create_timer(clear_delay, false).timeout.connect(_gather_pickups.bind(index))
+
+
+## 남은 바닥 아이템을 플레이어에게 빨아들이고, 다 들어온 뒤 클리어를 알린다(선택 창 전에 가방에 들어가게). 없으면 바로.
+func _gather_pickups(index: int) -> void:
+	var flying: int = 0
+	var fly_time: float = 0.0
+	for p in pickups.get_children():
+		var pickup: Pickup = p as Pickup
+		if pickup.fly_to(player, flying * pickup_fly_stagger):
+			flying += 1
+			fly_time = pickup.fly_time
+	if flying == 0:
+		_emit_cleared(index)
+		return
+	var wait: float = (flying - 1) * pickup_fly_stagger + fly_time + pickup_settle_time
+	get_tree().create_timer(wait, false).timeout.connect(_emit_cleared.bind(index))
 
 
 func _emit_cleared(index: int) -> void:
@@ -134,3 +157,10 @@ func _random_edge_point() -> Vector2:
 			return Vector2(r.position.x, randf_range(r.position.y, r.end.y))
 		_:
 			return Vector2(r.end.x, randf_range(r.position.y, r.end.y))
+
+
+## 적이 죽은 자리에 바닥 아이템을 놓는다. 적이 죽는 물리 콜백 중이라 다음 프레임에 붙인다.
+func _on_loot_dropped(item: Resource, at: Vector2) -> void:
+	var p: Pickup = pickup_scene.instantiate()
+	pickups.add_child.call_deferred(p)
+	p.setup.call_deferred(item, at)

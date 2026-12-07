@@ -207,19 +207,20 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	if trail != null:
 		# 부채꼴의 바깥 호(가운데 점 제외)를 따라 그린다.
 		trail.points = polygon.slice(1)
-	slash_effect.color = skill.effect_color
-	slash_effect.material = skill.slash_material
+	slash_effect.color = skill.color()
+	var mat: Material = skill.element.slash_material if skill.element != null else null
+	slash_effect.material = mat
 	# 재질(불꽃 등)이 있으면 그 모양이 주인공: 단색용 빛 층·호 선은 끈다.
-	_glow.visible = skill.slash_material == null
+	_glow.visible = mat == null
 	_halo.visible = _glow.visible
 	_edge.visible = _glow.visible
-	if skill.slash_material is ShaderMaterial:
+	if mat is ShaderMaterial:
 		# 셰이더가 위치를 반지름 1로 맞추는 값(Polygon2D는 텍스처 없이는 UV를 안 넘긴다).
-		(skill.slash_material as ShaderMaterial).set_shader_parameter("radius", polygon[1].length())
-		(skill.slash_material as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()))
+		(mat as ShaderMaterial).set_shader_parameter("radius", polygon[1].length())
+		(mat as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()))
 	_glow.polygon = polygon
 	# 가운데(첫 점)는 투명, 바깥 호로 갈수록 밝게: 넓은 면이 뿌옇지 않고 날 끝이 빛나 보인다.
-	var rim: Color = Color(skill.effect_color.lightened(glow_lighten), glow_alpha)
+	var rim: Color = Color(skill.color().lightened(glow_lighten), glow_alpha)
 	var colors: PackedColorArray = []
 	colors.resize(polygon.size())
 	colors.fill(rim)
@@ -228,9 +229,9 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	_halo.points = polygon.slice(1)
 	_halo.default_color = Color(rim, halo_alpha)
 	_edge.points = _halo.points
-	slash_effect.scale = Vector2.ONE * (material_draw_scale if skill.slash_material != null else 1.0)
-	if skill.swing_particles != null:
-		_play_swing_particles(skill.swing_particles, _halo.points)
+	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0)
+	if skill.element != null and skill.element.swing_particles != null:
+		_play_swing_particles(skill.element.swing_particles, _halo.points)
 	slash_effect.visible = true
 	slash_effect.rotation = start_rotation
 	slash_effect.modulate.a = 1.0

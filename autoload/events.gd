@@ -3,7 +3,10 @@ extends Node
 
 ## 보스 체력이 바뀌었다(나올 때 포함). hp 0 = 보스 바를 숨긴다.
 signal boss_health_changed(hp: int, max_hp: int, boss_name: String)
-signal enemy_died(enemy_id: StringName, xp: int)
+## 적이 죽었다(at = 죽은 자리). RunManager가 경험치·드랍을, Arena가 클리어 판정을 한다.
+signal enemy_died(data: EnemyData, at: Vector2)
+## RunManager가 드랍을 정했다(item = SkillData 또는 ElementData). Arena가 at에 바닥 아이템을 놓는다.
+signal loot_dropped(item: Resource, at: Vector2)
 ## 아레나가 준비됐다. RunManager가 받아서 첫 웨이브를 시작한다.
 signal arena_ready()
 ## RunManager가 index번 웨이브(0부터, 전체 total개)를 시작하라고 알린다. Arena가 스폰한다.
@@ -47,3 +50,7 @@ signal skill_slots_changed(skills: Array[SkillData])
 signal skill_used(index: int, cooldown: float)
 ## 회피를 썼다(HUD 쿨타임 표시용).
 signal dodge_used(cooldown: float)
+## 바닥 아이템을 주웠다(웨이브가 끝나 자동으로 주운 것 포함). RunManager가 가방에 넣는다.
+signal loot_picked(item: Resource)
+## 판 안 가방 내용이 바뀌었다(주움, 판 시작, 장착). items = SkillData·ElementData. HUD가 개수를 보인다.
+signal bag_changed(items: Array)

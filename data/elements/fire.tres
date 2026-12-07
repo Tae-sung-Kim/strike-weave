@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ElementData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://resources/element_data.gd" id="1_el"]
+[ext_resource type="Shader" path="res://shaders/flame_slash.gdshader" id="2_flame"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
+[ext_resource type="Resource" path="res://data/effects/burn.tres" id="4_burn"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire_embers.tscn" id="5_embers"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="6_hit"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_flame"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_flame"]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("FastNoiseLite_flame")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flame"]
+shader = ExtResource("2_flame")
+shader_parameter/noise = SubResource("NoiseTexture2D_flame")
+
+[resource]
+script = ExtResource("1_el")
+id = &"fire"
+display_name = "불"
+tag = &"불"
+color = Color(1, 0.5, 0.15, 0.85)
+effects = Array[ExtResource("3_effscript")]([ExtResource("4_burn")])
+slash_material = SubResource("ShaderMaterial_flame")
+swing_particles = ExtResource("5_embers")
+hit_effect = ExtResource("6_hit")

@@ -32,6 +32,8 @@ var _upgrades: Dictionary = {}
 ## 이번 판 레벨업 카드에 나올 수 있는 스킬(판 시작 때 해금 상태로 정함).
 var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## 판 안 가방: 주운 스킬(SkillData 원본)과 룬(ElementData). 웨이브 사이에 칸에 끼운다(장착 화면은 다음 기능).
+var _bag: Array[Resource] = []
 
 var _fade: ScreenFade
 var _changing_scene: bool = false
@@ -41,6 +43,7 @@ func _ready() -> void:
 	add_child(_fade)
 	Events.arena_ready.connect(_on_arena_ready)
 	Events.enemy_died.connect(_on_enemy_died)
+	Events.loot_picked.connect(_on_loot_picked)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.wave_timed_out.connect(_on_wave_timed_out)
 	Events.player_died.connect(_on_player_died)
@@ -94,6 +97,7 @@ func _on_arena_ready() -> void:
 	_pending = 0
 	_kills = 0
 	_upgrades.clear()
+	_bag.clear()
 	_pool = SkillUnlock.available(RUN.skill_pool, SaveManager.unlocked_skill_ids())
 	_rng.randomize()
 	_slots = []
@@ -101,6 +105,7 @@ func _on_arena_ready() -> void:
 	for i in mini(RUN.start_skills.size(), _slots.size()):
 		_slots[i] = RUN.start_skills[i].duplicate()
 	Events.skill_slots_changed.emit(_slots)
+	Events.bag_changed.emit(_bag)
 	_emit_xp()
 	_start_wave()
 
@@ -109,15 +114,37 @@ func _start_wave() -> void:
 	Events.wave_started.emit(_wave_index, RUN.waves.size(), RUN.waves[_wave_index])
 
 
-func _on_enemy_died(_enemy_id: StringName, xp: int) -> void:
+func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	if _ended:
 		return
 	_kills += 1
-	var result: Array[int] = LevelUp.add_xp(_level, _xp, xp, RUN)
+	var result: Array[int] = LevelUp.add_xp(_level, _xp, data.xp, RUN)
 	_level = result[0]
 	_xp = result[1]
 	_pending += result[2]
+	_roll_loot(data, at)
 	_emit_xp()
+
+
+## 드랍 판정. 칸·가방에 있는 스킬은 다시 주지 않는다.
+# shortcut: 바닥에 떨어져 아직 안 주운 스킬은 owned에 없어 같은 스킬이 또 떨어질 수 있음, 드랍률이 높아지면 떨어진 것도 센다.
+func _roll_loot(data: EnemyData, at: Vector2) -> void:
+	var owned: Dictionary = {}
+	for s in _slots:
+		if s != null:
+			owned[s.id] = true
+	for b in _bag:
+		if b is SkillData:
+			owned[b.id] = true
+	var item: Resource = Loot.roll(data.drop_chance, _pool, owned, RUN.drop_runes, RUN.rune_drop_ratio, _rng)
+	if item != null:
+		Events.loot_dropped.emit(item, at)
+
+
+func _on_loot_picked(item: Resource) -> void:
+	if not _ended:
+		_bag.append(item)
+		Events.bag_changed.emit(_bag)
 
 
 func _emit_xp() -> void:

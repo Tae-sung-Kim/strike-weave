@@ -64,6 +64,7 @@ func _ready() -> void:
 	Events.xp_changed.connect(_on_xp_changed)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
+	Events.bag_changed.connect(func(items: Array) -> void: skill_bar.set_bag_count(items.size()))
 	Events.skill_used.connect(_on_skill_used)
 	Events.dodge_used.connect(_on_dodge_used)
 	Events.boss_health_changed.connect(_on_boss_health_changed)

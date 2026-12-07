@@ -16,6 +16,12 @@ extends HBoxContainer
 ## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
 @export var dodge_color: Color = Color(0.55, 0.55, 0.65)
 @export var dodge_key_text: String = "회피"
+## 회피 칸 오른쪽 가방 칸(주운 스킬·룬 개수). 주우면 숫자가 톡 튄다.
+@export var bag_color: Color = Color(0.75, 0.6, 0.35)
+## 가방 칸 밑 이름(칸 안은 개수만).
+@export var bag_name: String = "가방"
+@export var bag_punch_scale: float = 1.5
+@export var bag_punch_time: float = 0.15
 ## 칸 밑 스킬 이름, 칸 안 아래쪽 태그 첫 글자(콤보 순서를 보기 쉽게).
 @export var name_color: Color = Color(0.9, 0.9, 0.95)
 @export var max_tags_shown: int = 2
@@ -25,6 +31,9 @@ var _time_labels: Array[Label] = []
 var _cooldown_left: Array[float] = []
 var _cooldown_total: Array[float] = []
 var _shown_steps: Array[int] = []
+var _bag_label: Label
+var _bag_count: int = 0
+var _bag_tween: Tween
 
 
 func _process(delta: float) -> void:
@@ -46,6 +55,8 @@ func build(skills: Array[SkillData]) -> void:
 	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(레벨업 선택 뒤).
 	var old_left: Array[float] = _cooldown_left.duplicate()
 	var old_total: Array[float] = _cooldown_total.duplicate()
+	if _bag_tween != null and _bag_tween.is_valid():
+		_bag_tween.kill()
 	for child in get_children():
 		child.queue_free()
 	_shades.clear()
@@ -55,7 +66,7 @@ func build(skills: Array[SkillData]) -> void:
 	_shown_steps.clear()
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = skills[i] if i < skills.size() else null
-		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.effect_color if skill != null else empty_color, skill)
+		_build_slot(_key_text(Player.SKILL_ACTIONS[i]), skill.color() if skill != null else empty_color, skill)
 		if i < old_left.size() and skill != null:
 			_cooldown_left[i] = old_left[i]
 			_cooldown_total[i] = old_total[i]
@@ -64,6 +75,16 @@ func build(skills: Array[SkillData]) -> void:
 	if dodge < old_left.size():
 		_cooldown_left[dodge] = old_left[dodge]
 		_cooldown_total[dodge] = old_total[dodge]
+	_build_slot("", bag_color)
+	var bag_title: Label = _make_label(bag_name, &"LabelSmall")
+	bag_title.add_theme_color_override("font_color", name_color)
+	bag_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bag_title.size = Vector2(slot_size.x, 0.0)
+	bag_title.position = Vector2(0.0, slot_size.y + 1.0)
+	get_child(-1).add_child(bag_title)
+	_bag_label = _time_labels[-1]
+	_bag_label.pivot_offset = slot_size / 2.0
+	_bag_label.text = str(_bag_count)
 
 
 ## index = 스킬 칸 번호. 회피는 Player.SKILL_ACTIONS.size().
@@ -102,7 +123,7 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 
 	if skill != null:
 		var tag_text: String = ""
-		for tag in skill.tags.slice(0, max_tags_shown):
+		for tag in skill.combo_tags().slice(0, max_tags_shown):
 			tag_text += String(tag).left(1)
 		var tags: Label = _make_label(tag_text, &"LabelSmall")
 		tags.size = slot_size - Vector2(2, 1)
@@ -110,13 +131,13 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 		tags.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		slot.add_child(tags)
 		# 칸 너비를 넘으면 띄어쓰기에서 줄을 바꾼다(예: 투척 / 단검). 자동 줄바꿈은 한글 글자 사이에서도 끊는다.
-		var title: Label = _make_label(skill.display_name, &"LabelSmall")
+		var title: Label = _make_label(skill.title(), &"LabelSmall")
 		title.add_theme_color_override("font_color", name_color)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var font: Font = title.get_theme_font("font")
 		var font_size: int = title.get_theme_font_size("font_size")
-		if font.get_string_size(skill.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
-			title.text = skill.display_name.replace(" ", "\n")
+		if font.get_string_size(skill.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
+			title.text = skill.title().replace(" ", "\n")
 		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다.
 		title.size = Vector2(slot_size.x * 3.0, 0.0)
 		title.position = Vector2(-slot_size.x, slot_size.y + 1.0)
@@ -145,3 +166,18 @@ func _key_text(action: StringName) -> String:
 		if key_event != null:
 			return key_event.as_text_physical_keycode()
 	return "?"
+
+
+## 가방 개수. 늘었으면 숫자를 톡 튀게 한다(칸을 다시 만들어도 개수는 이어 간다).
+func set_bag_count(count: int) -> void:
+	var grew: bool = count > _bag_count
+	_bag_count = count
+	if _bag_label == null:
+		return
+	_bag_label.text = str(count)
+	if grew:
+		if _bag_tween != null and _bag_tween.is_valid():
+			_bag_tween.kill()
+		_bag_label.scale = Vector2.ONE * bag_punch_scale
+		_bag_tween = create_tween()
+		_bag_tween.tween_property(_bag_label, "scale", Vector2.ONE, bag_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

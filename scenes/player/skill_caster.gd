@@ -137,7 +137,7 @@ func _shoot(skill: SkillData, aim: float) -> void:
 		return
 	var lifetime: float = skill.projectile_range / skill.projectile_speed
 	var on_hit: Callable = func(enemy: Enemy, at: Vector2) -> void: _on_projectile_hit(enemy, skill, at)
-	projectiles.acquire(skill.projectile_scene).launch_skill(global_position, Vector2.from_angle(aim), skill.projectile_speed, lifetime, skill.pierce_count, skill.effect_color, on_hit)
+	projectiles.acquire(skill.projectile_scene).launch_skill(global_position, Vector2.from_angle(aim), skill.projectile_speed, lifetime, skill.pierce_count, skill.color(), on_hit)
 
 
 ## 투사체가 맞았다. 폭발이 있으면 맞은 자리 원 안 모두(맞은 적 포함), 없으면 맞은 적만.
@@ -146,7 +146,7 @@ func _on_projectile_hit(enemy: Enemy, skill: SkillData, at: Vector2) -> void:
 		_hit_enemy(enemy, skill, at)
 		return
 	_strike(skill, at - global_position, skill.explode_radius, at)
-	effects.play_explosion(skill.effect_color, at, skill.explode_radius)
+	effects.play_explosion(skill.color(), at, skill.explode_radius)
 
 
 ## 원 하나(중심 = 내 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 내 위치).
@@ -168,29 +168,33 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	if from == Vector2.INF:
 		from = global_position
 	var multiplier: float = 1.0
-	if not skill.tags.is_empty():
+	var tags: Array[StringName] = skill.combo_tags()
+	if not tags.is_empty():
 		var now: float = RunManager.game_time()
-		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, skill.tags, now - enemy.last_skill_time, combo_table)
-		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), skill.tags, combo_table)
-		var affinity: float = SkillCombo.affinity_multiplier(skill.tags, enemy.data.element, combo_table)
+		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, combo_table)
+		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), tags, combo_table)
+		var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, combo_table)
 		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, combo_table)
 		if not is_equal_approx(multiplier, 1.0):
 			Events.combo_landed.emit(multiplier, enemy.global_position)
-		enemy.remember_skill(skill.tags, now)
+		enemy.remember_skill(tags, now)
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
-	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not skill.tags.is_empty())
+	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
-	# 속성 파티클(불·얼음·번개). 색은 씬의 color_ramp가 정한다.
-	if skill.effect_scene != null and effect_pool != null:
-		effect_pool.play(skill.effect_scene, enemy.global_position, Vector2.ZERO, Color.WHITE)
+	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.
+	if skill.element != null and skill.element.hit_effect != null and effect_pool != null:
+		effect_pool.play(skill.element.hit_effect, enemy.global_position, Vector2.ZERO, Color.WHITE)
 	Sfx.play(skill.hit_sfx)
 	Events.enemy_hit_landed.emit()
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
+	if skill.element != null:
+		for effect in skill.element.effects:
+			enemy.apply_status(effect, amount)
 
 
 ## 들어 올린 방향(쓸 때 정함)으로 내려찍는다. 근접과 같은 _strike, 넉백은 내 위치 기준.
@@ -199,14 +203,14 @@ func _do_slam() -> void:
 	Sfx.play(_slam_skill.cast_sfx)
 	var center: Vector2 = _slam_dir * _slam_skill.hit_offset
 	_strike(_slam_skill, center)
-	effects.play_explosion(_slam_skill.effect_color, global_position + center, _slam_skill.area)
+	effects.play_explosion(_slam_skill.color(), global_position + center, _slam_skill.area)
 
 
 ## 도약 착지: 내 주변 원(area)을 치고 충격파(내려찍기와 같은 번쩍 원)와 착지 이펙트(먼지).
 func _land() -> void:
 	Sfx.play(_dash_skill.cast_sfx)
 	_strike(_dash_skill, Vector2.ZERO)
-	effects.play_explosion(_dash_skill.effect_color, global_position, _dash_skill.area)
+	effects.play_explosion(_dash_skill.color(), global_position, _dash_skill.area)
 	if _dash_skill.land_effect != null and effect_pool != null:
 		effect_pool.play(_dash_skill.land_effect, global_position, Vector2.ZERO, Color.WHITE)
 

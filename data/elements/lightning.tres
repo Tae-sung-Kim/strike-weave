@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ElementData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/element_data.gd" id="1_el"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
+[ext_resource type="Resource" path="res://data/effects/shock.tres" id="4_shock"]
+[ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="6_hit"]
+
+[resource]
+script = ExtResource("1_el")
+id = &"lightning"
+display_name = "번개"
+tag = &"번개"
+color = Color(1, 0.95, 0.35, 1)
+effects = Array[ExtResource("3_effscript")]([ExtResource("4_shock")])
+hit_effect = ExtResource("6_hit")
