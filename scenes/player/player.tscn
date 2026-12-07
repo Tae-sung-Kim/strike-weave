@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
@@ -14,6 +14,8 @@
 [ext_resource type="Shader" path="res://shaders/weapon_glow.gdshader" id="14_glow"]
 [ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="15_spark"]
 [ext_resource type="PackedScene" path="res://scenes/effects/death_burst.tscn" id="16_burst"]
+[ext_resource type="Script" path="res://scenes/player/player_motion_fx.gd" id="17_motion"]
+[ext_resource type="PackedScene" path="res://scenes/effects/run_dust.tscn" id="18_dust"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
 shader = ExtResource("8_flash")
@@ -174,3 +176,10 @@ blade = NodePath("../WeaponPivot/Hand/Blade")
 hit_spark_scene = ExtResource("15_spark")
 hit_burst_scene = ExtResource("16_burst")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")
+
+[node name="MotionFx" type="Node2D" parent="." node_paths=PackedStringArray("visual", "body", "caster")]
+script = ExtResource("17_motion")
+visual = NodePath("../Visual")
+body = NodePath("../Visual/Body")
+caster = NodePath("../SkillCaster")
+dust_scene = ExtResource("18_dust")

@@ -1,0 +1,110 @@
+class_name PlayerMotionFx
+extends Node2D
+# 책임: 내 움직임 연출만(판정 없음). 회피 잔상, 달릴 때 발밑 먼지, 공격 때 몸이 조준 쪽으로 살짝 나갔다 돌아옴.
+# Player가 매 프레임·입력 때 부른다. 잔상은 미리 만들어 둔 Visual 복사본을 돌려 쓴다.
+
+## 내 겉모습(잔상으로 복사)과 몸(공격 때 앞으로). Player 씬에서 연결한다.
+@export var visual: Node2D
+@export var body: Node2D
+## 먼지를 꺼낼 이펙트 풀은 Arena가 SkillCaster에 넣어 준 것을 쓴다.
+@export var caster: SkillCaster
+
+@export_group("Dodge Afterimage")
+@export var ghost_count: int = 4
+## 회피 중 잔상을 남기는 간격(초), 사라지는 시간(초), 색(투명도 포함).
+@export var ghost_interval: float = 0.045
+@export var ghost_fade: float = 0.25
+@export var ghost_color: Color = Color(0.55, 0.8, 1.0, 0.55)
+
+@export_group("Run Dust")
+@export var dust_scene: PackedScene
+## 걷는 동안 먼지 간격(초)과 발밑 위치(px).
+@export var dust_interval: float = 0.22
+@export var dust_offset: Vector2 = Vector2(0, 8)
+
+@export_group("Attack Lunge")
+## 공격할 때 몸이 조준 쪽으로 나가는 거리(px)와 나갔다 돌아오는 시간(초).
+@export var lunge_distance: float = 2.5
+@export var lunge_time: float = 0.12
+
+var _ghosts: Array[Node2D] = []
+var _ghost_tweens: Array[Tween] = []
+var _next_ghost: int = 0
+var _ghost_left: float = 0.0
+var _dust_left: float = 0.0
+var _lunge: Tween
+var _body_rest: Vector2
+
+
+func _ready() -> void:
+	_body_rest = body.position
+	for i in ghost_count:
+		var ghost: Node2D = visual.duplicate() as Node2D
+		ghost.top_level = true
+		ghost.process_mode = Node.PROCESS_MODE_DISABLED
+		ghost.visible = false
+		# 몸 번쩍임 재질을 공유하지 않게(피격 번쩍임이 잔상까지 번지지 않게).
+		var ghost_body: CanvasItem = ghost.get_node_or_null("Body") as CanvasItem
+		if ghost_body != null:
+			ghost_body.material = null
+		var shadow: Node = ghost.get_node_or_null("Shadow")
+		if shadow != null:
+			shadow.queue_free()
+		add_child(ghost)
+		_ghosts.append(ghost)
+		_ghost_tweens.append(null)
+
+
+## 회피 시작: 바로 첫 잔상.
+func start_dodge() -> void:
+	_ghost_left = 0.0
+
+
+## 회피 중 매 프레임.
+func dodge_tick(delta: float) -> void:
+	_ghost_left -= delta
+	if _ghost_left > 0.0 or _ghosts.is_empty():
+		return
+	_ghost_left = ghost_interval
+	var i: int = _next_ghost
+	_next_ghost = (_next_ghost + 1) % _ghosts.size()
+	var ghost: Node2D = _ghosts[i]
+	if _ghost_tweens[i] != null and _ghost_tweens[i].is_valid():
+		_ghost_tweens[i].kill()
+	ghost.global_transform = visual.global_transform
+	ghost.modulate = ghost_color
+	ghost.visible = true
+	var t: Tween = create_tween()
+	t.tween_property(ghost, "modulate:a", 0.0, ghost_fade)
+	t.tween_callback(ghost.hide)
+	_ghost_tweens[i] = t
+
+
+## 걷기 중 매 프레임(moving = 실제로 움직이는 중).
+func run_tick(delta: float, moving: bool) -> void:
+	if not moving:
+		_dust_left = 0.0
+		return
+	_dust_left -= delta
+	if _dust_left > 0.0:
+		return
+	_dust_left = dust_interval
+	if dust_scene != null and caster.effect_pool != null:
+		caster.effect_pool.play(dust_scene, global_position + dust_offset, Vector2.ZERO, Color.WHITE)
+
+
+## 공격·스킬을 쓸 때 몸이 aim 쪽으로 살짝 나갔다 돌아온다.
+func lunge(aim: float) -> void:
+	if _lunge != null and _lunge.is_valid():
+		_lunge.kill()
+	var out: Vector2 = _body_rest + Vector2.from_angle(aim) * lunge_distance
+	_lunge = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_lunge.tween_property(body, "position", out, lunge_time * 0.4)
+	_lunge.tween_property(body, "position", _body_rest, lunge_time * 0.6).set_ease(Tween.EASE_IN)
+
+
+## 도약 등 몸을 따로 움직일 때 나가기를 끊고 제자리로.
+func stop_lunge() -> void:
+	if _lunge != null and _lunge.is_valid():
+		_lunge.kill()
+		body.position = _body_rest

@@ -1,6 +1,6 @@
 class_name Enemy
 extends CharacterBody2D
-# 책임: EnemyData대로 이동(추적·공격 상태는 자식 EnemyAttacker), 피격 연출(번쩍임·넉백·흔들림), 사망 알림.
+# 책임: EnemyData대로 이동(추적·공격 상태는 자식 EnemyAttacker), 피격(넉백·체력), 사망 알림. 코드 애니메이션은 자식 EnemyAnimator.
 # 사망 연출이 끝나면 released로 풀(EnemyPool)에 돌아간다. 다시 쓸 때 풀이 reset()을 부른다.
 
 ## 사망 연출이 끝났다. 풀이 받아서 트리에서 뺀다.
@@ -11,20 +11,8 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 @export var data: EnemyData
 
 @export_group("Hit Feedback")
-@export var flash_time: float = 0.1
-@export var shake_strength: float = 2.0
-@export var shake_time: float = 0.12
-## 맞는 순간 몸 크기(가로, 세로 배율, 기준 data.visual_scale). squash_time 동안 튕기며 돌아온다.
-@export var squash_scale: Vector2 = Vector2(1.3, 0.7)
-@export var squash_time: float = 0.18
 ## 넉백 속도가 줄어드는 정도(px/s²).
 @export var knockback_decay: float = 900.0
-@export var death_time: float = 0.15
-
-@export_group("Walk Bob")
-## 이동 중 몸(Visual/Body)이 통통 튀는 높이(px)와 빠르기. 그림자는 바닥에 남는다.
-@export var walk_bob_height: float = 1.5
-@export var walk_bob_speed: float = 14.0
 
 @export_group("Effects")
 ## 맞을 때 불꽃(맞은 방향), 죽을 때 폭발(적 색). Enemy 씬에서 연결한다.
@@ -59,16 +47,11 @@ var _phase: int = 0
 ## 보스 단계 속도 배율. 상태 효과(빙결) 배율과 곱해 attacker.speed_scale이 된다.
 var _phase_speed: float = 1.0
 var _status: StatusTracker = StatusTracker.new()
-var _visual_tween: Tween
-var _bob_t: float = 0.0
-var _flash_tween: Tween
 
-@onready var visual: Node2D = $Visual
-@onready var body: Node2D = $Visual/Body
-@onready var body_material: ShaderMaterial = $Visual/Body.material
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var attacker: EnemyAttacker = $Attacker
 @onready var status_marks: StatusMarks = $StatusMarks
+@onready var animator: EnemyAnimator = $Animator
 
 
 func _ready() -> void:
@@ -82,8 +65,6 @@ func _ready() -> void:
 func reset() -> void:
 	spawn_id += 1
 	velocity = Vector2.ZERO
-	_kill(_visual_tween)
-	_kill(_flash_tween)
 	_hp = data.max_hp
 	_dead = false
 	_knockback = Vector2.ZERO
@@ -93,17 +74,11 @@ func reset() -> void:
 	_phase = 0
 	_phase_speed = 1.0
 	_status.clear()
-	visual.position = Vector2.ZERO
-	body.position = Vector2.ZERO
-	_bob_t = 0.0
-	visual.rotation = 0.0
-	visual.scale = Vector2.ONE * data.visual_scale
-	visual.modulate = data.tint
+	animator.reset(data.visual_scale, data.tint)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
 	attacker.reset(data.attack, data.attack_cycle)
 	status_marks.show_state(null, data.visual_scale)
-	body_material.set_shader_parameter("flash_amount", 0.0)
 	_report_boss_health()
 	collision.set_deferred("disabled", false)
 
@@ -121,7 +96,7 @@ func _physics_process(delta: float) -> void:
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
 	if not _status.stunned():  # 공중 상태의 띄운 몸을 걷기 흔들림이 덮어쓰지 않게
-		_walk_bob(delta, move)
+		animator.walk_bob(delta, move)
 
 
 ## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지(감전으로 멈춘 돌진은 제외).
@@ -220,7 +195,7 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, 1.0, 2 if combo else 1)
 	_apply_damage(amount)
 	if not _dead:
-		_play_shake()
+		animator.shake(data.visual_scale)
 
 
 ## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
@@ -228,34 +203,11 @@ func _apply_damage(amount: int) -> void:
 	if _dead:
 		return
 	_hp -= amount
-	_play_flash()
+	animator.flash()
 	_report_boss_health()
 	_update_phase()
 	if _hp <= 0:
 		_die()
-
-
-func _play_flash() -> void:
-	_kill(_flash_tween)
-	_set_flash(1.0)
-	_flash_tween = create_tween()
-	_flash_tween.tween_method(_set_flash, 1.0, 0.0, flash_time)
-
-
-func _set_flash(value: float) -> void:
-	body_material.set_shader_parameter("flash_amount", value)
-
-
-## 떨림(position)과 찌그러짐(scale)을 한 Tween에서 동시에.
-func _play_shake() -> void:
-	_kill(_visual_tween)
-	visual.scale = squash_scale * data.visual_scale
-	_visual_tween = create_tween().set_parallel(true)
-	var step: float = shake_time / 3.0
-	_visual_tween.tween_property(visual, "position", Vector2(shake_strength, 0.0), step)
-	_visual_tween.tween_property(visual, "position", Vector2(-shake_strength, 0.0), step).from(Vector2(shake_strength, 0.0)).set_delay(step)
-	_visual_tween.tween_property(visual, "position", Vector2.ZERO, step).from(Vector2(-shake_strength, 0.0)).set_delay(step * 2.0)
-	_visual_tween.tween_property(visual, "scale", Vector2.ONE * data.visual_scale, squash_time).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 ## 체력 구간을 넘으면 빨라진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
@@ -282,21 +234,4 @@ func _die() -> void:
 	Sfx.play(data.death_sfx)
 	if effects != null and death_effect != null:
 		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, data.visual_scale)
-	_kill(_visual_tween)
-	_visual_tween = create_tween()
-	_visual_tween.tween_property(visual, "scale", Vector2.ZERO, death_time)
-	_visual_tween.tween_callback(released.emit.bind(self))
-
-
-func _kill(tween: Tween) -> void:
-	if tween != null and tween.is_valid():
-		tween.kill()
-
-
-func _walk_bob(delta: float, move: Vector2) -> void:
-	if move == Vector2.ZERO:
-		_bob_t = 0.0
-		body.position.y = move_toward(body.position.y, 0.0, walk_bob_height * delta * 10.0)
-		return
-	_bob_t += delta * walk_bob_speed
-	body.position.y = -absf(sin(_bob_t)) * walk_bob_height
+	animator.die(released.emit.bind(self))

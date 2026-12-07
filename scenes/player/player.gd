@@ -67,6 +67,7 @@ var _pivot_y: float = 0.0
 @onready var weapon_visual: WeaponVisual = $WeaponVisual
 @onready var health: PlayerHealth = $Hurtbox
 @onready var mover: MouseMover = $MouseMover
+@onready var motion_fx: PlayerMotionFx = $MotionFx
 
 
 func _ready() -> void:
@@ -106,6 +107,7 @@ func _physics_process(delta: float) -> void:
 		_dodge_left -= delta
 		velocity = _dodge_dir * dodge_speed
 		move_and_slide()
+		motion_fx.dodge_tick(delta)
 		if _dodge_left <= 0.0:
 			_end_dodge()
 		return
@@ -129,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
 	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed)
+	motion_fx.run_tick(delta, moving)
 	if moving != _is_moving:
 		_is_moving = moving
 		if moving:
@@ -144,11 +147,13 @@ func _read_attack_input() -> void:
 			_cooldowns[i] = skills[i].cooldown
 			Events.skill_used.emit(i, skills[i].cooldown)
 			mover.clear()
+			motion_fx.lunge(aim_angle)  # 도약이면 leap_started에서 끊긴다
 			_motion_left = caster.use(skills[i], aim_angle)
 			return
 	# 평타는 누르고 있으면 모션이 끝날 때마다 다시 친다(엄지 연타 피로를 줄인다).
 	if Input.is_action_pressed("attack"):
 		mover.clear()
+		motion_fx.lunge(aim_angle)
 		_motion_left = caster.use(weapon.basic_attack, aim_angle)
 
 
@@ -161,6 +166,7 @@ func _tick_timers(delta: float) -> void:
 
 ## 커서 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
 func _start_dodge() -> void:
+	motion_fx.start_dodge()
 	_end_leap()
 	_dodge_dir = Vector2.from_angle(aim_angle)
 	_dodge_left = dodge_time
@@ -240,6 +246,7 @@ func _stop_walk_bob() -> void:
 
 ## 도약: 몸(Body)과 칼(WeaponPivot)만 포물선으로 띄운다(그림자는 Visual에 남아 바닥). 나는 동안 적 몸을 뛰어넘는다.
 func _on_leap_started(time: float, height: float) -> void:
+	motion_fx.stop_lunge()
 	_end_leap()
 	set_collision_mask_value(ENEMY_LAYER, false)
 	_leap_tween = create_tween()
