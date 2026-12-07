@@ -33,6 +33,15 @@ signal closed
 @export var rune_stash_none: String = "RUNE_STASH_NONE"
 @export var header_color: Color = Color(1, 0.86, 0.5)
 @export var stash_color: Color = Color(0.7, 0.75, 0.85)
+## 결과 글자(번역 키)와 색. 성공률이 100% 미만일 때 성공률(rate_format)을 줄에 붙인다.
+@export var fuse_ok_text: String = "FUSE_RESULT_OK"
+@export var fuse_fail_text: String = "FUSE_RESULT_FAIL"
+@export var rune_fail_text: String = "RUNE_FUSE_RESULT_FAIL"
+@export var upgrade_ok_text: String = "SKILL_UPGRADE_RESULT_OK"
+@export var upgrade_fail_text: String = "SKILL_UPGRADE_RESULT_FAIL"
+@export var rate_format: String = "FUSE_RATE"
+@export var ok_color: Color = Color(1.0, 0.85, 0.3)
+@export var fail_color: Color = Color(1.0, 0.45, 0.4)
 @export var skill_font_size: int = 11
 @export var swatch_size: Vector2 = Vector2(8, 8)
 ## 버튼 크기(줄 높이를 정한다).
@@ -40,6 +49,9 @@ signal closed
 
 ## 조합할 스킬로 고른 것(최대 둘, 셋째를 고르면 가장 먼저 고른 것이 빠진다).
 var _picked: Array[SkillData] = []
+## 방금 한 조합·합성·강화의 결과 글자와 색(다시 그려도 남는다. 새로 열거나 스킬을 다시 고르면 지운다).
+var _message: String = ""
+var _message_color: Color = Color.WHITE
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills
@@ -54,6 +66,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_picked.clear()
+	_message = ""
 	_refresh()
 	show()
 	close_button.grab_focus()
@@ -81,6 +94,10 @@ func _refresh() -> void:
 		if skill != null:
 			skill_list.add_child(_make_skill_row(skill, currency, ids))
 	_clear_rows(recipe_list)
+	if _message != "":
+		var msg: Label = _label(_message, true)
+		msg.add_theme_color_override("font_color", _message_color)
+		recipe_list.add_child(msg)
 	recipe_list.add_child(_make_preview_row(currency, ids))
 	_add_rune_section(currency)
 
@@ -189,7 +206,7 @@ func _runes() -> Array[ElementData]:
 func _make_rune_row(recipe: RuneRecipe, currency: int, stash: Dictionary, unlocked: Array) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_child(_swatch(recipe.result.color))
-	row.add_child(_label(tr(recipe_format) % [tr(recipe.a.display_name), tr(recipe.b.display_name), tr(recipe.result.display_name)], true))
+	row.add_child(_label(tr(recipe_format) % [tr(recipe.a.display_name), tr(recipe.b.display_name), tr(recipe.result.display_name)] + _rate_text(recipe.success_rate), true))
 	if unlocked.has(String(recipe.result.id)):
 		row.add_child(_fixed_label(tr(fused_text)))
 	else:
@@ -200,7 +217,7 @@ func _make_rune_row(recipe: RuneRecipe, currency: int, stash: Dictionary, unlock
 
 
 func _on_rune_fuse_pressed(recipe: RuneRecipe) -> void:
-	SaveManager.try_fuse_runes(recipe)  # 실패(확률 < 1)여도 재료와 재화는 사라진다
+	_report(SaveManager.try_fuse_runes(recipe), fuse_ok_text, rune_fail_text)
 	_refresh()
 
 
@@ -214,6 +231,7 @@ func _make_pick_button(skill: SkillData) -> Button:
 
 
 func _on_pick_toggled(on: bool, skill: SkillData) -> void:
+	_message = ""
 	_picked.erase(skill)
 	if on:
 		_picked.append(skill)
@@ -233,6 +251,8 @@ func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
 	var recipe: FusionRecipe = Fusion.find(_picked[0], _picked[1], run.fusions)
 	var made: bool = recipe != null and SkillUnlock.is_unlocked(recipe.result, ids)
 	var result_text: String = tr(none_text) if recipe == null else (recipe.result.title() if made else tr(unknown_text))
+	if recipe != null and not made:
+		result_text += _rate_text(recipe.success_rate)
 	row.add_child(_label(tr(recipe_format) % [_picked[0].title(), _picked[1].title(), result_text.trim_prefix("→ ")], true))
 	if recipe != null and not made:
 		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
@@ -242,7 +262,7 @@ func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
 
 
 func _on_fuse_pressed(recipe: FusionRecipe) -> void:
-	SaveManager.try_fuse(recipe)  # 실패(확률 < 1)여도 재화만 줄고 줄이 다시 그려진다
+	_report(SaveManager.try_fuse(recipe), fuse_ok_text, fuse_fail_text)
 	_picked.clear()
 	_refresh()
 
@@ -252,7 +272,7 @@ func _make_upgrade_row(skill: SkillData, currency: int) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	var level: int = SaveManager.get_skill_level(skill)
 	var shards: int = SaveManager.stash_count("shards", skill.id)
-	row.add_child(_label(tr(upgrade_format) % [skill.title(), level, run.skill_max_level, shards, SkillUpgrade.shards_needed(level)], true))
+	row.add_child(_label(tr(upgrade_format) % [skill.title(), level, run.skill_max_level, shards, SkillUpgrade.shards_needed(level)] + _rate_text(run.skill_upgrade_success_rate), true))
 	if level >= run.skill_max_level:
 		row.add_child(_fixed_label(tr(upgrade_max_text)))
 	else:
@@ -264,5 +284,23 @@ func _make_upgrade_row(skill: SkillData, currency: int) -> HBoxContainer:
 
 
 func _on_upgrade_pressed(skill: SkillData) -> void:
-	SaveManager.try_upgrade_skill(skill, run)  # 실패(확률 < 1)여도 재화와 조각은 사라진다
+	_report(SaveManager.try_upgrade_skill(skill, run), upgrade_ok_text, upgrade_fail_text)
 	_refresh()
+
+
+## 결과를 글자로 남긴다(성공·실패만. 할 수 없던 경우는 버튼이 꺼져 있어 거의 없다).
+func _report(result: Fusion.Result, ok_key: String, fail_key: String) -> void:
+	match result:
+		Fusion.Result.SUCCESS:
+			_message = tr(ok_key)
+			_message_color = ok_color
+		Fusion.Result.FAIL:
+			_message = tr(fail_key)
+			_message_color = fail_color
+		_:
+			_message = ""
+
+
+## 성공률이 100% 미만이면 " · 성공 n%" 글자를, 아니면 빈 글자.
+func _rate_text(rate: float) -> String:
+	return tr(rate_format) % roundi(rate * 100.0) if rate < 1.0 else ""

@@ -172,3 +172,9 @@ OPTION_SHOCK_HIT_DESC,맞은 적이 잠시 굳는다,Hit enemies freeze in place
 RESULT_TIER,도전 %d단계,Challenge %d
 RESULT_TIER_UNLOCKED,새 도전 단계가 열렸어요!,New challenge unlocked!
 ENEMY_BOSS_CHAIN,쇠사슬 군주,Chain Lord
+FUSE_RESULT_OK,조합 성공!,Fusion succeeded!
+FUSE_RESULT_FAIL,조합 실패… 재화를 잃었어요,Fusion failed… gold lost
+RUNE_FUSE_RESULT_FAIL,합성 실패… 룬과 재화를 잃었어요,Failed… runes and gold lost
+SKILL_UPGRADE_RESULT_OK,강화 성공!,Upgrade succeeded!
+SKILL_UPGRADE_RESULT_FAIL,강화 실패… 조각과 재화를 잃었어요,Failed… shards and gold lost
+FUSE_RATE, · 성공 %d%%, · Success %d%%
