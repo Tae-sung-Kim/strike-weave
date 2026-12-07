@@ -109,14 +109,16 @@ func _on_arena_ready() -> void:
 	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
 	var all_skills: Array[SkillData] = RUN.skill_pool.duplicate()
 	all_skills.append_array(SkillUnlock.fusion_results(RUN.fusions))
-	_pool = SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids())
+	_pool = []
+	for s in SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()):
+		_pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), RUN))
 	_rune_pool = RUN.drop_runes.duplicate()
 	_rune_pool.append_array(RuneFusion.unlocked_results(RUN.rune_fusions, SaveManager.unlocked_rune_ids()))
 	_rng.randomize()
 	_slots = []
 	_slots.resize(Player.SKILL_ACTIONS.size())
 	for i in mini(RUN.start_skills.size(), _slots.size()):
-		_slots[i] = RUN.start_skills[i].duplicate()
+		_slots[i] = SkillUpgrade.leveled(RUN.start_skills[i], SaveManager.get_skill_level(RUN.start_skills[i]), RUN)
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_bag)
 	_emit_xp()

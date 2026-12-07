@@ -22,9 +22,12 @@ signal closed
 @export var pick_hint: String = "FUSE_PICK_HINT"
 @export var unknown_text: String = "FUSE_UNKNOWN"
 @export var none_text: String = "FUSE_NONE"
-@export var shards_format: String = "SHARDS"
+@export var shards_format: String = "SKILL_LV_SHARDS"
+@export var upgrade_format: String = "SKILL_UPGRADE_ROW"
+@export var upgrade_cost_format: String = "SKILL_UPGRADE_COST"
+@export var upgrade_max_text: String = "SKILL_UPGRADE_MAX"
 ## 스킬 줄의 조각 칸 폭(px).
-@export var shards_width: float = 44.0
+@export var shards_width: float = 80.0
 @export var rune_header: String = "RUNE_FUSE_HEADER"
 @export var rune_stash_format: String = "RUNE_STASH"
 @export var rune_stash_none: String = "RUNE_STASH_NONE"
@@ -95,7 +98,8 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	row.add_child(_swatch(skill.color()))
 	row.add_child(_label(skill_format % [skill.title(), skill.tag_text(" ")], true))
 	var shards: int = SaveManager.stash_count("shards", skill.id)
-	row.add_child(_fixed_label(tr(shards_format) % shards if shards > 0 else "", shards_width))
+	var level: int = SaveManager.get_skill_level(skill)
+	row.add_child(_fixed_label(tr(shards_format) % [level, shards] if shards > 0 or level > 0 else "", shards_width))
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_pick_button(skill))
 	else:
@@ -221,6 +225,8 @@ func _on_pick_toggled(on: bool, skill: SkillData) -> void:
 ## 고른 스킬 둘과 결과(아직 못 만든 결과는 ???), 조합 버튼.
 func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
+	if _picked.size() == 1:
+		return _make_upgrade_row(_picked[0], currency)
 	if _picked.size() < 2:
 		row.add_child(_label(tr(pick_hint), true))
 		return row
@@ -238,4 +244,25 @@ func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
 func _on_fuse_pressed(recipe: FusionRecipe) -> void:
 	SaveManager.try_fuse(recipe)  # 실패(확률 < 1)여도 재화만 줄고 줄이 다시 그려진다
 	_picked.clear()
+	_refresh()
+
+
+## 스킬 하나만 골랐을 때: 영구 강화 줄(단계, 조각, 비용). 재화와 조각을 내고 단계를 올린다.
+func _make_upgrade_row(skill: SkillData, currency: int) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var level: int = SaveManager.get_skill_level(skill)
+	var shards: int = SaveManager.stash_count("shards", skill.id)
+	row.add_child(_label(tr(upgrade_format) % [skill.title(), level, run.skill_max_level, shards, SkillUpgrade.shards_needed(level)], true))
+	if level >= run.skill_max_level:
+		row.add_child(_fixed_label(tr(upgrade_max_text)))
+	else:
+		var can: bool = SkillUpgrade.can_upgrade(run, currency, shards, level)
+		var button: Button = _button(tr(upgrade_cost_format) % SkillUpgrade.cost(run, level), not can)
+		button.pressed.connect(_on_upgrade_pressed.bind(skill))
+		row.add_child(button)
+	return row
+
+
+func _on_upgrade_pressed(skill: SkillData) -> void:
+	SaveManager.try_upgrade_skill(skill, run)  # 실패(확률 < 1)여도 재화와 조각은 사라진다
 	_refresh()

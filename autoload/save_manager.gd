@@ -157,6 +157,27 @@ func try_fuse_runes(recipe: RuneRecipe, rng: RandomNumberGenerator = null) -> Fu
 	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
 
 
+func get_skill_level(skill: SkillData) -> int:
+	return data["skill_levels"].get(String(skill.id), 0)
+
+
+## 재화와 스킬 조각을 내고 영구 강화를 한 번 굴린다. 성공하면 +1, 실패해도 재화·조각은 사라진다. 할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
+func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerator = null) -> Fusion.Result:
+	var level: int = get_skill_level(skill)
+	if not SkillUpgrade.can_upgrade(run, get_currency(), stash_count("shards", skill.id), level):
+		return Fusion.Result.CANNOT
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= SkillUpgrade.cost(run, level)
+	_add_stash("shards", skill.id, -SkillUpgrade.shards_needed(level))
+	var success: bool = (rng if rng != null else _rng).randf() < run.skill_upgrade_success_rate
+	if success:
+		data["skill_levels"][String(skill.id)] = level + 1
+	if not save():
+		data = before
+		return Fusion.Result.CANNOT
+	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
+
+
 ## 설정 값(SaveData.DEFAULT_SETTINGS의 키).
 func get_setting(key: String) -> Variant:
 	return data["settings"][key]

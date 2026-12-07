@@ -162,3 +162,35 @@ func test_default_recipes_pick_expected_results() -> void:
 	var spin: SkillData = load("res://data/skills/spin_slash.tres")
 	assert_eq(Fusion.find(thrust, slash, run.fusions).result.id, &"sweep")
 	assert_eq(Fusion.find(thrust, spin, run.fusions).result.id, &"spiral_thrust", "표 앞쪽 규칙이 이김")
+
+
+func test_skill_upgrade_costs_and_levels() -> void:
+	var run: RunData = RunData.new()
+	assert_eq(SkillUpgrade.cost(run, 0), 50)
+	assert_eq(SkillUpgrade.cost(run, 2), 150)
+	assert_true(SkillUpgrade.can_upgrade(run, 50, 1, 0))
+	assert_false(SkillUpgrade.can_upgrade(run, 50, 1, 1), "조각·재화 모자람")
+	assert_false(SkillUpgrade.can_upgrade(run, 9999, 99, run.skill_max_level), "최대")
+	var s: SkillData = _skill(&"s")
+	s.damage_multiplier = 2.0
+	s.cooldown = 4.0
+	var up: SkillData = SkillUpgrade.leveled(s, 2, run)
+	assert_almost_eq(up.damage_multiplier, 2.4, 0.001)
+	assert_almost_eq(up.cooldown, 3.6, 0.001)
+	assert_eq(s.damage_multiplier, 2.0, "원본은 그대로")
+
+
+func test_try_upgrade_skill_consumes_and_failure_still_consumes() -> void:
+	var run: RunData = RunData.new()
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	SaveManager.add_drops([a, a, a])
+	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.get_skill_level(a), 1)
+	assert_eq(SaveManager.get_currency(), 450)
+	assert_eq(SaveManager.stash_count("shards", &"a"), 2)
+	run.skill_upgrade_success_rate = 0.0
+	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.FAIL)
+	assert_eq(SaveManager.get_skill_level(a), 1, "실패하면 그대로")
+	assert_eq(SaveManager.stash_count("shards", &"a"), 0, "조각은 사라짐")
+	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.CANNOT)

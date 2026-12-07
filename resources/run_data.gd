@@ -40,6 +40,17 @@ extends Resource
 ## 룬 합성표(메인 스킬 창). 재료 룬은 보관함에서 소비된다.
 @export var rune_fusions: Array[RuneRecipe] = []
 
+@export_group("Permanent Skill Upgrade")
+## 스킬 영구 강화 최대 단계.
+@export var skill_max_level: int = 5
+## 영구 단계 하나: 대미지 배율 × (1 + 이 값), 쿨타임 × (1 - 이 값).
+@export var skill_damage_step: float = 0.1
+@export var skill_cooldown_step: float = 0.05
+## 다음 단계 비용: 재화 = base × (단계 + 1), 조각 = 단계 + 1.
+@export var skill_upgrade_cost_base: int = 50
+## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
+@export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0
+
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.
 @export var reward_per_kill: int = 1
