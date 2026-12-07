@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
 [ext_resource type="Resource" path="res://data/skills/options/explode.tres" id="92_explode"]
 
+[ext_resource type="Resource" path="res://data/skills/options/freeze.tres" id="71_freeze"]
+
 [resource]
 script = ExtResource("1_skill")
 id = &"piercing_wave"
@@ -19,7 +21,7 @@ area = 10.0
 knockback = 80.0
 cooldown = 6.0
 unlock_cost = 150
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_explode")])
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_explode"), ExtResource("71_freeze")])
 effect_color = Color(0.55, 0.85, 1, 0.9)
 element = ExtResource("2_el")
 projectile_scene = ExtResource("2_proj")

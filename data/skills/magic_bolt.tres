@@ -8,6 +8,8 @@
 [ext_resource type="Resource" path="res://data/skills/options/pierce_up.tres" id="91_pierce_up"]
 [ext_resource type="Resource" path="res://data/skills/options/explode.tres" id="92_explode"]
 
+[ext_resource type="Resource" path="res://data/skills/options/ignite.tres" id="71_ignite"]
+
 [resource]
 script = ExtResource("1_skill")
 id = &"magic_bolt"
@@ -18,7 +20,7 @@ area = 8.0
 knockback = 80.0
 cooldown = 4.0
 unlock_cost = 120
-options = Array[ExtResource("89_optscript")]([ExtResource("91_pierce_up"), ExtResource("92_explode")])
+options = Array[ExtResource("89_optscript")]([ExtResource("91_pierce_up"), ExtResource("92_explode"), ExtResource("71_ignite")])
 effect_color = Color(1, 0.95, 0.35, 1)
 element = ExtResource("2_el")
 projectile_scene = ExtResource("2_proj")

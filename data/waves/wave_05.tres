@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://data/enemies/charger.tres" id="3_none"]
+[ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="47_heavy_shield"]
+[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="45_rusher"]
 [ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="4_fire"]
 [ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="5_water"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="6_lightning"]
@@ -68,9 +70,19 @@ script = ExtResource("2_entry")
 enemy = ExtResource("31_earth")
 count = 3
 
+[sub_resource type="Resource" id="45_e"]
+script = ExtResource("2_entry")
+enemy = ExtResource("45_rusher")
+count = 5
+
+[sub_resource type="Resource" id="47_e"]
+script = ExtResource("2_entry")
+enemy = ExtResource("47_heavy_shield")
+count = 2
+
 [resource]
 script = ExtResource("1_wave")
-entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("21_splitter_e"), SubResource("20_shield_e"), SubResource("30_wind_e"), SubResource("31_earth_e")])
+entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("e7"), SubResource("21_splitter_e"), SubResource("20_shield_e"), SubResource("30_wind_e"), SubResource("31_earth_e"), SubResource("45_e"), SubResource("47_e")])
 spawn_interval = 0.6
 max_alive = 16
 time_limit = 120.0

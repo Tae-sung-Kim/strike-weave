@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="2_effscript"]
+[ext_resource type="Resource" path="res://data/effects/airborne.tres" id="3_air"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"quake_smash"
+display_name = "SKILL_QUAKE_SMASH"
+action = 4
+tags = Array[StringName]([&"smash", &"area"])
+damage_multiplier = 1.8
+area = 56.0
+effects = Array[ExtResource("2_effscript")]([ExtResource("3_air")])
+motion_time = 0.4
+knockback = 260.0
+cooldown = 7.0
+unlock_cost = 250
+effect_color = Color(1, 0.7, 0.4, 0.75)
+hit_delay = 0.2
+hit_offset = 30.0
+cast_sfx = &"slam"

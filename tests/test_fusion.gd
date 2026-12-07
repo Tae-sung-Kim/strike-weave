@@ -67,7 +67,7 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 
 func test_default_run_fusions() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.fusions.size(), 4)
+	assert_eq(run.fusions.size(), 7)
 	for r in run.fusions:
 		assert_not_null(r.result)
 		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")
@@ -194,3 +194,11 @@ func test_try_upgrade_skill_consumes_and_failure_still_consumes() -> void:
 	assert_eq(SaveManager.get_skill_level(a), 1, "실패하면 그대로")
 	assert_eq(SaveManager.stash_count("shards", &"a"), 0, "조각은 사라짐")
 	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.CANNOT)
+
+
+func test_new_recipes_resolve() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var s := func(n: String) -> SkillData: return load("res://data/skills/%s.tres" % n)
+	assert_eq(Fusion.find(s.call("dash_slash"), s.call("slash"), run.fusions).result.id, &"gale_slash")
+	assert_eq(Fusion.find(s.call("slam"), s.call("launch_slash"), run.fusions).result.id, &"quake_smash")
+	assert_eq(Fusion.find(s.call("guard"), s.call("thrust"), run.fusions).result.id, &"counter_thrust")

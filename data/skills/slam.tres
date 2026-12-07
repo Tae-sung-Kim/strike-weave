@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_knockback_up"]
 
+[ext_resource type="Resource" path="res://data/skills/options/shock_hit.tres" id="71_shock_hit"]
+
 [resource]
 script = ExtResource("1_skill")
 id = &"slam"
@@ -18,7 +20,7 @@ motion_time = 0.35
 knockback = 220.0
 cooldown = 5.0
 unlock_cost = 100
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up")])
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up"), ExtResource("71_shock_hit")])
 effect_color = Color(1, 0.75, 0.45, 0.7)
 hit_delay = 0.15
 hit_offset = 24.0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"counter_thrust"
+display_name = "SKILL_COUNTER_THRUST"
+range_type = 0
+motion = 1
+tags = Array[StringName]([&"thrust"])
+damage_multiplier = 1.6
+area = 26.0
+motion_time = 0.3
+knockback = 200.0
+cooldown = 4.0
+interrupts = true
+unlock_cost = 200
+effect_color = Color(0.8, 0.9, 1, 0.85)
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"

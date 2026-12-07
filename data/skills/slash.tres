@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_knockback_up"]
 [ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="93_bleed"]
 
+[ext_resource type="Resource" path="res://data/skills/options/ignite.tres" id="71_ignite"]
+
 [resource]
 script = ExtResource("1_skill")
 id = &"slash"
@@ -17,7 +19,7 @@ area = 24.0
 motion_time = 0.35
 knockback = 200.0
 cooldown = 2.0
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up"), ExtResource("93_bleed")])
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up"), ExtResource("93_bleed"), ExtResource("71_ignite")])
 effect_color = Color(0.4, 0.85, 1, 0.8)
 cast_sfx = &"sword_swing"
 hit_sfx = &"sword_hit"

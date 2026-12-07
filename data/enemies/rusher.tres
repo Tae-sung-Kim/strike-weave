@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"rusher"
+display_name = "ENEMY_RUSHER"
+max_hp = 18
+move_speed = 85.0
+contact_damage = 0
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+tint = Color(1, 0.8, 0.3, 1)
+element = &""

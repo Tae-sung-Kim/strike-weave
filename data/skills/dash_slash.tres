@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="91_knockback_up"]
 [ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
 
+[ext_resource type="Resource" path="res://data/skills/options/ignite.tres" id="71_ignite"]
+
 [resource]
 script = ExtResource("1_skill")
 id = &"dash_slash"
@@ -18,7 +20,7 @@ motion_time = 0.25
 knockback = 160.0
 cooldown = 5.0
 unlock_cost = 80
-options = Array[ExtResource("89_optscript")]([ExtResource("91_knockback_up"), ExtResource("92_bleed")])
+options = Array[ExtResource("89_optscript")]([ExtResource("91_knockback_up"), ExtResource("92_bleed"), ExtResource("71_ignite")])
 effect_color = Color(0.55, 1, 0.75, 0.8)
 dash_distance = 60.0
 dash_time = 0.15
