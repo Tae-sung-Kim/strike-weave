@@ -26,16 +26,16 @@ color = Color(0, 0, 0, 0.7)
 [node name="Frame" type="Panel" parent="Root"]
 layout_mode = 0
 offset_left = 200.0
-offset_top = 68.0
+offset_top = 36.0
 offset_right = 440.0
-offset_bottom = 276.0
+offset_bottom = 324.0
 
 [node name="Title" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 220.0
-offset_top = 80.0
+offset_top = 48.0
 offset_right = 420.0
-offset_bottom = 108.0
+offset_bottom = 76.0
 theme_type_variation = &"LabelTitle"
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
@@ -45,9 +45,9 @@ horizontal_alignment = 1
 [node name="Body" type="Label" parent="Root"]
 layout_mode = 0
 offset_left = 220.0
-offset_top = 120.0
+offset_top = 88.0
 offset_right = 420.0
-offset_bottom = 220.0
+offset_bottom = 270.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 horizontal_alignment = 1
@@ -55,9 +55,9 @@ horizontal_alignment = 1
 [node name="Buttons" type="HBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 220.0
-offset_top = 236.0
+offset_top = 284.0
 offset_right = 420.0
-offset_bottom = 260.0
+offset_bottom = 308.0
 theme_override_constants/separation = 12
 alignment = 1
 

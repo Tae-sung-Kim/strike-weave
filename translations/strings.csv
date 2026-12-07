@@ -169,3 +169,5 @@ OPTION_FREEZE,빙결,Freeze
 OPTION_FREEZE_DESC,맞은 적이 느려진다,Hit enemies slow down
 OPTION_SHOCK_HIT,감전,Shock
 OPTION_SHOCK_HIT_DESC,맞은 적이 잠시 굳는다,Hit enemies freeze in place briefly
+RESULT_TIER,도전 %d단계,Challenge %d
+RESULT_TIER_UNLOCKED,새 도전 단계가 열렸어요!,New challenge unlocked!

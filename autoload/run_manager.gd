@@ -227,10 +227,12 @@ func _end_run(victory: bool) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
+	var tier_before: int = SaveManager.get_unlocked_tier()
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = {
 		"victory": victory, "wave": _wave_index + 1, "total_waves": RUN.waves.size(),
 		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
+		"tier": tier_index(), "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
 	}
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout

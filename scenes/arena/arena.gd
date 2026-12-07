@@ -74,7 +74,7 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	var queue: Array[EnemyData] = []
 	for i in range(_next, _queue.size()):
 		queue.append(_queue[i])
-	queue.append_array(WaveSchedule.build(wave))
+	queue.append_array(WaveSchedule.build(wave, RunManager.tier().extra_enemy_ratio))
 	_queue = queue
 	_next = 0
 	_max_alive = maxi(1, wave.max_alive)

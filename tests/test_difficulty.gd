@@ -53,3 +53,23 @@ func test_migrate_weapons() -> void:
 	assert_eq(out["unlocked_weapons"], [])
 	assert_eq(out["selected_weapon"], "")
 	assert_eq(SaveData.migrate({"unlocked_weapons": ["a", 3, "a"], "selected_weapon": 5})["unlocked_weapons"], ["a"])
+
+
+func test_wave_schedule_extra_ratio() -> void:
+	var enemy: EnemyData = EnemyData.new()
+	var entry: WaveEntry = WaveEntry.new()
+	entry.enemy = enemy
+	entry.count = 10
+	var wave: WaveData = WaveData.new()
+	wave.entries = [entry] as Array[WaveEntry]
+	assert_eq(WaveSchedule.build(wave).size(), 10)
+	assert_eq(WaveSchedule.build(wave, 0.4).size(), 14)
+	assert_eq(WaveSchedule.build(wave, -1.0).size(), 10, "음수는 무시")
+	wave.is_boss_wave = true
+	assert_eq(WaveSchedule.build(wave, 0.4).size(), 10, "보스 웨이브는 그대로")
+
+
+func test_default_tiers_add_enemies() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	assert_eq(run.difficulties[0].extra_enemy_ratio, 0.0)
+	assert_gt(run.difficulties[4].extra_enemy_ratio, run.difficulties[1].extra_enemy_ratio)

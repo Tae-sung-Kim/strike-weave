@@ -8,6 +8,10 @@ extends CanvasLayer
 @export var defeat_color: Color = Color(1.0, 0.4, 0.4)
 ## 순서: 웨이브, 전체 웨이브, 처치, 레벨, 얻은 재화, 보유 재화.
 @export var body_format: String = "RESULT_BODY"
+## 도전 단계 줄과 새 단계가 열렸을 때 줄(번역 키). 단계 줄 순서: 단계 번호.
+@export var tier_base_text: String = "TIER_BASE"
+@export var tier_format: String = "RESULT_TIER"
+@export var tier_unlocked_text: String = "RESULT_TIER_UNLOCKED"
 
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
@@ -72,4 +76,7 @@ func _count_up() -> void:
 func _show_count(t: float) -> void:
 	var reward: int = roundi(_result["reward"] * t)
 	var base_currency: int = _result["currency"] - _result["reward"]
-	body.text = _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]
+	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
+	if _result["tier_unlocked"]:
+		tier_line += "\n" + tr(tier_unlocked_text)
+	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]

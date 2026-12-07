@@ -7,3 +7,4 @@ script = ExtResource("1_diff")
 power_bonus = 1.0
 reward_scale = 2.2
 drop_scale = 1.8
+extra_enemy_ratio = 0.4
