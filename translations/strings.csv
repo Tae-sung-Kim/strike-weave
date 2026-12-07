@@ -104,3 +104,12 @@ ENEMY_SHIELD,방패형,Shieldbearer
 ENEMY_SPLITTER,분열형,Splitter
 ENEMY_SPLITLING,새끼 분열형,Splitling
 ENEMY_BLINKER,순간이동형,Blinker
+FUSE_BUTTON,조합,Fuse
+FUSE_CANCEL,조합 취소,Cancel Fuse
+FUSE_HINT,조합할 스킬 두 개를 고르세요 (칸이나 가방),Pick two skills to fuse (slots or bag)
+FUSE_NONE,이 둘은 조합되지 않아요,These two can't be fused
+FUSE_DONE,%s 완성! 가방에 들어갔어요,%s created! It went to the bag
+SKILL_SPIRAL_THRUST,나선 찌르기,Spiral Thrust
+SKILL_EARTH_SPLITTER,대지 가르기,Earth Splitter
+SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
+FUSE_OWNED,이미 가진 스킬이라 만들 수 없어요,You already have that skill

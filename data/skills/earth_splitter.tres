@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"earth_splitter"
+display_name = "SKILL_EARTH_SPLITTER"
+range_type = 0
+action = 4
+tags = Array[StringName]([&"slash", &"smash"])
+damage_multiplier = 2.2
+area = 42.0
+motion_time = 0.4
+knockback = 260.0
+cooldown = 7.0
+effect_color = Color(1, 0.6, 0.35, 0.75)
+hit_delay = 0.2
+hit_offset = 30.0
+cast_sfx = &"slam"
+hit_sfx = &"hit"

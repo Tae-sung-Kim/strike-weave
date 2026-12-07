@@ -27,9 +27,32 @@
 [ext_resource type="Resource" path="res://data/skills/slam.tres" id="17_slam"]
 [ext_resource type="Resource" path="res://data/skills/leap_slash.tres" id="18_leap"]
 [ext_resource type="Resource" path="res://data/skills/launch_slash.tres" id="19_launch"]
+[ext_resource type="Script" path="res://resources/fusion_recipe.gd" id="40_fusion"]
+[ext_resource type="Resource" path="res://data/skills/spiral_thrust.tres" id="41_spiral"]
+[ext_resource type="Resource" path="res://data/skills/earth_splitter.tres" id="42_earth"]
+[ext_resource type="Resource" path="res://data/skills/arcane_wave.tres" id="43_arcane"]
+
+[sub_resource type="Resource" id="fu1"]
+script = ExtResource("40_fusion")
+a = ExtResource("8_thrust")
+b = ExtResource("11_spin")
+result = ExtResource("41_spiral")
+
+[sub_resource type="Resource" id="fu2"]
+script = ExtResource("40_fusion")
+a = ExtResource("7_slash")
+b = ExtResource("17_slam")
+result = ExtResource("42_earth")
+
+[sub_resource type="Resource" id="fu3"]
+script = ExtResource("40_fusion")
+a = ExtResource("13_wave")
+b = ExtResource("15_bolt")
+result = ExtResource("43_arcane")
 
 [resource]
 script = ExtResource("1_run")
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 wave_break_time = 3.0
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])

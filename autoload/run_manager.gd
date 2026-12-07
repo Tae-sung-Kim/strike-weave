@@ -164,7 +164,8 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
-	if not _bag.is_empty():
+	# 가방이 비어도 칸의 스킬끼리 조합할 수 있으면 연다.
+	if not _bag.is_empty() or Fusion.any_possible(_slots, RUN.fusions):
 		picked = await _offer_loadout(run_id) or picked
 	if run_id != _run_id:
 		return
@@ -207,7 +208,7 @@ func _offer_level_ups(run_id: int) -> bool:
 func _offer_loadout(run_id: int) -> bool:
 	_choosing = true
 	get_tree().paused = true
-	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate())
+	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate(), RUN.fusions)
 	var result: Array = await Events.loadout_closed
 	if run_id != _run_id:
 		return false
@@ -215,6 +216,7 @@ func _offer_loadout(run_id: int) -> bool:
 	get_tree().paused = false
 	_slots.assign(result[0])
 	_bag.assign(result[1])
+	_forget_missing_upgrades()
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_bag)
 	return true
@@ -280,3 +282,10 @@ func _go_to(scene_path: String) -> void:
 	await get_tree().process_frame
 	_changing_scene = false
 	_fade.reveal()
+
+
+## 조합으로 사라진 스킬은 강화 횟수도 지운다(같은 스킬을 다시 얻으면 강화 0에서 시작).
+func _forget_missing_upgrades() -> void:
+	for id in _upgrades.keys():
+		if not Loadout.owns(_slots, _bag, id):
+			_upgrades.erase(id)

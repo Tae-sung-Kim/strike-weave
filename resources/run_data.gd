@@ -35,6 +35,8 @@ extends Resource
 @export_range(0.0, 1.0) var rune_drop_ratio: float = 0.6
 ## 판 시작 때 가방에 넣어 둘 것(SkillData·ElementData). 보통 비움(F5 시험용).
 @export var start_bag: Array[Resource] = []
+## 스킬 조합표(정비 화면). a + b → result, 순서 무관.
+@export var fusions: Array[FusionRecipe] = []
 
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.
