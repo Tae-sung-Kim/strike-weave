@@ -49,6 +49,7 @@
 [ext_resource type="Resource" path="res://data/weapons/staff.tres" id="57_wstaff"]
 [ext_resource type="Resource" path="res://data/weapons/bow.tres" id="59_wbow"]
 [ext_resource type="Script" uid="uid://clqxjho8r2ei8" path="res://resources/weapon_data.gd" id="58_wscript"]
+[ext_resource type="Resource" path="res://data/elements/rune_magma.tres" id="70_magma"][ext_resource type="Resource" path="res://data/elements/rune_storm.tres" id="71_storm"][ext_resource type="Resource" path="res://data/elements/rune_mud.tres" id="72_mud"][ext_resource type="Resource" path="res://data/elements/rune_volcano.tres" id="73_volcano"][ext_resource type="Resource" path="res://data/elements/rune_permafrost.tres" id="74_perma"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -99,6 +100,6 @@ start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7")])
-rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice")])
+rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma")])
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])

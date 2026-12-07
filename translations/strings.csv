@@ -188,4 +188,15 @@ EQUIP_CONFIRM_LOSE,한 번 더 누르면 사라져요,Press again to lose it
 RUNE_FUSE_COST,%d 합성,Fuse %d
 RUNE_FUSE_RESULT_OK,%s 룬을 만들었어요!,Made a %s rune!
 MENU_RUNES,룬 합성,Rune Fusion
-RUNE_STASH_HEADER,보관한 룬,Stored runes
+RUNE_STASH_HEADER,가진 룬 (보관함),Your runes (stash)
+ELEMENT_MAGMA,용암,Magma
+ELEMENT_STORM,폭풍,Storm
+ELEMENT_MUD,진흙,Mud
+ELEMENT_VOLCANO,화산,Volcano
+ELEMENT_PERMAFROST,동토,Permafrost
+TAG_MAGMA,용암,Magma
+TAG_STORM,폭풍,Storm
+TAG_MUD,진흙,Mud
+TAG_VOLCANO,화산,Volcano
+TAG_PERMAFROST,동토,Permafrost
+RUNE_RECIPES_HEADER,합성표 (만들 수 있는 룬),Recipes (runes you can make)

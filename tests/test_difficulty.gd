@@ -102,3 +102,18 @@ func test_bow_weapon_data() -> void:
 	assert_gt(bow.basic_attack.pierce_count, 0)
 	assert_gt(bow.damage_scale(SkillData.RangeType.RANGED), bow.damage_scale(SkillData.RangeType.MELEE))
 	assert_false(bow.blade_polygon.is_empty())
+
+
+func test_rune_fusion_tiers() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	assert_eq(run.rune_fusions.size(), 7)
+	var results: Dictionary = {}
+	for r in run.rune_fusions:
+		results[String(r.result.id)] = r
+		assert_false(r.result.effects.is_empty(), "합성 룬은 효과가 있다")
+	for id in ["magma", "storm", "mud", "volcano", "permafrost"]:
+		assert_true(results.has(id), id)
+	var volcano: RuneRecipe = results["volcano"]
+	assert_eq([String(volcano.a.id), String(volcano.b.id)], ["magma", "storm"], "합성 룬끼리 다시 합성")
+	assert_lt(volcano.success_rate, results["magma"].success_rate, "위 단계일수록 어렵다")
+	assert_gt(volcano.cost, results["magma"].cost)

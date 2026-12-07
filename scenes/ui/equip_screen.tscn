@@ -87,6 +87,19 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 text = "EQUIP_RUNES"
 
+[node name="Pin" type="VBoxContainer" parent="Root/Panel/Columns/Runes"]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Columns/Runes"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Runes/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
 [node name="Close" type="Button" parent="Root/Panel"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2

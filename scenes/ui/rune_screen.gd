@@ -20,11 +20,19 @@ signal closed
 ## 룬 칩: 크기, 가진 게 없을 때의 투명도.
 @export var chip_size: Vector2 = Vector2(84, 22)
 @export var chip_empty_alpha: float = 0.35
+## 보관함 영역 배경과 테두리 색.
+@export var stash_panel_color: Color = Color(0.14, 0.16, 0.22)
+@export var stash_panel_border: Color = Color(0.32, 0.38, 0.55)
 @export var ok_color: Color = Color(1.0, 0.85, 0.3)
 @export var fail_color: Color = Color(1.0, 0.45, 0.4)
 @export var font_size: int = 11
 @export var swatch_size: Vector2 = Vector2(8, 8)
 @export var button_size: Vector2 = Vector2(72, 20)
+@export var scrollbar_gap: float = 10.0
+## 합성표 칩: 재료 칩과 결과 칩 크기, 결과 칩 테두리 굵기.
+@export var material_chip_size: Vector2 = Vector2(74, 26)
+@export var result_chip_size: Vector2 = Vector2(80, 30)
+@export var result_border: int = 2
 
 ## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
 var _message: String = ""
@@ -79,24 +87,26 @@ func _refresh() -> void:
 			recipe_list.add_child(_make_row(recipe, currency, stash))
 
 
+## 합성표 한 줄: [재료 A n/필요] + [재료 B n/필요] → [결과(크게, 성공률 포함)] [합성 버튼].
+## 재료 칩은 모자라면 빨강 글자, 결과 칩은 룬 색 테두리를 굵게 해서 눈에 띄게 한다.
 func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
-	var swatch: ColorRect = ColorRect.new()
-	swatch.custom_minimum_size = swatch_size
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = recipe.result.color
-	row.add_child(swatch)
+	row.add_theme_constant_override("separation", 4)
 	var need_a: int = RuneFusion.need_a(recipe)
 	var need_b: int = RuneFusion.need_b(recipe)
-	var have_a: int = mini(stash.get(String(recipe.a.id), 0), need_a)
-	var have_b: int = mini(stash.get(String(recipe.b.id), 0), need_b)
-	var text: String = tr(recipe_format) % [tr(recipe.a.display_name), have_a, need_a, tr(recipe.b.display_name), have_b, need_b, tr(recipe.result.display_name)]
+	var have_a: int = stash.get(String(recipe.a.id), 0)
+	var have_b: int = stash.get(String(recipe.b.id), 0)
+	row.add_child(_make_material(recipe.a, have_a, need_a))
+	if need_b > 0:
+		row.add_child(_label("+", false))
+		row.add_child(_make_material(recipe.b, have_b, need_b))
+	row.add_child(_label("→", false))
+	var result_text: String = tr(recipe.result.display_name)
 	if recipe.success_rate < 1.0:
-		text += tr(rate_format) % roundi(recipe.success_rate * 100.0)
-	var label: Label = _label(text, true)
-	if not RuneFusion.materials_ready(recipe, stash):
-		label.add_theme_color_override("font_color", fail_color)
-	row.add_child(label)
+		result_text += "\n" + tr(rate_format).trim_prefix(" · ") % roundi(recipe.success_rate * 100.0)
+	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border)
+	result_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(result_chip)
 	var button: Button = Button.new()
 	button.text = tr(cost_format) % recipe.cost
 	button.custom_minimum_size = button_size
@@ -104,7 +114,36 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> HBoxCont
 	button.disabled = not RuneFusion.can_fuse(currency, recipe, stash)
 	button.pressed.connect(_on_fuse_pressed.bind(recipe))
 	row.add_child(button)
+	# 스크롤바가 버튼을 덮지 않게 오른쪽을 비워 둔다.
+	var gap: Control = Control.new()
+	gap.custom_minimum_size.x = scrollbar_gap
+	row.add_child(gap)
 	return row
+
+
+## 재료 칩: "이름 가진 개수/필요". 모자라면 글자가 빨강.
+func _make_material(rune: ElementData, have: int, need: int) -> PanelContainer:
+	var chip: PanelContainer = _make_box("%s %d/%d" % [tr(rune.display_name), mini(have, need), need], rune.color, material_chip_size, 1)
+	if have < need:
+		(chip.get_child(0) as Label).add_theme_color_override("font_color", fail_color)
+	return chip
+
+
+## 색 테두리 칸 하나(글자는 가운데, 줄바꿈 가능). border = 테두리 굵기.
+func _make_box(text: String, color: Color, min_size: Vector2, border: int) -> PanelContainer:
+	var box: PanelContainer = PanelContainer.new()
+	box.custom_minimum_size = min_size
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(color, 0.22)
+	style.border_color = color
+	style.set_border_width_all(border)
+	style.set_content_margin_all(2)
+	box.add_theme_stylebox_override("panel", style)
+	var label: Label = _label(text, true)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return box
 
 
 func _on_fuse_pressed(recipe: RuneRecipe) -> void:
@@ -144,7 +183,7 @@ func _refresh_stash(stash: Dictionary) -> void:
 	flow.add_theme_constant_override("v_separation", 4)
 	for rune in LoadoutSetup.all_runes(run):
 		flow.add_child(_make_chip(rune, stash.get(String(rune.id), 0)))
-	stash_box.add_child(flow)
+	stash_box.add_child(_wrap_panel(flow))
 
 
 func _make_chip(rune: ElementData, count: int) -> PanelContainer:
@@ -162,3 +201,16 @@ func _make_chip(rune: ElementData, count: int) -> PanelContainer:
 	if count <= 0:
 		chip.modulate.a = chip_empty_alpha
 	return chip
+
+
+## 보관함 영역을 배경과 테두리가 있는 칸으로 감싸 아래 합성표와 구분한다.
+func _wrap_panel(content: Control) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = stash_panel_color
+	style.border_color = stash_panel_border
+	style.set_border_width_all(1)
+	style.set_content_margin_all(4)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.add_child(content)
+	return panel

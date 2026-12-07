@@ -28,17 +28,17 @@ color = Color(0, 0, 0, 0.8)
 [node name="Back" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_left = 120.0
-offset_top = 40.0
+offset_top = 16.0
 offset_right = 520.0
-offset_bottom = 320.0
+offset_bottom = 344.0
 color = Color(0.1, 0.1, 0.13, 1)
 
 [node name="Panel" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 132.0
-offset_top = 48.0
+offset_top = 24.0
 offset_right = 508.0
-offset_bottom = 312.0
+offset_bottom = 336.0
 theme_override_constants/separation = 6
 
 [node name="Currency" type="Label" parent="Root/Panel"]
@@ -53,6 +53,14 @@ text = "RUNE_FUSE_HEADER"
 
 [node name="Stash" type="VBoxContainer" parent="Root/Panel"]
 layout_mode = 2
+
+[node name="Divider" type="HSeparator" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="RecipesHeader" type="Label" parent="Root/Panel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+text = "RUNE_RECIPES_HEADER"
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Panel"]
 layout_mode = 2

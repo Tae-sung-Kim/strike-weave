@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RuneRecipe" format=3]
+
+[ext_resource type="Script" path="res://resources/rune_recipe.gd" id="1_recipe"]
+[ext_resource type="Resource" path="res://data/elements/water.tres" id="2_a"]
+[ext_resource type="Resource" path="res://data/elements/earth.tres" id="3_b"]
+[ext_resource type="Resource" path="res://data/elements/mud.tres" id="4_r"]
+
+[resource]
+script = ExtResource("1_recipe")
+a = ExtResource("2_a")
+b = ExtResource("3_b")
+count_a = 4
+count_b = 4
+result = ExtResource("4_r")
+cost = 400
+success_rate = 0.35

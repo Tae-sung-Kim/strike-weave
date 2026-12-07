@@ -62,6 +62,21 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 text = "MENU_UNLOCK_HEADER"
 
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Columns/Skills"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Skills/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 10
+
+[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Skills/Scroll/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
 [node name="Recipes" type="VBoxContainer" parent="Root/Panel/Columns"]
 custom_minimum_size = Vector2(270, 0)
 layout_mode = 2
@@ -72,6 +87,21 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 text = "FUSE_HEADER"
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Panel/Columns/Recipes"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Recipes/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 10
+
+[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Recipes/Scroll/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
 [node name="Close" type="Button" parent="Root/Panel"]
 custom_minimum_size = Vector2(100, 24)

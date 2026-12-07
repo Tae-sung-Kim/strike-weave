@@ -30,7 +30,9 @@ var _banner: WeaponBanner = WeaponBanner.new()
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var slot_row: HBoxContainer = $Root/Panel/Slots
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/List
-@onready var rune_list: VBoxContainer = $Root/Panel/Columns/Runes
+## 스크롤되지 않게 위에 고정하는 "룬 빼기" 버튼 자리.
+@onready var rune_pin: VBoxContainer = $Root/Panel/Columns/Runes/Pin
+@onready var rune_list: VBoxContainer = $Root/Panel/Columns/Runes/Scroll/List
 @onready var close_button: Button = $Root/Panel/Close
 
 
@@ -74,8 +76,9 @@ func _refresh() -> void:
 	_clear(skill_list, 0)
 	for s in skills:
 		skill_list.add_child(_make_skill_row(s))
-	_clear(rune_list, 1)
-	rune_list.add_child(_make_no_rune_row())
+	_clear(rune_pin, 0)
+	rune_pin.add_child(_make_no_rune_row())
+	_clear(rune_list, 0)
 	for r in LoadoutSetup.all_runes(run):
 		if stash.get(String(r.id), 0) > 0:
 			rune_list.add_child(_make_rune_row(r, stash))

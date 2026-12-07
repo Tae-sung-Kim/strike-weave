@@ -59,8 +59,8 @@ var _message_color: Color = Color.WHITE
 var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
-@onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills
-@onready var recipe_list: VBoxContainer = $Root/Panel/Columns/Recipes
+@onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/Margin/List
+@onready var recipe_list: VBoxContainer = $Root/Panel/Columns/Recipes/Scroll/Margin/List
 @onready var close_button: Button = $Root/Panel/Close
 
 
@@ -109,9 +109,9 @@ func _refresh() -> void:
 	recipe_list.add_child(_make_preview_row(currency, ids))
 
 
-## 헤더(첫 자식)는 두고 줄을 지운다.
+## 목록의 줄을 모두 지운다(헤더는 목록 밖에 있다).
 func _clear_rows(list: VBoxContainer) -> void:
-	for i in range(list.get_child_count() - 1, 0, -1):
+	for i in range(list.get_child_count() - 1, -1, -1):
 		var old: Node = list.get_child(i)
 		list.remove_child(old)
 		old.queue_free()
