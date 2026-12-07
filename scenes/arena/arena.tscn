@@ -14,6 +14,20 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="99_result"]
 [ext_resource type="PackedScene" path="res://scenes/arena/pickup.tscn" id="16_pickup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/loadout_screen.tscn" id="17_loadout"]
+[ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="20_floor"]
+[ext_resource type="Shader" path="res://shaders/arena_wall.gdshader" id="21_wall"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="22_vignette"]
+[ext_resource type="Script" path="res://scenes/arena/arena_decor.gd" id="23_decor"]
+[ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="24_torch"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = ExtResource("20_floor")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+shader = ExtResource("21_wall")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("22_vignette")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Top"]
 size = Vector2(640, 16)
@@ -36,6 +50,7 @@ position = Vector2(320, 180)
 script = ExtResource("13_camera")
 
 [node name="Floor" type="ColorRect" parent="." unique_id=941091913]
+material = SubResource("ShaderMaterial_floor")
 offset_right = 640.0
 offset_bottom = 360.0
 color = Color(0.12, 0.12, 0.15, 1)
@@ -49,6 +64,7 @@ position = Vector2(320, 8)
 shape = SubResource("RectangleShape2D_Top")
 
 [node name="VisualTop" type="ColorRect" parent="Walls/WallTop" unique_id=306360393]
+material = SubResource("ShaderMaterial_wall")
 offset_left = -320.0
 offset_top = -8.0
 offset_right = 320.0
@@ -60,6 +76,7 @@ position = Vector2(320, 352)
 shape = SubResource("RectangleShape2D_Bottom")
 
 [node name="VisualBottom" type="ColorRect" parent="Walls/WallBottom" unique_id=1193376583]
+material = SubResource("ShaderMaterial_wall")
 offset_left = -320.0
 offset_top = -8.0
 offset_right = 320.0
@@ -71,6 +88,7 @@ position = Vector2(8, 180)
 shape = SubResource("RectangleShape2D_Left")
 
 [node name="VisualLeft" type="ColorRect" parent="Walls/WallLeft" unique_id=1123245114]
+material = SubResource("ShaderMaterial_wall")
 offset_left = -8.0
 offset_top = -180.0
 offset_right = 8.0
@@ -82,11 +100,17 @@ position = Vector2(632, 180)
 shape = SubResource("RectangleShape2D_Right")
 
 [node name="VisualRight" type="ColorRect" parent="Walls/WallRight" unique_id=1751358596]
+material = SubResource("ShaderMaterial_wall")
 offset_left = -8.0
 offset_top = -180.0
 offset_right = 8.0
 offset_bottom = 180.0
 color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="Decor" type="Node2D" parent="." node_paths=PackedStringArray("floor_rect")]
+script = ExtResource("23_decor")
+floor_rect = NodePath("../Floor")
+torch_scene = ExtResource("24_torch")
 
 [node name="Pickups" type="Node2D" parent="."]
 
@@ -109,6 +133,17 @@ script = ExtResource("14_popups")
 [node name="DamageNumbers" type="Node2D" parent="." unique_id=1253026733]
 z_index = 10
 script = ExtResource("15_dmgnum")
+
+[node name="Vignette" type="CanvasLayer" parent="."]
+
+[node name="Shade" type="ColorRect" parent="Vignette"]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="HUD" parent="." unique_id=2026610821 instance=ExtResource("8_hud")]
 
