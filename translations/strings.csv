@@ -119,3 +119,10 @@ RUNE_FUSE_HEADER,룬 합성 (재료 소비),Rune Fusion (consumes runes)
 RUNE_STASH,보관한 룬: %s,Stored runes: %s
 RUNE_STASH_NONE,없음,none
 SHARDS,조각 %d,Shards %d
+SKILL_SWEEP,휘두르기,Sweep
+TAG_MAGIC,마법,Magic
+FUSE_PICK,선택,Pick
+FUSE_PICK_HINT,조합할 스킬 둘을 고르세요,Pick two skills to fuse
+FUSE_UNKNOWN,→ ???,→ ???
+FUSE_NONE,→ 조합되지 않아요,→ Cannot be fused
+FUSE_PREVIEW,"%s + %s\n→ %s","%s + %s\n→ %s"

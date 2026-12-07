@@ -34,27 +34,35 @@
 [ext_resource type="Script" path="res://resources/rune_recipe.gd" id="44_runerecipe"]
 [ext_resource type="Resource" path="res://data/elements/rune_plasma.tres" id="45_plasma"]
 
+[ext_resource type="Resource" path="res://data/skills/sweep.tres" id="46_sweep"]
+
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
-a = ExtResource("8_thrust")
-b = ExtResource("11_spin")
+tag_a = &"thrust"
+tag_b = &"area"
 result = ExtResource("41_spiral")
 
 [sub_resource type="Resource" id="fu2"]
 script = ExtResource("40_fusion")
-a = ExtResource("7_slash")
-b = ExtResource("17_slam")
+tag_a = &"slash"
+tag_b = &"smash"
 result = ExtResource("42_earth")
 
 [sub_resource type="Resource" id="fu3"]
 script = ExtResource("40_fusion")
-a = ExtResource("13_wave")
-b = ExtResource("15_bolt")
+tag_a = &"slash"
+tag_b = &"magic"
 result = ExtResource("43_arcane")
+
+[sub_resource type="Resource" id="fu4"]
+script = ExtResource("40_fusion")
+tag_a = &"thrust"
+tag_b = &"slash"
+result = ExtResource("46_sweep")
 
 [resource]
 script = ExtResource("1_run")
-fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3")])
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 wave_break_time = 3.0

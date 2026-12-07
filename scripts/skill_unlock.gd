@@ -29,8 +29,6 @@ static func fusion_results(recipes: Array[FusionRecipe]) -> Array[SkillData]:
 	return out
 
 
-## 영구 조합 가능: 재료 둘이 해금돼 있고, 결과는 아직 아니고, 재화가 결과의 unlock_cost 이상.
+## 영구 조합 가능: 결과가 아직 해금 전이고 재화가 결과의 unlock_cost 이상. 재료가 해금됐는지는 고르는 쪽이 본다(is_unlocked).
 static func can_fuse(currency: int, recipe: FusionRecipe, unlocked_ids: Array) -> bool:
-	return recipe.a != null and recipe.b != null and recipe.result != null \
-		and is_unlocked(recipe.a, unlocked_ids) and is_unlocked(recipe.b, unlocked_ids) \
-		and not is_unlocked(recipe.result, unlocked_ids) and currency >= recipe.result.unlock_cost
+	return recipe.result != null and not is_unlocked(recipe.result, unlocked_ids) and currency >= recipe.result.unlock_cost
