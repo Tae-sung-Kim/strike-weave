@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	var move: Vector2 = Vector2.ZERO
-	if target != null:
+	if target != null and not _status.stunned():
 		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale)
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
@@ -123,9 +123,9 @@ func _physics_process(delta: float) -> void:
 	_walk_bob(delta, move)
 
 
-## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지.
+## 플레이어 접촉 판정용: 걸을 때는 data.contact_damage(기본 0), 돌진 중에는 공격 대미지(감전으로 멈춘 돌진은 제외).
 func current_contact_damage() -> int:
-	return maxi(data.contact_damage, attacker.contact_damage())
+	return data.contact_damage if _status.stunned() else maxi(data.contact_damage, attacker.contact_damage())
 
 
 func _on_slammed(radius: float, damage: int) -> void:
@@ -164,6 +164,8 @@ func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 	if _dead:
 		return
 	_status.apply(effect, hit_damage)
+	if _status.stunned():
+		attacker.interrupt()  # 예고 연출(부풀기)이 멈춘 타이머와 어긋나지 않게 끊는다.
 	_refresh_status()
 
 

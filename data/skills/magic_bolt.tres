@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="20_fx"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/shock.tres" id="9_effect"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -11,6 +13,7 @@ id = &"magic_bolt"
 display_name = "마법탄"
 range_type = 1
 tags = Array[StringName]([&"번개"])
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 damage_multiplier = 1.0
 area = 8.0
 motion_time = 0.3

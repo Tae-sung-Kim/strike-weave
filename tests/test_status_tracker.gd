@@ -78,3 +78,14 @@ func test_burn_ticks_alongside_bleed() -> void:
 	assert_false(t.has(StatusEffect.Kind.BURN), "화상 1초 뒤 지움")
 	assert_true(t.has(StatusEffect.Kind.BLEED), "출혈은 남음")
 	assert_eq(t.speed_scale(), 1.0, "화상은 감속 없음")
+
+
+func test_shock_stuns_without_damage_or_slow() -> void:
+	var shock: StatusEffect = StatusEffect.new()
+	shock.kind = StatusEffect.Kind.SHOCK
+	shock.duration = 0.6
+	t.apply(shock, 10)
+	assert_true(t.stunned(), "감전 중 경직")
+	assert_eq(t.speed_scale(), 1.0, "감전은 감속 값을 안 바꿈(경직은 stunned로)")
+	assert_eq(_run(0.6), 0, "감전은 틱 대미지 없음")
+	assert_false(t.stunned(), "끝나면 풀림")

@@ -2,8 +2,8 @@ class_name StatusEffect
 extends Resource
 # 상태 효과 하나(스킬이 맞힐 때 건다). 수치는 .tres에서만 고친다. 다시 걸리면 시간만 처음으로(겹치지 않음).
 
-## BLEED·BURN = 주기마다 대미지(표시만 다름), CHILL = 이동·공격 느려짐. 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
-enum Kind { BLEED, CHILL, BURN }
+## BLEED·BURN = 주기마다 대미지(표시만 다름), CHILL = 이동·공격 느려짐, SHOCK = 경직(이동·공격이 멈춤). 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
+enum Kind { BLEED, CHILL, BURN, SHOCK }
 
 @export var kind: Kind = Kind.BLEED
 @export var duration: float = 3.0

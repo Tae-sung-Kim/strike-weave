@@ -216,6 +216,7 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	if skill.slash_material is ShaderMaterial:
 		# 셰이더가 위치를 반지름 1로 맞추는 값(Polygon2D는 텍스처 없이는 UV를 안 넘긴다).
 		(skill.slash_material as ShaderMaterial).set_shader_parameter("radius", polygon[1].length())
+		(skill.slash_material as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()))
 	_glow.polygon = polygon
 	# 가운데(첫 점)는 투명, 바깥 호로 갈수록 밝게: 넓은 면이 뿌옇지 않고 날 끝이 빛나 보인다.
 	var rim: Color = Color(skill.effect_color.lightened(glow_lighten), glow_alpha)

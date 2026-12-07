@@ -26,7 +26,7 @@
 script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 wave_break_time = 3.0
-start_skills = Array[ExtResource("6_skill")]([ExtResource("9_fire"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("8_thrust"), ExtResource("11_spin")])
+start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("9_fire"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce")])
 reward_per_kill = 1
 reward_per_wave = 10

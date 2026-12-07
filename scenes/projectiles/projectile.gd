@@ -41,6 +41,10 @@ func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: fl
 	_damage = damage
 	_life_left = lifetime
 	_active = true
+	# 꼬리 파티클(월드 좌표)은 풀에서 다시 쓸 때 옛 자리 입자가 남지 않게 비우고 새로 시작.
+	for child in get_children():
+		if child is CPUParticles2D:
+			child.restart()
 	set_deferred("monitoring", true)
 
 
