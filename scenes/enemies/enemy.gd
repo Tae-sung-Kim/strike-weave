@@ -51,6 +51,7 @@ var _phase: int = 0
 ## 보스 단계 속도 배율. 상태 효과(빙결) 배율과 곱해 attacker.speed_scale이 된다.
 var _phase_speed: float = 1.0
 var _status: StatusTracker = StatusTracker.new()
+var _shield: EnemyShield
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var attacker: EnemyAttacker = $Attacker
@@ -62,6 +63,9 @@ func _ready() -> void:
 	attacker.slammed.connect(_on_slammed)
 	attacker.shot.connect(_on_shot)
 	attacker.summoned.connect(_on_summoned)
+	attacker.blinked.connect(_on_blinked)
+	_shield = EnemyShield.new()
+	add_child(_shield)
 	reset()
 
 
@@ -80,6 +84,7 @@ func reset() -> void:
 	_phase_speed = 1.0
 	_status.clear()
 	animator.reset(data.visual_scale, data.tint)
+	_shield.setup(data)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
 	attacker.reset(data.attack, data.attack_cycle)
@@ -100,6 +105,8 @@ func _physics_process(delta: float) -> void:
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
+	if target != null:
+		_shield.face(target.global_position - global_position)
 	if not _status.stunned():  # 공중 상태의 띄운 몸을 걷기 흔들림이 덮어쓰지 않게
 		animator.walk_bob(delta, move)
 
@@ -119,6 +126,17 @@ func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:
 	if projectiles == null or attack.projectile_scene == null:
 		return
 	projectiles.acquire(attack.projectile_scene).launch(global_position, dir, attack.projectile_speed, attack.damage, attack.projectile_lifetime, self)
+
+
+## 순간이동: 예고한 자리로 옮기고(앞뒤로 연기) 그 자리에서 내려찍는다.
+func _on_blinked(offset: Vector2, radius: float, damage: int) -> void:
+	if effects != null and hit_effect != null:
+		effects.play(hit_effect, global_position, Vector2.ZERO, data.tint)
+	# 벽·플레이어에 막히면 그 앞에 선다(벽 안에 끼지 않게).
+	move_and_collide(offset)
+	if effects != null and hit_effect != null:
+		effects.play(hit_effect, global_position, Vector2.ZERO, data.tint)
+	_on_slammed(radius, damage)
 
 
 func _on_summoned(attack: EnemyAttack) -> void:
@@ -173,6 +191,11 @@ func _refresh_status() -> void:
 	status_marks.show_state(_status, data.visual_scale)
 
 
+## 방패 대미지 배율(방패형). from = 공격 출발점. 깨는 태그면 방패가 깨진다.
+func shield_scale(from: Vector2, tags: Array[StringName]) -> float:
+	return _shield.damage_scale(from - global_position, tags)
+
+
 ## 플레이어가 이 적의 공격을 막았다.
 func mark_blocked() -> void:
 	_blocked_time = RunManager.game_time()
@@ -215,10 +238,13 @@ func _apply_damage(amount: int) -> void:
 		_die()
 
 
-## 체력 구간을 넘으면 빨라진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
+## 체력 구간을 넘으면 빨라지고 새 공격이 돌림에 더해진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
 func _update_phase() -> void:
 	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / _max_hp, data.phase_thresholds)
 	if p > _phase:
+		for i in range(_phase, p):
+			if i < data.phase_attacks.size() and data.phase_attacks[i] != null:
+				attacker.add_cycle_attack(data.phase_attacks[i])
 		_phase = p
 		_phase_speed = BossPhase.speed_scale(p, data.phase_speed_step)
 		_refresh_status()
@@ -234,7 +260,10 @@ func _die() -> void:
 	_status.clear()
 	status_marks.show_state(null, data.visual_scale)
 	collision.set_deferred("disabled", true)
+	_shield.clear()
 	attacker.reset(data.attack, data.attack_cycle)
+	if data.death_summon != null:
+		summon_requested.emit(data.death_summon, global_position)
 	Events.enemy_died.emit(data, global_position)
 	Sfx.play(data.death_sfx)
 	if effects != null and death_effect != null:

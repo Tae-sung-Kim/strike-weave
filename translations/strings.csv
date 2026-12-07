@@ -100,3 +100,7 @@ TAG_BLOCK,막기,Block
 TAG_LAUNCH,띄우기,Launch
 TAG_WINDUP,예고중,Wind-up
 TAG_BLOCKED,막힘,Blocked
+ENEMY_SHIELD,방패형,Shieldbearer
+ENEMY_SPLITTER,분열형,Splitter
+ENEMY_SPLITLING,새끼 분열형,Splitling
+ENEMY_BLINKER,순간이동형,Blinker

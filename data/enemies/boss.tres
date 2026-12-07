@@ -6,6 +6,8 @@
 [ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="4_dash"]
 [ext_resource type="Resource" path="res://data/enemies/boss_ring.tres" id="5_ring"]
 [ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="6_summon"]
+[ext_resource type="Resource" path="res://data/enemies/boss_fan.tres" id="7_fan"]
+[ext_resource type="Resource" path="res://data/enemies/boss_blink.tres" id="8_blink"]
 
 [resource]
 script = ExtResource("1_enemy")
@@ -26,4 +28,5 @@ element = &""
 is_boss = true
 phase_thresholds = PackedFloat32Array(0.5, 0.25)
 phase_speed_step = 0.25
+phase_attacks = Array[ExtResource("3_attack_script")]([ExtResource("7_fan"), ExtResource("8_blink")])
 death_sfx = &"boss_die"

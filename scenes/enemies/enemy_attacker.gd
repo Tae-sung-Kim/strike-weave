@@ -7,6 +7,8 @@ extends Node2D
 signal slammed(radius: float, damage: int)
 signal shot(dir: Vector2, attack: EnemyAttack)
 signal summoned(attack: EnemyAttack)
+## 순간이동: offset만큼 옮긴 뒤 그 자리에서 내려찍는다(Enemy가 옮기고 slammed와 같은 판정).
+signal blinked(offset: Vector2, radius: float, damage: int)
 
 enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 
@@ -33,6 +35,8 @@ var _state: State = State.CHASE
 var _timer: float = 0.0
 var _dir: Vector2 = Vector2.RIGHT
 var _dash_left: float = 0.0
+## 순간이동 목적지(준비 시작 때 타깃 자리, 적 기준).
+var _blink_offset: Vector2 = Vector2.ZERO
 var _body_tween: Tween
 var _fill_tween: Tween
 var _line: Line2D
@@ -59,7 +63,8 @@ func _ready() -> void:
 
 ## 공격(또는 차례로 쓸 공격 목록 cycle)을 정하고 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때와 죽을 때 부른다.
 func reset(attack: EnemyAttack, cycle: Array[EnemyAttack] = []) -> void:
-	_cycle = cycle
+	# 복사해서 쓴다: 보스 단계가 돌림에 공격을 더해도 원본 .tres는 그대로.
+	_cycle = cycle.duplicate()
 	_cycle_index = 0
 	speed_scale = 1.0
 	_state = State.CHASE
@@ -86,7 +91,7 @@ func _set_attack(attack: EnemyAttack) -> void:
 
 
 func _uses_circle(attack: EnemyAttack) -> bool:
-	return attack.kind == EnemyAttack.Kind.SLAM or attack.kind == EnemyAttack.Kind.RING or attack.kind == EnemyAttack.Kind.SUMMON
+	return attack.kind in [EnemyAttack.Kind.SLAM, EnemyAttack.Kind.RING, EnemyAttack.Kind.SUMMON, EnemyAttack.Kind.BLINK]
 
 
 ## 돌진 중에는 닿으면 대미지가 들어간다.
@@ -158,6 +163,10 @@ func _start_windup(to_target: Vector2) -> void:
 		_line.points = PackedVector2Array([Vector2.ZERO, _dir * _attack.aim_line_length])
 		_line.show()
 	else:
+		# 순간이동은 원을 타깃 자리에 찍는다(그 자리로 간다).
+		_blink_offset = to_target if _attack.kind == EnemyAttack.Kind.BLINK else Vector2.ZERO
+		_ring.position = _blink_offset
+		_fill.position = _blink_offset
 		_ring.show()
 		_fill.show()
 		_fill.scale = Vector2.ZERO
@@ -180,11 +189,15 @@ func _start_active() -> void:
 		_state = State.ACTIVE
 		_dash_left = _attack.dash_distance
 	elif _attack.kind == EnemyAttack.Kind.SHOOT:
-		shot.emit(_dir, _attack)
+		for d in _attack.shot_dirs(_dir):
+			shot.emit(d, _attack)
 		_start_recover()
 	elif _attack.kind == EnemyAttack.Kind.RING:
 		for i in _attack.ring_count:
 			shot.emit(_dir.rotated(TAU * i / _attack.ring_count), _attack)
+		_start_recover()
+	elif _attack.kind == EnemyAttack.Kind.BLINK:
+		blinked.emit(_blink_offset, _attack.slam_radius, _attack.damage)
 		_start_recover()
 	elif _attack.kind == EnemyAttack.Kind.SUMMON:
 		summoned.emit(_attack)
@@ -208,3 +221,10 @@ func _hide_telegraphs() -> void:
 func _kill(tween: Tween) -> void:
 	if tween != null and tween.is_valid():
 		tween.kill()
+
+
+## 돌림에 공격을 더한다(보스 단계). 돌림이 없던 적은 지금 공격과 번갈아 쓴다.
+func add_cycle_attack(attack: EnemyAttack) -> void:
+	if _cycle.is_empty() and _attack != null:
+		_cycle.append(_attack)
+	_cycle.append(attack)

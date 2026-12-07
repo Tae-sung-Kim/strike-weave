@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyAttack" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="1_attack"]
+[ext_resource type="Resource" path="res://data/enemies/splitling.tres" id="2_minion"]
+
+[resource]
+script = ExtResource("1_attack")
+kind = 4
+summon_enemy = ExtResource("2_minion")
+summon_count = 2
+summon_radius = 12.0

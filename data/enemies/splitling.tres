@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"splitling"
+display_name = "ENEMY_SPLITLING"
+max_hp = 10
+move_speed = 70.0
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+tint = Color(0.65, 1, 0.55, 1)
+visual_scale = 0.6
+drop_chance = 0.0

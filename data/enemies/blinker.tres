@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/blinker_blink.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"blinker"
+display_name = "ENEMY_BLINKER"
+max_hp = 25
+move_speed = 30.0
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+tint = Color(0.75, 0.5, 1, 1)

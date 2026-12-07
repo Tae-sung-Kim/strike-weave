@@ -86,14 +86,15 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_check_cleared()
 
 
-## 소환된 부하도 이 웨이브의 적이다(다 잡아야 클리어).
+## 소환된 부하·분열한 새끼도 이 웨이브의 적이다(다 잡아야 클리어).
 func _on_summon_requested(attack: EnemyAttack, at: Vector2) -> void:
 	if attack.summon_enemy == null:
 		return
 	for i in attack.summon_count:
 		var offset: Vector2 = Vector2.from_angle(TAU * i / attack.summon_count) * attack.summon_radius
 		var p: Vector2 = (at + offset).clamp(spawn_area.position, spawn_area.end)
-		pool.acquire(attack.summon_enemy, p, player)
+		# 죽는 순간(물리 콜백 안)에도 불릴 수 있어 붙이기는 미룬다. 수는 바로 세서 웨이브가 먼저 끝나지 않게.
+		pool.acquire.call_deferred(attack.summon_enemy, p, player)
 		_alive += 1
 
 

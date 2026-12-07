@@ -185,6 +185,10 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	if skill.interrupts:
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
+	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
+	var shield: float = enemy.shield_scale(from, tags)
+	if shield < 1.0:
+		amount = maxi(1, roundi(amount * shield))
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))

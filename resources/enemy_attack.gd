@@ -3,8 +3,9 @@ extends Resource
 # 적 공격 하나: 가까워지면 준비(예고) → 공격 → 쉬기. 대미지는 이 공격으로만 준다.
 
 ## RING = 사방으로 ring_count발(투사체 필드 사용), SUMMON = summon_enemy를 summon_count마리 부른다.
-## SLAM·RING·SUMMON은 준비 중 slam_radius 원으로 예고한다.
-enum Kind { DASH, SLAM, SHOOT, RING, SUMMON }
+## BLINK = 준비 시작 때 타깃 자리에 slam_radius 원을 찍고, 끝나면 그 자리로 순간이동해 내려찍는다.
+## SLAM·RING·SUMMON·BLINK는 준비 중 slam_radius 원으로 예고한다(BLINK는 타깃 자리에).
+enum Kind { DASH, SLAM, SHOOT, RING, SUMMON, BLINK }
 
 @export var kind: Kind = Kind.DASH
 ## 타깃이 이 거리(px) 안에 들어오면 준비를 시작한다(SHOOT는 사거리).
@@ -29,6 +30,9 @@ enum Kind { DASH, SLAM, SHOOT, RING, SUMMON }
 @export var projectile_lifetime: float = 3.0
 ## 쏘기 예고 선 길이(px).
 @export var aim_line_length: float = 24.0
+## 한 번에 쏘는 수와 부채꼴 전체 각도(도). 1발이면 조준 방향 그대로.
+@export var shot_count: int = 1
+@export var spread_deg: float = 0.0
 
 @export_group("Ring")
 @export var ring_count: int = 12
@@ -38,3 +42,16 @@ enum Kind { DASH, SLAM, SHOOT, RING, SUMMON }
 @export var summon_count: int = 3
 ## 내 주변 이 반지름(px) 안에 나온다.
 @export var summon_radius: float = 40.0
+
+
+## 쏘기 방향들: dir을 가운데로 spread_deg 부채꼴에 shot_count발을 고르게.
+func shot_dirs(dir: Vector2) -> Array[Vector2]:
+	var dirs: Array[Vector2] = []
+	var count: int = maxi(1, shot_count)
+	if count == 1:
+		dirs.append(dir)
+		return dirs
+	var spread: float = deg_to_rad(spread_deg)
+	for i in count:
+		dirs.append(dir.rotated(-spread / 2.0 + spread * i / (count - 1)))
+	return dirs

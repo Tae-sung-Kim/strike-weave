@@ -33,9 +33,20 @@ extends Resource
 @export var phase_thresholds: PackedFloat32Array = PackedFloat32Array()
 ## 단계마다 이동·공격 속도 (1 + 이 값)배.
 @export var phase_speed_step: float = 0.25
+## 단계 n(1부터)에 들어가면 phase_attacks[n-1]을 공격 돌림에 더한다. 비우거나 null이면 빨라지기만 한다.
+@export var phase_attacks: Array[EnemyAttack] = []
 ## 속성(불, 물, 번개 등). 비어 있으면 무속성. 색은 tint로 맞춘다.
 @export var element: StringName = &""
 ## 죽을 때 아이템(스킬·룬)을 떨어뜨릴 확률 0~1. 엘리트는 1, 보스는 0(마지막 웨이브).
 @export_range(0.0, 1.0) var drop_chance: float = 0.05
+## 죽을 때 부르는 부하(분열형: kind SUMMON 공격 데이터를 그대로 쓴다. summon_enemy·summon_count·summon_radius). 없으면 그냥 죽는다.
+@export var death_summon: EnemyAttack
+@export_group("Shield")
+## 앞쪽 방패 범위(도). 0 = 방패 없음. 앞에서 맞으면 대미지 × shield_damage_scale.
+@export var shield_arc_deg: float = 0.0
+@export_range(0.0, 1.0) var shield_damage_scale: float = 0.2
+## 이 태그 스킬에 맞으면 방패가 깨진다(그 판 동안, 풀에서 다시 꺼내면 복구).
+@export var shield_break_tag: StringName = &"smash"
+@export_group("")
 ## 죽을 때 소리(Sfx id).
 @export var death_sfx: StringName = &"enemy_die"

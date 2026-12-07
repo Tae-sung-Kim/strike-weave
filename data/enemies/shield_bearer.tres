@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"shield_bearer"
+display_name = "ENEMY_SHIELD"
+max_hp = 40
+move_speed = 35.0
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+knockback_resist = 0.3
+tint = Color(0.55, 0.68, 0.9, 1)
+visual_scale = 1.1
+shield_arc_deg = 140.0
+shield_damage_scale = 0.2
+shield_break_tag = &"smash"
