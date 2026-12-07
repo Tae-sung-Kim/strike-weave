@@ -176,6 +176,9 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not skill.tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
+	# 속성 파티클(불·얼음·번개). 색은 씬의 color_ramp가 정한다.
+	if skill.effect_scene != null and effect_pool != null:
+		effect_pool.play(skill.effect_scene, enemy.global_position, Vector2.ZERO, Color.WHITE)
 	Sfx.play(skill.hit_sfx)
 	Events.enemy_hit_landed.emit()
 	for effect in skill.effects:

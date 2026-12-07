@@ -1,4 +1,5 @@
 ---
+model: haiku
 description: GUT 테스트를 헤드리스로 실행하고 실패를 정리한다
 allowed-tools: Bash(.claude/test.sh:*)
 ---

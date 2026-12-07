@@ -64,3 +64,17 @@ func test_clear() -> void:
 	t.apply(chill, 10)
 	t.clear()
 	assert_eq(t.speed_scale(), 1.0)
+
+
+func test_burn_ticks_alongside_bleed() -> void:
+	var burn: StatusEffect = StatusEffect.new()
+	burn.kind = StatusEffect.Kind.BURN
+	burn.duration = 1.0
+	burn.tick_interval = 0.5
+	burn.tick_ratio = 0.5
+	t.apply(burn, 10)
+	t.apply(bleed, 10)
+	assert_eq(_run(1.0), 2 * 5 + 2 * 2, "화상 1초 2틱 × 5 + 출혈 2틱 × 2, 따로 센다")
+	assert_false(t.has(StatusEffect.Kind.BURN), "화상 1초 뒤 지움")
+	assert_true(t.has(StatusEffect.Kind.BLEED), "출혈은 남음")
+	assert_eq(t.speed_scale(), 1.0, "화상은 감속 없음")

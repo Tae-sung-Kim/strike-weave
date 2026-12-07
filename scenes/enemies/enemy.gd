@@ -102,7 +102,7 @@ func reset() -> void:
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
 	attacker.reset(data.attack, data.attack_cycle)
-	status_marks.show_state(false, false, data.visual_scale)
+	status_marks.show_state(null, data.visual_scale)
 	body_material.set_shader_parameter("flash_amount", 0.0)
 	_report_boss_health()
 	collision.set_deferred("disabled", false)
@@ -181,7 +181,7 @@ func _update_status(delta: float) -> void:
 
 func _refresh_status() -> void:
 	attacker.speed_scale = _phase_speed * _status.speed_scale()
-	status_marks.show_state(_status.has(StatusEffect.Kind.BLEED), _status.has(StatusEffect.Kind.CHILL), data.visual_scale)
+	status_marks.show_state(_status, data.visual_scale)
 
 
 ## 플레이어가 이 적의 공격을 막았다.
@@ -266,7 +266,7 @@ func _report_boss_health() -> void:
 func _die() -> void:
 	_dead = true
 	_status.clear()
-	status_marks.show_state(false, false, data.visual_scale)
+	status_marks.show_state(null, data.visual_scale)
 	collision.set_deferred("disabled", true)
 	attacker.reset(data.attack, data.attack_cycle)
 	Events.enemy_died.emit(data.id, data.xp)

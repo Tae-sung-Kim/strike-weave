@@ -1,6 +1,6 @@
 class_name StatusTracker
 extends RefCounted
-# 순수 로직: 적 하나에 걸린 상태 효과(출혈·빙결)의 남은 시간, 출혈 대미지, 감속, 상황 태그. 노드·시간 함수를 쓰지 않는다.
+# 순수 로직: 적 하나에 걸린 상태 효과(출혈·화상·빙결)의 남은 시간, 출혈 대미지, 감속, 상황 태그. 노드·시간 함수를 쓰지 않는다.
 
 ## kind → {effect, left, tick_left, tick_damage}
 var _active: Dictionary = {}
@@ -27,7 +27,7 @@ func update(delta: float) -> int:
 		var effect: StatusEffect = entry["effect"]
 		var step: float = minf(delta, entry["left"])
 		entry["left"] -= delta
-		if effect.kind == StatusEffect.Kind.BLEED and effect.tick_interval > 0.0:
+		if effect.kind != StatusEffect.Kind.CHILL and effect.tick_interval > 0.0:
 			entry["tick_left"] -= step
 			while entry["tick_left"] <= 0.000001:
 				total += entry["tick_damage"]

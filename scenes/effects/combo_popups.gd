@@ -14,8 +14,8 @@ extends Node2D
 @export var penalty_word: String = "약함…"
 @export_group("Size")
 ## 보너스 글자 크기: 배율 ×1 → min, ×full_multiplier 이상 → max.
-@export var min_font_size: int = 10
-@export var max_font_size: int = 20
+@export var min_font_size: int = 12
+@export var max_font_size: int = 24
 @export var full_multiplier: float = 3.0
 @export var penalty_font_size: int = 10
 @export var outline_size: int = 2
@@ -24,7 +24,7 @@ extends Node2D
 @export var popup_rise: float = 14.0
 @export var popup_time: float = 0.6
 ## 나타날 때 크기(1로 줄어든다)와 그 시간.
-@export var punch_scale: float = 1.6
+@export var punch_scale: float = 1.8
 @export var punch_time: float = 0.12
 
 var _idle: Array[Label] = []

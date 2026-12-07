@@ -1,18 +1,40 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=11 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="20_fx"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Shader" path="res://shaders/flame_slash.gdshader" id="21_flame"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/burn.tres" id="9_effect"]
+[ext_resource type="PackedScene" path="res://scenes/effects/fire_embers.tscn" id="22_embers"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_flame"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_flame"]
+width = 128
+height = 128
+seamless = true
+noise = SubResource("FastNoiseLite_flame")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flame"]
+shader = ExtResource("21_flame")
+shader_parameter/noise = SubResource("NoiseTexture2D_flame")
 
 [resource]
 script = ExtResource("1_skill")
+effect_scene = ExtResource("20_fx")
 id = &"fire_slash"
 display_name = "불 베기"
 range_type = 0
 tags = Array[StringName]([&"베기", &"불"])
 damage_multiplier = 1.3
 area = 24.0
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 motion_time = 0.4
 knockback = 180.0
 cooldown = 4.0
 effect_color = Color(1, 0.5, 0.15, 0.85)
+slash_material = SubResource("ShaderMaterial_flame")
+swing_particles = ExtResource("22_embers")
 cast_sfx = &"fire_swing"
 hit_sfx = &"fire_hit"

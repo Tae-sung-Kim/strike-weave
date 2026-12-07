@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SkillData" load_steps=5 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="20_fx"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
 [ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
 [ext_resource type="Resource" path="res://data/effects/chill.tres" id="9_effect"]
@@ -7,6 +8,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+effect_scene = ExtResource("20_fx")
 id = &"piercing_wave"
 display_name = "관통 검기"
 range_type = 1

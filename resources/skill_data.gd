@@ -34,6 +34,10 @@ enum Motion { SWING, THRUST }
 @export var unlock_cost: int = 0
 ## 베기 이펙트 색.
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
+## 베기·회전 부채꼴 재질(예: 불꽃 셰이더). 비우면 단색 effect_color. ShaderMaterial이면 쓸 때마다 radius(부채꼴 반지름) 파라미터를 넣어 준다.
+@export var slash_material: Material
+## 휘두를 때 부채꼴 호를 따라 뿌릴 파티클(CPUParticles2D 씬, 방향 있는 점 방출). 비우면 없음.
+@export var swing_particles: PackedScene
 
 @export_group("Slam")
 ## 들어 올리는 시간(초). 이 뒤에 맞는다. 회피로 끊긴다.

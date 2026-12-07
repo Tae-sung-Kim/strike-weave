@@ -2,15 +2,15 @@ class_name StatusEffect
 extends Resource
 # 상태 효과 하나(스킬이 맞힐 때 건다). 수치는 .tres에서만 고친다. 다시 걸리면 시간만 처음으로(겹치지 않음).
 
-## BLEED = 주기마다 대미지, CHILL = 이동·공격 느려짐.
-enum Kind { BLEED, CHILL }
+## BLEED·BURN = 주기마다 대미지(표시만 다름), CHILL = 이동·공격 느려짐. 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
+enum Kind { BLEED, CHILL, BURN }
 
 @export var kind: Kind = Kind.BLEED
 @export var duration: float = 3.0
 ## 걸린 동안 붙는 상황 태그(콤보 규칙 앞 태그).
 @export var tag: StringName = &""
 
-@export_group("Bleed")
+@export_group("Bleed / Burn")
 @export var tick_interval: float = 0.5
 ## 한 번 대미지 = 걸 때 맞힌 대미지 × 이 비율(최소 1).
 @export var tick_ratio: float = 0.2

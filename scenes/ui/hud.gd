@@ -11,6 +11,14 @@ extends CanvasLayer
 @export var combo_punch_scale: float = 1.4
 @export var combo_punch_time: float = 0.12
 
+@export_group("Combo Flash")
+## 이 배율 이상인 콤보에서 화면 전체가 번쩍인다. 진하기: 배율 flash_min_multiplier → min, ×3 이상 → max.
+@export var flash_min_multiplier: float = 1.5
+@export_range(0.0, 1.0) var flash_alpha_min: float = 0.12
+@export_range(0.0, 1.0) var flash_alpha_max: float = 0.3
+@export var flash_time: float = 0.15
+@export var flash_full_multiplier: float = 3.0
+
 @export_group("Hit Count")
 ## 평타 포함 모든 타격 수. 이 시간(초, 게임 시간) 안에 다음 타격이 없으면 끊긴다.
 @export var hit_chain_time: float = 2.0
@@ -34,6 +42,7 @@ var _hits: ComboCounter
 var _hits_shown: int = 0
 var _hit_tween: Tween
 var _trail_tween: Tween
+var _flash_tween: Tween
 
 @onready var health_bar: ProgressBar = $StatusPanel/HealthBar
 @onready var health_trail: ProgressBar = $StatusPanel/HealthTrail
@@ -46,6 +55,7 @@ var _trail_tween: Tween
 @onready var boss_label: Label = $BossBar/BossLabel
 @onready var combo_label: Label = $ComboLabel
 @onready var hit_label: Label = $HitLabel
+@onready var combo_flash: ColorRect = $ComboFlash
 
 
 func _ready() -> void:
@@ -145,6 +155,7 @@ func _on_boss_health_changed(hp: int, max_hp: int, boss_name: String) -> void:
 func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	if multiplier <= 1.0:
 		return
+	_flash(multiplier)
 	_combo_shown = _combo.hit(RunManager.game_time())
 	if _combo_shown < combo_min_shown:
 		return
@@ -155,6 +166,18 @@ func _on_enemy_hit_landed() -> void:
 	_hits_shown = _hits.hit(RunManager.game_time())
 	if _hits_shown >= hit_min_shown:
 		_hit_tween = _punch(hit_label, hit_format % _hits_shown, _hit_tween)
+
+
+## 큰 콤보 화면 번쩍임. 눈이 피로할 수 있어 설정의 흔들림을 끄면 같이 꺼진다.
+func _flash(multiplier: float) -> void:
+	if multiplier < flash_min_multiplier or not SaveManager.get_setting("shake"):
+		return
+	if _flash_tween != null and _flash_tween.is_valid():
+		_flash_tween.kill()
+	var t: float = clampf((multiplier - flash_min_multiplier) / maxf(flash_full_multiplier - flash_min_multiplier, 0.001), 0.0, 1.0)
+	combo_flash.color.a = lerpf(flash_alpha_min, flash_alpha_max, t)
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(combo_flash, "color:a", 0.0, flash_time)
 
 
 ## 글자를 바꿔 보여 주고 툭 튀게 한다. 이전 Tween은 끊고 새 Tween을 돌려준다.

@@ -1,4 +1,5 @@
 ---
+model: haiku
 description: 모든 GDScript를 헤드리스로 검사하고 오류의 원인과 수정 방법을 제안한다
 allowed-tools: Bash(.claude/verify.sh), Bash(godot --headless:*)
 ---
