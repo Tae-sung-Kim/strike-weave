@@ -28,7 +28,7 @@ LANG_KO,한국어,한국어
 LANG_EN,English,English
 CLOSE,닫기,Close
 CANCEL,취소,Cancel
-BAG,가방,Bag
+BAG,획득,Loot
 RESULT_VICTORY,승리!,Victory!
 RESULT_DEFEAT,패배,Defeat
 RESULT_BODY,"웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%d (보유 %d)","Wave %d / %d\nKills %d\nLevel %d\n\nGold +%d (Total %d)"
@@ -40,14 +40,6 @@ LEVELUP_SLOT,%s: 어느 칸과 바꿀까요?,%s: Replace which slot?
 LEVELUP_NEW,"새 스킬\n%s","New Skill\n%s"
 LEVELUP_DAMAGE,"%s 강화\n대미지 +%d%%","%s Up\nDamage +%d%%"
 LEVELUP_COOLDOWN,"%s 강화\n쿨타임 -%d%%","%s Up\nCooldown -%d%%"
-LOADOUT_TITLE,정비,Loadout
-LOADOUT_NEXT,다음 웨이브 ▶,Next Wave ▶
-LOADOUT_PICK_HINT,가방에서 룬이나 스킬을 고르세요,Pick a rune or skill from the bag
-LOADOUT_SLOT_HINT,%s: 끼울 칸을 누르세요 (빠진 것은 가방으로),%s: Choose a slot (the old one goes to the bag)
-LOADOUT_RUNE_NEEDS_SKILL,룬은 스킬이 있는 칸에만 끼울 수 있어요,Runes only fit slots that have a skill
-LOADOUT_BAG_EMPTY,가방이 비었어요,The bag is empty
-LOADOUT_RUNE_ITEM,"룬\n%s","Rune\n%s"
-LOADOUT_SKILL_ITEM,"스킬\n%s","Skill\n%s"
 RUNE_NAME,%s 룬,%s Rune
 PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
@@ -131,3 +123,29 @@ SKILL_LV_SHARDS,Lv%d · 조각 %d,Lv%d · Shards %d
 SKILL_UPGRADE_ROW,"%s 영구 강화\nLv %d/%d · 조각 %d/%d 필요","%s upgrade\nLv %d/%d · Shards needed: %d/%d"
 SKILL_UPGRADE_COST,%d 강화,Upgrade %d
 SKILL_UPGRADE_MAX,최대,Max
+MENU_EQUIP,장착,Equip
+EQUIP_RUNES,룬,Runes
+EQUIP_EMPTY,비어 있음,Empty
+EQUIP_NO_RUNE,룬 빼기,No rune
+EQUIP_RUNE_ROW,%s ×%d,%s ×%d
+LEVELUP_OPTION,"%s 옵션: %s\n%s","%s Option: %s\n%s"
+OPTION_AREA_UP,범위 확대,Wider Area
+OPTION_AREA_UP_DESC,공격 범위가 넓어진다,Hits a wider area
+OPTION_KNOCKBACK_UP,강한 밀치기,Heavy Knockback
+OPTION_KNOCKBACK_UP_DESC,적을 더 멀리 밀어낸다,Pushes enemies farther
+OPTION_PIERCE_UP,관통,Pierce
+OPTION_PIERCE_UP_DESC,적을 하나 더 뚫는다,Passes through one more enemy
+OPTION_EXPLODE,폭발,Explosion
+OPTION_EXPLODE_DESC,맞은 자리에서 터진다,Bursts where it hits
+OPTION_BLEED,출혈,Bleed
+OPTION_BLEED_DESC,맞은 적이 피를 흘린다,Hit enemies bleed
+ELEMENT_WIND,바람,Wind
+ELEMENT_EARTH,땅,Earth
+ELEMENT_ICE,얼음,Ice
+TAG_WIND,바람,Wind
+TAG_EARTH,땅,Earth
+TAG_CRACKED,균열,Cracked
+ENEMY_WIND_CHARGER,바람 돌진형,Wind Charger
+ENEMY_EARTH_CHARGER,땅 돌진형,Earth Charger
+TIER_BASE,기본 난이도,Normal
+TIER_LABEL,도전 %d단계 (적 +%d%%),Challenge %d (Enemies +%d%%)

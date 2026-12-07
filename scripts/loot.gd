@@ -1,10 +1,10 @@
 class_name Loot
 extends RefCounted
-# 순수 함수: 적이 죽을 때 떨어뜨릴 아이템을 정한다. 상태(가방·칸)는 부르는 쪽(RunManager)이 가진다.
+# 순수 함수: 적이 죽을 때 떨어뜨릴 아이템을 정한다. 상태는 부르는 쪽(RunManager)이 가진다.
 
 
 ## 떨어뜨릴 아이템(SkillData 원본 또는 ElementData). 없으면 null.
-## skills = 줄 수 있는 스킬(해금됨), owned_ids = 칸·가방에 이미 있는 스킬 id(다시 주지 않는다).
+## skills = 줄 수 있는 스킬(해금됨), owned_ids = 다시 주지 않을 스킬 id(지금은 비워 둔다).
 static func roll(chance: float, skills: Array[SkillData], owned_ids: Dictionary, runes: Array[ElementData], rune_ratio: float, rng: RandomNumberGenerator) -> Resource:
 	if chance <= 0.0 or rng.randf() >= chance:
 		return null

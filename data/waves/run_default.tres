@@ -33,6 +33,15 @@
 [ext_resource type="Script" uid="uid://l3gmldanq17y" path="res://resources/rune_recipe.gd" id="44_runerecipe"]
 [ext_resource type="Resource" path="res://data/elements/rune_plasma.tres" id="45_plasma"]
 [ext_resource type="Resource" path="res://data/skills/sweep.tres" id="46_sweep"]
+[ext_resource type="Script" path="res://resources/difficulty_data.gd" id="50_diffscript"]
+[ext_resource type="Resource" path="res://data/difficulty_0.tres" id="51_d0"]
+[ext_resource type="Resource" path="res://data/difficulty_1.tres" id="52_d1"]
+[ext_resource type="Resource" path="res://data/difficulty_2.tres" id="53_d2"]
+[ext_resource type="Resource" path="res://data/difficulty_3.tres" id="54_d3"]
+[ext_resource type="Resource" path="res://data/difficulty_4.tres" id="55_d4"]
+[ext_resource type="Resource" path="res://data/elements/rune_ice.tres" id="47_ice"]
+[ext_resource type="Resource" path="res://data/elements/wind.tres" id="48_wind"]
+[ext_resource type="Resource" path="res://data/elements/earth.tres" id="49_earth"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -63,6 +72,7 @@ script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
-drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt")])
+drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4")])
-rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma")])
+rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice")])
+difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])

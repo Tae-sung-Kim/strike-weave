@@ -34,8 +34,6 @@ var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 레벨업에 새 스킬을 내지 않을 때 넘기는 빈 후보.
 const NO_SKILLS: Array[SkillData] = []
-## 판 안 가방: 주운 스킬(SkillData 원본)과 룬(ElementData). 웨이브 사이에 칸에 끼운다(장착 화면은 다음 기능).
-var _bag: Array[Resource] = []
 ## 이번 판에 줍은 아이템 전부(장착해도 남는다). 판이 끝나면 보관함으로 간다.
 var _drops: Array[Resource] = []
 ## 드랍될 룬: 기본 룬 + 합성으로 해금한 룬.
@@ -104,8 +102,6 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_upgrades.clear()
 	_drops.clear()
-	_bag.clear()
-	_bag.append_array(RUN.start_bag)
 	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
 	var all_skills: Array[SkillData] = RUN.skill_pool.duplicate()
 	all_skills.append_array(SkillUnlock.fusion_results(RUN.fusions))
@@ -117,10 +113,16 @@ func _on_arena_ready() -> void:
 	_rng.randomize()
 	_slots = []
 	_slots.resize(Player.SKILL_ACTIONS.size())
-	for i in mini(RUN.start_skills.size(), _slots.size()):
-		_slots[i] = SkillUpgrade.leveled(RUN.start_skills[i], SaveManager.get_skill_level(RUN.start_skills[i]), RUN)
+	# 메인 화면에서 영구 장착한 스킬(룬 포함)로 시작한다. 장착이 하나도 없으면 시작 스킬.
+	var equipped: Array[SkillData] = LoadoutSetup.resolve(LoadoutSetup.fit(SaveManager.get_loadout(), _slots.size()),
+		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), SaveManager.stash_runes())
+	if equipped.all(func(s: SkillData) -> bool: return s == null):
+		equipped = RUN.start_skills
+	for i in mini(equipped.size(), _slots.size()):
+		if equipped[i] != null:
+			_slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), RUN)
 	Events.skill_slots_changed.emit(_slots)
-	Events.bag_changed.emit(_bag)
+	Events.bag_changed.emit(_drops)
 	_emit_xp()
 	_start_wave()
 
@@ -141,17 +143,9 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	_emit_xp()
 
 
-## 드랍 판정. 칸·가방에 있는 스킬은 다시 주지 않는다.
-# shortcut: 바닥에 떨어져 아직 안 주운 스킬은 owned에 없어 같은 스킬이 또 떨어질 수 있음, 드랍률이 높아지면 떨어진 것도 센다.
+## 드랍 판정. 스킬은 조각, 룬은 보관함으로 가므로(판이 끝날 때) 이미 가진 스킬도 나온다.
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
-	var owned: Dictionary = {}
-	for s in _slots:
-		if s != null:
-			owned[s.id] = true
-	for b in _bag:
-		if b is SkillData:
-			owned[b.id] = true
-	var item: Resource = Loot.roll(data.drop_chance, _pool, owned, _rune_pool, RUN.rune_drop_ratio, _rng)
+	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, {}, _rune_pool, RUN.rune_drop_ratio, _rng)
 	if item != null:
 		Events.loot_dropped.emit(item, at)
 
@@ -159,8 +153,7 @@ func _roll_loot(data: EnemyData, at: Vector2) -> void:
 func _on_loot_picked(item: Resource) -> void:
 	if not _ended:
 		_drops.append(item)
-		_bag.append(item)
-		Events.bag_changed.emit(_bag)
+		Events.bag_changed.emit(_drops)
 
 
 func _emit_xp() -> void:
@@ -177,8 +170,6 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
-	if not _bag.is_empty():
-		picked = await _offer_loadout(run_id) or picked
 	if run_id != _run_id:
 		return
 	Events.player_heal_granted.emit(RUN.heal_ratio)
@@ -214,23 +205,6 @@ func _offer_level_ups(run_id: int) -> bool:
 		Events.skill_slots_changed.emit(_slots)
 	get_tree().paused = false
 	return picked
-
-
-## 웨이브 사이 정비: 게임을 멈추고 가방의 룬·스킬을 칸에 끼우게 한다. 화면은 복사본을 고쳐 돌려준다.
-func _offer_loadout(run_id: int) -> bool:
-	_choosing = true
-	get_tree().paused = true
-	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate())
-	var result: Array = await Events.loadout_closed
-	if run_id != _run_id:
-		return false
-	_choosing = false
-	get_tree().paused = false
-	_slots.assign(result[0])
-	_bag.assign(result[1])
-	Events.skill_slots_changed.emit(_slots)
-	Events.bag_changed.emit(_bag)
-	return true
 
 
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
@@ -270,7 +244,8 @@ func _end_run(victory: bool) -> void:
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	var cleared: int = RUN.waves.size() if victory else _wave_index
-	var reward: int = RunReward.reward(_kills, cleared, victory, RUN)
+	var reward: int = roundi(RunReward.reward(_kills, cleared, victory, RUN) * tier().reward_scale)
+	SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
 	SaveManager.add_currency(reward)
 	SaveManager.add_drops(_drops)
 	if not SaveManager.save():
@@ -294,3 +269,12 @@ func _go_to(scene_path: String) -> void:
 	await get_tree().process_frame
 	_changing_scene = false
 	_fade.reveal()
+
+
+## 지금 고른 도전 단계 번호와 데이터(없으면 기본값 데이터). Player·Arena가 적 강함에 곱한다.
+func tier_index() -> int:
+	return Difficulty.clamp_tier(SaveManager.get_selected_tier(), RUN.difficulties.size())
+
+
+func tier() -> DifficultyData:
+	return RUN.difficulties[tier_index()] if not RUN.difficulties.is_empty() else DifficultyData.new()

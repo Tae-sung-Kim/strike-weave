@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3]
+
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="1_effect"]
+
+[resource]
+script = ExtResource("1_effect")
+kind = 1
+duration = 3.0
+tag = &"frozen"
+slow = 0.65

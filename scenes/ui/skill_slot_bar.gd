@@ -16,9 +16,9 @@ extends HBoxContainer
 ## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
 @export var dodge_color: Color = Color(0.55, 0.55, 0.65)
 @export var dodge_key_text: String = "SLOT_DODGE"
-## 회피 칸 오른쪽 가방 칸(주운 스킬·룬 개수). 주우면 숫자가 톡 튄다.
+## 회피 칸 오른쪽 획득 칸(이번 판에 주운 스킬·룬 개수). 주우면 숫자가 톡 튄다.
 @export var bag_color: Color = Color(0.75, 0.6, 0.35)
-## 가방 칸 밑 이름(칸 안은 개수만).
+## 획득 칸 밑 이름(칸 안은 개수만).
 @export var bag_name: String = "BAG"
 @export var bag_punch_scale: float = 1.5
 @export var bag_punch_time: float = 0.15

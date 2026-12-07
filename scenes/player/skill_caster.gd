@@ -189,7 +189,8 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	var shield: float = enemy.shield_scale(from, tags)
 	if shield < 1.0:
 		amount = maxi(1, roundi(amount * shield))
-	enemy.take_damage(amount, from.direction_to(enemy.global_position) * skill.knockback, multiplier)
+	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
+	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push, multiplier)
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.

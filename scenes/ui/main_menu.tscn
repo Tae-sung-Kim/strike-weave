@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="90_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/weapon_screen.tscn" id="91_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
+[ext_resource type="PackedScene" path="res://scenes/ui/equip_screen.tscn" id="93_equip"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
@@ -103,37 +104,57 @@ offset_bottom = 84.0
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 horizontal_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="." unique_id=1098334736]
-layout_mode = 0
-offset_left = 260.0
-offset_top = 110.0
-offset_right = 380.0
-offset_bottom = 280.0
-theme_override_constants/separation = 8
+[node name="Buttons" type="Control" parent="." unique_id=1098334736]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 220.0
+offset_top = 104.0
+offset_right = 420.0
+offset_bottom = 226.0
 
 [node name="Start" type="Button" parent="Buttons" unique_id=1051601765]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
+layout_mode = 0
+offset_right = 200.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 22
 text = "MENU_START"
 
 [node name="Weapon" type="Button" parent="Buttons" unique_id=2127294484]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
+layout_mode = 0
+offset_top = 52.0
+offset_right = 64.0
+offset_bottom = 88.0
 text = "MENU_WEAPON"
 
 [node name="Skills" type="Button" parent="Buttons" unique_id=500920034]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
+layout_mode = 0
+offset_left = 68.0
+offset_top = 52.0
+offset_right = 132.0
+offset_bottom = 88.0
 text = "MENU_SKILLS"
 
+[node name="Equip" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 136.0
+offset_top = 52.0
+offset_right = 200.0
+offset_bottom = 88.0
+text = "MENU_EQUIP"
+
 [node name="Settings" type="Button" parent="Buttons" unique_id=161286481]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
+layout_mode = 0
+offset_top = 96.0
+offset_right = 98.0
+offset_bottom = 118.0
 text = "SETTINGS"
 
 [node name="Quit" type="Button" parent="Buttons" unique_id=388864897]
-custom_minimum_size = Vector2(120, 26)
-layout_mode = 2
+layout_mode = 0
+offset_left = 102.0
+offset_top = 96.0
+offset_right = 200.0
+offset_bottom = 118.0
 text = "MENU_QUIT"
 
 [node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
@@ -141,3 +162,30 @@ text = "MENU_QUIT"
 [node name="WeaponScreen" parent="." unique_id=959354798 instance=ExtResource("91_weapon")]
 
 [node name="SkillScreen" parent="." unique_id=586536678 instance=ExtResource("92_skills")]
+
+[node name="EquipScreen" parent="." instance=ExtResource("93_equip")]
+
+[node name="TierPrev" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_top = 126.0
+offset_right = 28.0
+offset_bottom = 148.0
+text = "<"
+
+[node name="TierLabel" type="Label" parent="Buttons"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 126.0
+offset_right = 168.0
+offset_bottom = 148.0
+theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TierNext" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 172.0
+offset_top = 126.0
+offset_right = 200.0
+offset_bottom = 148.0
+text = ">"

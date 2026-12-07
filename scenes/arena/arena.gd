@@ -114,7 +114,7 @@ func _check_cleared() -> void:
 	get_tree().create_timer(clear_delay, false).timeout.connect(_gather_pickups.bind(index))
 
 
-## 남은 바닥 아이템을 플레이어에게 빨아들이고, 다 들어온 뒤 클리어를 알린다(선택 창 전에 가방에 들어가게). 없으면 바로.
+## 남은 바닥 아이템을 플레이어에게 빨아들이고, 다 들어온 뒤 클리어를 알린다(선택 창 전에 이번 판 드랍에 들어가게). 없으면 바로.
 func _gather_pickups(index: int) -> void:
 	var flying: int = 0
 	var fly_time: float = 0.0

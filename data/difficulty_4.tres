@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="DifficultyData" format=3]
+
+[ext_resource type="Script" path="res://resources/difficulty_data.gd" id="1_diff"]
+
+[resource]
+script = ExtResource("1_diff")
+power_bonus = 1.0
+reward_scale = 2.2
+drop_scale = 1.8

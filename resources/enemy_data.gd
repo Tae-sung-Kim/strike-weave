@@ -38,7 +38,7 @@ extends Resource
 ## 속성(불, 물, 번개 등). 비어 있으면 무속성. 색은 tint로 맞춘다.
 @export var element: StringName = &""
 ## 죽을 때 아이템(스킬·룬)을 떨어뜨릴 확률 0~1. 엘리트는 1, 보스는 0(마지막 웨이브).
-@export_range(0.0, 1.0) var drop_chance: float = 0.05
+@export_range(0.0, 1.0) var drop_chance: float = 0.03
 ## 죽을 때 부르는 부하(분열형: kind SUMMON 공격 데이터를 그대로 쓴다. summon_enemy·summon_count·summon_radius). 없으면 그냥 죽는다.
 @export var death_summon: EnemyAttack
 @export_group("Shield")

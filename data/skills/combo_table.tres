@@ -44,6 +44,24 @@ from_tag = &"lightning"
 to_tag = &"fire"
 multiplier = 0.7
 
+[sub_resource type="Resource" id="a7"]
+script = ExtResource("2_rule")
+from_tag = &"wind"
+to_tag = &"earth"
+multiplier = 1.5
+
+[sub_resource type="Resource" id="a8"]
+script = ExtResource("2_rule")
+from_tag = &"earth"
+to_tag = &"wind"
+multiplier = 0.7
+
+[sub_resource type="Resource" id="crk1"]
+script = ExtResource("2_rule")
+from_tag = &"cracked"
+to_tag = &"*"
+multiplier = 1.3
+
 [sub_resource type="Resource" id="re_steam"]
 script = ExtResource("3_react")
 display_name = "REACTION_STEAM"
@@ -138,6 +156,6 @@ multiplier = 1.5
 
 [resource]
 script = ExtResource("1_table")
-rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2")])
-affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6")])
+rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2"), SubResource("crk1")])
+affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8")])
 reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource("re_spread"), SubResource("re_melt")])

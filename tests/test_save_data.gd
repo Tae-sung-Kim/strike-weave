@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_defaults() -> void:
-	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadout": [], "unlocked_tier": 0, "selected_tier": 0, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_parse_broken_returns_null() -> void:
@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 7, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "unlocked_runes": ["plasma"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
+	var d: Dictionary = {"version": 9, "unlocked_tier": 1, "selected_tier": 1, "loadout": [{"skill": "slam", "rune": "fire"}], "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "unlocked_runes": ["plasma"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -38,7 +38,7 @@ func test_migrate_does_not_change_input() -> void:
 
 func test_migrate_v1_to_v2() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 1, "currency": 7})
-	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadout": [], "unlocked_tier": 0, "selected_tier": 0, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_migrate_sanitizes_weapon_levels() -> void:
@@ -80,7 +80,7 @@ func test_migrate_v4_to_v5_language() -> void:
 
 func test_migrate_v5_to_v6_stash_and_runes() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 5, "currency": 1})
-	assert_eq(out["version"], 7)
+	assert_eq(out["version"], 9)
 	assert_eq(out["skill_levels"], {})
 	assert_eq(out["stash"], {"runes": {}, "shards": {}})
 	assert_eq(out["unlocked_runes"], [])

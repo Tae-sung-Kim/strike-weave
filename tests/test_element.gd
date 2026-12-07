@@ -48,3 +48,19 @@ func test_element_only_skill_counts_as_skill() -> void:
 	var bolt: SkillData = (load("res://data/skills/magic_bolt.tres") as SkillData).duplicate()
 	bolt.tags = []
 	assert_false(bolt.combo_tags().is_empty(), "스킬 태그가 없어도 속성 태그로 콤보·스킬 판정")
+
+
+func test_wind_earth_ice_data() -> void:
+	var table: ComboTable = load("res://data/skills/combo_table.tres")
+	assert_gt(SkillCombo.affinity_multiplier([&"wind"] as Array[StringName], &"earth", table), 1.0, "바람 > 땅")
+	assert_lt(SkillCombo.affinity_multiplier([&"earth"] as Array[StringName], &"wind", table), 1.0)
+	assert_almost_eq(SkillCombo.affinity_multiplier([&"wind"] as Array[StringName], &"fire", table), 1.0, 0.001, "기존 순환과 무관")
+	var wind: ElementData = load("res://data/elements/wind.tres")
+	assert_gt(wind.knockback_add, 0.0)
+	var earth: ElementData = load("res://data/elements/earth.tres")
+	assert_eq(earth.effects[0].kind, StatusEffect.Kind.CRACK)
+	var tracker: StatusTracker = StatusTracker.new()
+	tracker.apply(earth.effects[0], 10)
+	var tags: Array[StringName] = []
+	tracker.append_tags(tags)
+	assert_true(tags.has(&"cracked"), "균열 상태 태그가 콤보 앞 태그로 붙음")

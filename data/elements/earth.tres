@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ElementData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/element_data.gd" id="1_el"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
+[ext_resource type="Resource" path="res://data/effects/crack.tres" id="4_crack"]
+[ext_resource type="PackedScene" path="res://scenes/effects/landing_dust.tscn" id="6_hit"]
+
+[resource]
+script = ExtResource("1_el")
+id = &"earth"
+display_name = "ELEMENT_EARTH"
+tag = &"earth"
+color = Color(0.75, 0.55, 0.3, 0.9)
+effects = Array[ExtResource("3_effscript")]([ExtResource("4_crack")])
+hit_effect = ExtResource("6_hit")
+

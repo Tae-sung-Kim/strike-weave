@@ -1,11 +1,17 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
+
+[ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_knockback_up"]
+[ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="93_bleed"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"slash"
 display_name = "SKILL_SLASH"
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up"), ExtResource("93_bleed")])
 range_type = 0
 tags = Array[StringName]([&"slash"])
 damage_multiplier = 1.5

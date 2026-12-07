@@ -29,13 +29,11 @@ extends Resource
 @export var max_upgrades: int = 3
 
 @export_group("Drop")
-## 떨어질 수 있는 속성 룬. 스킬은 skill_pool 중 해금됐고 칸·가방에 없는 것.
+## 떨어질 수 있는 속성 룬. 스킬은 skill_pool 중 해금된 것(둘 다 판이 끝나면 보관함으로).
 @export var drop_runes: Array[ElementData] = []
 ## 드랍이 룬일 확률(나머지는 스킬. 줄 스킬이 없으면 룬).
 @export_range(0.0, 1.0) var rune_drop_ratio: float = 0.6
-## 판 시작 때 가방에 넣어 둘 것(SkillData·ElementData). 보통 비움(F5 시험용).
-@export var start_bag: Array[Resource] = []
-## 스킬 조합표(정비 화면). a + b → result, 순서 무관.
+## 스킬 조합표(메인 스킬 창). 태그 규칙.
 @export var fusions: Array[FusionRecipe] = []
 ## 룬 합성표(메인 스킬 창). 재료 룬은 보관함에서 소비된다.
 @export var rune_fusions: Array[RuneRecipe] = []
@@ -50,6 +48,10 @@ extends Resource
 @export var skill_upgrade_cost_base: int = 50
 ## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
 @export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0
+
+@export_group("Difficulty")
+## 도전 단계 목록(순서 = 단계 번호, 0이 기본).
+@export var difficulties: Array[DifficultyData] = []
 
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.

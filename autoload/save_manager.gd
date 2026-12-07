@@ -178,6 +178,39 @@ func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerato
 	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
 
 
+## 영구 스킬 칸 장착(칸마다 {"skill", "rune"} id). 복사본.
+func get_loadout() -> Array:
+	return data["loadout"].duplicate(true)
+
+
+## 장착을 바꾸고 바로 저장한다. 저장 실패면 되돌리고 false.
+func set_loadout(entries: Array) -> bool:
+	var before: Array = data["loadout"]
+	data["loadout"] = entries.duplicate(true)
+	if not save():
+		data["loadout"] = before
+		return false
+	return true
+
+
+func get_unlocked_tier() -> int:
+	return data["unlocked_tier"]
+
+
+func get_selected_tier() -> int:
+	return mini(data["selected_tier"], data["unlocked_tier"])
+
+
+## 열린 단계 안에서 고른다(저장은 부르는 쪽이 save()로).
+func set_selected_tier(tier: int) -> void:
+	data["selected_tier"] = clampi(tier, 0, data["unlocked_tier"])
+
+
+## 판이 끝났을 때: 승리로 가장 높은 열린 단계를 깼으면 다음 단계를 연다(저장은 부르는 쪽). count = 단계 수.
+func record_run_tier(played: int, count: int, victory: bool) -> void:
+	data["unlocked_tier"] = Difficulty.unlocked_after(data["unlocked_tier"], played, count, victory)
+
+
 ## 설정 값(SaveData.DEFAULT_SETTINGS의 키).
 func get_setting(key: String) -> Variant:
 	return data["settings"][key]

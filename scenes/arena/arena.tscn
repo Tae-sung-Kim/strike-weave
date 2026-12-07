@@ -13,7 +13,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="98_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="99_result"]
 [ext_resource type="PackedScene" path="res://scenes/arena/pickup.tscn" id="16_pickup"]
-[ext_resource type="PackedScene" path="res://scenes/ui/loadout_screen.tscn" id="17_loadout"]
 [ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="20_floor"]
 [ext_resource type="Shader" path="res://shaders/arena_wall.gdshader" id="21_wall"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="22_vignette"]
@@ -148,8 +147,6 @@ mouse_filter = 2
 [node name="HUD" parent="." unique_id=2026610821 instance=ExtResource("8_hud")]
 
 [node name="LevelUpScreen" parent="." unique_id=1217283568 instance=ExtResource("10_levelup")]
-
-[node name="LoadoutScreen" parent="." instance=ExtResource("17_loadout")]
 
 [node name="ResultScreen" parent="." unique_id=304250781 instance=ExtResource("99_result")]
 

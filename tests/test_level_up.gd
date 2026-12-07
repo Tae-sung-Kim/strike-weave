@@ -121,3 +121,32 @@ func test_pool_param_limits_new_skills() -> void:
 	var pool: Array[SkillData] = [thrust]
 	var ids: Array = LevelUp.make_choices(_slots([null]), {}, run, rng, pool).map(func(c: LevelUp.Choice) -> StringName: return c.skill.id)
 	assert_eq(ids, [&"thrust"], "풀 밖 스킬(slash)은 안 나옴")
+
+
+func test_option_cards_apply_once_and_keep_original() -> void:
+	var run: RunData = RunData.new()
+	var base: SkillData = SkillData.new()
+	base.id = &"s"
+	base.damage_multiplier = 1.0
+	base.area = 10.0
+	base.pierce_count = 0
+	var opt: SkillOption = SkillOption.new()
+	opt.id = &"wide"
+	opt.area_bonus = 0.5
+	opt.pierce_bonus = 1
+	opt.effect = StatusEffect.new()
+	base.options = [opt] as Array[SkillOption]
+	var copy: SkillData = base.duplicate()
+	var slots: Array[SkillData] = [copy]
+	var upgrades: Dictionary = {}
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var choices: Array[LevelUp.Choice] = LevelUp.make_choices(slots, upgrades, run, rng, [] as Array[SkillData])
+	assert_true(choices.any(func(c: LevelUp.Choice) -> bool: return c.kind == LevelUp.Kind.OPTION))
+	var card: LevelUp.Choice = LevelUp.Choice.new(LevelUp.Kind.OPTION, copy, opt)
+	LevelUp.apply(card, slots, upgrades, run)
+	assert_almost_eq(copy.area, 15.0, 0.001)
+	assert_eq(copy.pierce_count, 1)
+	assert_eq(copy.effects.size(), 1)
+	assert_eq(base.effects.size(), 0, "원본 효과 목록은 그대로")
+	var again: Array[LevelUp.Choice] = LevelUp.make_choices(slots, upgrades, run, rng, [] as Array[SkillData])
+	assert_false(again.any(func(c: LevelUp.Choice) -> bool: return c.kind == LevelUp.Kind.OPTION), "한 번 고른 옵션은 다시 안 나옴")
