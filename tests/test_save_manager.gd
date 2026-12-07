@@ -65,7 +65,7 @@ func test_failed_save_rolls_back_unlock_and_upgrade() -> void:
 	var skill: SkillData = load("res://data/skills/spin_slash.tres")
 	var weapon: WeaponData = load("res://data/weapons/default.tres")
 	assert_false(SaveManager.try_unlock_skill(skill))
-	assert_false(SaveManager.try_upgrade_weapon(weapon))
+	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.CANNOT)
 	assert_eq(SaveManager.get_currency(), 1000, "재화 그대로")
 	assert_eq(SaveManager.unlocked_skill_ids(), [], "해금 안 됨")
 	assert_eq(SaveManager.get_weapon_level(weapon), 0, "강화 안 됨")
@@ -75,3 +75,20 @@ func test_blocked_save_returns_false() -> void:
 	SaveManager._save_blocked = true
 	assert_false(SaveManager.save())
 	assert_false(FileAccess.file_exists(PATH))
+
+
+func test_upgrade_fail_and_drop_are_saved() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(10000)
+	var weapon: WeaponData = (load("res://data/weapons/default.tres") as WeaponData).duplicate()
+	weapon.success_rates = PackedFloat32Array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])
+	for i in 6:
+		assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS)
+	var before: int = SaveManager.get_currency()
+	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.DROP, "+6 실패 → 하락")
+	assert_eq(SaveManager.get_weapon_level(weapon), 5)
+	assert_eq(SaveManager.get_currency(), before - weapon.upgrade_costs[6], "재화는 잃음")
+	weapon.drop_from_level = 99
+	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS, "+5는 성공(1)")
+	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.FAIL)
+	assert_eq(SaveManager.get_weapon_level(weapon), 6, "실패는 그대로")

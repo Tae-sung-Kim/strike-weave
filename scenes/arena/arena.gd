@@ -37,6 +37,7 @@ var _time_left: float = 0.0
 func _ready() -> void:
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
+	pool.power = player.enemy_power
 	player.caster.projectiles = projectile_pool
 	player.caster.effect_pool = effect_pool
 	pool.summon_requested.connect(_on_summon_requested)

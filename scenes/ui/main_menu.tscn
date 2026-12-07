@@ -150,6 +150,9 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "강화"
 
+[node name="Result" type="Label" parent="UpgradePanel/Upgrade"]
+layout_mode = 2
+
 [node name="SkillsPanel" type="PanelContainer" parent="."]
 offset_left = 396.0
 offset_top = 88.0

@@ -56,6 +56,8 @@ var _dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 var _leap_tween: Tween
 ## 도약 전 몸·칼 높이(돌아올 자리).
+## 적 강함 배율(무기 강화와 같은 비율). 판 시작 때 정하고 Arena가 적 풀에도 넘긴다.
+var enemy_power: float = 1.0
 var _body_y: float = 0.0
 var _pivot_y: float = 0.0
 
@@ -76,6 +78,8 @@ func _ready() -> void:
 	# 판 밖 강화 단계는 판 시작 때 한 번 읽는다(판 중에는 바뀌지 않는다).
 	var level: int = SaveManager.get_weapon_level(weapon)
 	caster.damage = WeaponUpgrade.damage(weapon, level)
+	enemy_power = WeaponUpgrade.enemy_power(weapon, level)
+	health.enemy_power = enemy_power
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark
 	caster.hit_burst = weapon_visual.hit_burst

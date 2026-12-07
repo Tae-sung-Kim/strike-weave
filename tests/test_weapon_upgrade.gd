@@ -1,5 +1,5 @@
 extends GutTest
-# WeaponUpgrade: 강화 단계 → 대미지·비용.
+# WeaponUpgrade: 강화 단계 → 대미지·비용·성공 확률·결과·적 배율.
 
 var w: WeaponData
 
@@ -34,3 +34,52 @@ func test_can_upgrade() -> void:
 	assert_true(WeaponUpgrade.can_upgrade(50, w, 0))
 	assert_false(WeaponUpgrade.can_upgrade(49, w, 0))
 	assert_false(WeaponUpgrade.can_upgrade(9999, w, 5))
+
+
+## 확률을 0·1로 두면 결과가 정해진다(seed는 재현용).
+func _rng() -> RandomNumberGenerator:
+	var r: RandomNumberGenerator = RandomNumberGenerator.new()
+	r.seed = 1
+	return r
+
+
+func test_success_rate_defaults_to_one() -> void:
+	assert_eq(WeaponUpgrade.success_rate(w, 0), 1.0, "표가 비면 항상 성공")
+	w.success_rates = PackedFloat32Array([1.0, 0.5])
+	assert_eq(WeaponUpgrade.success_rate(w, 1), 0.5)
+	assert_eq(WeaponUpgrade.success_rate(w, 2), 1.0, "표가 모자라면 1")
+
+
+func test_roll_success_fail_drop() -> void:
+	w.max_level = 10
+	w.drop_from_level = 6
+	w.success_rates = PackedFloat32Array([1, 1, 1, 0, 0, 0, 0, 0, 0, 0])
+	assert_eq(WeaponUpgrade.roll(w, 0, _rng()), WeaponUpgrade.Result.SUCCESS)
+	assert_eq(WeaponUpgrade.roll(w, 5, _rng()), WeaponUpgrade.Result.FAIL, "기준 단계 아래는 재화만 잃음")
+	assert_eq(WeaponUpgrade.roll(w, 6, _rng()), WeaponUpgrade.Result.DROP, "기준 단계부터 하락")
+
+
+func test_roll_never_drops_below_zero() -> void:
+	w.drop_from_level = 0
+	w.success_rates = PackedFloat32Array([0])
+	assert_eq(WeaponUpgrade.roll(w, 0, _rng()), WeaponUpgrade.Result.FAIL)
+
+
+func test_next_level() -> void:
+	assert_eq(WeaponUpgrade.next_level(6, WeaponUpgrade.Result.SUCCESS), 7)
+	assert_eq(WeaponUpgrade.next_level(6, WeaponUpgrade.Result.FAIL), 6)
+	assert_eq(WeaponUpgrade.next_level(6, WeaponUpgrade.Result.DROP), 5)
+
+
+func test_enemy_power_matches_weapon_ratio() -> void:
+	assert_eq(WeaponUpgrade.enemy_power(w, 0), 1.0)
+	assert_almost_eq(WeaponUpgrade.enemy_power(w, 5), 2.0, 0.001, "대미지 10 → 20")
+	w.enemies_scale_with_level = false
+	assert_eq(WeaponUpgrade.enemy_power(w, 5), 1.0)
+
+
+func test_default_weapon_data() -> void:
+	var d: WeaponData = load("res://data/weapons/default.tres")
+	assert_eq(d.max_level, 10)
+	assert_eq(d.upgrade_costs.size(), d.max_level, "단계마다 비용")
+	assert_eq(d.success_rates.size(), d.max_level, "단계마다 성공률")

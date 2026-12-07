@@ -7,6 +7,8 @@ extends NodePool
 var projectiles: ProjectilePool
 ## 적에게 넘겨 줄 이펙트 풀. Arena가 넣어 준다.
 var effects: EffectPool
+## 꺼내는 적의 강함 배율(체력). Arena가 판 시작 때 넣는다.
+var power: float = 1.0
 
 ## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
 signal summon_requested(attack: EnemyAttack, at: Vector2)
@@ -17,6 +19,7 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 	assert(data.scene != null, "EnemyData.scene이 비어 있다")
 	var enemy: Enemy = _take(data.scene) as Enemy
 	enemy.data = data
+	enemy.power = power
 	# 새 적은 붙을 때 _ready에서 reset한다. 다시 쓰는 적만 여기서.
 	if enemy.is_node_ready():
 		enemy.reset()

@@ -11,12 +11,12 @@ extends Node
 @export var tip: Vector2 = Vector2(28, 0)
 
 @export_group("From Level")
-@export var color_from: int = 1
-@export var glow_from: int = 2
-@export var trail_from: int = 3
-@export var sparks_from: int = 4
+@export var color_from: int = 2
+@export var glow_from: int = 4
+@export var trail_from: int = 6
+@export var sparks_from: int = 8
 ## 금색, 불꽃 두 배, 빛 숨쉬기, 빠른 빛 띠, 타격 폭발.
-@export var max_look_from: int = 5
+@export var max_look_from: int = 10
 
 @export_group("Look")
 @export var level_1_color: Color = Color(1.0, 0.6, 0.2)

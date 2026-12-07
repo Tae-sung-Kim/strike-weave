@@ -19,6 +19,8 @@ signal died()
 @export var visual: Node2D
 @export var flash_body: CanvasItem
 
+## 적 강함 배율(무기 강화와 같은 비율). 접촉·내려찍기·투사체 모든 적 공격이 take_hit을 거친다. Player가 넣는다.
+var enemy_power: float = 1.0
 var _hp: int = 0
 var _invuln_left: float = 0.0
 var _blink_left: float = 0.0
@@ -78,7 +80,7 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		if source != null:
 			source.mark_blocked()
 		return HitResult.BLOCKED
-	_take_damage(amount, from)
+	_take_damage(roundi(amount * enemy_power), from)
 	return HitResult.HIT
 
 

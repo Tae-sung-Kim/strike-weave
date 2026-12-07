@@ -7,6 +7,8 @@ var save_path: String = "user://save.json"
 var data: Dictionary = SaveData.defaults()
 ## 깨진 파일을 .bad로 못 옮겼으면 이번 실행 동안 저장하지 않는다(덮어써서 잃지 않게).
 var _save_blocked: bool = false
+## 강화 성공 판정용.
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -56,18 +58,20 @@ func get_weapon_level(weapon: WeaponData) -> int:
 	return mini(data["weapon_levels"].get(String(weapon.id), 0), weapon.max_level)
 
 
-## 재화를 내고 한 단계 올린 뒤 바로 저장한다. 모자라거나 최대거나 저장에 실패하면(되돌림) false.
-func try_upgrade_weapon(weapon: WeaponData) -> bool:
+## 재화를 내고 강화를 한 번 굴린 뒤(성공 +1, 실패 그대로, 하락 -1) 바로 저장한다.
+## 모자라거나 최대거나 저장에 실패하면(되돌림) CANNOT. rng는 테스트용.
+func try_upgrade_weapon(weapon: WeaponData, rng: RandomNumberGenerator = null) -> WeaponUpgrade.Result:
 	var level: int = get_weapon_level(weapon)
 	if not WeaponUpgrade.can_upgrade(get_currency(), weapon, level):
-		return false
+		return WeaponUpgrade.Result.CANNOT
+	var result: WeaponUpgrade.Result = WeaponUpgrade.roll(weapon, level, rng if rng != null else _rng)
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= WeaponUpgrade.cost(weapon, level)
-	data["weapon_levels"][String(weapon.id)] = level + 1
+	data["weapon_levels"][String(weapon.id)] = WeaponUpgrade.next_level(level, result)
 	if not save():
 		data = before
-		return false
-	return true
+		return WeaponUpgrade.Result.CANNOT
+	return result
 
 
 ## 복사본(바꿔도 세이브에 안 들어감). 해금은 try_unlock_skill로만.

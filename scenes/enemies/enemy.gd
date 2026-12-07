@@ -38,6 +38,10 @@ const SITUATION_WINDUP: StringName = &"예고중"
 const SITUATION_BLOCKED: StringName = &"막힘"
 
 var _hp: int = 0
+## 이번 판 최대 체력 = data.max_hp × power.
+var _max_hp: int = 1
+## 적 강함 배율(무기 강화 단계에 비례). EnemyPool이 꺼낼 때 넣는다.
+var power: float = 1.0
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
@@ -65,7 +69,8 @@ func _ready() -> void:
 func reset() -> void:
 	spawn_id += 1
 	velocity = Vector2.ZERO
-	_hp = data.max_hp
+	_max_hp = maxi(1, roundi(data.max_hp * power))
+	_hp = _max_hp
 	_dead = false
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
@@ -212,7 +217,7 @@ func _apply_damage(amount: int) -> void:
 
 ## 체력 구간을 넘으면 빨라진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
 func _update_phase() -> void:
-	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / data.max_hp, data.phase_thresholds)
+	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / _max_hp, data.phase_thresholds)
 	if p > _phase:
 		_phase = p
 		_phase_speed = BossPhase.speed_scale(p, data.phase_speed_step)
@@ -221,7 +226,7 @@ func _update_phase() -> void:
 
 func _report_boss_health() -> void:
 	if data.is_boss:
-		Events.boss_health_changed.emit(maxi(_hp, 0), data.max_hp, data.display_name)
+		Events.boss_health_changed.emit(maxi(_hp, 0), _max_hp, data.display_name)
 
 
 func _die() -> void:
