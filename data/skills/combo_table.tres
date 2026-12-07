@@ -10,102 +10,102 @@
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2_rule")
-from_tag = &"베기"
-to_tag = &"찌르기"
+from_tag = &"slash"
+to_tag = &"thrust"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="r2"]
 script = ExtResource("2_rule")
-from_tag = &"찌르기"
-to_tag = &"베기"
+from_tag = &"thrust"
+to_tag = &"slash"
 multiplier = 0.7
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_rule")
-from_tag = &"물"
-to_tag = &"불"
+from_tag = &"water"
+to_tag = &"fire"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="a2"]
 script = ExtResource("2_rule")
-from_tag = &"번개"
-to_tag = &"물"
+from_tag = &"lightning"
+to_tag = &"water"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="a3"]
 script = ExtResource("2_rule")
-from_tag = &"불"
-to_tag = &"번개"
+from_tag = &"fire"
+to_tag = &"lightning"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="a4"]
 script = ExtResource("2_rule")
-from_tag = &"불"
-to_tag = &"물"
+from_tag = &"fire"
+to_tag = &"water"
 multiplier = 0.7
 
 [sub_resource type="Resource" id="a5"]
 script = ExtResource("2_rule")
-from_tag = &"물"
-to_tag = &"번개"
+from_tag = &"water"
+to_tag = &"lightning"
 multiplier = 0.7
 
 [sub_resource type="Resource" id="a6"]
 script = ExtResource("2_rule")
-from_tag = &"번개"
-to_tag = &"불"
+from_tag = &"lightning"
+to_tag = &"fire"
 multiplier = 0.7
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2_rule")
-from_tag = &"예고중"
-to_tag = &"찌르기"
+from_tag = &"windup"
+to_tag = &"thrust"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2_rule")
-from_tag = &"막힘"
+from_tag = &"blocked"
 to_tag = &"*"
 multiplier = 2.0
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("2_rule")
-from_tag = &"돌진"
-to_tag = &"범위"
+from_tag = &"dash"
+to_tag = &"area"
 multiplier = 1.3
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2_rule")
-from_tag = &"강타"
-to_tag = &"찌르기"
+from_tag = &"smash"
+to_tag = &"thrust"
 multiplier = 1.4
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2_rule")
-from_tag = &"출혈"
-to_tag = &"베기"
+from_tag = &"bleed"
+to_tag = &"slash"
 multiplier = 1.2
 
 [sub_resource type="Resource" id="s6"]
 script = ExtResource("2_rule")
-from_tag = &"빙결"
-to_tag = &"강타"
+from_tag = &"frozen"
+to_tag = &"smash"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="air1"]
 script = ExtResource("2_rule")
-from_tag = &"공중"
+from_tag = &"airborne"
 to_tag = &"*"
 multiplier = 1.3
 
 [sub_resource type="Resource" id="air2"]
 script = ExtResource("2_rule")
-from_tag = &"공중"
-to_tag = &"도약"
+from_tag = &"airborne"
+to_tag = &"leap"
 multiplier = 1.5
 
 [sub_resource type="Resource" id="re_steam"]
 script = ExtResource("3_react")
-display_name = "증기 폭발"
-status_tag = &"화상"
-element_tag = &"물"
+display_name = "REACTION_STEAM"
+status_tag = &"burn"
+element_tag = &"water"
 consume_status = true
 radius = 40.0
 splash_ratio = 0.8
@@ -114,9 +114,9 @@ color = Color(0.9, 0.95, 1, 1)
 
 [sub_resource type="Resource" id="re_spread"]
 script = ExtResource("3_react")
-display_name = "감전 확산"
-status_tag = &"빙결"
-element_tag = &"번개"
+display_name = "REACTION_SPREAD"
+status_tag = &"frozen"
+element_tag = &"lightning"
 radius = 50.0
 splash_status = ExtResource("4_shock")
 effect_scene = ExtResource("6_spark")
@@ -125,9 +125,9 @@ color = Color(1, 0.95, 0.4, 1)
 
 [sub_resource type="Resource" id="re_melt"]
 script = ExtResource("3_react")
-display_name = "융해"
-status_tag = &"빙결"
-element_tag = &"불"
+display_name = "REACTION_MELT"
+status_tag = &"frozen"
+element_tag = &"fire"
 multiplier = 2.0
 consume_status = true
 effect_scene = ExtResource("7_ice")

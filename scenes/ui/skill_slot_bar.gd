@@ -125,7 +125,7 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 	if skill != null:
 		var tag_text: String = ""
 		for tag in skill.combo_tags().slice(0, max_tags_shown):
-			tag_text += String(tag).left(1)
+			tag_text += SkillData.tag_name(tag).left(1)
 		var tags: Label = _make_label(tag_text, &"LabelSmall")
 		tags.size = slot_size - Vector2(2, 1)
 		tags.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

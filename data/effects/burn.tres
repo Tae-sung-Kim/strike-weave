@@ -6,6 +6,6 @@
 script = ExtResource("1_effect")
 kind = 2
 duration = 3.0
-tag = &"화상"
+tag = &"burn"
 tick_interval = 0.5
 tick_ratio = 0.15

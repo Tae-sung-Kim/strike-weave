@@ -7,9 +7,9 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"launch_slash"
-display_name = "띄우기"
+display_name = "SKILL_LAUNCH"
 range_type = 0
-tags = Array[StringName]([&"베기", &"띄우기"])
+tags = Array[StringName]([&"slash", &"launch"])
 damage_multiplier = 1.1
 area = 24.0
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])

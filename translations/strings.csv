@@ -53,3 +53,50 @@ PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
 COMBO_BONUS,효과적!,Effective!
 COMBO_PENALTY,약함…,Weak…
+WEAPON_DEFAULT,기본 무기,Basic Sword
+SKILL_BASIC,평타,Basic Attack
+SKILL_SLASH,베기,Slash
+SKILL_THRUST,찌르기,Thrust
+SKILL_DASH_SLASH,돌진 베기,Dash Slash
+SKILL_SPIN_SLASH,회전 베기,Spin Slash
+SKILL_SLAM,내려찍기,Slam
+SKILL_GUARD,막기,Guard
+SKILL_SWORD_WAVE,검기,Sword Wave
+SKILL_PIERCING_WAVE,관통 검기,Piercing Wave
+SKILL_THROWING_DAGGER,투척 단검,Throwing Dagger
+SKILL_MAGIC_BOLT,마법탄,Magic Bolt
+SKILL_LEAP_SLASH,도약 베기,Leap Slash
+SKILL_LAUNCH,띄우기,Launch
+ELEMENT_FIRE,불,Fire
+ELEMENT_WATER,물,Water
+ELEMENT_LIGHTNING,번개,Lightning
+ENEMY_CHARGER,돌진형,Charger
+ENEMY_ELITE_CHARGER,엘리트 돌진형,Elite Charger
+ENEMY_FIRE_CHARGER,불 돌진형,Fire Charger
+ENEMY_WATER_CHARGER,물 돌진형,Water Charger
+ENEMY_LIGHTNING_CHARGER,번개 돌진형,Lightning Charger
+ENEMY_SHOOTER,원거리형,Shooter
+ENEMY_TANK,탱커형,Tank
+ENEMY_BOSS,수문장,Gatekeeper
+REACTION_STEAM,증기 폭발,Steam Burst
+REACTION_SPREAD,감전 확산,Chain Shock
+REACTION_MELT,융해,Melt
+TAG_SLASH,베기,Slash
+TAG_THRUST,찌르기,Thrust
+TAG_FIRE,불,Fire
+TAG_WATER,물,Water
+TAG_LIGHTNING,번개,Lightning
+TAG_FROZEN,빙결,Frozen
+TAG_BURN,화상,Burn
+TAG_SHOCK,감전,Shock
+TAG_BLEED,출혈,Bleed
+TAG_AIRBORNE,공중,Airborne
+TAG_SMASH,강타,Smash
+TAG_LEAP,도약,Leap
+TAG_ICE,얼음,Ice
+TAG_AREA,범위,Area
+TAG_DASH,돌진,Dash
+TAG_BLOCK,막기,Block
+TAG_LAUNCH,띄우기,Launch
+TAG_WINDUP,예고중,Wind-up
+TAG_BLOCKED,막힘,Blocked

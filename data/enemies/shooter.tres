@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"shooter"
-display_name = "원거리형"
+display_name = "ENEMY_SHOOTER"
 max_hp = 20
 move_speed = 35.0
 contact_damage = 0

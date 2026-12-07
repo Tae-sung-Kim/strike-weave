@@ -98,7 +98,7 @@ func _make_button(text: String, color: Color, size: Vector2, on_pressed: Callabl
 		var body: Label = _make_label(lines[1], &"", Vector2(0, size.y * 0.5 - 8.0), size.x)
 		button.add_child(body)
 	if skill != null and not skill.combo_tags().is_empty():
-		var tags: Label = _make_label(" · ".join(skill.combo_tags()), &"LabelSmall", Vector2(0, size.y - 16.0), size.x)
+		var tags: Label = _make_label(skill.tag_text(" · "), &"LabelSmall", Vector2(0, size.y - 16.0), size.x)
 		tags.add_theme_color_override("font_color", tag_color)
 		button.add_child(tags)
 	for c in button.get_children():

@@ -7,9 +7,9 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"piercing_wave"
-display_name = "관통 검기"
+display_name = "SKILL_PIERCING_WAVE"
 range_type = 1
-tags = Array[StringName]([&"베기"])
+tags = Array[StringName]([&"slash"])
 element = ExtResource("2_el")
 damage_multiplier = 0.8
 area = 10.0

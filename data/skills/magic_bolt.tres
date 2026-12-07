@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"magic_bolt"
-display_name = "마법탄"
+display_name = "SKILL_MAGIC_BOLT"
 range_type = 1
 tags = Array[StringName]([])
 element = ExtResource("2_el")

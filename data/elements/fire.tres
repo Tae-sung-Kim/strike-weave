@@ -23,8 +23,8 @@ shader_parameter/noise = SubResource("NoiseTexture2D_flame")
 [resource]
 script = ExtResource("1_el")
 id = &"fire"
-display_name = "불"
-tag = &"불"
+display_name = "ELEMENT_FIRE"
+tag = &"fire"
 color = Color(1, 0.5, 0.15, 0.85)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_burn")])
 slash_material = SubResource("ShaderMaterial_flame")

@@ -34,8 +34,8 @@ var last_skill_time: float = -INF
 ## 풀에서 꺼낼 때마다 오른다. 옛 투사체가 재사용된 적을 "쏜 적"으로 착각하지 않게 비교한다.
 var spawn_id: int = 0
 
-const SITUATION_WINDUP: StringName = &"예고중"
-const SITUATION_BLOCKED: StringName = &"막힘"
+const SITUATION_WINDUP: StringName = &"windup"
+const SITUATION_BLOCKED: StringName = &"blocked"
 
 var _hp: int = 0
 ## 이번 판 최대 체력 = data.max_hp × power.
@@ -226,7 +226,7 @@ func _update_phase() -> void:
 
 func _report_boss_health() -> void:
 	if data.is_boss:
-		Events.boss_health_changed.emit(maxi(_hp, 0), _max_hp, data.display_name)
+		Events.boss_health_changed.emit(maxi(_hp, 0), _max_hp, tr(data.display_name))
 
 
 func _die() -> void:

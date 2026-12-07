@@ -208,7 +208,7 @@ func _react(reaction: ReactionRule, enemy: Enemy, amount: int) -> void:
 	var at: Vector2 = enemy.global_position
 	if reaction.consume_status:
 		enemy.remove_status(reaction.status_tag)
-	Events.reaction_triggered.emit(reaction.display_name, at, reaction.color)
+	Events.reaction_triggered.emit(tr(reaction.display_name), at, reaction.color)
 	if reaction.effect_scene != null and effect_pool != null:
 		effect_pool.play(reaction.effect_scene, at, Vector2.ZERO, Color.WHITE)
 	if reaction.radius <= 0.0:

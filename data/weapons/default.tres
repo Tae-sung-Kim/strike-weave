@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_weapon")
 id = &"default"
-display_name = "기본 무기"
+display_name = "WEAPON_DEFAULT"
 base_damage = 10
 basic_attack = ExtResource("2_basic")
 max_level = 10

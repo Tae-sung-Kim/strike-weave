@@ -8,8 +8,8 @@
 [resource]
 script = ExtResource("1_el")
 id = &"lightning"
-display_name = "번개"
-tag = &"번개"
+display_name = "ELEMENT_LIGHTNING"
+tag = &"lightning"
 color = Color(1, 0.95, 0.35, 1)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_shock")])
 hit_effect = ExtResource("6_hit")

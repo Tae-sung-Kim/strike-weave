@@ -12,12 +12,12 @@ func before_each() -> void:
 	bleed.duration = 3.0
 	bleed.tick_interval = 0.5
 	bleed.tick_ratio = 0.2
-	bleed.tag = &"출혈"
+	bleed.tag = &"bleed"
 	chill = StatusEffect.new()
 	chill.kind = StatusEffect.Kind.CHILL
 	chill.duration = 2.0
 	chill.slow = 0.4
-	chill.tag = &"빙결"
+	chill.tag = &"frozen"
 	t = StatusTracker.new()
 
 
@@ -54,8 +54,8 @@ func test_chill_speed_and_tags() -> void:
 	t.append_tags(tags)
 	# StringName 정렬은 글자 순이 아니라 순서 없이 비교한다.
 	assert_eq(tags.size(), 2)
-	assert_has(tags, &"빙결")
-	assert_has(tags, &"출혈")
+	assert_has(tags, &"frozen")
+	assert_has(tags, &"bleed")
 	_run(2.1)
 	assert_eq(t.speed_scale(), 1.0, "빙결 끝")
 
@@ -108,8 +108,8 @@ func test_remove_tag() -> void:
 	var burn: StatusEffect = StatusEffect.new()
 	burn.kind = StatusEffect.Kind.BURN
 	burn.duration = 3.0
-	burn.tag = &"화상"
+	burn.tag = &"burn"
 	t.apply(burn, 10)
-	assert_false(t.remove_tag(&"빙결"), "없는 태그")
-	assert_true(t.remove_tag(&"화상"))
+	assert_false(t.remove_tag(&"frozen"), "없는 태그")
+	assert_true(t.remove_tag(&"burn"))
 	assert_false(t.has(StatusEffect.Kind.BURN))

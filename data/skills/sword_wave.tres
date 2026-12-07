@@ -6,9 +6,9 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"sword_wave"
-display_name = "검기"
+display_name = "SKILL_SWORD_WAVE"
 range_type = 1
-tags = Array[StringName]([&"베기"])
+tags = Array[StringName]([&"slash"])
 damage_multiplier = 0.9
 area = 10.0
 motion_time = 0.25

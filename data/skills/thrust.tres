@@ -7,9 +7,9 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"thrust"
-display_name = "찌르기"
+display_name = "SKILL_THRUST"
 range_type = 0
-tags = Array[StringName]([&"찌르기"])
+tags = Array[StringName]([&"thrust"])
 damage_multiplier = 1.2
 area = 22.0
 motion_time = 0.3

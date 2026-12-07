@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"guard"
-display_name = "막기"
+display_name = "SKILL_GUARD"
 range_type = 0
 action = 3
-tags = Array[StringName]([&"막기"])
+tags = Array[StringName]([&"block"])
 damage_multiplier = 0.0
 motion_time = 0.5
 cooldown = 4.0

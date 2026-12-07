@@ -139,7 +139,7 @@ func _item_text(item: Resource) -> String:
 
 
 func _item_name(item: Resource) -> String:
-	return (item as SkillData).title() if item is SkillData else tr("RUNE_NAME") % (item as ElementData).display_name
+	return (item as SkillData).title() if item is SkillData else tr("RUNE_NAME") % tr((item as ElementData).display_name)
 
 
 func _item_color(item: Resource) -> Color:

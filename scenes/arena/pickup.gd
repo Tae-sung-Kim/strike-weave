@@ -73,7 +73,7 @@ func collect() -> void:
 func _item_name() -> String:
 	if item is SkillData:
 		return tr("PICKUP_SKILL") % (item as SkillData).title()
-	return tr("PICKUP_RUNE") % (item as ElementData).display_name
+	return tr("PICKUP_RUNE") % tr((item as ElementData).display_name)
 
 
 ## 웨이브가 끝났다: delay 뒤 fly_time 동안 target(움직여도 따라감)으로 빨려 가서 줍는다. 이미 주웠으면 false.

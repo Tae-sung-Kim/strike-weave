@@ -93,6 +93,19 @@ func with_element(e: ElementData) -> SkillData:
 	return copy
 
 
-## 보이는 이름: 룬 이름 + 스킬 이름(불 베기, 번개 마법탄). 룬이 없으면 스킬 이름.
+## 보이는 이름(번역): 룬 이름 + 스킬 이름(불 베기, Fire Slash). 룬이 없으면 스킬 이름. display_name은 번역 키.
 func title() -> String:
-	return "%s %s" % [element.display_name, display_name] if element != null else display_name
+	return "%s %s" % [tr(element.display_name), tr(display_name)] if element != null else tr(display_name)
+
+
+## 태그(내부 ID, 예: slash)의 보이는 이름. 번역 키는 TAG_ + 대문자(TAG_SLASH).
+static func tag_name(tag: StringName) -> String:
+	return TranslationServer.translate("TAG_" + String(tag).to_upper())
+
+
+## 콤보 태그들을 보이는 이름으로 이어 붙인다(레벨업 카드, 메인 화면 목록).
+func tag_text(separator: String) -> String:
+	var names: PackedStringArray = []
+	for tag in combo_tags():
+		names.append(tag_name(tag))
+	return separator.join(names)

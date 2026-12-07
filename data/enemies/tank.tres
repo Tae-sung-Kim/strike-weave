@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"tank"
-display_name = "탱커형"
+display_name = "ENEMY_TANK"
 max_hp = 120
 move_speed = 25.0
 contact_damage = 0

@@ -6,10 +6,10 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"leap_slash"
-display_name = "도약 베기"
+display_name = "SKILL_LEAP_SLASH"
 range_type = 0
 action = 5
-tags = Array[StringName]([&"도약"])
+tags = Array[StringName]([&"leap"])
 damage_multiplier = 1.6
 area = 30.0
 motion_time = 0.2

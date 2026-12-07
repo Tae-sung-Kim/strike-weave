@@ -6,4 +6,4 @@
 script = ExtResource("1_effect")
 kind = 4
 duration = 1.0
-tag = &"공중"
+tag = &"airborne"

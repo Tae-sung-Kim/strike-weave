@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"dash_slash"
-display_name = "돌진 베기"
+display_name = "SKILL_DASH_SLASH"
 range_type = 0
 action = 1
-tags = Array[StringName]([&"베기", &"돌진"])
+tags = Array[StringName]([&"slash", &"dash"])
 damage_multiplier = 1.2
 area = 24.0
 motion_time = 0.25

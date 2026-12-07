@@ -8,8 +8,8 @@
 [resource]
 script = ExtResource("1_el")
 id = &"water"
-display_name = "물"
-tag = &"물"
+display_name = "ELEMENT_WATER"
+tag = &"water"
 color = Color(0.55, 0.85, 1, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_chill")])
 hit_effect = ExtResource("6_hit")

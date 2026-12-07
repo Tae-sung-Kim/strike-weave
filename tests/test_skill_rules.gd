@@ -29,6 +29,6 @@ func test_ranged_flight_time_and_scene() -> void:
 
 func test_slam_then_thrust_rule() -> void:
 	var table: ComboTable = load(DIR + "combo_table.tres")
-	var strong: Array[StringName] = [&"강타"]
-	var thrust: Array[StringName] = [&"찌르기"]
+	var strong: Array[StringName] = [&"smash"]
+	var thrust: Array[StringName] = [&"thrust"]
 	assert_almost_eq(SkillCombo.sequence_multiplier(strong, thrust, 0.0, table), 1.4, 0.0001, "강타 → 찌르기")

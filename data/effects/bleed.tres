@@ -6,6 +6,6 @@
 script = ExtResource("1_effect")
 kind = 0
 duration = 3.0
-tag = &"출혈"
+tag = &"bleed"
 tick_interval = 0.5
 tick_ratio = 0.2

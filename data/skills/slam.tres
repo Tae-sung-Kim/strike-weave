@@ -5,10 +5,10 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"slam"
-display_name = "내려찍기"
+display_name = "SKILL_SLAM"
 range_type = 0
 action = 4
-tags = Array[StringName]([&"강타"])
+tags = Array[StringName]([&"smash"])
 damage_multiplier = 1.6
 area = 30.0
 motion_time = 0.35

@@ -6,5 +6,5 @@
 script = ExtResource("1_effect")
 kind = 1
 duration = 2.0
-tag = &"빙결"
+tag = &"frozen"
 slow = 0.4

@@ -71,11 +71,11 @@ func _refresh() -> void:
 	var level: int = SaveManager.get_weapon_level(weapon)
 	var cost: int = WeaponUpgrade.cost(weapon, level)
 	if cost < 0:
-		upgrade_label.text = tr(max_format) % [weapon.display_name, level, WeaponUpgrade.damage(weapon, level)]
+		upgrade_label.text = tr(max_format) % [tr(weapon.display_name), level, WeaponUpgrade.damage(weapon, level)]
 	else:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
 		var warn: String = tr(drop_warning) if level >= weapon.drop_from_level and rate < 100 else ""
-		upgrade_label.text = tr(upgrade_format) % [weapon.display_name, level, weapon.max_level, WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1), cost, rate, warn]
+		upgrade_label.text = tr(upgrade_format) % [tr(weapon.display_name), level, weapon.max_level, WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1), cost, rate, warn]
 	upgrade_button.disabled = not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	_build_skill_rows(currency)
 
@@ -100,7 +100,10 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	swatch.color = skill.color()
 	row.add_child(swatch)
 	var label: Label = Label.new()
-	label.text = skill_format % [skill.title(), " ".join(skill.combo_tags())]
+	label.text = skill_format % [skill.title(), skill.tag_text(" ")]
+	# 영어처럼 긴 언어에서도 패널을 넘지 않게 끝을 … 으로 자른다(버튼 자리를 지킨다).
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", skill_font_size)
 	row.add_child(label)

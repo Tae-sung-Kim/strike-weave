@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_enemy")
 id = &"elite_charger"
-display_name = "엘리트 돌진형"
+display_name = "ENEMY_ELITE_CHARGER"
 max_hp = 90
 move_speed = 45.0
 contact_damage = 0

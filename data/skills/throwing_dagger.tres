@@ -8,9 +8,9 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"throwing_dagger"
-display_name = "투척 단검"
+display_name = "SKILL_THROWING_DAGGER"
 range_type = 1
-tags = Array[StringName]([&"찌르기"])
+tags = Array[StringName]([&"thrust"])
 damage_multiplier = 0.8
 area = 8.0
 motion_time = 0.2
