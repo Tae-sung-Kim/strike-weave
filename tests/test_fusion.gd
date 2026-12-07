@@ -1,29 +1,36 @@
 extends GutTest
-# Fusion.find / Loadout.fuse: 스킬 조합.
+# Fusion.find, SkillUnlock.can_fuse, SaveManager.try_fuse: 스킬 조합(메인 화면, 영구).
 
 var a: SkillData
 var b: SkillData
 var c: SkillData
 var out: SkillData
+var recipe: FusionRecipe
 var recipes: Array[FusionRecipe] = []
+var _orig_path: String
+var _orig_data: Dictionary
 
 
-func _skill(id: StringName) -> SkillData:
+func _skill(id: StringName, cost: int = 0) -> SkillData:
 	var s: SkillData = SkillData.new()
 	s.id = id
+	s.unlock_cost = cost
 	return s
 
 
 func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data.duplicate(true)
+	SaveManager.save_path = "user://zz_test_fuse.json"
 	a = _skill(&"a")
-	b = _skill(&"b")
+	b = _skill(&"b", 50)
 	c = _skill(&"c")
-	out = _skill(&"ab")
-	var r: FusionRecipe = FusionRecipe.new()
-	r.a = a
-	r.b = b
-	r.result = out
-	recipes = [r]
+	out = _skill(&"ab", 200)
+	recipe = FusionRecipe.new()
+	recipe.a = a
+	recipe.b = b
+	recipe.result = out
+	recipes = [recipe]
 
 
 func test_find_any_order_by_id() -> void:
@@ -33,38 +40,26 @@ func test_find_any_order_by_id() -> void:
 	assert_null(Fusion.find(a, null, recipes))
 
 
-func test_any_possible_ignores_empty_slots() -> void:
-	assert_true(Fusion.any_possible([a, null, b] as Array[SkillData], recipes))
-	assert_false(Fusion.any_possible([a, null, c] as Array[SkillData], recipes))
+func test_can_fuse_needs_materials_cost_and_new_result() -> void:
+	assert_false(SkillUnlock.can_fuse(999, recipe, []), "재료 b가 해금 전")
+	assert_true(SkillUnlock.can_fuse(200, recipe, ["b"]), "a는 기본 해금(비용 0)")
+	assert_false(SkillUnlock.can_fuse(199, recipe, ["b"]), "재화 모자람")
+	assert_false(SkillUnlock.can_fuse(999, recipe, ["b", "ab"]), "이미 해금")
 
 
-func test_fuse_slot_and_bag_returns_rune() -> void:
-	var fire: ElementData = ElementData.new()
-	var slots: Array[SkillData] = [a.with_element(fire), null]
-	var bag: Array[Resource] = [c, b]
-	var result: SkillData = Loadout.fuse(slots, bag, Vector2i(Loadout.SLOT, 0), Vector2i(Loadout.BAG, 1), recipes)
-	assert_eq(result, out)
-	assert_null(slots[0], "칸 비움")
-	assert_eq(bag.size(), 3, "c + 룬 + 결과")
-	assert_eq(bag[0], c)
-	assert_true(bag.has(fire), "룬은 가방으로")
-	assert_eq((bag[-1] as SkillData).id, &"ab", "결과는 가방 끝(복사본)")
+func test_fusion_results() -> void:
+	assert_eq(SkillUnlock.fusion_results(recipes), [out] as Array[SkillData])
 
 
-func test_fuse_two_bag_items_removes_both() -> void:
-	var slots: Array[SkillData] = []
-	var bag: Array[Resource] = [a, c, b]
-	assert_eq(Loadout.fuse(slots, bag, Vector2i(Loadout.BAG, 0), Vector2i(Loadout.BAG, 2), recipes), out)
-	assert_eq(bag.size(), 2)
-	assert_eq(bag[0], c)
-
-
-func test_fuse_fails_without_change() -> void:
-	var slots: Array[SkillData] = [a, c]
-	var bag: Array[Resource] = []
-	assert_null(Loadout.fuse(slots, bag, Vector2i(Loadout.SLOT, 0), Vector2i(Loadout.SLOT, 1), recipes))
-	assert_null(Loadout.fuse(slots, bag, Vector2i(Loadout.SLOT, 0), Vector2i(Loadout.SLOT, 0), recipes), "같은 자리")
-	assert_eq(slots, [a, c] as Array[SkillData])
+func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	SaveManager.data["unlocked_skills"].append("b")
+	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.get_currency(), 300)
+	assert_true(SaveManager.unlocked_skill_ids().has("ab"))
+	assert_true(SaveManager.unlocked_skill_ids().has("b"), "재료는 그대로")
+	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.CANNOT, "두 번은 안 됨")
 
 
 func test_default_run_fusions() -> void:
@@ -72,12 +67,86 @@ func test_default_run_fusions() -> void:
 	assert_eq(run.fusions.size(), 3)
 	for r in run.fusions:
 		assert_not_null(r.result)
+		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")
 
 
-func test_fuse_rejects_when_result_already_owned() -> void:
-	var slots: Array[SkillData] = [a, b]
-	var bag: Array[Resource] = [out.duplicate()]
-	assert_null(Loadout.fuse(slots, bag, Vector2i(Loadout.SLOT, 0), Vector2i(Loadout.SLOT, 1), recipes), "결과 이미 가짐")
-	assert_eq(slots, [a, b] as Array[SkillData])
-	assert_true(Loadout.owns(slots, bag, &"ab"))
-	assert_false(Loadout.owns(slots, bag, &"zzz"))
+func after_each() -> void:
+	for p in ["user://zz_test_fuse.json", "user://zz_test_fuse.json.tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
+
+
+func test_try_fuse_failure_costs_currency_only() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	SaveManager.data["unlocked_skills"].append("b")
+	recipe.success_rate = 0.0
+	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.FAIL)
+	assert_eq(SaveManager.get_currency(), 300, "재화는 잃음")
+	assert_false(SaveManager.unlocked_skill_ids().has("ab"), "해금 안 됨")
+	recipe.success_rate = 1.0
+	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.SUCCESS)
+
+
+func _rune(id: StringName) -> ElementData:
+	var e: ElementData = ElementData.new()
+	e.id = id
+	return e
+
+
+func _rune_recipe(x: ElementData, y: ElementData, z: ElementData) -> RuneRecipe:
+	var r: RuneRecipe = RuneRecipe.new()
+	r.a = x
+	r.b = y
+	r.result = z
+	r.cost = 100
+	return r
+
+
+func test_rune_fusion_conditions() -> void:
+	var r: RuneRecipe = _rune_recipe(_rune(&"fire"), _rune(&"bolt"), _rune(&"plasma"))
+	assert_false(RuneFusion.can_fuse(999, r, {"fire": 1}, []), "재료 하나 모자람")
+	assert_true(RuneFusion.can_fuse(100, r, {"fire": 1, "bolt": 1}, []))
+	assert_false(RuneFusion.can_fuse(99, r, {"fire": 1, "bolt": 1}, []), "재화 모자람")
+	assert_false(RuneFusion.can_fuse(999, r, {"fire": 1, "bolt": 1}, ["plasma"]), "이미 해금")
+	var same: RuneRecipe = _rune_recipe(_rune(&"water"), _rune(&"water"), _rune(&"ice"))
+	assert_false(RuneFusion.can_fuse(999, same, {"water": 1}, []), "같은 룬은 둘 필요")
+	assert_true(RuneFusion.can_fuse(999, same, {"water": 2}, []))
+
+
+func test_rune_fusion_consumes_materials_even_on_failure() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	var fire: ElementData = _rune(&"fire")
+	var bolt: ElementData = _rune(&"bolt")
+	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
+	SaveManager.add_drops([fire, fire, bolt])
+	r.success_rate = 0.0
+	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.FAIL)
+	assert_eq(SaveManager.get_currency(), 400, "재화 차감")
+	assert_eq(SaveManager.stash_count("runes", &"fire"), 1, "재료 소비")
+	assert_eq(SaveManager.stash_count("runes", &"bolt"), 0)
+	assert_false(SaveManager.unlocked_rune_ids().has("plasma"))
+	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.CANNOT, "재료 없음")
+
+
+func test_rune_fusion_success_unlocks_rune() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	var fire: ElementData = _rune(&"fire")
+	var bolt: ElementData = _rune(&"bolt")
+	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
+	SaveManager.add_drops([fire, bolt])
+	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS)
+	assert_true(SaveManager.unlocked_rune_ids().has("plasma"))
+	assert_eq(RuneFusion.unlocked_results([r] as Array[RuneRecipe], SaveManager.unlocked_rune_ids()).size(), 1)
+
+
+func test_add_drops_runes_and_skill_shards() -> void:
+	SaveManager.data = SaveData.defaults()
+	var skill: SkillData = _skill(&"slam")
+	SaveManager.add_drops([_rune(&"fire"), skill, skill, _rune(&"fire")])
+	assert_eq(SaveManager.stash_count("runes", &"fire"), 2)
+	assert_eq(SaveManager.stash_count("shards", &"slam"), 2)

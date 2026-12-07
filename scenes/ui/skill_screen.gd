@@ -1,0 +1,211 @@
+class_name SkillScreen
+extends CanvasLayer
+# 책임: 메인 화면의 스킬 창. 왼쪽 = 재화로 스킬 해금, 오른쪽 = 조합표(해금한 스킬 둘로 새 스킬을 영구 해금, 재료는 그대로).
+# 줄은 코드로 만든다(색 네모 + 이름·태그 + 버튼). open()으로 열고 닫으면 closed. Esc = 닫기.
+
+signal closed
+
+## 스킬 목록(run.skill_pool), 스킬 조합표(run.fusions), 룬 합성표(run.rune_fusions).
+@export var run: RunData
+## 글자는 모두 번역 키(translations/strings.csv).
+@export var currency_format: String = "MENU_CURRENCY"
+## 순서: 이름, 태그.
+@export var skill_format: String = "%s · %s"
+@export var owned_text: String = "MENU_OWNED"
+## %d = 비용.
+@export var unlock_format: String = "MENU_UNLOCK"
+@export var fuse_format: String = "FUSE_COST"
+@export var fused_text: String = "FUSE_OWNED_TAG"
+## 순서: 재료 A, 재료 B, 결과.
+@export var recipe_format: String = "FUSE_RECIPE"
+@export var shards_format: String = "SHARDS"
+## 스킬 줄의 조각 칸 폭(px).
+@export var shards_width: float = 44.0
+@export var rune_header: String = "RUNE_FUSE_HEADER"
+@export var rune_stash_format: String = "RUNE_STASH"
+@export var rune_stash_none: String = "RUNE_STASH_NONE"
+@export var header_color: Color = Color(1, 0.86, 0.5)
+@export var stash_color: Color = Color(0.7, 0.75, 0.85)
+@export var skill_font_size: int = 11
+@export var swatch_size: Vector2 = Vector2(8, 8)
+## 버튼 크기(줄 높이를 정한다).
+@export var button_size: Vector2 = Vector2(64, 18)
+
+@onready var currency_label: Label = $Root/Panel/Currency
+@onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills
+@onready var recipe_list: VBoxContainer = $Root/Panel/Columns/Recipes
+@onready var close_button: Button = $Root/Panel/Close
+
+
+func _ready() -> void:
+	hide()
+	close_button.pressed.connect(close)
+
+
+func open() -> void:
+	_refresh()
+	show()
+	close_button.grab_focus()
+
+
+func close() -> void:
+	if not visible:
+		return
+	hide()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func _refresh() -> void:
+	var currency: int = SaveManager.get_currency()
+	currency_label.text = tr(currency_format) % currency
+	var ids: Array = SaveManager.unlocked_skill_ids()
+	_clear_rows(skill_list)
+	for skill in run.skill_pool:
+		if skill != null:
+			skill_list.add_child(_make_skill_row(skill, currency, ids))
+	_clear_rows(recipe_list)
+	for recipe in run.fusions:
+		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
+			recipe_list.add_child(_make_recipe_row(recipe, currency, ids))
+	_add_rune_section(currency)
+
+
+## 헤더(첫 자식)는 두고 줄을 지운다.
+func _clear_rows(list: VBoxContainer) -> void:
+	for i in range(list.get_child_count() - 1, 0, -1):
+		var old: Node = list.get_child(i)
+		list.remove_child(old)
+		old.queue_free()
+
+
+func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_child(_swatch(skill.color()))
+	row.add_child(_label(skill_format % [skill.title(), skill.tag_text(" ")], true))
+	var shards: int = SaveManager.stash_count("shards", skill.id)
+	row.add_child(_fixed_label(tr(shards_format) % shards if shards > 0 else "", shards_width))
+	if SkillUnlock.is_unlocked(skill, ids):
+		row.add_child(_fixed_label(tr(owned_text)))
+	else:
+		var button: Button = _button(tr(unlock_format) % skill.unlock_cost, not SkillUnlock.can_unlock(currency, skill, ids))
+		button.pressed.connect(_on_unlock_pressed.bind(skill))
+		row.add_child(button)
+	return row
+
+
+## 조합 한 줄: "A + B → 결과" + 버튼(비용 / 조합됨). 재료가 해금 전이면 버튼이 꺼진다.
+func _make_recipe_row(recipe: FusionRecipe, currency: int, ids: Array) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_child(_swatch(recipe.result.color()))
+	row.add_child(_label(tr(recipe_format) % [recipe.a.title(), recipe.b.title(), recipe.result.title()], true))
+	if SkillUnlock.is_unlocked(recipe.result, ids):
+		row.add_child(_fixed_label(tr(fused_text)))
+	else:
+		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
+		button.pressed.connect(_on_fuse_pressed.bind(recipe))
+		row.add_child(button)
+	return row
+
+
+func _swatch(color: Color) -> ColorRect:
+	var swatch: ColorRect = ColorRect.new()
+	swatch.custom_minimum_size = swatch_size
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.color = color
+	return swatch
+
+
+## 영어처럼 긴 언어에서도 패널을 넘지 않게 끝을 … 으로 자른다(버튼 자리를 지킨다).
+func _label(text: String, expand: bool) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", skill_font_size)
+	if expand:
+		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return label
+
+
+func _button(text: String, disabled: bool) -> Button:
+	var button: Button = Button.new()
+	button.text = text
+	button.custom_minimum_size = button_size
+	button.add_theme_font_size_override("font_size", skill_font_size)
+	button.disabled = disabled
+	return button
+
+
+func _on_unlock_pressed(skill: SkillData) -> void:
+	SaveManager.try_unlock_skill(skill)
+	_refresh()
+
+
+func _on_fuse_pressed(recipe: FusionRecipe) -> void:
+	SaveManager.try_fuse(recipe)  # 실패(확률 < 1)여도 재화만 줄고 줄이 다시 그려진다
+	_refresh()
+
+
+## 버튼과 같은 폭의 글자(보유·조합됨 줄이 버튼 줄과 줄이 맞게).
+func _fixed_label(text: String, width: float = 0.0) -> Label:
+	var label: Label = _label(text, false)
+	label.custom_minimum_size.x = width if width > 0.0 else button_size.x
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
+
+
+## 룬 합성: 헤더, 보관한 룬 개수, 합성표 줄. 재료 룬은 합성하면 성공·실패와 상관없이 사라진다.
+func _add_rune_section(currency: int) -> void:
+	var stash: Dictionary = SaveManager.stash_runes()
+	var header: Label = Label.new()
+	header.text = tr(rune_header)
+	header.add_theme_color_override("font_color", header_color)
+	recipe_list.add_child(header)
+	var counts: PackedStringArray = []
+	for rune in _runes():
+		var n: int = stash.get(String(rune.id), 0)
+		if n > 0:
+			counts.append("%s ×%d" % [tr(rune.display_name), n])
+	var stash_label: Label = _label(tr(rune_stash_format) % (", ".join(counts) if not counts.is_empty() else tr(rune_stash_none)), true)
+	stash_label.add_theme_color_override("font_color", stash_color)
+	recipe_list.add_child(stash_label)
+	var unlocked: Array = SaveManager.unlocked_rune_ids()
+	for recipe in run.rune_fusions:
+		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
+			recipe_list.add_child(_make_rune_row(recipe, currency, stash, unlocked))
+
+
+## 보관함에 나올 수 있는 룬 종류(기본 드랍 룬 + 합성표 재료·결과).
+func _runes() -> Array[ElementData]:
+	var out: Array[ElementData] = run.drop_runes.duplicate()
+	for r in run.rune_fusions:
+		if r == null:
+			continue
+		for e in [r.a, r.b, r.result]:
+			if e != null and not out.has(e):
+				out.append(e)
+	return out
+
+
+func _make_rune_row(recipe: RuneRecipe, currency: int, stash: Dictionary, unlocked: Array) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_child(_swatch(recipe.result.color))
+	row.add_child(_label(tr(recipe_format) % [tr(recipe.a.display_name), tr(recipe.b.display_name), tr(recipe.result.display_name)], true))
+	if unlocked.has(String(recipe.result.id)):
+		row.add_child(_fixed_label(tr(fused_text)))
+	else:
+		var button: Button = _button(tr(fuse_format) % recipe.cost, not RuneFusion.can_fuse(currency, recipe, stash, unlocked))
+		button.pressed.connect(_on_rune_fuse_pressed.bind(recipe))
+		row.add_child(button)
+	return row
+
+
+func _on_rune_fuse_pressed(recipe: RuneRecipe) -> void:
+	SaveManager.try_fuse_runes(recipe)  # 실패(확률 < 1)여도 재료와 재화는 사라진다
+	_refresh()

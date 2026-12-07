@@ -21,43 +21,27 @@ extends CanvasLayer
 @export var slot_hint: String = "LOADOUT_SLOT_HINT"
 @export var empty_rune_hint: String = "LOADOUT_RUNE_NEEDS_SKILL"
 @export var empty_bag_text: String = "LOADOUT_BAG_EMPTY"
-@export var fuse_hint: String = "FUSE_HINT"
-@export var fuse_none_hint: String = "FUSE_NONE"
-@export var fuse_owned_hint: String = "FUSE_OWNED"
-@export var fuse_done_hint: String = "FUSE_DONE"
-@export var fuse_on_text: String = "FUSE_BUTTON"
-@export var fuse_off_text: String = "FUSE_CANCEL"
-## 조합 성공 소리(Sfx id).
-@export var fuse_sfx: StringName = &"combo"
 
 var _slots: Array[SkillData] = []
 var _bag: Array[Resource] = []
 var _selected: int = -1
-## 조합 모드: 스킬 두 개를 고른다(칸·가방). 고른 첫 번째 자리(Loadout.SLOT/BAG, 번호), 없으면 x = -1.
-var _fusing: bool = false
-var _fuse_first: Vector2i = Vector2i(-1, -1)
-var _fusions: Array[FusionRecipe] = []
 
 @onready var hint: Label = $Root/Hint
 @onready var slot_row: HBoxContainer = $Root/Slots
 @onready var bag_row: HFlowContainer = $Root/Bag
 @onready var done_button: Button = $Root/Done
-@onready var fuse_button: Button = $Root/Fuse
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	done_button.pressed.connect(_finish)
-	fuse_button.pressed.connect(_toggle_fuse)
 	Events.loadout_offered.connect(_on_loadout_offered)
 
 
-func _on_loadout_offered(slots: Array, bag: Array, fusions: Array) -> void:
+func _on_loadout_offered(slots: Array, bag: Array) -> void:
 	_slots.assign(slots)
 	_bag.assign(bag)
-	_fusions.assign(fusions)
-	_set_fusing(false)
 	_selected = -1
 	show()
 	_rebuild()
@@ -73,12 +57,10 @@ func _rebuild() -> void:
 		var key: String = _key_text(Player.SKILL_ACTIONS[i]) if i < Player.SKILL_ACTIONS.size() else ""
 		var text: String = "%s\n%s" % [key, skill.title() if skill != null else "-"]
 		var button: Button = _make_button(text, skill.color() if skill != null else empty_color, slot_size, _on_slot_pressed.bind(i))
-		if _fusing and _fuse_first == Vector2i(Loadout.SLOT, i):
-			_mark(button, slot_size)
 		slot_row.add_child(button)
 	for i in _bag.size():
 		var button: Button = _make_button(_item_text(_bag[i]), _item_color(_bag[i]), bag_size, _on_bag_pressed.bind(i))
-		if (not _fusing and i == _selected) or (_fusing and _fuse_first == Vector2i(Loadout.BAG, i)):
+		if i == _selected:
 			_mark(button, bag_size)
 		bag_row.add_child(button)
 	if _bag.is_empty():
@@ -86,10 +68,7 @@ func _rebuild() -> void:
 		label.text = tr(empty_bag_text)
 		label.theme_type_variation = &"LabelSmall"
 		bag_row.add_child(label)
-	if _fusing:
-		hint.text = tr(fuse_hint)
-	else:
-		hint.text = tr(slot_hint) % _item_name(_bag[_selected]) if _selected >= 0 else tr(pick_hint)
+	hint.text = tr(slot_hint) % _item_name(_bag[_selected]) if _selected >= 0 else tr(pick_hint)
 
 
 ## 고른 것 표시: 금테 + 밝게 + 살짝 크게.
@@ -108,17 +87,11 @@ func _mark(button: Button, size: Vector2) -> void:
 
 
 func _on_bag_pressed(index: int) -> void:
-	if _fusing:
-		_fuse_pick(Vector2i(Loadout.BAG, index))
-		return
 	_selected = -1 if _selected == index else index
 	_rebuild()
 
 
 func _on_slot_pressed(slot: int) -> void:
-	if _fusing:
-		_fuse_pick(Vector2i(Loadout.SLOT, slot))
-		return
 	if _selected < 0:
 		return
 	if Loadout.equip(_slots, _bag, _selected, slot):
@@ -128,46 +101,6 @@ func _on_slot_pressed(slot: int) -> void:
 		_pop(slot_row.get_child(slot))
 	else:
 		hint.text = tr(empty_rune_hint)
-
-
-func _toggle_fuse() -> void:
-	_set_fusing(not _fusing)
-	_rebuild()
-
-
-## 조합 모드 켜기·끄기. 조합표가 비면 버튼을 숨긴다.
-func _set_fusing(on: bool) -> void:
-	_fusing = on
-	_fuse_first = Vector2i(-1, -1)
-	_selected = -1
-	fuse_button.text = fuse_off_text if on else fuse_on_text
-	fuse_button.visible = not _fusions.is_empty()
-
-
-## 조합 모드에서 스킬 하나를 골랐다. 두 번째면 조합해 본다(같은 것을 다시 누르면 고르기 취소).
-func _fuse_pick(p: Vector2i) -> void:
-	if _fuse_first.x < 0:
-		if Loadout.pick_item(_slots, _bag, p) != null:
-			_fuse_first = p
-			_rebuild()
-		return
-	if p == _fuse_first:
-		_fuse_first = Vector2i(-1, -1)
-		_rebuild()
-		return
-	var first: Vector2i = _fuse_first
-	var result: SkillData = Loadout.fuse(_slots, _bag, _fuse_first, p, _fusions)
-	if result == null:
-		_fuse_first = Vector2i(-1, -1)
-		_rebuild()
-		var known: SkillData = Fusion.find(Loadout.pick_item(_slots, _bag, first), Loadout.pick_item(_slots, _bag, p), _fusions)
-		hint.text = tr(fuse_owned_hint if known != null else fuse_none_hint)
-		return
-	Sfx.play(fuse_sfx)
-	_set_fusing(false)
-	_rebuild()
-	hint.text = tr(fuse_done_hint) % result.title()
-	_pop(bag_row.get_child(bag_row.get_child_count() - 1))
 
 
 func _finish() -> void:

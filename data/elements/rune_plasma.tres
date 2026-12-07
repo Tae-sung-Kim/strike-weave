@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RuneRecipe" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/rune_recipe.gd" id="1_recipe"]
+[ext_resource type="Resource" path="res://data/elements/fire.tres" id="2_fire"]
+[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="3_bolt"]
+[ext_resource type="Resource" path="res://data/elements/plasma.tres" id="4_plasma"]
+
+[resource]
+script = ExtResource("1_recipe")
+a = ExtResource("2_fire")
+b = ExtResource("3_bolt")
+result = ExtResource("4_plasma")
+cost = 150
+success_rate = 1.0

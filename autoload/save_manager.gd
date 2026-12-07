@@ -92,6 +92,71 @@ func try_unlock_skill(skill: SkillData) -> bool:
 	return true
 
 
+## 재화를 내고 조합을 한 번 굴린다(recipe.success_rate). 성공하면 결과 스킬을 영구 해금(재료는 그대로), 실패하면 재화만 잃고 바로 저장한다.
+## 조합할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
+func try_fuse(recipe: FusionRecipe, rng: RandomNumberGenerator = null) -> Fusion.Result:
+	if not SkillUnlock.can_fuse(get_currency(), recipe, unlocked_skill_ids()):
+		return Fusion.Result.CANNOT
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= recipe.result.unlock_cost
+	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
+	if success:
+		data["unlocked_skills"].append(String(recipe.result.id))
+	if not save():
+		data = before
+		return Fusion.Result.CANNOT
+	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
+
+
+## 보관함 개수. kind = "runes"(룬 id) 또는 "shards"(스킬 id).
+func stash_count(kind: String, id: StringName) -> int:
+	return data["stash"][kind].get(String(id), 0)
+
+
+func stash_runes() -> Dictionary:
+	return data["stash"]["runes"].duplicate()
+
+
+func unlocked_rune_ids() -> Array:
+	return data["unlocked_runes"].duplicate()
+
+
+## 이번 판에 줍은 아이템을 보관함에 넣는다: 룬은 룬 개수, 스킬은 스킬 조각 개수. 저장은 부르는 쪽이 한다.
+func add_drops(items: Array) -> void:
+	for item in items:
+		if item is ElementData:
+			_add_stash("runes", (item as ElementData).id, 1)
+		elif item is SkillData:
+			_add_stash("shards", (item as SkillData).id, 1)
+
+
+func _add_stash(kind: String, id: StringName, amount: int) -> void:
+	var counts: Dictionary = data["stash"][kind]
+	var total: int = counts.get(String(id), 0) + amount
+	if total > 0:
+		counts[String(id)] = total
+	else:
+		counts.erase(String(id))
+
+
+## 재화를 내고 룬 합성을 한 번 굴린다. 재료 룬은 성공·실패와 상관없이 보관함에서 사라지고, 성공하면 결과 룬이 영구 해금된다(드랍 풀).
+## 조합할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
+func try_fuse_runes(recipe: RuneRecipe, rng: RandomNumberGenerator = null) -> Fusion.Result:
+	if not RuneFusion.can_fuse(get_currency(), recipe, stash_runes(), unlocked_rune_ids()):
+		return Fusion.Result.CANNOT
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= recipe.cost
+	_add_stash("runes", recipe.a.id, -1)
+	_add_stash("runes", recipe.b.id, -1)
+	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
+	if success:
+		data["unlocked_runes"].append(String(recipe.result.id))
+	if not save():
+		data = before
+		return Fusion.Result.CANNOT
+	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
+
+
 ## 설정 값(SaveData.DEFAULT_SETTINGS의 키).
 func get_setting(key: String) -> Variant:
 	return data["settings"][key]

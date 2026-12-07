@@ -1,8 +1,6 @@
 [gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
-[ext_resource type="Resource" path="res://data/waves/run_default.tres" id="3_run"]
 [ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
 [ext_resource type="Script" path="res://scenes/ui/menu_stage.gd" id="5_stage"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
@@ -10,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_tank.tscn" id="8_tank"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="9_shooter"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="90_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/weapon_screen.tscn" id="91_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
@@ -34,9 +34,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
-weapon = ExtResource("2_weapon")
-run = ExtResource("3_run")
-skill_font_size = 12
 
 [node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
@@ -111,12 +108,20 @@ horizontal_alignment = 1
 offset_left = 260.0
 offset_top = 110.0
 offset_right = 380.0
-offset_bottom = 210.0
+offset_bottom = 280.0
 theme_override_constants/separation = 8
 
 [node name="Start" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(120, 26)
 text = "MENU_START"
+
+[node name="Weapon" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(120, 26)
+text = "MENU_WEAPON"
+
+[node name="Skills" type="Button" parent="Buttons"]
+custom_minimum_size = Vector2(120, 26)
+text = "MENU_SKILLS"
 
 [node name="Settings" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(120, 26)
@@ -126,46 +131,8 @@ text = "SETTINGS"
 custom_minimum_size = Vector2(120, 26)
 text = "MENU_QUIT"
 
-[node name="UpgradePanel" type="PanelContainer" parent="."]
-offset_left = 16.0
-offset_top = 110.0
-offset_right = 236.0
-offset_bottom = 190.0
-
-[node name="Upgrade" type="VBoxContainer" parent="UpgradePanel"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Header" type="Label" parent="UpgradePanel/Upgrade"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "MENU_UPGRADE_HEADER"
-
-[node name="Info" type="Label" parent="UpgradePanel/Upgrade"]
-layout_mode = 2
-
-[node name="Button" type="Button" parent="UpgradePanel/Upgrade"]
-custom_minimum_size = Vector2(72, 22)
-layout_mode = 2
-size_flags_horizontal = 0
-text = "MENU_UPGRADE"
-
-[node name="Result" type="Label" parent="UpgradePanel/Upgrade"]
-layout_mode = 2
-
-[node name="SkillsPanel" type="PanelContainer" parent="."]
-offset_left = 396.0
-offset_top = 88.0
-offset_right = 628.0
-offset_bottom = 284.0
-
-[node name="Skills" type="VBoxContainer" parent="SkillsPanel"]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="Header" type="Label" parent="SkillsPanel/Skills"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "MENU_UNLOCK_HEADER"
-
 [node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]
+
+[node name="WeaponScreen" parent="." instance=ExtResource("91_weapon")]
+
+[node name="SkillScreen" parent="." instance=ExtResource("92_skills")]

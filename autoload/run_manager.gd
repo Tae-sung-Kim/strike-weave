@@ -36,6 +36,10 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 const NO_SKILLS: Array[SkillData] = []
 ## 판 안 가방: 주운 스킬(SkillData 원본)과 룬(ElementData). 웨이브 사이에 칸에 끼운다(장착 화면은 다음 기능).
 var _bag: Array[Resource] = []
+## 이번 판에 줍은 아이템 전부(장착해도 남는다). 판이 끝나면 보관함으로 간다.
+var _drops: Array[Resource] = []
+## 드랍될 룬: 기본 룬 + 합성으로 해금한 룬.
+var _rune_pool: Array[ElementData] = []
 
 var _fade: ScreenFade
 var _changing_scene: bool = false
@@ -99,9 +103,15 @@ func _on_arena_ready() -> void:
 	_pending = 0
 	_kills = 0
 	_upgrades.clear()
+	_drops.clear()
 	_bag.clear()
 	_bag.append_array(RUN.start_bag)
-	_pool = SkillUnlock.available(RUN.skill_pool, SaveManager.unlocked_skill_ids())
+	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
+	var all_skills: Array[SkillData] = RUN.skill_pool.duplicate()
+	all_skills.append_array(SkillUnlock.fusion_results(RUN.fusions))
+	_pool = SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids())
+	_rune_pool = RUN.drop_runes.duplicate()
+	_rune_pool.append_array(RuneFusion.unlocked_results(RUN.rune_fusions, SaveManager.unlocked_rune_ids()))
 	_rng.randomize()
 	_slots = []
 	_slots.resize(Player.SKILL_ACTIONS.size())
@@ -139,13 +149,14 @@ func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	for b in _bag:
 		if b is SkillData:
 			owned[b.id] = true
-	var item: Resource = Loot.roll(data.drop_chance, _pool, owned, RUN.drop_runes, RUN.rune_drop_ratio, _rng)
+	var item: Resource = Loot.roll(data.drop_chance, _pool, owned, _rune_pool, RUN.rune_drop_ratio, _rng)
 	if item != null:
 		Events.loot_dropped.emit(item, at)
 
 
 func _on_loot_picked(item: Resource) -> void:
 	if not _ended:
+		_drops.append(item)
 		_bag.append(item)
 		Events.bag_changed.emit(_bag)
 
@@ -164,8 +175,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
-	# 가방이 비어도 칸의 스킬끼리 조합할 수 있으면 연다.
-	if not _bag.is_empty() or Fusion.any_possible(_slots, RUN.fusions):
+	if not _bag.is_empty():
 		picked = await _offer_loadout(run_id) or picked
 	if run_id != _run_id:
 		return
@@ -208,7 +218,7 @@ func _offer_level_ups(run_id: int) -> bool:
 func _offer_loadout(run_id: int) -> bool:
 	_choosing = true
 	get_tree().paused = true
-	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate(), RUN.fusions)
+	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate())
 	var result: Array = await Events.loadout_closed
 	if run_id != _run_id:
 		return false
@@ -216,7 +226,6 @@ func _offer_loadout(run_id: int) -> bool:
 	get_tree().paused = false
 	_slots.assign(result[0])
 	_bag.assign(result[1])
-	_forget_missing_upgrades()
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_bag)
 	return true
@@ -255,12 +264,13 @@ func _end_run(victory: bool) -> void:
 	Events.run_result_ready.emit(result)
 
 
-## 판 보상을 재화에 더하고 저장한다. 더한 양을 돌려준다.
+## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	var cleared: int = RUN.waves.size() if victory else _wave_index
 	var reward: int = RunReward.reward(_kills, cleared, victory, RUN)
 	SaveManager.add_currency(reward)
+	SaveManager.add_drops(_drops)
 	if not SaveManager.save():
 		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
 	return reward
@@ -282,10 +292,3 @@ func _go_to(scene_path: String) -> void:
 	await get_tree().process_frame
 	_changing_scene = false
 	_fade.reveal()
-
-
-## 조합으로 사라진 스킬은 강화 횟수도 지운다(같은 스킬을 다시 얻으면 강화 0에서 시작).
-func _forget_missing_upgrades() -> void:
-	for id in _upgrades.keys():
-		if not Loadout.owns(_slots, _bag, id):
-			_upgrades.erase(id)

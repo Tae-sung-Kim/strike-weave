@@ -18,3 +18,19 @@ static func available(pool: Array[SkillData], unlocked_ids: Array) -> Array[Skil
 
 static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array) -> bool:
 	return not is_unlocked(skill, unlocked_ids) and currency >= skill.unlock_cost
+
+
+## 조합표 결과 스킬들(조합으로만 해금되므로 skill_pool에는 없다).
+static func fusion_results(recipes: Array[FusionRecipe]) -> Array[SkillData]:
+	var out: Array[SkillData] = []
+	for r in recipes:
+		if r != null and r.result != null:
+			out.append(r.result)
+	return out
+
+
+## 영구 조합 가능: 재료 둘이 해금돼 있고, 결과는 아직 아니고, 재화가 결과의 unlock_cost 이상.
+static func can_fuse(currency: int, recipe: FusionRecipe, unlocked_ids: Array) -> bool:
+	return recipe.a != null and recipe.b != null and recipe.result != null \
+		and is_unlocked(recipe.a, unlocked_ids) and is_unlocked(recipe.b, unlocked_ids) \
+		and not is_unlocked(recipe.result, unlocked_ids) and currency >= recipe.result.unlock_cost

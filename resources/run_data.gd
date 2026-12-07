@@ -37,6 +37,8 @@ extends Resource
 @export var start_bag: Array[Resource] = []
 ## 스킬 조합표(정비 화면). a + b → result, 순서 무관.
 @export var fusions: Array[FusionRecipe] = []
+## 룬 합성표(메인 스킬 창). 재료 룬은 보관함에서 소비된다.
+@export var rune_fusions: Array[RuneRecipe] = []
 
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.
