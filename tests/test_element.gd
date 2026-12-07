@@ -45,6 +45,6 @@ func test_element_tag_drives_affinity() -> void:
 
 
 func test_element_only_skill_counts_as_skill() -> void:
-	var bolt: SkillData = load("res://data/skills/magic_bolt.tres")
-	assert_true(bolt.tags.is_empty(), "마법탄은 스킬 태그 없음")
-	assert_false(bolt.combo_tags().is_empty(), "번개 속성 태그로 콤보·스킬 판정")
+	var bolt: SkillData = (load("res://data/skills/magic_bolt.tres") as SkillData).duplicate()
+	bolt.tags = []
+	assert_false(bolt.combo_tags().is_empty(), "스킬 태그가 없어도 속성 태그로 콤보·스킬 판정")

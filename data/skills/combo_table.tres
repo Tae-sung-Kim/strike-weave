@@ -1,24 +1,12 @@
-[gd_resource type="Resource" script_class="ComboTable" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="ComboTable" format=3 uid="uid://dj7jhfjk7e04x"]
 
-[ext_resource type="Script" path="res://resources/combo_table.gd" id="1_table"]
-[ext_resource type="Script" path="res://resources/combo_rule.gd" id="2_rule"]
-[ext_resource type="Script" path="res://resources/reaction_rule.gd" id="3_react"]
+[ext_resource type="Script" uid="uid://bi0oy7uegdwxs" path="res://resources/combo_table.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://dqqq52f4cf7ex" path="res://resources/combo_rule.gd" id="2_rule"]
+[ext_resource type="Script" uid="uid://2kcnxgmf8nlk" path="res://resources/reaction_rule.gd" id="3_react"]
 [ext_resource type="Resource" path="res://data/effects/shock.tres" id="4_shock"]
 [ext_resource type="PackedScene" path="res://scenes/effects/steam_burst.tscn" id="5_steam"]
 [ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="6_spark"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="7_ice"]
-
-[sub_resource type="Resource" id="r1"]
-script = ExtResource("2_rule")
-from_tag = &"slash"
-to_tag = &"thrust"
-multiplier = 1.5
-
-[sub_resource type="Resource" id="r2"]
-script = ExtResource("2_rule")
-from_tag = &"thrust"
-to_tag = &"slash"
-multiplier = 0.7
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_rule")
@@ -55,51 +43,6 @@ script = ExtResource("2_rule")
 from_tag = &"lightning"
 to_tag = &"fire"
 multiplier = 0.7
-[sub_resource type="Resource" id="s1"]
-script = ExtResource("2_rule")
-from_tag = &"windup"
-to_tag = &"thrust"
-multiplier = 1.5
-
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("2_rule")
-from_tag = &"blocked"
-to_tag = &"*"
-multiplier = 2.0
-
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("2_rule")
-from_tag = &"dash"
-to_tag = &"area"
-multiplier = 1.3
-[sub_resource type="Resource" id="s4"]
-script = ExtResource("2_rule")
-from_tag = &"smash"
-to_tag = &"thrust"
-multiplier = 1.4
-[sub_resource type="Resource" id="s5"]
-script = ExtResource("2_rule")
-from_tag = &"bleed"
-to_tag = &"slash"
-multiplier = 1.2
-
-[sub_resource type="Resource" id="s6"]
-script = ExtResource("2_rule")
-from_tag = &"frozen"
-to_tag = &"smash"
-multiplier = 1.5
-
-[sub_resource type="Resource" id="air1"]
-script = ExtResource("2_rule")
-from_tag = &"airborne"
-to_tag = &"*"
-multiplier = 1.3
-
-[sub_resource type="Resource" id="air2"]
-script = ExtResource("2_rule")
-from_tag = &"airborne"
-to_tag = &"leap"
-multiplier = 1.5
 
 [sub_resource type="Resource" id="re_steam"]
 script = ExtResource("3_react")
@@ -133,11 +76,68 @@ consume_status = true
 effect_scene = ExtResource("7_ice")
 color = Color(1, 0.6, 0.3, 1)
 
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("2_rule")
+from_tag = &"slash"
+to_tag = &"thrust"
+multiplier = 1.5
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("2_rule")
+from_tag = &"thrust"
+to_tag = &"slash"
+multiplier = 0.7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2_rule")
+from_tag = &"windup"
+to_tag = &"thrust"
+multiplier = 1.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2_rule")
+from_tag = &"blocked"
+to_tag = &"*"
+multiplier = 2.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2_rule")
+from_tag = &"dash"
+to_tag = &"area"
+multiplier = 1.3
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2_rule")
+from_tag = &"smash"
+to_tag = &"thrust"
+multiplier = 1.4
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2_rule")
+from_tag = &"bleed"
+to_tag = &"slash"
+multiplier = 1.2
+
+[sub_resource type="Resource" id="s6"]
+script = ExtResource("2_rule")
+from_tag = &"frozen"
+to_tag = &"smash"
+multiplier = 1.5
+
+[sub_resource type="Resource" id="air1"]
+script = ExtResource("2_rule")
+from_tag = &"airborne"
+to_tag = &"*"
+multiplier = 1.3
+
+[sub_resource type="Resource" id="air2"]
+script = ExtResource("2_rule")
+from_tag = &"airborne"
+to_tag = &"leap"
+multiplier = 1.5
+
 [resource]
 script = ExtResource("1_table")
 rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2")])
-chain_time = 3.0
-min_multiplier = 0.5
-max_multiplier = 3.0
 affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6")])
 reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource("re_spread"), SubResource("re_melt")])

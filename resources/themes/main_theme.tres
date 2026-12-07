@@ -1,51 +1,9 @@
-[gd_resource type="Theme" load_steps=15 format=3]
+[gd_resource type="Theme" format=3 uid="uid://b1b2jkak33kcd"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11.ttf" id="1_font"]
-[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri7.ttf" id="2_f7"]
-[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri9.ttf" id="3_f9"]
-[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
-
-[sub_resource type="StyleBoxFlat" id="btn_normal"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.16, 0.17, 0.27, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.45, 0.37, 0.24, 1)
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 1
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="btn_hover"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-bg_color = Color(0.24, 0.24, 0.38, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.86, 0.68, 0.32, 1)
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 1
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="btn_pressed"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 2.0
-bg_color = Color(0.11, 0.11, 0.18, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.86, 0.68, 0.32, 1)
+[ext_resource type="FontFile" uid="uid://b5mx7mwd5x0u3" path="res://assets/fonts/galmuri/Galmuri11.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://8a8fge0g5a5l" path="res://assets/fonts/galmuri/Galmuri7.ttf" id="2_f7"]
+[ext_resource type="FontFile" uid="uid://b1auja5cijk0o" path="res://assets/fonts/galmuri/Galmuri9.ttf" id="3_f9"]
+[ext_resource type="FontFile" uid="uid://dd74sj5fd03r1" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
 
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
 content_margin_left = 6.0
@@ -75,32 +33,59 @@ expand_margin_top = 1.0
 expand_margin_right = 1.0
 expand_margin_bottom = 1.0
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.1, 0.1, 0.17, 0.92)
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.24, 0.24, 0.38, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
-border_width_bottom = 1
+border_width_bottom = 2
+border_color = Color(0.86, 0.68, 0.32, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.16, 0.17, 0.27, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
 border_color = Color(0.45, 0.37, 0.24, 1)
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 1
 shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="slider"]
-content_margin_left = 0.0
-content_margin_top = 2.0
-content_margin_right = 0.0
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
 content_margin_bottom = 2.0
-bg_color = Color(0.07, 0.07, 0.11, 1)
+bg_color = Color(0.11, 0.11, 0.18, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.45, 0.37, 0.24, 1)
+border_color = Color(0.86, 0.68, 0.32, 1)
+
+[sub_resource type="StyleBoxFlat" id="check_focus"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.95, 0.8, 1)
 
 [sub_resource type="StyleBoxFlat" id="slider_fill"]
 content_margin_left = 0.0
@@ -116,57 +101,72 @@ content_margin_right = 0.0
 content_margin_bottom = 2.0
 bg_color = Color(1, 0.85, 0.45, 1)
 
-[sub_resource type="StyleBoxFlat" id="check_focus"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
-draw_center = false
+[sub_resource type="StyleBoxFlat" id="slider"]
+content_margin_left = 0.0
+content_margin_top = 2.0
+content_margin_right = 0.0
+content_margin_bottom = 2.0
+bg_color = Color(0.07, 0.07, 0.11, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.95, 0.8, 1)
+border_color = Color(0.45, 0.37, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.1, 0.17, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.37, 0.24, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 1
+shadow_offset = Vector2(0, 2)
 
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 12
-Button/styles/normal = SubResource("btn_normal")
-Button/styles/hover = SubResource("btn_hover")
-Button/styles/pressed = SubResource("btn_pressed")
+Button/colors/font_color = Color(0.92, 0.88, 0.78, 1)
+Button/colors/font_disabled_color = Color(0.45, 0.45, 0.5, 1)
+Button/colors/font_focus_color = Color(1, 0.95, 0.8, 1)
+Button/colors/font_hover_color = Color(1, 0.92, 0.6, 1)
+Button/colors/font_outline_color = Color(0.09, 0.09, 0.14, 1)
+Button/colors/font_pressed_color = Color(1, 0.85, 0.45, 1)
+Button/constants/outline_size = 0
 Button/styles/disabled = SubResource("btn_disabled")
 Button/styles/focus = SubResource("btn_focus")
-Button/colors/font_color = Color(0.92, 0.88, 0.78, 1)
-Button/colors/font_hover_color = Color(1, 0.92, 0.6, 1)
-Button/colors/font_pressed_color = Color(1, 0.85, 0.45, 1)
-Button/colors/font_focus_color = Color(1, 0.95, 0.8, 1)
-Button/colors/font_disabled_color = Color(0.45, 0.45, 0.5, 1)
-Button/colors/font_outline_color = Color(0.09, 0.09, 0.14, 1)
-Button/constants/outline_size = 0
-PanelContainer/styles/panel = SubResource("panel")
-Panel/styles/panel = SubResource("panel")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/pressed = SubResource("btn_pressed")
+CheckBox/colors/font_color = Color(0.92, 0.88, 0.78, 1)
+CheckBox/colors/font_hover_color = Color(1, 0.92, 0.6, 1)
+CheckBox/styles/focus = SubResource("check_focus")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_fill_hi")
+HSlider/styles/slider = SubResource("slider")
 Label/colors/font_color = Color(0.92, 0.9, 0.85, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.6)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
-HSlider/styles/slider = SubResource("slider")
-HSlider/styles/grabber_area = SubResource("slider_fill")
-HSlider/styles/grabber_area_highlight = SubResource("slider_fill_hi")
-CheckBox/colors/font_color = Color(0.92, 0.88, 0.78, 1)
-CheckBox/colors/font_hover_color = Color(1, 0.92, 0.6, 1)
-CheckBox/styles/focus = SubResource("check_focus")
+LabelBold/base_type = &"Label"
+LabelBold/font_sizes/font_size = 12
+LabelBold/fonts/font = ExtResource("4_bold")
+LabelMedium/base_type = &"Label"
+LabelMedium/font_sizes/font_size = 10
+LabelMedium/fonts/font = ExtResource("3_f9")
 LabelSmall/base_type = &"Label"
 LabelSmall/font_sizes/font_size = 10
 LabelSmall/fonts/font = ExtResource("3_f9")
 LabelTiny/base_type = &"Label"
 LabelTiny/font_sizes/font_size = 8
 LabelTiny/fonts/font = ExtResource("2_f7")
-LabelMedium/base_type = &"Label"
-LabelMedium/font_sizes/font_size = 10
-LabelMedium/fonts/font = ExtResource("3_f9")
-LabelBold/base_type = &"Label"
-LabelBold/font_sizes/font_size = 12
-LabelBold/fonts/font = ExtResource("4_bold")
 LabelTitle/base_type = &"Label"
 LabelTitle/font_sizes/font_size = 24
 LabelTitle/fonts/font = ExtResource("4_bold")
+Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")

@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ElementData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="ElementData" format=3 uid="uid://ci4qheuitcava"]
 
-[ext_resource type="Script" path="res://resources/element_data.gd" id="1_el"]
-[ext_resource type="Shader" path="res://shaders/flame_slash.gdshader" id="2_flame"]
-[ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
+[ext_resource type="Script" uid="uid://do6van85jfavh" path="res://resources/element_data.gd" id="1_el"]
+[ext_resource type="Shader" uid="uid://8or2q5dv6p6y" path="res://shaders/flame_slash.gdshader" id="2_flame"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="3_effscript"]
 [ext_resource type="Resource" path="res://data/effects/burn.tres" id="4_burn"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_embers.tscn" id="5_embers"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="6_hit"]
@@ -13,12 +13,25 @@ frequency = 0.02
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_flame"]
 width = 128
 height = 128
-seamless = true
 noise = SubResource("FastNoiseLite_flame")
+seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flame"]
 shader = ExtResource("2_flame")
 shader_parameter/noise = SubResource("NoiseTexture2D_flame")
+shader_parameter/radius = 24.0
+shader_parameter/half_angle = 0.5236
+shader_parameter/band_radius = 0.6
+shader_parameter/band_inner = 0.16
+shader_parameter/tongue_min = 0.3
+shader_parameter/tongue_noise = 0.9
+shader_parameter/breakup = 0.4
+shader_parameter/noise_scale = Vector2(1.2, 1.1)
+shader_parameter/speed = 1.8
+shader_parameter/intensity = 1.0
+shader_parameter/core_color = Color(1, 0.97, 0.75, 1)
+shader_parameter/mid_color = Color(1, 0.58, 0.12, 1)
+shader_parameter/outer_color = Color(0.75, 0.1, 0.03, 1)
 
 [resource]
 script = ExtResource("1_el")

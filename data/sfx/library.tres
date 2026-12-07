@@ -1,169 +1,88 @@
-[gd_resource type="Resource" script_class="SfxLibrary" load_steps=120 format=3]
+[gd_resource type="Resource" script_class="SfxLibrary" format=3 uid="uid://sygnaa4s55fd"]
 
-[ext_resource type="Script" path="res://resources/sfx_library.gd" id="1_lib"]
-[ext_resource type="Script" path="res://resources/sfx_data.gd" id="2_sfx"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drawKnife1.ogg" id="a0"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drawKnife2.ogg" id="a1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/drawKnife3.ogg" id="a2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/knifeSlice.ogg" id="a3"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/knifeSlice2.ogg" id="a4"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_medium_000.ogg" id="a5"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_medium_001.ogg" id="a6"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_medium_002.ogg" id="a7"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_medium_003.ogg" id="a8"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_medium_004.ogg" id="a9"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth1.ogg" id="a10"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth2.ogg" id="a11"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth3.ogg" id="a12"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/cloth4.ogg" id="a13"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_medium_000.ogg" id="a14"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_medium_001.ogg" id="a15"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_medium_002.ogg" id="a16"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_medium_003.ogg" id="a17"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_medium_004.ogg" id="a18"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/explosionCrunch_000.ogg" id="a24"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/explosionCrunch_001.ogg" id="a25"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/forceField_000.ogg" id="a26"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/forceField_001.ogg" id="a27"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/forceField_002.ogg" id="a28"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/forceField_003.ogg" id="a29"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/forceField_004.ogg" id="a30"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactWood_heavy_000.ogg" id="a31"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactWood_heavy_001.ogg" id="a32"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactWood_heavy_002.ogg" id="a33"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactWood_heavy_003.ogg" id="a34"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactWood_heavy_004.ogg" id="a35"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserLarge_000.ogg" id="a36"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserLarge_001.ogg" id="a37"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserLarge_002.ogg" id="a38"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserLarge_003.ogg" id="a39"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserLarge_004.ogg" id="a40"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserSmall_000.ogg" id="a41"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserSmall_001.ogg" id="a42"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserSmall_002.ogg" id="a43"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserSmall_003.ogg" id="a44"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/laserSmall_004.ogg" id="a45"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/zap1.ogg" id="a46"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/zap2.ogg" id="a47"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactMetal_heavy_000.ogg" id="a48"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactMetal_heavy_001.ogg" id="a49"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactMetal_heavy_002.ogg" id="a50"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactMetal_heavy_003.ogg" id="a51"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactMetal_heavy_004.ogg" id="a52"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_heavy_000.ogg" id="a53"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_heavy_001.ogg" id="a54"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_heavy_002.ogg" id="a55"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_heavy_003.ogg" id="a56"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactSoft_heavy_004.ogg" id="a57"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPlate_heavy_000.ogg" id="a58"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPlate_heavy_001.ogg" id="a59"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPlate_heavy_002.ogg" id="a60"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPlate_heavy_003.ogg" id="a61"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPlate_heavy_004.ogg" id="a62"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/lowFrequency_explosion_000.ogg" id="a63"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/lowFrequency_explosion_001.ogg" id="a64"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_heavy_000.ogg" id="a65"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_heavy_001.ogg" id="a66"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_heavy_002.ogg" id="a67"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_heavy_003.ogg" id="a68"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/impactPunch_heavy_004.ogg" id="a69"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pepSound1.ogg" id="a70"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pepSound2.ogg" id="a71"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pepSound3.ogg" id="a72"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pepSound4.ogg" id="a73"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pepSound5.ogg" id="a74"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/powerUp1.ogg" id="a75"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/powerUp2.ogg" id="a76"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/powerUp3.ogg" id="a77"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/threeTone1.ogg" id="a78"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/threeTone2.ogg" id="a79"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/zapThreeToneUp.ogg" id="a80"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/zapThreeToneDown.ogg" id="a81"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/tick_002.ogg" id="u0"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/tick_004.ogg" id="u1"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/click_001.ogg" id="u2"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/click_002.ogg" id="u3"]
-
-[sub_resource type="Resource" id="sword_swing_l"]
-script = ExtResource("2_sfx")
-wave = 0
-freq_start = 1800.0
-freq_end = 1400.0
-steps = 0
-duration = 0.06
-volume = 0.08
-
-[sub_resource type="Resource" id="sword_hit_l"]
-script = ExtResource("2_sfx")
-wave = 2
-freq_start = 4000.0
-freq_end = 1000.0
-steps = 0
-duration = 0.05
-volume = 0.2
-
-[sub_resource type="Resource" id="spin_l"]
-script = ExtResource("2_sfx")
-wave = 1
-freq_start = 300.0
-freq_end = 600.0
-steps = 0
-duration = 0.3
-volume = 0.15
-
-[sub_resource type="Resource" id="slam_l"]
-script = ExtResource("2_sfx")
-wave = 2
-freq_start = 800.0
-freq_end = 100.0
-steps = 0
-duration = 0.3
-volume = 0.3
-
-[sub_resource type="Resource" id="wave_shot_l"]
-script = ExtResource("2_sfx")
-wave = 2
-freq_start = 5000.0
-freq_end = 2000.0
-steps = 0
-duration = 0.15
-volume = 0.12
-
-[sub_resource type="Resource" id="zap_l"]
-script = ExtResource("2_sfx")
-wave = 0
-freq_start = 1500.0
-freq_end = 300.0
-steps = 0
-duration = 0.12
-volume = 0.12
-
-[sub_resource type="Resource" id="block_l"]
-script = ExtResource("2_sfx")
-wave = 2
-freq_start = 6000.0
-freq_end = 6000.0
-steps = 0
-duration = 0.05
-volume = 0.15
-
-[sub_resource type="Resource" id="tank_die_l"]
-script = ExtResource("2_sfx")
-wave = 0
-freq_start = 90.0
-freq_end = 40.0
-steps = 0
-duration = 0.3
-volume = 0.25
-
-[sub_resource type="Resource" id="boss_die_l"]
-script = ExtResource("2_sfx")
-wave = 0
-freq_start = 100.0
-freq_end = 30.0
-steps = 0
-duration = 0.9
-volume = 0.3
+[ext_resource type="Script" uid="uid://deodwrt45aorf" path="res://resources/sfx_library.gd" id="1_lib"]
+[ext_resource type="Script" uid="uid://cuhxh4q4t8ks7" path="res://resources/sfx_data.gd" id="2_sfx"]
+[ext_resource type="AudioStream" uid="uid://ckcmmn4n1piev" path="res://assets/audio/sfx/drawKnife1.ogg" id="a0"]
+[ext_resource type="AudioStream" uid="uid://cokp3e8w3wgk3" path="res://assets/audio/sfx/drawKnife2.ogg" id="a1"]
+[ext_resource type="AudioStream" uid="uid://by6o6r75mpy20" path="res://assets/audio/sfx/drawKnife3.ogg" id="a2"]
+[ext_resource type="AudioStream" uid="uid://b8ixptvturhbb" path="res://assets/audio/sfx/knifeSlice.ogg" id="a3"]
+[ext_resource type="AudioStream" uid="uid://82rnonl37f7j" path="res://assets/audio/sfx/knifeSlice2.ogg" id="a4"]
+[ext_resource type="AudioStream" uid="uid://ikmtal6yxtbp" path="res://assets/audio/sfx/impactPunch_medium_000.ogg" id="a5"]
+[ext_resource type="AudioStream" uid="uid://bk336c4m3e5n5" path="res://assets/audio/sfx/impactPunch_medium_001.ogg" id="a6"]
+[ext_resource type="AudioStream" uid="uid://dv1bik7xjn6ji" path="res://assets/audio/sfx/impactPunch_medium_002.ogg" id="a7"]
+[ext_resource type="AudioStream" uid="uid://bfwxv1cf1tovs" path="res://assets/audio/sfx/impactPunch_medium_003.ogg" id="a8"]
+[ext_resource type="AudioStream" uid="uid://b63kuprntr1qd" path="res://assets/audio/sfx/impactPunch_medium_004.ogg" id="a9"]
+[ext_resource type="AudioStream" uid="uid://cc8xq7pc853dd" path="res://assets/audio/sfx/cloth1.ogg" id="a10"]
+[ext_resource type="AudioStream" uid="uid://dnsjhquonl42h" path="res://assets/audio/sfx/cloth2.ogg" id="a11"]
+[ext_resource type="AudioStream" uid="uid://dvhi3ivavguag" path="res://assets/audio/sfx/cloth3.ogg" id="a12"]
+[ext_resource type="AudioStream" uid="uid://dmvoesvgl3wbm" path="res://assets/audio/sfx/cloth4.ogg" id="a13"]
+[ext_resource type="AudioStream" uid="uid://ha7gv0chrhmm" path="res://assets/audio/sfx/impactSoft_medium_000.ogg" id="a14"]
+[ext_resource type="AudioStream" uid="uid://cipdn6i5nlfkk" path="res://assets/audio/sfx/impactSoft_medium_001.ogg" id="a15"]
+[ext_resource type="AudioStream" uid="uid://cf5l4ll01pgdi" path="res://assets/audio/sfx/impactSoft_medium_002.ogg" id="a16"]
+[ext_resource type="AudioStream" uid="uid://by5l3v2jasmga" path="res://assets/audio/sfx/impactSoft_medium_003.ogg" id="a17"]
+[ext_resource type="AudioStream" uid="uid://dcg4ou68immci" path="res://assets/audio/sfx/impactSoft_medium_004.ogg" id="a18"]
+[ext_resource type="AudioStream" uid="uid://3wis17537yd8" path="res://assets/audio/sfx/explosionCrunch_000.ogg" id="a24"]
+[ext_resource type="AudioStream" uid="uid://bvj3v6hdoir0k" path="res://assets/audio/sfx/explosionCrunch_001.ogg" id="a25"]
+[ext_resource type="AudioStream" uid="uid://cn0lmjdau30h8" path="res://assets/audio/sfx/forceField_000.ogg" id="a26"]
+[ext_resource type="AudioStream" uid="uid://crab5bx466xog" path="res://assets/audio/sfx/forceField_001.ogg" id="a27"]
+[ext_resource type="AudioStream" uid="uid://tkwchsao1ii8" path="res://assets/audio/sfx/forceField_002.ogg" id="a28"]
+[ext_resource type="AudioStream" uid="uid://b2s1b2ynulbxx" path="res://assets/audio/sfx/forceField_003.ogg" id="a29"]
+[ext_resource type="AudioStream" uid="uid://dcls1nrn0odd8" path="res://assets/audio/sfx/forceField_004.ogg" id="a30"]
+[ext_resource type="AudioStream" uid="uid://bus4i04wkqssm" path="res://assets/audio/sfx/impactWood_heavy_000.ogg" id="a31"]
+[ext_resource type="AudioStream" uid="uid://baq4n0l6i8s5a" path="res://assets/audio/sfx/impactWood_heavy_001.ogg" id="a32"]
+[ext_resource type="AudioStream" uid="uid://dh0kwy34li1ln" path="res://assets/audio/sfx/impactWood_heavy_002.ogg" id="a33"]
+[ext_resource type="AudioStream" uid="uid://b4y4t5b2kslx4" path="res://assets/audio/sfx/impactWood_heavy_003.ogg" id="a34"]
+[ext_resource type="AudioStream" uid="uid://clyskjrly28le" path="res://assets/audio/sfx/impactWood_heavy_004.ogg" id="a35"]
+[ext_resource type="AudioStream" uid="uid://c0xkbqjcnyvwl" path="res://assets/audio/sfx/laserLarge_000.ogg" id="a36"]
+[ext_resource type="AudioStream" uid="uid://j6wg0k1hc5k2" path="res://assets/audio/sfx/laserLarge_001.ogg" id="a37"]
+[ext_resource type="AudioStream" uid="uid://civhc1mt8t470" path="res://assets/audio/sfx/laserLarge_002.ogg" id="a38"]
+[ext_resource type="AudioStream" uid="uid://lyeeyvjyy7ep" path="res://assets/audio/sfx/laserLarge_003.ogg" id="a39"]
+[ext_resource type="AudioStream" uid="uid://cgrmcfrc62y8q" path="res://assets/audio/sfx/laserLarge_004.ogg" id="a40"]
+[ext_resource type="AudioStream" uid="uid://1psxyioxolwd" path="res://assets/audio/sfx/laserSmall_000.ogg" id="a41"]
+[ext_resource type="AudioStream" uid="uid://cc4ceuraygmas" path="res://assets/audio/sfx/laserSmall_001.ogg" id="a42"]
+[ext_resource type="AudioStream" uid="uid://cywwcr4ora180" path="res://assets/audio/sfx/laserSmall_002.ogg" id="a43"]
+[ext_resource type="AudioStream" uid="uid://cu8wkpgqlji38" path="res://assets/audio/sfx/laserSmall_003.ogg" id="a44"]
+[ext_resource type="AudioStream" uid="uid://c0lj6a8jut3bx" path="res://assets/audio/sfx/laserSmall_004.ogg" id="a45"]
+[ext_resource type="AudioStream" uid="uid://ctode57tm42hg" path="res://assets/audio/sfx/zap1.ogg" id="a46"]
+[ext_resource type="AudioStream" uid="uid://cixsnx4gtrxat" path="res://assets/audio/sfx/zap2.ogg" id="a47"]
+[ext_resource type="AudioStream" uid="uid://cl1tsfb65egxy" path="res://assets/audio/sfx/impactMetal_heavy_000.ogg" id="a48"]
+[ext_resource type="AudioStream" uid="uid://cpto7ff8iqh3q" path="res://assets/audio/sfx/impactMetal_heavy_001.ogg" id="a49"]
+[ext_resource type="AudioStream" uid="uid://dvmil6epbt1vk" path="res://assets/audio/sfx/impactMetal_heavy_002.ogg" id="a50"]
+[ext_resource type="AudioStream" uid="uid://c01lo5lgko4ip" path="res://assets/audio/sfx/impactMetal_heavy_003.ogg" id="a51"]
+[ext_resource type="AudioStream" uid="uid://xhufwiix3xvh" path="res://assets/audio/sfx/impactMetal_heavy_004.ogg" id="a52"]
+[ext_resource type="AudioStream" uid="uid://w0gq3lyido6u" path="res://assets/audio/sfx/impactSoft_heavy_000.ogg" id="a53"]
+[ext_resource type="AudioStream" uid="uid://bubtwia4owfja" path="res://assets/audio/sfx/impactSoft_heavy_001.ogg" id="a54"]
+[ext_resource type="AudioStream" uid="uid://bt51mpo7tbi86" path="res://assets/audio/sfx/impactSoft_heavy_002.ogg" id="a55"]
+[ext_resource type="AudioStream" uid="uid://c24vsm3ciatoq" path="res://assets/audio/sfx/impactSoft_heavy_003.ogg" id="a56"]
+[ext_resource type="AudioStream" uid="uid://xb4c172uaawr" path="res://assets/audio/sfx/impactSoft_heavy_004.ogg" id="a57"]
+[ext_resource type="AudioStream" uid="uid://bcsabh4d0nt0u" path="res://assets/audio/sfx/impactPlate_heavy_000.ogg" id="a58"]
+[ext_resource type="AudioStream" uid="uid://oixw6bntrmk2" path="res://assets/audio/sfx/impactPlate_heavy_001.ogg" id="a59"]
+[ext_resource type="AudioStream" uid="uid://gjjkwecw6jdv" path="res://assets/audio/sfx/impactPlate_heavy_002.ogg" id="a60"]
+[ext_resource type="AudioStream" uid="uid://dvnnbd75ru0tc" path="res://assets/audio/sfx/impactPlate_heavy_003.ogg" id="a61"]
+[ext_resource type="AudioStream" uid="uid://hooanve4scoc" path="res://assets/audio/sfx/impactPlate_heavy_004.ogg" id="a62"]
+[ext_resource type="AudioStream" uid="uid://cyyustbll3077" path="res://assets/audio/sfx/lowFrequency_explosion_000.ogg" id="a63"]
+[ext_resource type="AudioStream" uid="uid://c3wbdyt2atgtm" path="res://assets/audio/sfx/lowFrequency_explosion_001.ogg" id="a64"]
+[ext_resource type="AudioStream" uid="uid://bymeftoil28wh" path="res://assets/audio/sfx/impactPunch_heavy_000.ogg" id="a65"]
+[ext_resource type="AudioStream" uid="uid://bqfjvhk0chyxt" path="res://assets/audio/sfx/impactPunch_heavy_001.ogg" id="a66"]
+[ext_resource type="AudioStream" uid="uid://bxht8380pku8" path="res://assets/audio/sfx/impactPunch_heavy_002.ogg" id="a67"]
+[ext_resource type="AudioStream" uid="uid://bsi5dpwl0pa4t" path="res://assets/audio/sfx/impactPunch_heavy_003.ogg" id="a68"]
+[ext_resource type="AudioStream" uid="uid://vna08ryghga5" path="res://assets/audio/sfx/impactPunch_heavy_004.ogg" id="a69"]
+[ext_resource type="AudioStream" uid="uid://b6meh0tyx1xc1" path="res://assets/audio/sfx/pepSound1.ogg" id="a70"]
+[ext_resource type="AudioStream" uid="uid://bd0y8aj3wdo02" path="res://assets/audio/sfx/pepSound2.ogg" id="a71"]
+[ext_resource type="AudioStream" uid="uid://g8qjltyxwmn2" path="res://assets/audio/sfx/pepSound3.ogg" id="a72"]
+[ext_resource type="AudioStream" uid="uid://ddv8tgrd4asf8" path="res://assets/audio/sfx/pepSound4.ogg" id="a73"]
+[ext_resource type="AudioStream" uid="uid://cu4kssucutlqk" path="res://assets/audio/sfx/pepSound5.ogg" id="a74"]
+[ext_resource type="AudioStream" uid="uid://dwbe7kdfdjycm" path="res://assets/audio/sfx/powerUp1.ogg" id="a75"]
+[ext_resource type="AudioStream" uid="uid://dy1xjbrmijb6q" path="res://assets/audio/sfx/powerUp2.ogg" id="a76"]
+[ext_resource type="AudioStream" uid="uid://dyr2fdox2mxwk" path="res://assets/audio/sfx/powerUp3.ogg" id="a77"]
+[ext_resource type="AudioStream" uid="uid://d0bfjbr0lc24d" path="res://assets/audio/sfx/threeTone1.ogg" id="a78"]
+[ext_resource type="AudioStream" uid="uid://bq56xs052p6xw" path="res://assets/audio/sfx/threeTone2.ogg" id="a79"]
+[ext_resource type="AudioStream" uid="uid://bd0w1que4ou7a" path="res://assets/audio/sfx/zapThreeToneUp.ogg" id="a80"]
+[ext_resource type="AudioStream" uid="uid://uvl1x2hym3nu" path="res://assets/audio/sfx/zapThreeToneDown.ogg" id="a81"]
+[ext_resource type="AudioStream" uid="uid://dcrmvj488g4yo" path="res://assets/audio/sfx/tick_002.ogg" id="u0"]
+[ext_resource type="AudioStream" uid="uid://bxbrbt7rm3rtl" path="res://assets/audio/sfx/tick_004.ogg" id="u1"]
+[ext_resource type="AudioStream" uid="uid://byjhkfv0bxd27" path="res://assets/audio/sfx/click_001.ogg" id="u2"]
+[ext_resource type="AudioStream" uid="uid://7a48jtqiwlyn" path="res://assets/audio/sfx/click_002.ogg" id="u3"]
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("2_sfx")
@@ -173,7 +92,6 @@ file_volume = 1.8
 wave = 2
 freq_start = 6000.0
 freq_end = 2500.0
-steps = 0
 duration = 0.08
 volume = 0.25
 pitch_jitter = 0.1
@@ -184,10 +102,8 @@ script = ExtResource("2_sfx")
 id = &"hit"
 streams = Array[AudioStream]([ExtResource("a5"), ExtResource("a6"), ExtResource("a7"), ExtResource("a8"), ExtResource("a9")])
 file_volume = 1
-wave = 0
 freq_start = 220.0
 freq_end = 80.0
-steps = 0
 duration = 0.07
 volume = 0.3
 pitch_jitter = 0.08
@@ -197,10 +113,8 @@ min_interval = 0.03
 script = ExtResource("2_sfx")
 id = &"combo"
 streams = Array[AudioStream]([ExtResource("a70"), ExtResource("a71"), ExtResource("a72"), ExtResource("a73"), ExtResource("a74")])
-wave = 0
 freq_start = 660.0
 freq_end = 1320.0
-steps = 0
 duration = 0.12
 volume = 0.25
 pitch_jitter = 0
@@ -213,7 +127,6 @@ streams = Array[AudioStream]([ExtResource("a53"), ExtResource("a54"), ExtResourc
 wave = 2
 freq_start = 3000.0
 freq_end = 400.0
-steps = 0
 duration = 0.18
 volume = 0.3
 pitch_jitter = 0.1
@@ -223,13 +136,10 @@ min_interval = 0.05
 script = ExtResource("2_sfx")
 id = &"player_hurt"
 streams = Array[AudioStream]([ExtResource("a65"), ExtResource("a66"), ExtResource("a67"), ExtResource("a68"), ExtResource("a69")])
-wave = 0
 freq_start = 140.0
 freq_end = 60.0
-steps = 0
 duration = 0.15
 volume = 0.4
-pitch_jitter = 0.05
 min_interval = 0.1
 
 [sub_resource type="Resource" id="dodge"]
@@ -239,17 +149,13 @@ streams = Array[AudioStream]([ExtResource("a10"), ExtResource("a11"), ExtResourc
 wave = 2
 freq_start = 1500.0
 freq_end = 5000.0
-steps = 0
-duration = 0.1
 volume = 0.2
-pitch_jitter = 0.05
 min_interval = 0.05
 
 [sub_resource type="Resource" id="level_up"]
 script = ExtResource("2_sfx")
 id = &"level_up"
 streams = Array[AudioStream]([ExtResource("a75"), ExtResource("a76"), ExtResource("a77")])
-wave = 0
 freq_start = 523.0
 freq_end = 1047.0
 steps = 3
@@ -264,8 +170,6 @@ id = &"wave_start"
 streams = Array[AudioStream]([ExtResource("a78"), ExtResource("a79")])
 wave = 1
 freq_start = 330.0
-freq_end = 440.0
-steps = 0
 duration = 0.25
 volume = 0.4
 pitch_jitter = 0
@@ -275,7 +179,6 @@ min_interval = 0.2
 script = ExtResource("2_sfx")
 id = &"victory"
 streams = Array[AudioStream]([ExtResource("a80")])
-wave = 0
 freq_start = 523.0
 freq_end = 1047.0
 steps = 4
@@ -288,7 +191,6 @@ min_interval = 0.5
 script = ExtResource("2_sfx")
 id = &"defeat"
 streams = Array[AudioStream]([ExtResource("a81")])
-wave = 0
 freq_start = 392.0
 freq_end = 131.0
 steps = 4
@@ -297,6 +199,13 @@ volume = 0.35
 pitch_jitter = 0
 min_interval = 0.5
 
+[sub_resource type="Resource" id="sword_swing_l"]
+script = ExtResource("2_sfx")
+freq_start = 1800.0
+freq_end = 1400.0
+duration = 0.06
+volume = 0.08
+
 [sub_resource type="Resource" id="sword_swing"]
 script = ExtResource("2_sfx")
 id = &"sword_swing"
@@ -304,21 +213,26 @@ streams = Array[AudioStream]([ExtResource("a0"), ExtResource("a1"), ExtResource(
 wave = 2
 freq_start = 7000.0
 freq_end = 3000.0
-steps = 0
 duration = 0.09
 volume = 0.22
 pitch_jitter = 0.1
 min_interval = 0.03
 layer = SubResource("sword_swing_l")
 
+[sub_resource type="Resource" id="sword_hit_l"]
+script = ExtResource("2_sfx")
+wave = 2
+freq_start = 4000.0
+freq_end = 1000.0
+duration = 0.05
+volume = 0.2
+
 [sub_resource type="Resource" id="sword_hit"]
 script = ExtResource("2_sfx")
 id = &"sword_hit"
 streams = Array[AudioStream]([ExtResource("a3"), ExtResource("a4")])
-wave = 0
 freq_start = 900.0
 freq_end = 650.0
-steps = 0
 duration = 0.07
 volume = 0.18
 pitch_jitter = 0.08
@@ -332,7 +246,6 @@ streams = Array[AudioStream]([ExtResource("a10"), ExtResource("a11"), ExtResourc
 wave = 2
 freq_start = 9000.0
 freq_end = 6000.0
-steps = 0
 duration = 0.05
 volume = 0.25
 pitch_jitter = 0.1
@@ -342,10 +255,8 @@ min_interval = 0.03
 script = ExtResource("2_sfx")
 id = &"stab_hit"
 streams = Array[AudioStream]([ExtResource("a14"), ExtResource("a15"), ExtResource("a16"), ExtResource("a17"), ExtResource("a18")])
-wave = 0
 freq_start = 1300.0
 freq_end = 900.0
-steps = 0
 duration = 0.035
 volume = 0.18
 pitch_jitter = 0.08
@@ -358,7 +269,6 @@ streams = Array[AudioStream]([ExtResource("a24")])
 wave = 2
 freq_start = 900.0
 freq_end = 300.0
-steps = 0
 duration = 0.28
 volume = 0.25
 pitch_jitter = 0.08
@@ -372,11 +282,17 @@ streams = Array[AudioStream]([ExtResource("a25")])
 wave = 2
 freq_start = 1800.0
 freq_end = 500.0
-steps = 0
 duration = 0.16
 volume = 0.25
 pitch_jitter = 0.08
-min_interval = 0.04
+
+[sub_resource type="Resource" id="spin_l"]
+script = ExtResource("2_sfx")
+wave = 1
+freq_start = 300.0
+freq_end = 600.0
+duration = 0.3
+volume = 0.15
 
 [sub_resource type="Resource" id="spin"]
 script = ExtResource("2_sfx")
@@ -385,10 +301,8 @@ streams = Array[AudioStream]([ExtResource("a26"), ExtResource("a27"), ExtResourc
 wave = 2
 freq_start = 3000.0
 freq_end = 6500.0
-steps = 0
 duration = 0.3
 volume = 0.2
-pitch_jitter = 0.05
 min_interval = 0.05
 layer = SubResource("spin_l")
 
@@ -399,25 +313,36 @@ streams = Array[AudioStream]([ExtResource("a10"), ExtResource("a11"), ExtResourc
 wave = 2
 freq_start = 2000.0
 freq_end = 7000.0
-steps = 0
 duration = 0.2
 volume = 0.22
-pitch_jitter = 0.05
 min_interval = 0.05
+
+[sub_resource type="Resource" id="slam_l"]
+script = ExtResource("2_sfx")
+wave = 2
+freq_start = 800.0
+freq_end = 100.0
+duration = 0.3
+volume = 0.3
 
 [sub_resource type="Resource" id="slam"]
 script = ExtResource("2_sfx")
 id = &"slam"
 streams = Array[AudioStream]([ExtResource("a31"), ExtResource("a32"), ExtResource("a33"), ExtResource("a34"), ExtResource("a35")])
-wave = 0
 freq_start = 120.0
 freq_end = 40.0
-steps = 0
 duration = 0.3
 volume = 0.35
-pitch_jitter = 0.05
 min_interval = 0.05
 layer = SubResource("slam_l")
+
+[sub_resource type="Resource" id="wave_shot_l"]
+script = ExtResource("2_sfx")
+wave = 2
+freq_start = 5000.0
+freq_end = 2000.0
+duration = 0.15
+volume = 0.12
 
 [sub_resource type="Resource" id="wave_shot"]
 script = ExtResource("2_sfx")
@@ -426,10 +351,8 @@ streams = Array[AudioStream]([ExtResource("a36"), ExtResource("a37"), ExtResourc
 wave = 1
 freq_start = 900.0
 freq_end = 300.0
-steps = 0
 duration = 0.2
 volume = 0.3
-pitch_jitter = 0.05
 min_interval = 0.05
 layer = SubResource("wave_shot_l")
 
@@ -437,14 +360,18 @@ layer = SubResource("wave_shot_l")
 script = ExtResource("2_sfx")
 id = &"magic_cast"
 streams = Array[AudioStream]([ExtResource("a41"), ExtResource("a42"), ExtResource("a43"), ExtResource("a44"), ExtResource("a45")])
-wave = 0
 freq_start = 400.0
 freq_end = 1200.0
-steps = 0
 duration = 0.15
 volume = 0.2
-pitch_jitter = 0.05
 min_interval = 0.05
+
+[sub_resource type="Resource" id="zap_l"]
+script = ExtResource("2_sfx")
+freq_start = 1500.0
+freq_end = 300.0
+duration = 0.12
+volume = 0.12
 
 [sub_resource type="Resource" id="zap"]
 script = ExtResource("2_sfx")
@@ -453,26 +380,36 @@ streams = Array[AudioStream]([ExtResource("a46"), ExtResource("a47")])
 wave = 2
 freq_start = 8000.0
 freq_end = 8000.0
-steps = 0
 duration = 0.12
 volume = 0.2
 pitch_jitter = 0.08
-min_interval = 0.04
 layer = SubResource("zap_l")
+
+[sub_resource type="Resource" id="block_l"]
+script = ExtResource("2_sfx")
+wave = 2
+freq_start = 6000.0
+freq_end = 6000.0
+duration = 0.05
+volume = 0.15
 
 [sub_resource type="Resource" id="block"]
 script = ExtResource("2_sfx")
 id = &"block"
 streams = Array[AudioStream]([ExtResource("a48"), ExtResource("a49"), ExtResource("a50"), ExtResource("a51"), ExtResource("a52")])
-wave = 0
 freq_start = 1600.0
 freq_end = 1500.0
-steps = 0
 duration = 0.12
 volume = 0.2
-pitch_jitter = 0.05
 min_interval = 0.05
 layer = SubResource("block_l")
+
+[sub_resource type="Resource" id="tank_die_l"]
+script = ExtResource("2_sfx")
+freq_start = 90.0
+freq_end = 40.0
+duration = 0.3
+volume = 0.25
 
 [sub_resource type="Resource" id="tank_die"]
 script = ExtResource("2_sfx")
@@ -481,12 +418,18 @@ streams = Array[AudioStream]([ExtResource("a58"), ExtResource("a59"), ExtResourc
 wave = 2
 freq_start = 800.0
 freq_end = 100.0
-steps = 0
 duration = 0.3
 volume = 0.3
 pitch_jitter = 0.08
 min_interval = 0.05
 layer = SubResource("tank_die_l")
+
+[sub_resource type="Resource" id="boss_die_l"]
+script = ExtResource("2_sfx")
+freq_start = 100.0
+freq_end = 30.0
+duration = 0.9
+volume = 0.3
 
 [sub_resource type="Resource" id="boss_die"]
 script = ExtResource("2_sfx")
@@ -495,7 +438,6 @@ streams = Array[AudioStream]([ExtResource("a63"), ExtResource("a64")])
 wave = 2
 freq_start = 1500.0
 freq_end = 60.0
-steps = 0
 duration = 0.9
 volume = 0.35
 pitch_jitter = 0
@@ -507,7 +449,6 @@ script = ExtResource("2_sfx")
 id = &"ui_hover"
 streams = Array[AudioStream]([ExtResource("u0"), ExtResource("u1")])
 file_volume = 0.6
-pitch_jitter = 0.05
 min_interval = 0.03
 
 [sub_resource type="Resource" id="ui_click"]
@@ -515,7 +456,6 @@ script = ExtResource("2_sfx")
 id = &"ui_click"
 streams = Array[AudioStream]([ExtResource("u2"), ExtResource("u3")])
 file_volume = 0.9
-pitch_jitter = 0.05
 min_interval = 0.05
 
 [resource]

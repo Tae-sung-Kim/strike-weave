@@ -16,8 +16,12 @@ signal closed
 @export var unlock_format: String = "MENU_UNLOCK"
 @export var fuse_format: String = "FUSE_COST"
 @export var fused_text: String = "FUSE_OWNED_TAG"
-## 순서: 재료 A, 재료 B, 결과.
-@export var recipe_format: String = "FUSE_RECIPE"
+## 순서: 재료 A, 재료 B, 결과(또는 ???).
+@export var recipe_format: String = "FUSE_PREVIEW"
+@export var pick_text: String = "FUSE_PICK"
+@export var pick_hint: String = "FUSE_PICK_HINT"
+@export var unknown_text: String = "FUSE_UNKNOWN"
+@export var none_text: String = "FUSE_NONE"
 @export var shards_format: String = "SHARDS"
 ## 스킬 줄의 조각 칸 폭(px).
 @export var shards_width: float = 44.0
@@ -31,6 +35,9 @@ signal closed
 ## 버튼 크기(줄 높이를 정한다).
 @export var button_size: Vector2 = Vector2(64, 18)
 
+## 조합할 스킬로 고른 것(최대 둘, 셋째를 고르면 가장 먼저 고른 것이 빠진다).
+var _picked: Array[SkillData] = []
+
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills
 @onready var recipe_list: VBoxContainer = $Root/Panel/Columns/Recipes
@@ -43,6 +50,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	_picked.clear()
 	_refresh()
 	show()
 	close_button.grab_focus()
@@ -70,9 +78,7 @@ func _refresh() -> void:
 		if skill != null:
 			skill_list.add_child(_make_skill_row(skill, currency, ids))
 	_clear_rows(recipe_list)
-	for recipe in run.fusions:
-		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
-			recipe_list.add_child(_make_recipe_row(recipe, currency, ids))
+	recipe_list.add_child(_make_preview_row(currency, ids))
 	_add_rune_section(currency)
 
 
@@ -91,24 +97,10 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	row.add_child(_fixed_label(tr(shards_format) % shards if shards > 0 else "", shards_width))
 	if SkillUnlock.is_unlocked(skill, ids):
-		row.add_child(_fixed_label(tr(owned_text)))
+		row.add_child(_make_pick_button(skill))
 	else:
 		var button: Button = _button(tr(unlock_format) % skill.unlock_cost, not SkillUnlock.can_unlock(currency, skill, ids))
 		button.pressed.connect(_on_unlock_pressed.bind(skill))
-		row.add_child(button)
-	return row
-
-
-## 조합 한 줄: "A + B → 결과" + 버튼(비용 / 조합됨). 재료가 해금 전이면 버튼이 꺼진다.
-func _make_recipe_row(recipe: FusionRecipe, currency: int, ids: Array) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_child(_swatch(recipe.result.color()))
-	row.add_child(_label(tr(recipe_format) % [recipe.a.title(), recipe.b.title(), recipe.result.title()], true))
-	if SkillUnlock.is_unlocked(recipe.result, ids):
-		row.add_child(_fixed_label(tr(fused_text)))
-	else:
-		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
-		button.pressed.connect(_on_fuse_pressed.bind(recipe))
 		row.add_child(button)
 	return row
 
@@ -147,9 +139,6 @@ func _on_unlock_pressed(skill: SkillData) -> void:
 	_refresh()
 
 
-func _on_fuse_pressed(recipe: FusionRecipe) -> void:
-	SaveManager.try_fuse(recipe)  # 실패(확률 < 1)여도 재화만 줄고 줄이 다시 그려진다
-	_refresh()
 
 
 ## 버튼과 같은 폭의 글자(보유·조합됨 줄이 버튼 줄과 줄이 맞게).
@@ -208,4 +197,45 @@ func _make_rune_row(recipe: RuneRecipe, currency: int, stash: Dictionary, unlock
 
 func _on_rune_fuse_pressed(recipe: RuneRecipe) -> void:
 	SaveManager.try_fuse_runes(recipe)  # 실패(확률 < 1)여도 재료와 재화는 사라진다
+	_refresh()
+
+
+## 조합 재료로 고르는 토글(해금한 스킬 줄). 켜면 고른 것에 들어간다.
+func _make_pick_button(skill: SkillData) -> Button:
+	var button: Button = _button(tr(pick_text), false)
+	button.toggle_mode = true
+	button.button_pressed = _picked.has(skill)
+	button.toggled.connect(_on_pick_toggled.bind(skill))
+	return button
+
+
+func _on_pick_toggled(on: bool, skill: SkillData) -> void:
+	_picked.erase(skill)
+	if on:
+		_picked.append(skill)
+		if _picked.size() > 2:
+			_picked.pop_front()
+	_refresh()
+
+
+## 고른 스킬 둘과 결과(아직 못 만든 결과는 ???), 조합 버튼.
+func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	if _picked.size() < 2:
+		row.add_child(_label(tr(pick_hint), true))
+		return row
+	var recipe: FusionRecipe = Fusion.find(_picked[0], _picked[1], run.fusions)
+	var made: bool = recipe != null and SkillUnlock.is_unlocked(recipe.result, ids)
+	var result_text: String = tr(none_text) if recipe == null else (recipe.result.title() if made else tr(unknown_text))
+	row.add_child(_label(tr(recipe_format) % [_picked[0].title(), _picked[1].title(), result_text.trim_prefix("→ ")], true))
+	if recipe != null and not made:
+		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
+		button.pressed.connect(_on_fuse_pressed.bind(recipe))
+		row.add_child(button)
+	return row
+
+
+func _on_fuse_pressed(recipe: FusionRecipe) -> void:
+	SaveManager.try_fuse(recipe)  # 실패(확률 < 1)여도 재화만 줄고 줄이 다시 그려진다
+	_picked.clear()
 	_refresh()

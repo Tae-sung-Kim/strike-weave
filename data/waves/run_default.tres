@@ -1,19 +1,15 @@
-[gd_resource type="Resource" script_class="RunData" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="RunData" format=3 uid="uid://bevbp81ab8flt"]
 
-[ext_resource type="Script" path="res://resources/run_data.gd" id="1_run"]
-[ext_resource type="Script" path="res://resources/element_data.gd" id="30_elscript"]
-[ext_resource type="Resource" path="res://data/elements/fire.tres" id="31_fire"]
-[ext_resource type="Resource" path="res://data/elements/water.tres" id="32_water"]
-[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="33_bolt"]
-[ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
-[ext_resource type="Resource" path="res://data/waves/wave_01.tres" id="3_w1"]
-[ext_resource type="Resource" path="res://data/waves/wave_02.tres" id="4_w2"]
-[ext_resource type="Resource" path="res://data/waves/wave_03.tres" id="5_w3"]
-[ext_resource type="Resource" path="res://data/waves/wave_04.tres" id="5_w4"]
-[ext_resource type="Resource" path="res://data/waves/wave_05.tres" id="5_w5"]
-[ext_resource type="Resource" path="res://data/waves/wave_06.tres" id="5_w6"]
-[ext_resource type="Resource" path="res://data/waves/wave_07.tres" id="5_w7"]
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="6_skill"]
+[ext_resource type="Script" uid="uid://cbcn5cvmnluxu" path="res://resources/run_data.gd" id="1_run"]
+[ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="2_wave"]
+[ext_resource type="Resource" uid="uid://2x2804wkfjf7" path="res://data/waves/wave_01.tres" id="3_w1"]
+[ext_resource type="Resource" uid="uid://c5ic602vjacfd" path="res://data/waves/wave_02.tres" id="4_w2"]
+[ext_resource type="Resource" uid="uid://cg4khc0v33lmy" path="res://data/waves/wave_03.tres" id="5_w3"]
+[ext_resource type="Resource" uid="uid://5nmhmiu50rti" path="res://data/waves/wave_04.tres" id="5_w4"]
+[ext_resource type="Resource" uid="uid://cgro7p8m1ndg8" path="res://data/waves/wave_05.tres" id="5_w5"]
+[ext_resource type="Resource" uid="uid://rkmn8wfv5h87" path="res://data/waves/wave_06.tres" id="5_w6"]
+[ext_resource type="Resource" uid="uid://bbam66ye8t14i" path="res://data/waves/wave_07.tres" id="5_w7"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="6_skill"]
 [ext_resource type="Resource" path="res://data/skills/slash.tres" id="7_slash"]
 [ext_resource type="Resource" path="res://data/skills/thrust.tres" id="8_thrust"]
 [ext_resource type="Resource" path="res://data/skills/dash_slash.tres" id="10_dash"]
@@ -21,19 +17,21 @@
 [ext_resource type="Resource" path="res://data/skills/guard.tres" id="12_guard"]
 [ext_resource type="Resource" path="res://data/skills/sword_wave.tres" id="13_wave"]
 [ext_resource type="Resource" path="res://data/skills/throwing_dagger.tres" id="14_dagger"]
-[ext_resource type="Resource" path="res://data/skills/fire_slash.tres" id="9_fire"]
 [ext_resource type="Resource" path="res://data/skills/magic_bolt.tres" id="15_bolt"]
 [ext_resource type="Resource" path="res://data/skills/piercing_wave.tres" id="16_pierce"]
 [ext_resource type="Resource" path="res://data/skills/slam.tres" id="17_slam"]
 [ext_resource type="Resource" path="res://data/skills/leap_slash.tres" id="18_leap"]
 [ext_resource type="Resource" path="res://data/skills/launch_slash.tres" id="19_launch"]
-[ext_resource type="Script" path="res://resources/fusion_recipe.gd" id="40_fusion"]
+[ext_resource type="Script" uid="uid://do6van85jfavh" path="res://resources/element_data.gd" id="30_elscript"]
+[ext_resource type="Resource" uid="uid://ci4qheuitcava" path="res://data/elements/fire.tres" id="31_fire"]
+[ext_resource type="Resource" path="res://data/elements/water.tres" id="32_water"]
+[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="33_bolt"]
+[ext_resource type="Script" uid="uid://obinb6bxaskf" path="res://resources/fusion_recipe.gd" id="40_fusion"]
 [ext_resource type="Resource" path="res://data/skills/spiral_thrust.tres" id="41_spiral"]
 [ext_resource type="Resource" path="res://data/skills/earth_splitter.tres" id="42_earth"]
 [ext_resource type="Resource" path="res://data/skills/arcane_wave.tres" id="43_arcane"]
-[ext_resource type="Script" path="res://resources/rune_recipe.gd" id="44_runerecipe"]
+[ext_resource type="Script" uid="uid://l3gmldanq17y" path="res://resources/rune_recipe.gd" id="44_runerecipe"]
 [ext_resource type="Resource" path="res://data/elements/rune_plasma.tres" id="45_plasma"]
-
 [ext_resource type="Resource" path="res://data/skills/sweep.tres" id="46_sweep"]
 
 [sub_resource type="Resource" id="fu1"]
@@ -62,13 +60,9 @@ result = ExtResource("46_sweep")
 
 [resource]
 script = ExtResource("1_run")
-fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4")])
-rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
-wave_break_time = 3.0
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt")])
-reward_per_kill = 1
-reward_per_wave = 10
-victory_bonus = 50
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4")])
+rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma")])

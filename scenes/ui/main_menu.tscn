@@ -1,8 +1,8 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene format=3 uid="uid://caqlu5olwueyl"]
 
-[ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="FontFile" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
-[ext_resource type="Script" path="res://scenes/ui/menu_stage.gd" id="5_stage"]
+[ext_resource type="Script" uid="uid://dl505saajcasi" path="res://scenes/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="FontFile" uid="uid://dd74sj5fd03r1" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
+[ext_resource type="Script" uid="uid://gh4rysb14uep" path="res://scenes/ui/menu_stage.gd" id="5_stage"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="7_charger"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_tank.tscn" id="8_tank"]
@@ -16,17 +16,16 @@ colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
 gradient = SubResource("Gradient_sky")
-fill_from = Vector2(0, 0)
 fill_to = Vector2(0, 1)
-
-[sub_resource type="Gradient" id="Gradient_ember"]
-colors = PackedColorArray(1, 0.8, 0.4, 0, 1, 0.65, 0.25, 0.9, 1, 0.4, 0.15, 0)
-offsets = PackedFloat32Array(0, 0.3, 1)
 
 [sub_resource type="Gradient" id="Gradient_floor"]
 colors = PackedColorArray(0.16, 0.13, 0.17, 1, 0.07, 0.06, 0.09, 1)
 
-[node name="MainMenu" type="Control"]
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 0.8, 0.4, 0, 1, 0.65, 0.25, 0.9, 1, 0.4, 0.15, 0)
+
+[node name="MainMenu" type="Control" unique_id=1241508301]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=608176972]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,19 +44,20 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_sky")
 expand_mode = 1
 
-[node name="Floor" type="Line2D" parent="."]
+[node name="Floor" type="Line2D" parent="." unique_id=1290508104]
+position = Vector2(-5, -68)
 points = PackedVector2Array(320, 296, 320, 360)
 width = 640.0
 gradient = SubResource("Gradient_floor")
-texture_mode = 0
 
-[node name="FloorEdge" type="ColorRect" parent="."]
+[node name="FloorEdge" type="ColorRect" parent="." unique_id=1590754053]
+layout_mode = 0
 offset_top = 296.0
 offset_right = 640.0
 offset_bottom = 297.0
 color = Color(0.45, 0.36, 0.26, 0.6)
 
-[node name="Embers" type="CPUParticles2D" parent="."]
+[node name="Embers" type="CPUParticles2D" parent="." unique_id=1453592960]
 position = Vector2(320, 370)
 amount = 40
 lifetime = 6.0
@@ -69,20 +69,18 @@ spread = 20.0
 gravity = Vector2(0, 0)
 initial_velocity_min = 12.0
 initial_velocity_max = 30.0
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
-scale_amount_min = 1.0
 scale_amount_max = 2.0
 color_ramp = SubResource("Gradient_ember")
 
-[node name="Stage" type="Node2D" parent="."]
+[node name="Stage" type="Node2D" parent="." unique_id=430091260]
 script = ExtResource("5_stage")
 figures = Array[PackedScene]([ExtResource("8_tank"), ExtResource("7_charger"), ExtResource("6_player"), ExtResource("9_shooter"), ExtResource("7_charger")])
 positions = Array[Vector2]([Vector2(96, 314), Vector2(204, 322), Vector2(320, 318), Vector2(440, 318), Vector2(548, 322)])
 tints = Array[Color]([Color(0.6, 0.48, 0.36, 1), Color(0.95, 0.3, 0.25, 1), Color(1, 1, 1, 1), Color(0.65, 0.45, 0.9, 1), Color(0.3, 0.5, 1, 1)])
 hand_angle_deg = -50.0
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1589015364]
+layout_mode = 0
 offset_top = 18.0
 offset_right = 640.0
 offset_bottom = 62.0
@@ -96,7 +94,8 @@ theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 
-[node name="Currency" type="Label" parent="."]
+[node name="Currency" type="Label" parent="." unique_id=1866661272]
+layout_mode = 0
 offset_left = 220.0
 offset_top = 68.0
 offset_right = 420.0
@@ -104,35 +103,41 @@ offset_bottom = 84.0
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 horizontal_alignment = 1
 
-[node name="Buttons" type="VBoxContainer" parent="."]
+[node name="Buttons" type="VBoxContainer" parent="." unique_id=1098334736]
+layout_mode = 0
 offset_left = 260.0
 offset_top = 110.0
 offset_right = 380.0
 offset_bottom = 280.0
 theme_override_constants/separation = 8
 
-[node name="Start" type="Button" parent="Buttons"]
+[node name="Start" type="Button" parent="Buttons" unique_id=1051601765]
 custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
 text = "MENU_START"
 
-[node name="Weapon" type="Button" parent="Buttons"]
+[node name="Weapon" type="Button" parent="Buttons" unique_id=2127294484]
 custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
 text = "MENU_WEAPON"
 
-[node name="Skills" type="Button" parent="Buttons"]
+[node name="Skills" type="Button" parent="Buttons" unique_id=500920034]
 custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
 text = "MENU_SKILLS"
 
-[node name="Settings" type="Button" parent="Buttons"]
+[node name="Settings" type="Button" parent="Buttons" unique_id=161286481]
 custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
 text = "SETTINGS"
 
-[node name="Quit" type="Button" parent="Buttons"]
+[node name="Quit" type="Button" parent="Buttons" unique_id=388864897]
 custom_minimum_size = Vector2(120, 26)
+layout_mode = 2
 text = "MENU_QUIT"
 
-[node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]
+[node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
 
-[node name="WeaponScreen" parent="." instance=ExtResource("91_weapon")]
+[node name="WeaponScreen" parent="." unique_id=959354798 instance=ExtResource("91_weapon")]
 
-[node name="SkillScreen" parent="." instance=ExtResource("92_skills")]
+[node name="SkillScreen" parent="." unique_id=586536678 instance=ExtResource("92_skills")]

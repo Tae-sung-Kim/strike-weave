@@ -23,26 +23,29 @@ func before_each() -> void:
 	_orig_data = SaveManager.data.duplicate(true)
 	SaveManager.save_path = "user://zz_test_fuse.json"
 	a = _skill(&"a")
+	a.tags = [&"x"]
 	b = _skill(&"b", 50)
+	b.tags = [&"y"]
 	c = _skill(&"c")
 	out = _skill(&"ab", 200)
 	recipe = FusionRecipe.new()
-	recipe.a = a
-	recipe.b = b
+	recipe.tag_a = &"x"
+	recipe.tag_b = &"y"
 	recipe.result = out
 	recipes = [recipe]
 
 
-func test_find_any_order_by_id() -> void:
-	assert_eq(Fusion.find(a, b, recipes), out)
-	assert_eq(Fusion.find(b.duplicate(), a.duplicate(), recipes), out, "복사본·순서 무관")
+func test_find_by_tags_any_order() -> void:
+	assert_eq(Fusion.find(a, b, recipes), recipe)
+	assert_eq(Fusion.find(b.duplicate(), a.duplicate(), recipes), recipe, "복사본·순서 무관")
+	assert_null(Fusion.find(a, a.duplicate(), recipes), "같은 스킬 둘은 안 됨")
+	assert_null(Fusion.find(a, out, recipes), "조합 결과는 재료가 못 됨")
 	assert_null(Fusion.find(a, c, recipes))
 	assert_null(Fusion.find(a, null, recipes))
 
 
 func test_can_fuse_needs_materials_cost_and_new_result() -> void:
-	assert_false(SkillUnlock.can_fuse(999, recipe, []), "재료 b가 해금 전")
-	assert_true(SkillUnlock.can_fuse(200, recipe, ["b"]), "a는 기본 해금(비용 0)")
+	assert_true(SkillUnlock.can_fuse(200, recipe, ["b"]))
 	assert_false(SkillUnlock.can_fuse(199, recipe, ["b"]), "재화 모자람")
 	assert_false(SkillUnlock.can_fuse(999, recipe, ["b", "ab"]), "이미 해금")
 
@@ -64,7 +67,7 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 
 func test_default_run_fusions() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.fusions.size(), 3)
+	assert_eq(run.fusions.size(), 4)
 	for r in run.fusions:
 		assert_not_null(r.result)
 		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")
@@ -150,3 +153,12 @@ func test_add_drops_runes_and_skill_shards() -> void:
 	SaveManager.add_drops([_rune(&"fire"), skill, skill, _rune(&"fire")])
 	assert_eq(SaveManager.stash_count("runes", &"fire"), 2)
 	assert_eq(SaveManager.stash_count("shards", &"slam"), 2)
+
+
+func test_default_recipes_pick_expected_results() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var thrust: SkillData = load("res://data/skills/thrust.tres")
+	var slash: SkillData = load("res://data/skills/slash.tres")
+	var spin: SkillData = load("res://data/skills/spin_slash.tres")
+	assert_eq(Fusion.find(thrust, slash, run.fusions).result.id, &"sweep")
+	assert_eq(Fusion.find(thrust, spin, run.fusions).result.id, &"spiral_thrust", "표 앞쪽 규칙이 이김")
