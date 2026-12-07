@@ -8,3 +8,4 @@ power_bonus = 0.5
 reward_scale = 1.6
 drop_scale = 1.4
 extra_enemy_ratio = 0.2
+alt_boss_chance = 0.6

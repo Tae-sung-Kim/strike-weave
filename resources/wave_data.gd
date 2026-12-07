@@ -10,3 +10,5 @@ extends Resource
 ## 시간 제한(초). 0이면 없음. 마지막 웨이브는 시간이 끝나도 다 잡을 때까지 계속된다.
 @export var time_limit: float = 0.0
 @export var is_boss_wave: bool = false
+## 보스 웨이브에서 보스 대신 나올 수 있는 다른 보스들(도전 단계의 alt_boss_chance 확률로 하나).
+@export var boss_alternatives: Array[EnemyData] = []

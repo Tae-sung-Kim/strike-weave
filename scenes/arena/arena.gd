@@ -16,6 +16,8 @@ extends Node2D
 ## 바닥 아이템 씬(Pickup). RunManager가 정한 드랍을 놓는다.
 @export var pickup_scene: PackedScene
 
+## 보스 후보를 고르는 난수(판마다 새로 섞인다).
+var _boss_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _wave_index: int = -1
 var _queue: Array[EnemyData] = []
 var _next: int = 0
@@ -35,6 +37,7 @@ var _time_left: float = 0.0
 
 
 func _ready() -> void:
+	_boss_rng.randomize()
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
 	pool.power = player.enemy_power
@@ -74,7 +77,12 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	var queue: Array[EnemyData] = []
 	for i in range(_next, _queue.size()):
 		queue.append(_queue[i])
-	queue.append_array(WaveSchedule.build(wave, RunManager.tier().extra_enemy_ratio))
+	var built: Array[EnemyData] = WaveSchedule.build(wave, RunManager.tier().extra_enemy_ratio)
+	if wave.is_boss_wave:
+		var boss: EnemyData = BossPick.pick(built[0], wave.boss_alternatives, RunManager.tier().alt_boss_chance, _boss_rng) if not built.is_empty() else null
+		if boss != null:
+			built[0] = boss
+	queue.append_array(built)
 	_queue = queue
 	_next = 0
 	_max_alive = maxi(1, wave.max_alive)

@@ -73,3 +73,22 @@ func test_default_tiers_add_enemies() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	assert_eq(run.difficulties[0].extra_enemy_ratio, 0.0)
 	assert_gt(run.difficulties[4].extra_enemy_ratio, run.difficulties[1].extra_enemy_ratio)
+
+
+func test_boss_pick_follows_chance() -> void:
+	var main: EnemyData = EnemyData.new()
+	var alt: EnemyData = EnemyData.new()
+	var alts: Array[EnemyData] = [alt]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	assert_eq(BossPick.pick(main, alts, 0.0, rng), main, "확률 0이면 기본 보스")
+	assert_eq(BossPick.pick(main, alts, 1.0, rng), alt, "확률 1이면 다른 보스")
+	assert_eq(BossPick.pick(main, [] as Array[EnemyData], 1.0, rng), main, "후보 없으면 기본")
+
+
+func test_default_boss_alternatives() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var last: WaveData = run.waves[run.waves.size() - 1]
+	assert_eq(last.boss_alternatives.size(), 1)
+	assert_true(last.boss_alternatives[0].is_boss)
+	assert_gt(run.difficulties[4].alt_boss_chance, run.difficulties[0].alt_boss_chance)

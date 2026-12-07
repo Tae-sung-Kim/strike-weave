@@ -10,3 +10,5 @@ extends Resource
 @export var drop_scale: float = 1.0
 ## 일반 웨이브의 적 수를 늘리는 비율(0.2 = +20%, 보스 웨이브는 그대로). 한 번에 나오는 최대 수는 그대로다.
 @export var extra_enemy_ratio: float = 0.0
+## 보스 웨이브에서 다른 보스(WaveData.boss_alternatives)가 나올 확률(0~1).
+@export_range(0.0, 1.0) var alt_boss_chance: float = 0.0

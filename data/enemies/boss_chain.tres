@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_boss.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="3_attack_script"]
+[ext_resource type="Resource" path="res://data/enemies/boss2_fan.tres" id="4_fan"]
+[ext_resource type="Resource" path="res://data/enemies/boss_blink.tres" id="5_blink"]
+[ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="6_summon"]
+[ext_resource type="Resource" path="res://data/enemies/boss2_nova.tres" id="7_nova"]
+[ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="8_dash"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"boss_chain"
+display_name = "ENEMY_BOSS_CHAIN"
+max_hp = 1100
+move_speed = 24.0
+contact_damage = 0
+xp = 0
+scene = ExtResource("2_scene")
+attack_cycle = Array[ExtResource("3_attack_script")]([ExtResource("4_fan"), ExtResource("5_blink"), ExtResource("6_summon")])
+knockback_resist = 0.95
+tint = Color(0.55, 0.75, 0.95, 1)
+visual_scale = 3.2
+is_elite = true
+drop_chance = 0.0
+is_boss = true
+phase_thresholds = PackedFloat32Array(0.66, 0.33)
+phase_speed_step = 0.2
+phase_attacks = Array[ExtResource("3_attack_script")]([ExtResource("7_nova"), ExtResource("8_dash")])
+death_sfx = &"boss_die"
