@@ -64,9 +64,9 @@ alignment = 1
 [node name="Retry" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(80, 24)
 layout_mode = 2
-text = "다시 하기"
+text = "RETRY"
 
 [node name="Menu" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(80, 24)
 layout_mode = 2
-text = "메인으로"
+text = "TO_MENU"

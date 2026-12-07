@@ -16,10 +16,11 @@ extends CanvasLayer
 ## 튀어나오기 시작 크기(0이면 입력 변환이 역행렬을 못 만들 수 있어 아주 작게).
 @export var pop_start_scale: float = 0.01
 @export var pop_time: float = 0.2
-@export var pick_hint: String = "가방에서 룬이나 스킬을 고르세요"
-@export var slot_hint: String = "%s: 끼울 칸을 누르세요 (빠진 것은 가방으로)"
-@export var empty_rune_hint: String = "룬은 스킬이 있는 칸에만 끼울 수 있어요"
-@export var empty_bag_text: String = "가방이 비었어요"
+## 글자는 번역 키(translations/strings.csv).
+@export var pick_hint: String = "LOADOUT_PICK_HINT"
+@export var slot_hint: String = "LOADOUT_SLOT_HINT"
+@export var empty_rune_hint: String = "LOADOUT_RUNE_NEEDS_SKILL"
+@export var empty_bag_text: String = "LOADOUT_BAG_EMPTY"
 
 var _slots: Array[SkillData] = []
 var _bag: Array[Resource] = []
@@ -73,10 +74,10 @@ func _rebuild() -> void:
 		bag_row.add_child(button)
 	if _bag.is_empty():
 		var label: Label = Label.new()
-		label.text = empty_bag_text
+		label.text = tr(empty_bag_text)
 		label.theme_type_variation = &"LabelSmall"
 		bag_row.add_child(label)
-	hint.text = slot_hint % _item_name(_bag[_selected]) if _selected >= 0 else pick_hint
+	hint.text = tr(slot_hint) % _item_name(_bag[_selected]) if _selected >= 0 else tr(pick_hint)
 
 
 func _on_bag_pressed(index: int) -> void:
@@ -93,7 +94,7 @@ func _on_slot_pressed(slot: int) -> void:
 		_rebuild()
 		_pop(slot_row.get_child(slot))
 	else:
-		hint.text = empty_rune_hint
+		hint.text = tr(empty_rune_hint)
 
 
 func _finish() -> void:
@@ -134,11 +135,11 @@ func _make_label(text: String, at: Vector2, width: float) -> Label:
 
 
 func _item_text(item: Resource) -> String:
-	return ("룬\n%s" if item is ElementData else "스킬\n%s") % _item_name(item)
+	return tr("LOADOUT_RUNE_ITEM" if item is ElementData else "LOADOUT_SKILL_ITEM") % _item_name(item)
 
 
 func _item_name(item: Resource) -> String:
-	return (item as SkillData).title() if item is SkillData else (item as ElementData).display_name + " 룬"
+	return (item as SkillData).title() if item is SkillData else tr("RUNE_NAME") % (item as ElementData).display_name
 
 
 func _item_color(item: Resource) -> Color:

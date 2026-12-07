@@ -1,12 +1,13 @@
 extends CanvasLayer
 # 책임: 판 결과(승패, 웨이브, 처치, 레벨, 재화)를 보여 주고 다시 하기·메인으로를 알린다. 멈춘 동안 동작한다.
 
-@export var victory_text: String = "승리!"
-@export var defeat_text: String = "패배"
+## 글자는 번역 키(translations/strings.csv).
+@export var victory_text: String = "RESULT_VICTORY"
+@export var defeat_text: String = "RESULT_DEFEAT"
 @export var victory_color: Color = Color(1.0, 0.85, 0.3)
 @export var defeat_color: Color = Color(1.0, 0.4, 0.4)
 ## 순서: 웨이브, 전체 웨이브, 처치, 레벨, 얻은 재화, 보유 재화.
-@export_multiline var body_format: String = "웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%d (보유 %d)"
+@export var body_format: String = "RESULT_BODY"
 
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
@@ -16,6 +17,8 @@ extends CanvasLayer
 var _pop_tween: Tween
 var _count_tween: Tween
 var _result: Dictionary = {}
+## 세는 동안 매 프레임 번역하지 않게 한 번 받아 둔다.
+var _body_template: String = ""
 
 @onready var root: Control = $Root
 @onready var title: Label = $Root/Title
@@ -34,9 +37,10 @@ func _ready() -> void:
 
 func _on_run_result_ready(result: Dictionary) -> void:
 	var victory: bool = result["victory"]
-	title.text = victory_text if victory else defeat_text
+	title.text = tr(victory_text if victory else defeat_text)
 	title.add_theme_color_override("font_color", victory_color if victory else defeat_color)
 	_result = result
+	_body_template = tr(body_format)
 	_show_count(0.0)
 	show()
 	_pop_in()
@@ -68,4 +72,4 @@ func _count_up() -> void:
 func _show_count(t: float) -> void:
 	var reward: int = roundi(_result["reward"] * t)
 	var base_currency: int = _result["currency"] - _result["reward"]
-	body.text = body_format % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]
+	body.text = _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]

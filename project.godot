@@ -25,6 +25,11 @@ SaveManager="*res://autoload/save_manager.gd"
 Sfx="*res://autoload/sfx.gd"
 ButtonFeel="*res://autoload/button_feel.gd"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.ko.translation", "res://translations/strings.en.translation")
+locale/fallback="en"
+
 [display]
 
 window/size/viewport_width=640

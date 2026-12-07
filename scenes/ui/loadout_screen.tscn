@@ -33,7 +33,7 @@ theme_type_variation = &"LabelTitle"
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
 theme_override_constants/outline_size = 4
-text = "정비"
+text = "LOADOUT_TITLE"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Root"]
@@ -62,7 +62,7 @@ offset_right = 600.0
 offset_bottom = 180.0
 theme_type_variation = &"LabelSmall"
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "가방"
+text = "BAG"
 horizontal_alignment = 1
 
 [node name="Bag" type="HFlowContainer" parent="Root"]
@@ -81,4 +81,4 @@ offset_left = 490.0
 offset_top = 308.0
 offset_right = 610.0
 offset_bottom = 336.0
-text = "다음 웨이브 ▶"
+text = "LOADOUT_NEXT"

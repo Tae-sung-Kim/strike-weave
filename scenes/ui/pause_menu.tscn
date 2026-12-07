@@ -41,7 +41,7 @@ theme_type_variation = &"LabelTitle"
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
 theme_override_constants/outline_size = 4
-text = "일시정지"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="Root"]
@@ -55,21 +55,21 @@ theme_override_constants/separation = 8
 [node name="Resume" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
-text = "계속하기"
+text = "PAUSE_RESUME"
 
 [node name="Settings" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
-text = "설정"
+text = "SETTINGS"
 
 [node name="Retry" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
-text = "다시 하기"
+text = "RETRY"
 
 [node name="Menu" type="Button" parent="Root/Buttons"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
-text = "메인으로"
+text = "TO_MENU"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]

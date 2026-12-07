@@ -1,9 +1,11 @@
 class_name GameSettings
 extends RefCounted
-# 설정 적용: 전체 화면, 전체 음량(Master 버스). 값은 SaveManager가 들고, 여기서는 엔진에 넣기만 한다.
+# 설정 적용: 전체 화면, 전체 음량(Master 버스), 언어(TranslationServer). 값은 SaveManager가 들고, 여기서는 엔진에 넣기만 한다.
 # 흔들림·히트스톱은 쓰는 쪽(ArenaCamera)이 SaveManager.get_setting으로 읽는다.
 
 const MASTER_BUS: int = 0
+## 고를 수 있는 언어. "" = OS 언어(번역이 없으면 project.godot의 fallback, 영어). 번역은 translations/strings.csv.
+const LANGUAGES: PackedStringArray = ["", "ko", "en"]
 
 
 static func apply(settings: Dictionary) -> void:
@@ -14,3 +16,5 @@ static func apply(settings: Dictionary) -> void:
 	var volume: float = settings["volume"]
 	AudioServer.set_bus_mute(MASTER_BUS, volume <= 0.0)
 	AudioServer.set_bus_volume_db(MASTER_BUS, linear_to_db(maxf(volume, 0.0001)))
+	var language: String = settings["language"]
+	TranslationServer.set_locale(language if language != "" else OS.get_locale_language())

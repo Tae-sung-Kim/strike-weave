@@ -10,8 +10,8 @@ extends Node2D
 @export var big_color: Color = Color(1.0, 0.85, 0.3)
 @export var big_multiplier: float = 2.0
 @export var penalty_color: Color = Color(1.0, 0.4, 0.4)
-@export var bonus_word: String = "효과적!"
-@export var penalty_word: String = "약함…"
+@export var bonus_word: String = "COMBO_BONUS"
+@export var penalty_word: String = "COMBO_PENALTY"
 @export_group("Size")
 ## 보너스 글자 크기: 배율 ×1 → min, ×full_multiplier 이상 → max.
 @export var min_font_size: int = 12
@@ -44,7 +44,7 @@ func _on_combo_landed(multiplier: float, at: Vector2) -> void:
 	if show_multiplier_numbers:
 		label.text = "×%.1f" % multiplier
 	else:
-		label.text = bonus_word if bonus else penalty_word
+		label.text = tr(bonus_word if bonus else penalty_word)
 	label.modulate = (big_color if multiplier >= big_multiplier else bonus_color) if bonus else penalty_color
 	label.add_theme_font_size_override("font_size", font_size_for(multiplier))
 	label.position = at + popup_offset

@@ -32,6 +32,8 @@ extends CanvasLayer
 
 
 var _wave_text: String = ""
+## 언어가 바뀌면 웨이브 글자를 다시 만들려고 둔다(번호, 전체).
+var _wave_numbers: Array[int] = [0, 0]
 ## 웨이브 남은 시간(초). 0 이하면 표시하지 않는다. Arena와 따로 센다(표시용).
 var _wave_time_left: float = 0.0
 var _wave_shown_sec: int = -1
@@ -113,7 +115,8 @@ func _on_xp_changed(level: int, xp: int, xp_to_next: int) -> void:
 
 
 func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
-	_wave_text = "웨이브 %d/%d" % [wave_index + 1, total]
+	_wave_numbers = [wave_index + 1, total]
+	_wave_text = tr("HUD_WAVE") % _wave_numbers
 	_wave_time_left = wave.time_limit
 	_wave_shown_sec = -1
 	wave_label.text = _wave_text
@@ -133,7 +136,7 @@ func _tick_wave_time(delta: float) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	_wave_time_left = 0.0
 	_wave_shown_sec = 0
-	wave_label.text = "웨이브 %d 클리어!" % (wave_index + 1)
+	wave_label.text = tr("HUD_WAVE_CLEAR") % (wave_index + 1)
 
 
 func _on_skill_used(index: int, cooldown: float) -> void:
@@ -192,3 +195,10 @@ func _punch(label: Label, text: String, old: Tween) -> Tween:
 	var tween: Tween = create_tween()
 	tween.tween_property(label, "scale", Vector2.ONE, combo_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tween
+
+
+## 일시정지 → 설정에서 언어를 바꾸면 웨이브 글자를 새 언어로(남은 시간은 다음 틱에 다시 그린다).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _wave_numbers[0] > 0:
+		_wave_text = tr("HUD_WAVE") % _wave_numbers
+		_wave_shown_sec = -1

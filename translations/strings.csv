@@ -1,0 +1,55 @@
+keys,ko,en
+MENU_START,시작,Start
+SETTINGS,설정,Settings
+MENU_QUIT,종료,Quit
+MENU_UPGRADE_HEADER,무기 강화,Weapon Upgrade
+MENU_UPGRADE,강화,Upgrade
+MENU_UNLOCK_HEADER,스킬 해금,Unlock Skills
+MENU_CURRENCY,재화 %d,Gold %d
+MENU_UPGRADE_INFO,"%s +%d/%d\n대미지 %d → %d\n비용 %d · 성공 %d%%%s","%s +%d/%d\nDamage %d → %d\nCost %d · Success %d%%%s"
+MENU_UPGRADE_DROP, · 실패 시 하락, · Fail = -1
+MENU_UPGRADE_MAX,"%s +%d (최대)\n대미지 %d","%s +%d (Max)\nDamage %d"
+MENU_OWNED,보유,Owned
+MENU_UNLOCK,%d 해금,Unlock %d
+UPGRADE_SUCCESS,성공!,Success!
+UPGRADE_FAIL,실패,Failed
+UPGRADE_DROP,실패: 한 단계 하락,Failed: -1 level
+PAUSE_TITLE,일시정지,Paused
+PAUSE_RESUME,계속하기,Resume
+RETRY,다시 하기,Retry
+TO_MENU,메인으로,Main Menu
+SET_SHAKE,화면 흔들림,Screen Shake
+SET_HITSTOP,히트스톱(잠깐 멈춤),Hitstop (brief freeze)
+SET_FULLSCREEN,전체 화면,Fullscreen
+SET_VOLUME,음량,Volume
+SET_LANGUAGE,언어,Language
+LANG_AUTO,자동(시스템),Auto (System)
+LANG_KO,한국어,한국어
+LANG_EN,English,English
+CLOSE,닫기,Close
+CANCEL,취소,Cancel
+BAG,가방,Bag
+RESULT_VICTORY,승리!,Victory!
+RESULT_DEFEAT,패배,Defeat
+RESULT_BODY,"웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%d (보유 %d)","Wave %d / %d\nKills %d\nLevel %d\n\nGold +%d (Total %d)"
+HUD_WAVE,웨이브 %d/%d,Wave %d/%d
+HUD_WAVE_CLEAR,웨이브 %d 클리어!,Wave %d cleared!
+SLOT_DODGE,회피,Dodge
+LEVELUP_PICK,레벨 업! 하나를 고르세요,Level up! Choose one
+LEVELUP_SLOT,%s: 어느 칸과 바꿀까요?,%s: Replace which slot?
+LEVELUP_NEW,"새 스킬\n%s","New Skill\n%s"
+LEVELUP_DAMAGE,"%s 강화\n대미지 +%d%%","%s Up\nDamage +%d%%"
+LEVELUP_COOLDOWN,"%s 강화\n쿨타임 -%d%%","%s Up\nCooldown -%d%%"
+LOADOUT_TITLE,정비,Loadout
+LOADOUT_NEXT,다음 웨이브 ▶,Next Wave ▶
+LOADOUT_PICK_HINT,가방에서 룬이나 스킬을 고르세요,Pick a rune or skill from the bag
+LOADOUT_SLOT_HINT,%s: 끼울 칸을 누르세요 (빠진 것은 가방으로),%s: Choose a slot (the old one goes to the bag)
+LOADOUT_RUNE_NEEDS_SKILL,룬은 스킬이 있는 칸에만 끼울 수 있어요,Runes only fit slots that have a skill
+LOADOUT_BAG_EMPTY,가방이 비었어요,The bag is empty
+LOADOUT_RUNE_ITEM,"룬\n%s","Rune\n%s"
+LOADOUT_SKILL_ITEM,"스킬\n%s","Skill\n%s"
+RUNE_NAME,%s 룬,%s Rune
+PICKUP_SKILL,%s 획득!,Got %s!
+PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
+COMBO_BONUS,효과적!,Effective!
+COMBO_PENALTY,약함…,Weak…

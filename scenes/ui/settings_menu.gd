@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends CanvasLayer
-# 책임: 설정 창(흔들림·히트스톱·전체 화면·음량). 바꾸면 바로 적용(SaveManager.set_setting), 닫을 때 한 번 저장한다.
+# 책임: 설정 창(흔들림·히트스톱·전체 화면·음량·언어). 바꾸면 바로 적용(SaveManager.set_setting), 닫을 때 한 번 저장한다.
 # 메인 화면과 일시정지 메뉴가 자식으로 두고 open()으로 연다. 멈춘 동안에도 동작한다. Esc = 닫기.
 
 signal closed
@@ -9,6 +9,7 @@ signal closed
 @onready var hitstop_check: CheckButton = $Root/Panel/Hitstop
 @onready var fullscreen_check: CheckButton = $Root/Panel/Fullscreen
 @onready var volume_slider: HSlider = $Root/Panel/Volume/Slider
+@onready var language_option: OptionButton = $Root/Panel/Language/Option
 @onready var close_button: Button = $Root/Panel/Close
 
 
@@ -19,6 +20,10 @@ func _ready() -> void:
 	hitstop_check.toggled.connect(_on_toggled.bind("hitstop"))
 	fullscreen_check.toggled.connect(_on_toggled.bind("fullscreen"))
 	volume_slider.value_changed.connect(_on_volume_changed)
+	# 항목 글자는 번역 키(LANG_AUTO 등), 순서는 GameSettings.LANGUAGES와 같다.
+	for code in GameSettings.LANGUAGES:
+		language_option.add_item("LANG_" + (code.to_upper() if code != "" else "AUTO"))
+	language_option.item_selected.connect(_on_language_selected)
 	close_button.pressed.connect(close)
 
 
@@ -28,6 +33,7 @@ func open() -> void:
 	hitstop_check.set_pressed_no_signal(SaveManager.get_setting("hitstop"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
+	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	show()
 	shake_check.grab_focus()
 
@@ -53,3 +59,7 @@ func _on_toggled(value: bool, key: String) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	SaveManager.set_setting("volume", value / volume_slider.max_value)
+
+
+func _on_language_selected(index: int) -> void:
+	SaveManager.set_setting("language", GameSettings.LANGUAGES[index])

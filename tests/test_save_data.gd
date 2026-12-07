@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 4, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5}}
+	var d: Dictionary = {"version": 5, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -56,7 +56,7 @@ func test_migrate_v2_to_v3_unlocked() -> void:
 
 func test_migrate_v3_to_v4_settings_default() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 3, "currency": 5})
-	assert_eq(out["version"], 4)
+	assert_eq(out["version"], SaveData.VERSION)
 	assert_eq(out["settings"], SaveData.DEFAULT_SETTINGS)
 
 
@@ -67,3 +67,12 @@ func test_migrate_sanitizes_settings() -> void:
 	assert_eq(out["settings"]["fullscreen"], false, "숫자 1은 bool 아님")
 	assert_eq(out["settings"]["volume"], 1.0, "0~1로 자름")
 	assert_eq(SaveData.migrate({"settings": [1]})["settings"], SaveData.DEFAULT_SETTINGS, "사전 아니면 기본값")
+
+
+func test_migrate_v4_to_v5_language() -> void:
+	var settings: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8}
+	assert_eq(SaveData.migrate({"version": 4, "settings": settings})["settings"]["language"], "", "없으면 OS 언어")
+	settings["language"] = "en"
+	assert_eq(SaveData.migrate({"version": 4, "settings": settings})["settings"]["language"], "en")
+	settings["language"] = "xx"
+	assert_eq(SaveData.migrate({"settings": settings})["settings"]["language"], "", "모르는 언어는 자동")

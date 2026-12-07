@@ -17,9 +17,10 @@ extends CanvasLayer
 @export var title_drop: float = 16.0
 ## 새 스킬 색이 없을 때(강화 카드도 스킬 색을 쓴다).
 @export var fallback_color: Color = Color(0.6, 0.6, 0.6)
-@export var pick_title: String = "레벨 업! 하나를 고르세요"
-@export var slot_title: String = "%s: 어느 칸과 바꿀까요?"
-@export var cancel_text: String = "취소"
+## 글자는 번역 키(translations/strings.csv).
+@export var pick_title: String = "LEVELUP_PICK"
+@export var slot_title: String = "LEVELUP_SLOT"
+@export var cancel_text: String = "CANCEL"
 ## 레벨업 화면이 뜰 때 화면 번쩍임(처음 투명도, 사라지는 시간)과 빛줄기가 나타나는 시간.
 @export var flash_alpha: float = 0.6
 @export var flash_time: float = 0.35
@@ -58,7 +59,7 @@ func _on_level_up_offered(choices: Array, texts: PackedStringArray, slots: Array
 
 func _show_cards() -> void:
 	_clear()
-	title.text = pick_title
+	title.text = tr(pick_title)
 	for i in _choices.size():
 		var choice: LevelUp.Choice = _choices[i]
 		cards.add_child(_make_button(_texts[i], choice.skill.color() if choice.skill != null else fallback_color, card_size, _on_card_pressed.bind(i), choice.skill))
@@ -68,13 +69,13 @@ func _show_cards() -> void:
 ## 교체할 칸 고르기: 칸마다 키와 스킬 이름, 끝에 취소.
 func _show_slots(choice: LevelUp.Choice) -> void:
 	_clear()
-	title.text = slot_title % choice.skill.title()
+	title.text = tr(slot_title) % choice.skill.title()
 	for i in _slots.size():
 		var skill: SkillData = _slots[i]
 		var key: String = _key_text(Player.SKILL_ACTIONS[i]) if i < Player.SKILL_ACTIONS.size() else ""
 		var text: String = "%s\n%s" % [key, skill.title() if skill != null else "-"]
 		cards.add_child(_make_button(text, skill.color() if skill != null else fallback_color, slot_button_size, _on_slot_pressed.bind(i)))
-	cards.add_child(_make_button(cancel_text, fallback_color, slot_button_size, _show_cards))
+	cards.add_child(_make_button(tr(cancel_text), fallback_color, slot_button_size, _show_cards))
 	_pop_cards()
 
 

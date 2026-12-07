@@ -116,15 +116,15 @@ theme_override_constants/separation = 8
 
 [node name="Start" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(120, 26)
-text = "시작"
+text = "MENU_START"
 
 [node name="Settings" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(120, 26)
-text = "설정"
+text = "SETTINGS"
 
 [node name="Quit" type="Button" parent="Buttons"]
 custom_minimum_size = Vector2(120, 26)
-text = "종료"
+text = "MENU_QUIT"
 
 [node name="UpgradePanel" type="PanelContainer" parent="."]
 offset_left = 16.0
@@ -139,7 +139,7 @@ theme_override_constants/separation = 6
 [node name="Header" type="Label" parent="UpgradePanel/Upgrade"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "무기 강화"
+text = "MENU_UPGRADE_HEADER"
 
 [node name="Info" type="Label" parent="UpgradePanel/Upgrade"]
 layout_mode = 2
@@ -148,7 +148,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(72, 22)
 layout_mode = 2
 size_flags_horizontal = 0
-text = "강화"
+text = "MENU_UPGRADE"
 
 [node name="Result" type="Label" parent="UpgradePanel/Upgrade"]
 layout_mode = 2
@@ -166,6 +166,6 @@ theme_override_constants/separation = 0
 [node name="Header" type="Label" parent="SkillsPanel/Skills"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "스킬 해금"
+text = "MENU_UNLOCK_HEADER"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("90_settings")]

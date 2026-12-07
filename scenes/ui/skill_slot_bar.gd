@@ -15,11 +15,11 @@ extends HBoxContainer
 @export var decimal_below: float = 1.0
 ## 스킬 칸 오른쪽 회피 칸. 키가 마우스 버튼이라 글자를 따로 정한다.
 @export var dodge_color: Color = Color(0.55, 0.55, 0.65)
-@export var dodge_key_text: String = "회피"
+@export var dodge_key_text: String = "SLOT_DODGE"
 ## 회피 칸 오른쪽 가방 칸(주운 스킬·룬 개수). 주우면 숫자가 톡 튄다.
 @export var bag_color: Color = Color(0.75, 0.6, 0.35)
 ## 가방 칸 밑 이름(칸 안은 개수만).
-@export var bag_name: String = "가방"
+@export var bag_name: String = "BAG"
 @export var bag_punch_scale: float = 1.5
 @export var bag_punch_time: float = 0.15
 ## 칸 밑 스킬 이름, 칸 안 아래쪽 태그 첫 글자(콤보 순서를 보기 쉽게).
@@ -71,6 +71,7 @@ func build(skills: Array[SkillData]) -> void:
 			_cooldown_left[i] = old_left[i]
 			_cooldown_total[i] = old_total[i]
 	var dodge: int = Player.SKILL_ACTIONS.size()
+	# 키 글자 그대로 두면 Label 자동 번역이 언어가 바뀔 때도 따라간다.
 	_build_slot(dodge_key_text, dodge_color)
 	if dodge < old_left.size():
 		_cooldown_left[dodge] = old_left[dodge]

@@ -3,9 +3,9 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 4
+const VERSION: int = 5
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
@@ -51,6 +51,10 @@ static func migrate(data: Dictionary) -> Dictionary:
 		var volume: Variant = raw_settings.get("volume")
 		if volume is int or volume is float:
 			settings["volume"] = clampf(float(volume), 0.0, 1.0)
+		# v4 → v5: language("" = OS 언어 따름). 모르는 언어 코드는 "".
+		var language: Variant = raw_settings.get("language")
+		if language is String and GameSettings.LANGUAGES.has(language):
+			settings["language"] = language
 	out["settings"] = settings
 	out["version"] = VERSION
 	return out

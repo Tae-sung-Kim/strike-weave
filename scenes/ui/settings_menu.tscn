@@ -44,23 +44,23 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 16
-text = "설정"
+text = "SETTINGS"
 horizontal_alignment = 1
 
 [node name="Shake" type="CheckButton" parent="Root/Panel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "화면 흔들림"
+text = "SET_SHAKE"
 
 [node name="Hitstop" type="CheckButton" parent="Root/Panel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "히트스톱(잠깐 멈춤)"
+text = "SET_HITSTOP"
 
 [node name="Fullscreen" type="CheckButton" parent="Root/Panel"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "전체 화면"
+text = "SET_FULLSCREEN"
 
 [node name="Volume" type="HBoxContainer" parent="Root/Panel"]
 layout_mode = 2
@@ -68,7 +68,7 @@ layout_mode = 2
 [node name="Label" type="Label" parent="Root/Panel/Volume"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "음량"
+text = "SET_VOLUME"
 
 [node name="Slider" type="HSlider" parent="Root/Panel/Volume"]
 custom_minimum_size = Vector2(120, 16)
@@ -77,9 +77,23 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 step = 5.0
 
+[node name="Language" type="HBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Panel/Language"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "SET_LANGUAGE"
+
+[node name="Option" type="OptionButton" parent="Root/Panel/Language"]
+custom_minimum_size = Vector2(120, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+
 [node name="Close" type="Button" parent="Root/Panel"]
 custom_minimum_size = Vector2(100, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 11
-text = "닫기"
+text = "CLOSE"
