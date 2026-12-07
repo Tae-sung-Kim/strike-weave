@@ -102,3 +102,14 @@ func test_airborne_stuns_and_reports_time_left() -> void:
 	assert_eq(t.time_left(StatusEffect.Kind.BURN), 0.0, "없는 효과는 0")
 	_run(0.6)
 	assert_false(t.stunned(), "끝나면 풀림")
+
+
+func test_remove_tag() -> void:
+	var burn: StatusEffect = StatusEffect.new()
+	burn.kind = StatusEffect.Kind.BURN
+	burn.duration = 3.0
+	burn.tag = &"화상"
+	t.apply(burn, 10)
+	assert_false(t.remove_tag(&"빙결"), "없는 태그")
+	assert_true(t.remove_tag(&"화상"))
+	assert_false(t.has(StatusEffect.Kind.BURN))

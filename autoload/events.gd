@@ -57,3 +57,5 @@ signal bag_changed(items: Array)
 ## 웨이브 사이 정비 화면을 연다(칸·가방 복사본). 화면이 loadout_closed로 고친 결과를 돌려준다.
 signal loadout_offered(slots: Array, bag: Array)
 signal loadout_closed(slots: Array, bag: Array)
+## 속성 반응이 터졌다(이름, 자리, 글자 색). 반응 이름 글자를 띄운다.
+signal reaction_triggered(reaction_name: String, at: Vector2, color: Color)

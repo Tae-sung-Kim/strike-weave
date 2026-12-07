@@ -26,12 +26,16 @@ extends Node2D
 ## 나타날 때 크기(1로 줄어든다)와 그 시간.
 @export var punch_scale: float = 1.8
 @export var punch_time: float = 0.12
+## 속성 반응 이름(증기 폭발! 등): 배율 글자보다 위에, 가장 큰 글자로.
+@export var reaction_offset: Vector2 = Vector2(-28.0, -40.0)
+@export var reaction_suffix: String = "!"
 
 var _idle: Array[Label] = []
 
 
 func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
+	Events.reaction_triggered.connect(_on_reaction_triggered)
 
 
 func _on_combo_landed(multiplier: float, at: Vector2) -> void:
@@ -77,3 +81,18 @@ func _acquire() -> Label:
 func _release(label: Label) -> void:
 	label.hide()
 	_idle.append(label)
+
+
+func _on_reaction_triggered(reaction_name: String, at: Vector2, color: Color) -> void:
+	var label: Label = _acquire()
+	label.text = reaction_name + reaction_suffix
+	label.modulate = color
+	label.add_theme_font_size_override("font_size", max_font_size)
+	label.position = at + reaction_offset
+	label.pivot_offset = label.get_minimum_size() / 2.0
+	label.scale = Vector2.ONE * punch_scale
+	var tween: Tween = label.create_tween()
+	tween.tween_property(label, "scale", Vector2.ONE, punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(label, "position:y", label.position.y - popup_rise, popup_time)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time).set_delay(punch_time)
+	tween.tween_callback(_release.bind(label))

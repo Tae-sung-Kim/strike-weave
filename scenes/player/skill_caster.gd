@@ -169,10 +169,13 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		from = global_position
 	var multiplier: float = 1.0
 	var tags: Array[StringName] = skill.combo_tags()
+	var reactions: Array[ReactionRule] = []
 	if not tags.is_empty():
 		var now: float = RunManager.game_time()
+		var situation_tags: Array[StringName] = enemy.situation_tags(now, combo_table.chain_time)
+		reactions = Reactions.find(situation_tags, tags, combo_table.reactions)
 		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, combo_table)
-		var situation: float = SkillCombo.situation_multiplier(enemy.situation_tags(now, combo_table.chain_time), tags, combo_table)
+		var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, combo_table) * Reactions.multiplier(reactions)
 		var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, combo_table)
 		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, combo_table)
 		if not is_equal_approx(multiplier, 1.0):
@@ -190,11 +193,42 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		effect_pool.play(skill.element.hit_effect, enemy.global_position, Vector2.ZERO, Color.WHITE)
 	Sfx.play(skill.hit_sfx)
 	Events.enemy_hit_landed.emit()
+	# 반응이 상태를 지운 뒤에 이번 속성 상태를 건다(융해: 빙결을 녹이고 화상).
+	for reaction in reactions:
+		_react(reaction, enemy, amount)
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
 	if skill.element != null:
 		for effect in skill.element.effects:
 			enemy.apply_status(effect, amount)
+
+
+## 속성 반응: 상태 지우기, 이름 글자, 이펙트, 주변 적(맞은 적 제외)에게 대미지·상태. 주변 대미지는 콤보·반응을 다시 거치지 않는다(연쇄 방지).
+func _react(reaction: ReactionRule, enemy: Enemy, amount: int) -> void:
+	var at: Vector2 = enemy.global_position
+	if reaction.consume_status:
+		enemy.remove_status(reaction.status_tag)
+	Events.reaction_triggered.emit(reaction.display_name, at, reaction.color)
+	if reaction.effect_scene != null and effect_pool != null:
+		effect_pool.play(reaction.effect_scene, at, Vector2.ZERO, Color.WHITE)
+	if reaction.radius <= 0.0:
+		return
+	_hit_query.collision_mask = hit_mask
+	_hit_shape.radius = reaction.radius
+	_hit_query.transform = Transform2D(0.0, at)
+	var splash: int = roundi(amount * reaction.splash_ratio)
+	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
+		var other: Enemy = hit["collider"] as Enemy
+		if other == null or other == enemy or other.is_dead():
+			continue
+		if splash > 0:
+			other.take_damage(splash, Vector2.ZERO)
+			# 평타 값으로 보낸다: 주변 적 수만큼 스킬 흔들림·멈춤이 겹치지 않게.
+			Events.damage_dealt.emit(splash, other.global_position, 1.0, false)
+		if reaction.splash_status != null:
+			other.apply_status(reaction.splash_status, splash)
+		if reaction.target_effect != null and effect_pool != null:
+			effect_pool.play(reaction.target_effect, other.global_position, Vector2.ZERO, Color.WHITE)
 
 
 ## 들어 올린 방향(쓸 때 정함)으로 내려찍는다. 근접과 같은 _strike, 넉백은 내 위치 기준.

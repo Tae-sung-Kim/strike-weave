@@ -160,6 +160,12 @@ func situation_tags(now: float, chain_time: float) -> Array[StringName]:
 	return tags
 
 
+## 속성 반응이 상태(태그)를 지운다.
+func remove_status(tag: StringName) -> void:
+	if _status.remove_tag(tag):
+		_refresh_status()
+
+
 ## 상태 효과를 건다(스킬이 맞힌 뒤). hit_damage = 그 타격 대미지.
 func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 	if _dead:

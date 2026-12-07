@@ -1,7 +1,12 @@
-[gd_resource type="Resource" script_class="ComboTable" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="ComboTable" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://resources/combo_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://resources/combo_rule.gd" id="2_rule"]
+[ext_resource type="Script" path="res://resources/reaction_rule.gd" id="3_react"]
+[ext_resource type="Resource" path="res://data/effects/shock.tres" id="4_shock"]
+[ext_resource type="PackedScene" path="res://scenes/effects/steam_burst.tscn" id="5_steam"]
+[ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="6_spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="7_ice"]
 
 [sub_resource type="Resource" id="r1"]
 script = ExtResource("2_rule")
@@ -96,6 +101,38 @@ from_tag = &"공중"
 to_tag = &"도약"
 multiplier = 1.5
 
+[sub_resource type="Resource" id="re_steam"]
+script = ExtResource("3_react")
+display_name = "증기 폭발"
+status_tag = &"화상"
+element_tag = &"물"
+consume_status = true
+radius = 40.0
+splash_ratio = 0.8
+effect_scene = ExtResource("5_steam")
+color = Color(0.9, 0.95, 1, 1)
+
+[sub_resource type="Resource" id="re_spread"]
+script = ExtResource("3_react")
+display_name = "감전 확산"
+status_tag = &"빙결"
+element_tag = &"번개"
+radius = 50.0
+splash_status = ExtResource("4_shock")
+effect_scene = ExtResource("6_spark")
+target_effect = ExtResource("6_spark")
+color = Color(1, 0.95, 0.4, 1)
+
+[sub_resource type="Resource" id="re_melt"]
+script = ExtResource("3_react")
+display_name = "융해"
+status_tag = &"빙결"
+element_tag = &"불"
+multiplier = 2.0
+consume_status = true
+effect_scene = ExtResource("7_ice")
+color = Color(1, 0.6, 0.3, 1)
+
 [resource]
 script = ExtResource("1_table")
 rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2")])
@@ -103,3 +140,4 @@ chain_time = 3.0
 min_multiplier = 0.5
 max_multiplier = 3.0
 affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6")])
+reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource("re_spread"), SubResource("re_melt")])

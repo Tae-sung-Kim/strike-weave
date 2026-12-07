@@ -54,6 +54,15 @@ func time_left(kind: StatusEffect.Kind) -> float:
 	return entry["left"] if not entry.is_empty() else 0.0
 
 
+## tag(StatusEffect.tag)인 효과를 지운다(속성 반응이 상태를 소모할 때). 지웠으면 true.
+func remove_tag(tag: StringName) -> bool:
+	for kind in _active.keys():
+		if (_active[kind]["effect"] as StatusEffect).tag == tag:
+			_active.erase(kind)
+			return true
+	return false
+
+
 ## 걸린 효과 수(끝난 효과가 있는지 비교용).
 func count() -> int:
 	return _active.size()

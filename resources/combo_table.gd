@@ -10,3 +10,5 @@ extends Resource
 @export var max_multiplier: float = 3.0
 ## 속성 상성: from_tag = 공격 태그, to_tag = 적 속성. 같은 속성·무속성은 규칙이 없으니 1.0.
 @export var affinity_rules: Array[ComboRule] = []
+## 속성 반응(적 상태 + 공격 속성 → 배율·상태 지우기·주변 퍼짐).
+@export var reactions: Array[ReactionRule] = []
