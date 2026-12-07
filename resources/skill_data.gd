@@ -11,6 +11,8 @@ enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP }
 enum Motion { SWING, THRUST }
 
 @export var id: StringName
+## 비어 있으면 모든 무기가 쓰는 공통 스킬. 값이 있으면 그 무기 종류에서만 쓸 수 있는 전용 스킬.
+@export var weapon_types: Array[WeaponData.WeaponType] = []
 @export var display_name: String
 @export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
@@ -111,3 +113,8 @@ func tag_text(separator: String) -> String:
 	for tag in combo_tags():
 		names.append(tag_name(tag))
 	return separator.join(names)
+
+
+## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true).
+func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
+	return weapon_types.is_empty() or weapon_types.has(weapon_type)

@@ -12,6 +12,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
 id = &"piercing_wave"
 display_name = "SKILL_PIERCING_WAVE"
 range_type = 1

@@ -56,16 +56,16 @@ static func equip_rune(entries: Array, slot: int, rune_id: String, stash_runes: 
 	return out
 
 
-## 판 시작 칸: 장착 id를 실제 스킬·룬으로 바꾼다. 해금 안 된 스킬, 모르는 id, 모자란 룬은 빈 칸·무속성으로 둔다(세이브가 바뀌었어도 안전).
+## 판 시작 칸: 장착 id를 실제 스킬·룬으로 바꾼다. 해금 안 됐거나 현재 무기(weapon_type)로 못 쓰는 스킬, 모르는 id, 모자란 룬은 빈 칸·무속성으로 둔다(세이브가 바뀌었어도 안전).
 ## 돌려주는 스킬은 원본(.tres)이다. 부르는 쪽이 복사해서 쓴다.
-static func resolve(entries: Array, skills: Array[SkillData], runes: Array[ElementData], unlocked_ids: Array, stash_runes: Dictionary) -> Array[SkillData]:
+static func resolve(entries: Array, skills: Array[SkillData], runes: Array[ElementData], unlocked_ids: Array, stash_runes: Dictionary, weapon_type: WeaponData.WeaponType = WeaponData.WeaponType.DEFAULT) -> Array[SkillData]:
 	var out: Array[SkillData] = []
 	var used: Dictionary = {}
 	var taken: Dictionary = {}
 	for e in entries:
 		var skill: SkillData = null
 		for s in skills:
-			if String(s.id) == e["skill"] and not taken.has(e["skill"]) and SkillUnlock.is_unlocked(s, unlocked_ids):
+			if String(s.id) == e["skill"] and not taken.has(e["skill"]) and SkillUnlock.is_unlocked(s, unlocked_ids) and s.usable_with(weapon_type):
 				taken[e["skill"]] = true
 				skill = s
 				break
@@ -95,4 +95,13 @@ static func all_runes(run: RunData) -> Array[ElementData]:
 		for e in [r.a, r.b, r.result]:
 			if e != null and not out.has(e):
 				out.append(e)
+	return out
+
+
+## skills 중 weapon_type으로 쓸 수 있는 것만(순서 유지).
+static func usable(skills: Array[SkillData], weapon_type: WeaponData.WeaponType) -> Array[SkillData]:
+	var out: Array[SkillData] = []
+	for s in skills:
+		if s != null and s.usable_with(weapon_type):
+			out.append(s)
 	return out

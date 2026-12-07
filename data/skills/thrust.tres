@@ -11,6 +11,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
 id = &"thrust"
 display_name = "SKILL_THRUST"
 motion = 1

@@ -10,6 +10,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
 id = &"spin_slash"
 display_name = "SKILL_SPIN_SLASH"
 action = 2

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
 id = &"counter_thrust"
 display_name = "SKILL_COUNTER_THRUST"
 range_type = 0

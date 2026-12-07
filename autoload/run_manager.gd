@@ -106,7 +106,7 @@ func _on_arena_ready() -> void:
 	var all_skills: Array[SkillData] = RUN.skill_pool.duplicate()
 	all_skills.append_array(SkillUnlock.fusion_results(RUN.fusions))
 	_pool = []
-	for s in SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()):
+	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type()):
 		_pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), RUN))
 	_rune_pool = RUN.drop_runes.duplicate()
 	_rune_pool.append_array(RuneFusion.unlocked_results(RUN.rune_fusions, SaveManager.unlocked_rune_ids()))
@@ -115,9 +115,9 @@ func _on_arena_ready() -> void:
 	_slots.resize(Player.SKILL_ACTIONS.size())
 	# 메인 화면에서 영구 장착한 스킬(룬 포함)로 시작한다. 장착이 하나도 없으면 시작 스킬.
 	var equipped: Array[SkillData] = LoadoutSetup.resolve(LoadoutSetup.fit(SaveManager.get_loadout(), _slots.size()),
-		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), SaveManager.stash_runes())
+		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), SaveManager.stash_runes(), weapon_type())
 	if equipped.all(func(s: SkillData) -> bool: return s == null):
-		equipped = RUN.start_skills
+		equipped = LoadoutSetup.usable(RUN.start_skills, weapon_type())
 	for i in mini(equipped.size(), _slots.size()):
 		if equipped[i] != null:
 			_slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), RUN)
@@ -285,3 +285,12 @@ func tier() -> DifficultyData:
 ## 이번 판 데이터(웨이브, 무기 목록 등). Player가 무기 목록을 읽는다.
 func run_data() -> RunData:
 	return RUN
+
+
+## 지금 쓰는 무기 종류(세이브에서 고른 무기, 없으면 기본 무기).
+func weapon() -> WeaponData:
+	return WeaponSelect.pick(RUN.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
+
+
+func weapon_type() -> WeaponData.WeaponType:
+	return weapon().weapon_type

@@ -9,6 +9,13 @@ signal closed
 @export var run: RunData
 ## 글자는 모두 번역 키(translations/strings.csv).
 @export var currency_format: String = "MENU_CURRENCY"
+## 지금 쓰는 무기 이름 줄(목록은 그 무기로 쓸 수 있는 스킬만).
+@export var wrong_weapon_text: String = "FUSE_WRONG_WEAPON"
+## 조합 슬롯 크기와 빈 칸·결과 모름(???) 테두리 색. 조합할 수 있을 때 안내 줄(번역 키).
+@export var slot_size: Vector2 = Vector2(76, 26)
+@export var slot_empty_color: Color = Color(0.4, 0.4, 0.45)
+@export var slot_unknown_color: Color = Color(0.85, 0.7, 0.3)
+@export var fuse_hint: String = "FUSE_READY"
 ## 순서: 이름, 태그.
 @export var skill_format: String = "%s · %s"
 @export var owned_text: String = "MENU_OWNED"
@@ -52,6 +59,7 @@ var _picked: Array[SkillData] = []
 ## 방금 한 조합·합성·강화의 결과 글자와 색(다시 그려도 남는다. 새로 열거나 스킬을 다시 고르면 지운다).
 var _message: String = ""
 var _message_color: Color = Color.WHITE
+var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills
@@ -62,6 +70,9 @@ var _message_color: Color = Color.WHITE
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	$Root/Panel.add_child(_banner)
+	$Root/Panel.move_child(_banner, 0)
+	_banner.take_label(currency_label)
 
 
 func open() -> void:
@@ -88,11 +99,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	var currency: int = SaveManager.get_currency()
 	currency_label.text = tr(currency_format) % currency
+	_banner.refresh()
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	_clear_rows(skill_list)
-	for skill in run.skill_pool:
-		if skill != null:
-			skill_list.add_child(_make_skill_row(skill, currency, ids))
+	for skill in LoadoutSetup.usable(run.skill_pool, RunManager.weapon_type()):
+		skill_list.add_child(_make_skill_row(skill, currency, ids))
 	_clear_rows(recipe_list)
 	if _message != "":
 		var msg: Label = _label(_message, true)
@@ -241,24 +252,66 @@ func _on_pick_toggled(on: bool, skill: SkillData) -> void:
 
 
 ## 고른 스킬 둘과 결과(아직 못 만든 결과는 ???), 조합 버튼.
-func _make_preview_row(currency: int, ids: Array) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
-	if _picked.size() == 1:
-		return _make_upgrade_row(_picked[0], currency)
-	if _picked.size() < 2:
-		row.add_child(_label(tr(pick_hint), true))
-		return row
-	var recipe: FusionRecipe = Fusion.find(_picked[0], _picked[1], run.fusions)
+func _make_preview_row(currency: int, ids: Array) -> VBoxContainer:
+	var box: VBoxContainer = VBoxContainer.new()
+	var a: SkillData = _picked[0] if _picked.size() > 0 else null
+	var b: SkillData = _picked[1] if _picked.size() > 1 else null
+	var recipe: FusionRecipe = Fusion.find(a, b, run.fusions)
 	var made: bool = recipe != null and SkillUnlock.is_unlocked(recipe.result, ids)
-	var result_text: String = tr(none_text) if recipe == null else (recipe.result.title() if made else tr(unknown_text))
-	if recipe != null and not made:
-		result_text += _rate_text(recipe.success_rate)
-	row.add_child(_label(tr(recipe_format) % [_picked[0].title(), _picked[1].title(), result_text.trim_prefix("→ ")], true))
-	if recipe != null and not made:
+	var wrong_weapon: bool = recipe != null and not recipe.result.usable_with(RunManager.weapon_type())
+	var can_fuse: bool = recipe != null and not made and not wrong_weapon
+	# 슬롯: [재료 A] + [재료 B] → [결과]. 결과는 조합할 수 있고 아직 못 만든 것이면 ???.
+	var result_text: String = "?"
+	var result_color: Color = slot_empty_color
+	if recipe != null and not wrong_weapon:
+		result_text = recipe.result.title() if made else "???"
+		result_color = recipe.result.color() if made else slot_unknown_color
+	var slots: HBoxContainer = HBoxContainer.new()
+	slots.add_child(_make_slot(a.title() if a != null else "?", a.color() if a != null else slot_empty_color))
+	slots.add_child(_label("+", false))
+	slots.add_child(_make_slot(b.title() if b != null else "?", b.color() if b != null else slot_empty_color))
+	slots.add_child(_label("→", false))
+	slots.add_child(_make_slot(result_text, result_color))
+	box.add_child(slots)
+	# 안내 줄: 아무것도 안 골랐으면 규칙, 하나면 강화, 둘이면 조합 결과 이유.
+	if _picked.size() == 1:
+		box.add_child(_make_upgrade_row(a, currency))
+		return box
+	var status: String = tr(pick_hint)
+	if _picked.size() == 2:
+		if recipe == null:
+			status = tr(none_text)
+		elif wrong_weapon:
+			status = tr(wrong_weapon_text)
+		elif made:
+			status = tr(fused_text)
+		else:
+			status = tr(fuse_hint)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_child(_label(status.trim_prefix("→ ") + (_rate_text(recipe.success_rate) if can_fuse else ""), true))
+	if can_fuse:
 		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
 		button.pressed.connect(_on_fuse_pressed.bind(recipe))
 		row.add_child(button)
-	return row
+	box.add_child(row)
+	return box
+
+
+## 조합 슬롯 하나(테두리 색 = 스킬 색).
+func _make_slot(text: String, color: Color) -> PanelContainer:
+	var slot: PanelContainer = PanelContainer.new()
+	slot.custom_minimum_size = slot_size
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.09)
+	style.border_color = color
+	style.set_border_width_all(1)
+	style.set_content_margin_all(2)
+	slot.add_theme_stylebox_override("panel", style)
+	var label: Label = _label(text, true)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(label)
+	return slot
 
 
 func _on_fuse_pressed(recipe: FusionRecipe) -> void:

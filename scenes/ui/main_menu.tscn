@@ -109,7 +109,7 @@ anchors_preset = 0
 offset_left = 220.0
 offset_top = 104.0
 offset_right = 420.0
-offset_bottom = 226.0
+offset_bottom = 276.0
 
 [node name="Start" type="Button" parent="Buttons" unique_id=1051601765]
 layout_mode = 0
@@ -121,54 +121,53 @@ text = "MENU_START"
 [node name="Weapon" type="Button" parent="Buttons" unique_id=2127294484]
 layout_mode = 0
 offset_top = 52.0
-offset_right = 64.0
-offset_bottom = 88.0
+offset_right = 98.0
+offset_bottom = 80.0
 text = "MENU_WEAPON"
-
-[node name="Skills" type="Button" parent="Buttons" unique_id=500920034]
-layout_mode = 0
-offset_left = 68.0
-offset_top = 52.0
-offset_right = 132.0
-offset_bottom = 88.0
-text = "MENU_SKILLS"
 
 [node name="Equip" type="Button" parent="Buttons" unique_id=553233407]
 layout_mode = 0
-offset_left = 136.0
+offset_left = 102.0
 offset_top = 52.0
 offset_right = 200.0
-offset_bottom = 88.0
+offset_bottom = 80.0
 text = "MENU_EQUIP"
+
+[node name="Skills" type="Button" parent="Buttons" unique_id=500920034]
+layout_mode = 0
+offset_top = 84.0
+offset_right = 200.0
+offset_bottom = 112.0
+text = "MENU_SKILLS"
 
 [node name="Settings" type="Button" parent="Buttons" unique_id=161286481]
 layout_mode = 0
-offset_top = 96.0
+offset_top = 120.0
 offset_right = 98.0
-offset_bottom = 118.0
+offset_bottom = 142.0
 text = "SETTINGS"
 
 [node name="Quit" type="Button" parent="Buttons" unique_id=388864897]
 layout_mode = 0
 offset_left = 102.0
-offset_top = 96.0
+offset_top = 120.0
 offset_right = 200.0
-offset_bottom = 118.0
+offset_bottom = 142.0
 text = "MENU_QUIT"
 
 [node name="TierPrev" type="Button" parent="Buttons" unique_id=1585495760]
 layout_mode = 0
-offset_top = 126.0
+offset_top = 150.0
 offset_right = 28.0
-offset_bottom = 148.0
+offset_bottom = 172.0
 text = "<"
 
 [node name="TierLabel" type="Label" parent="Buttons" unique_id=1448676393]
 layout_mode = 0
 offset_left = 32.0
-offset_top = 126.0
+offset_top = 150.0
 offset_right = 168.0
-offset_bottom = 148.0
+offset_bottom = 172.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -176,9 +175,9 @@ vertical_alignment = 1
 [node name="TierNext" type="Button" parent="Buttons" unique_id=916807840]
 layout_mode = 0
 offset_left = 172.0
-offset_top = 126.0
+offset_top = 150.0
 offset_right = 200.0
-offset_bottom = 148.0
+offset_bottom = 172.0
 text = ">"
 
 [node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]

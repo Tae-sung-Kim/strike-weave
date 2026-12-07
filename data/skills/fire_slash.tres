@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
 id = &"fire_slash"
 display_name = "SKILL_SLASH"
 range_type = 0

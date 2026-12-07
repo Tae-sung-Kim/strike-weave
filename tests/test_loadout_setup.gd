@@ -66,3 +66,46 @@ func test_migrate_loadout_sanitized() -> void:
 	var out: Dictionary = SaveData.migrate({"loadout": [{"skill": "a", "rune": 5}, 3, {"skill": "b"}]})
 	assert_eq(out["loadout"], [{"skill": "a", "rune": ""}, {"skill": "", "rune": ""}, {"skill": "b", "rune": ""}])
 	assert_eq(SaveData.migrate({})["loadout"], [])
+
+
+func test_weapon_specific_skill_filter() -> void:
+	var common: SkillData = SkillData.new()
+	common.id = &"c"
+	var sword_only: SkillData = SkillData.new()
+	sword_only.id = &"s"
+	sword_only.weapon_types = [WeaponData.WeaponType.DEFAULT] as Array[WeaponData.WeaponType]
+	assert_true(common.usable_with(WeaponData.WeaponType.BOW), "공통은 어느 무기든")
+	assert_true(sword_only.usable_with(WeaponData.WeaponType.DEFAULT))
+	assert_false(sword_only.usable_with(WeaponData.WeaponType.BOW))
+	var skills: Array[SkillData] = [common, sword_only]
+	assert_eq(LoadoutSetup.usable(skills, WeaponData.WeaponType.BOW).size(), 1)
+	var entries: Array = [{"skill": "s", "rune": ""}, {"skill": "c", "rune": ""}]
+	var runes: Array[ElementData] = []
+	var bow: Array[SkillData] = LoadoutSetup.resolve(entries, skills, runes, [], {}, WeaponData.WeaponType.BOW)
+	assert_null(bow[0], "검 전용 칸은 활에서 빈 칸")
+	assert_eq(bow[1], common)
+	assert_eq(LoadoutSetup.resolve(entries, skills, runes, [], {})[0], sword_only, "검으로 돌아오면 그대로")
+	assert_eq(entries[0]["skill"], "s", "장착 기록은 지우지 않음")
+
+
+func test_default_skills_split_common_and_sword() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var all: Array[SkillData] = LoadoutSetup.all_skills(run)
+	var common_ranged: int = 0
+	var common_melee: int = 0
+	for s in all:
+		if s.weapon_types.is_empty() and s.damage_multiplier > 0.0:
+			if s.range_type == SkillData.RangeType.RANGED:
+				common_ranged += 1
+			else:
+				common_melee += 1
+	assert_gt(common_ranged, 0, "활·지팡이도 쓸 공통 원거리 스킬이 있다")
+	assert_gt(common_melee, 0)
+	assert_lt(LoadoutSetup.usable(all, WeaponData.WeaponType.BOW).size(), all.size(), "검 전용이 활에서 빠진다")
+
+
+func test_basis_and_rename_keys_exist() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for r in run.fusions:
+		assert_not_null(r.result, "조합 결과는 스킬")
+	assert_eq(load("res://data/weapons/default.tres").display_name, "WEAPON_DEFAULT")

@@ -45,7 +45,7 @@ PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
 COMBO_BONUS,효과적!,Effective!
 COMBO_PENALTY,약함…,Weak…
-WEAPON_DEFAULT,기본 무기,Basic Sword
+WEAPON_DEFAULT,검,Sword
 SKILL_BASIC,평타,Basic Attack
 SKILL_SLASH,베기,Slash
 SKILL_THRUST,찌르기,Thrust
@@ -100,7 +100,7 @@ SKILL_SPIRAL_THRUST,나선 찌르기,Spiral Thrust
 SKILL_EARTH_SPLITTER,대지 가르기,Earth Splitter
 SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
 MENU_WEAPON,무기,Weapon
-MENU_SKILLS,스킬,Skills
+MENU_SKILLS,스킬 조합·강화,Skill Fusion & Upgrade
 FUSE_HEADER,스킬 조합,Skill Fusion
 FUSE_COST,%d 조합,Fuse %d
 FUSE_OWNED_TAG,조합됨,Fused
@@ -113,17 +113,15 @@ RUNE_STASH_NONE,없음,none
 SKILL_SWEEP,휘두르기,Sweep
 TAG_MAGIC,마법,Magic
 FUSE_PICK,선택,Pick
-FUSE_PICK_HINT,"스킬 하나는 영구 강화
-둘은 조합","Pick one to upgrade
-or two to fuse"
+FUSE_PICK_HINT,왼쪽에서 스킬을 고르세요 (하나: 강화 · 둘: 조합),Pick skills on the left (one: upgrade · two: fuse)
 FUSE_UNKNOWN,→ ???,→ ???
-FUSE_NONE,→ 조합되지 않아요,→ Cannot be fused
+FUSE_NONE,이 둘은 조합되지 않아요,These two cannot be fused
 FUSE_PREVIEW,"%s + %s\n→ %s","%s + %s\n→ %s"
 SKILL_LV_SHARDS,Lv%d · 조각 %d,Lv%d · Shards %d
 SKILL_UPGRADE_ROW,"%s 영구 강화\nLv %d/%d · 조각 %d/%d 필요","%s upgrade\nLv %d/%d · Shards needed: %d/%d"
 SKILL_UPGRADE_COST,%d 강화,Upgrade %d
 SKILL_UPGRADE_MAX,최대,Max
-MENU_EQUIP,장착,Equip
+MENU_EQUIP,스킬 장착,Equip Skills
 EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
 EQUIP_NO_RUNE,룬 빼기,No rune
@@ -154,8 +152,8 @@ SKILL_STAFF_ATTACK,마법 평타,Magic Shot
 WEAPON_SCALE,근접 스킬 ×%.2f · 원거리 스킬 ×%.2f,Melee skills ×%.2f · Ranged skills ×%.2f
 WEAPON_LOCKED_INFO,"%s (아직 없음)\n%s","%s (not owned)\n%s"
 WEAPON_BUY,%d 구매,Buy %d
-WEAPON_EQUIP,쓰기,Use
-WEAPON_EQUIPPED,쓰는 중,In use
+WEAPON_EQUIP,장착,Equip
+WEAPON_EQUIPPED,장착 중,Equipped
 WEAPON_CARD_LOCKED,%s (잠김),%s (locked)
 WEAPON_CARD_EQUIPPED,%s ✓,%s ✓
 SKILL_GALE_SLASH,질풍 베기,Gale Slash
@@ -180,3 +178,7 @@ SKILL_UPGRADE_RESULT_FAIL,강화 실패… 조각과 재화를 잃었어요,Fail
 FUSE_RATE, · 성공 %d%%, · Success %d%%
 WEAPON_BOW,활,Bow
 SKILL_BOW_ATTACK,화살,Arrow
+EQUIP_SKILLS,스킬,Skills
+MENU_WEAPON_BASIS,%s 기준,For %s
+FUSE_WRONG_WEAPON,이 무기로는 쓸 수 없는 스킬이 나와요,The result cannot be used with this weapon
+FUSE_READY,조합할 수 있어요,Ready to fuse

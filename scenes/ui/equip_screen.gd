@@ -21,6 +21,7 @@ signal closed
 
 var _entries: Array = []
 var _selected: int = 0
+var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var slot_row: HBoxContainer = $Root/Panel/Slots
@@ -32,6 +33,9 @@ var _selected: int = 0
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	$Root/Panel.add_child(_banner)
+	$Root/Panel.move_child(_banner, 0)
+	_banner.take_label(currency_label)
 
 
 func open() -> void:
@@ -57,6 +61,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	currency_label.text = tr(currency_format) % SaveManager.get_currency()
+	_banner.refresh()
 	var skills: Array[SkillData] = _skills()
 	var stash: Dictionary = SaveManager.stash_runes()
 	_clear(slot_row, 0)
@@ -74,7 +79,7 @@ func _refresh() -> void:
 
 ## 해금한 스킬만(장착할 수 있는 것).
 func _skills() -> Array[SkillData]:
-	return SkillUnlock.available(LoadoutSetup.all_skills(run), SaveManager.unlocked_skill_ids())
+	return LoadoutSetup.usable(SkillUnlock.available(LoadoutSetup.all_skills(run), SaveManager.unlocked_skill_ids()), RunManager.weapon_type())
 
 
 func _find_skill(skills: Array[SkillData], id: String) -> SkillData:
