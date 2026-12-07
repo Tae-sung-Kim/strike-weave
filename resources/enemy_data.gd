@@ -36,6 +36,6 @@ extends Resource
 ## 속성(불, 물, 번개 등). 비어 있으면 무속성. 색은 tint로 맞춘다.
 @export var element: StringName = &""
 ## 죽을 때 아이템(스킬·룬)을 떨어뜨릴 확률 0~1. 엘리트는 1, 보스는 0(마지막 웨이브).
-@export_range(0.0, 1.0) var drop_chance: float = 0.5  # F5 시험용, 확인 뒤 0.05로
+@export_range(0.0, 1.0) var drop_chance: float = 0.05
 ## 죽을 때 소리(Sfx id).
 @export var death_sfx: StringName = &"enemy_die"

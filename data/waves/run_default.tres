@@ -34,6 +34,7 @@ wave_break_time = 3.0
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt")])
+start_bag = Array[Resource]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("11_spin")])
 reward_per_kill = 1
 reward_per_wave = 10
 victory_bonus = 50

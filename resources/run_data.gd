@@ -19,6 +19,8 @@ extends Resource
 ## 레벨업에서 새 스킬로 나올 수 있는 스킬.
 @export var skill_pool: Array[SkillData] = []
 @export var choice_count: int = 3
+## 레벨업 카드에 새 스킬도 나오는가. false = 강화만(새 스킬은 드랍으로, GDD 2026-12-07 결정).
+@export var level_up_new_skills: bool = false
 ## 강화 한 번: 대미지 배율 × (1 + 이 값).
 @export var upgrade_damage_step: float = 0.2
 ## 강화 한 번: 쿨타임 × (1 - 이 값).
@@ -31,6 +33,8 @@ extends Resource
 @export var drop_runes: Array[ElementData] = []
 ## 드랍이 룬일 확률(나머지는 스킬. 줄 스킬이 없으면 룬).
 @export_range(0.0, 1.0) var rune_drop_ratio: float = 0.6
+## 판 시작 때 가방에 넣어 둘 것(SkillData·ElementData). 보통 비움(F5 시험용).
+@export var start_bag: Array[Resource] = []
 
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.

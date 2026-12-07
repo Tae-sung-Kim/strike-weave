@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="98_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="99_result"]
 [ext_resource type="PackedScene" path="res://scenes/arena/pickup.tscn" id="16_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/loadout_screen.tscn" id="17_loadout"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_Top"]
 size = Vector2(640, 16)
@@ -112,6 +113,8 @@ script = ExtResource("15_dmgnum")
 [node name="HUD" parent="." unique_id=2026610821 instance=ExtResource("8_hud")]
 
 [node name="LevelUpScreen" parent="." unique_id=1217283568 instance=ExtResource("10_levelup")]
+
+[node name="LoadoutScreen" parent="." instance=ExtResource("17_loadout")]
 
 [node name="ResultScreen" parent="." unique_id=304250781 instance=ExtResource("99_result")]
 

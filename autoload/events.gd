@@ -54,3 +54,6 @@ signal dodge_used(cooldown: float)
 signal loot_picked(item: Resource)
 ## 판 안 가방 내용이 바뀌었다(주움, 판 시작, 장착). items = SkillData·ElementData. HUD가 개수를 보인다.
 signal bag_changed(items: Array)
+## 웨이브 사이 정비 화면을 연다(칸·가방 복사본). 화면이 loadout_closed로 고친 결과를 돌려준다.
+signal loadout_offered(slots: Array, bag: Array)
+signal loadout_closed(slots: Array, bag: Array)

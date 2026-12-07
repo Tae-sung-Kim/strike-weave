@@ -32,6 +32,8 @@ var _upgrades: Dictionary = {}
 ## 이번 판 레벨업 카드에 나올 수 있는 스킬(판 시작 때 해금 상태로 정함).
 var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## 레벨업에 새 스킬을 내지 않을 때 넘기는 빈 후보.
+const NO_SKILLS: Array[SkillData] = []
 ## 판 안 가방: 주운 스킬(SkillData 원본)과 룬(ElementData). 웨이브 사이에 칸에 끼운다(장착 화면은 다음 기능).
 var _bag: Array[Resource] = []
 
@@ -98,6 +100,7 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_upgrades.clear()
 	_bag.clear()
+	_bag.append_array(RUN.start_bag)
 	_pool = SkillUnlock.available(RUN.skill_pool, SaveManager.unlocked_skill_ids())
 	_rng.randomize()
 	_slots = []
@@ -161,6 +164,10 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
+	if not _bag.is_empty():
+		picked = await _offer_loadout(run_id) or picked
+	if run_id != _run_id:
+		return
 	Events.player_heal_granted.emit(RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
 	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time, false).timeout
@@ -174,7 +181,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 func _offer_level_ups(run_id: int) -> bool:
 	var picked: bool = false
 	while _pending > 0:
-		var choices: Array[LevelUp.Choice] = LevelUp.make_choices(_slots, _upgrades, RUN, _rng, _pool)
+		var choices: Array[LevelUp.Choice] = LevelUp.make_choices(_slots, _upgrades, RUN, _rng, _pool if RUN.level_up_new_skills else NO_SKILLS)
 		if choices.is_empty():
 			_pending = 0
 			break
@@ -194,6 +201,23 @@ func _offer_level_ups(run_id: int) -> bool:
 		Events.skill_slots_changed.emit(_slots)
 	get_tree().paused = false
 	return picked
+
+
+## 웨이브 사이 정비: 게임을 멈추고 가방의 룬·스킬을 칸에 끼우게 한다. 화면은 복사본을 고쳐 돌려준다.
+func _offer_loadout(run_id: int) -> bool:
+	_choosing = true
+	get_tree().paused = true
+	Events.loadout_offered.emit(_slots.duplicate(), _bag.duplicate())
+	var result: Array = await Events.loadout_closed
+	if run_id != _run_id:
+		return false
+	_choosing = false
+	get_tree().paused = false
+	_slots.assign(result[0])
+	_bag.assign(result[1])
+	Events.skill_slots_changed.emit(_slots)
+	Events.bag_changed.emit(_bag)
+	return true
 
 
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
