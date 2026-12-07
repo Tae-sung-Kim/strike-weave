@@ -1,25 +1,23 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bgfud1hkd2tw8"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_vfufl"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
-
 [ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"spin_slash"
 display_name = "SKILL_SPIN_SLASH"
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_bleed")])
-range_type = 0
 action = 2
 tags = Array[StringName]([&"slash", &"area"])
-damage_multiplier = 1.0
 area = 36.0
 motion_time = 0.45
 knockback = 180.0
 cooldown = 6.0
-effect_color = Color(0.75, 0.6, 1, 0.6)
 unlock_cost = 100
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_bleed")])
+effect_color = Color(0.75, 0.6, 1, 0.6)
 cast_sfx = &"spin"
 hit_sfx = &"sword_hit"

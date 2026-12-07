@@ -1,31 +1,30 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://y7dlsfhkwnh6"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_4j3sy"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
 [ext_resource type="Resource" path="res://data/elements/water.tres" id="2_el"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/frost_wave.tscn" id="2_proj"]
-[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
-
 [ext_resource type="Resource" path="res://data/skills/options/explode.tres" id="92_explode"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"piercing_wave"
 display_name = "SKILL_PIERCING_WAVE"
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_explode")])
 range_type = 1
 tags = Array[StringName]([&"slash"])
-element = ExtResource("2_el")
 damage_multiplier = 0.8
 area = 10.0
-motion_time = 0.3
 knockback = 80.0
 cooldown = 6.0
+unlock_cost = 150
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_explode")])
 effect_color = Color(0.55, 0.85, 1, 0.9)
+element = ExtResource("2_el")
+projectile_scene = ExtResource("2_proj")
 projectile_speed = 300.0
 projectile_range = 270.0
 pierce_count = 3
-projectile_scene = ExtResource("2_proj")
-unlock_cost = 150
 cast_sfx = &"wave_shot"
 hit_sfx = &"sword_hit"

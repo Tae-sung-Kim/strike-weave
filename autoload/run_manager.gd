@@ -278,3 +278,8 @@ func tier_index() -> int:
 
 func tier() -> DifficultyData:
 	return RUN.difficulties[tier_index()] if not RUN.difficulties.is_empty() else DifficultyData.new()
+
+
+## 이번 판 데이터(웨이브, 무기 목록 등). Player가 무기 목록을 읽는다.
+func run_data() -> RunData:
+	return RUN

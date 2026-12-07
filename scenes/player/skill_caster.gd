@@ -184,7 +184,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier, multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale(skill.range_type), multiplier)
 	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
 	var shield: float = enemy.shield_scale(from, tags)
 	if shield < 1.0:

@@ -211,6 +211,39 @@ func record_run_tier(played: int, count: int, victory: bool) -> void:
 	data["unlocked_tier"] = Difficulty.unlocked_after(data["unlocked_tier"], played, count, victory)
 
 
+func unlocked_weapon_ids() -> Array:
+	return data["unlocked_weapons"].duplicate()
+
+
+## 재화를 내고 무기를 사서 바로 저장한다. 이미 있거나 모자라거나 저장 실패(되돌림)면 false.
+func try_unlock_weapon(weapon: WeaponData) -> bool:
+	if not WeaponSelect.can_unlock(get_currency(), weapon, unlocked_weapon_ids()):
+		return false
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= weapon.unlock_cost
+	data["unlocked_weapons"].append(String(weapon.id))
+	if not save():
+		data = before
+		return false
+	return true
+
+
+func get_selected_weapon_id() -> String:
+	return data["selected_weapon"]
+
+
+## 쓸 무기를 정하고 바로 저장한다(해금하지 않은 무기는 거부). 저장 실패(되돌림)면 false.
+func set_selected_weapon(weapon: WeaponData) -> bool:
+	if not WeaponSelect.is_unlocked(weapon, unlocked_weapon_ids()):
+		return false
+	var before: String = data["selected_weapon"]
+	data["selected_weapon"] = String(weapon.id)
+	if not save():
+		data["selected_weapon"] = before
+		return false
+	return true
+
+
 ## 설정 값(SaveData.DEFAULT_SETTINGS의 키).
 func get_setting(key: String) -> Variant:
 	return data["settings"][key]

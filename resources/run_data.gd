@@ -49,6 +49,10 @@ extends Resource
 ## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
 @export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0
 
+@export_group("Weapons")
+## 고를 수 있는 무기(첫 번째 = 기본 무기, 처음부터 가짐).
+@export var weapons: Array[WeaponData] = []
+
 @export_group("Difficulty")
 ## 도전 단계 목록(순서 = 단계 번호, 0이 기본).
 @export var difficulties: Array[DifficultyData] = []

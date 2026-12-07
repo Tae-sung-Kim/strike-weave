@@ -1,17 +1,15 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://rskdujm5exhw"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_qvs20"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
-
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_knockback_up"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"slam"
 display_name = "SKILL_SLAM"
-options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up")])
-range_type = 0
 action = 4
 tags = Array[StringName]([&"smash"])
 damage_multiplier = 1.6
@@ -20,8 +18,8 @@ motion_time = 0.35
 knockback = 220.0
 cooldown = 5.0
 unlock_cost = 100
+options = Array[ExtResource("89_optscript")]([ExtResource("91_area_up"), ExtResource("92_knockback_up")])
 effect_color = Color(1, 0.75, 0.45, 0.7)
 hit_delay = 0.15
 hit_offset = 24.0
 cast_sfx = &"slam"
-hit_sfx = &"hit"

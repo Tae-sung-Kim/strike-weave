@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Resource" path="res://data/skills/staff_attack.tres" id="2_basic"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"staff"
+display_name = "WEAPON_STAFF"
+weapon_type = 1
+base_damage = 9
+unlock_cost = 300
+melee_scale = 0.85
+ranged_scale = 1.25
+blade_polygon = PackedVector2Array(2, -1, 23, -1, 24, -3, 27, -4, 30, -3, 31, 0, 30, 3, 27, 4, 24, 3, 23, 1, 2, 1)
+blade_color = Color(0.7, 0.55, 0.9, 1)
+basic_attack = ExtResource("2_basic")
+max_level = 10
+damage_per_level = 2
+upgrade_costs = PackedInt32Array(50, 100, 150, 200, 300, 400, 500, 650, 800, 1000)
+success_rates = PackedFloat32Array(1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3)
+drop_from_level = 6

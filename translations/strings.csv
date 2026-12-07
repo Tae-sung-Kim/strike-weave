@@ -2,7 +2,7 @@ keys,ko,en
 MENU_START,시작,Start
 SETTINGS,설정,Settings
 MENU_QUIT,종료,Quit
-MENU_UPGRADE_HEADER,무기 강화,Weapon Upgrade
+MENU_UPGRADE_HEADER,무기,Weapons
 MENU_UPGRADE,강화,Upgrade
 MENU_UNLOCK_HEADER,스킬 해금,Unlock Skills
 MENU_CURRENCY,재화 %d,Gold %d
@@ -149,3 +149,12 @@ ENEMY_WIND_CHARGER,바람 돌진형,Wind Charger
 ENEMY_EARTH_CHARGER,땅 돌진형,Earth Charger
 TIER_BASE,기본 난이도,Normal
 TIER_LABEL,도전 %d단계 (적 +%d%%),Challenge %d (Enemies +%d%%)
+WEAPON_STAFF,지팡이,Staff
+SKILL_STAFF_ATTACK,마법 평타,Magic Shot
+WEAPON_SCALE,근접 스킬 ×%.2f · 원거리 스킬 ×%.2f,Melee skills ×%.2f · Ranged skills ×%.2f
+WEAPON_LOCKED_INFO,"%s (아직 없음)\n%s","%s (not owned)\n%s"
+WEAPON_BUY,%d 구매,Buy %d
+WEAPON_EQUIP,쓰기,Use
+WEAPON_EQUIPPED,쓰는 중,In use
+WEAPON_CARD_LOCKED,%s (잠김),%s (locked)
+WEAPON_CARD_EQUIPPED,%s ✓,%s ✓

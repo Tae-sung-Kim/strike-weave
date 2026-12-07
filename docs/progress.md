@@ -605,3 +605,9 @@
 - 빠진 것: 적이 더 많이 나오는 규칙(스폰 수 비율)과 결과 화면의 단계 표시는 안 넣음(필요하면 다음에). 개발 세이브는 `unlocked_tier` 4로 열어 둠(백업 `save.json.before_tier`).
 - 알아 둘 것: `godot --headless --import`가 `run_default.tres`를 다시 저장해 기본값 줄(wave_break_time 등)이 빠짐. 값은 같음.
 - [ ] F5: 메인에서 단계를 바꿀 수 있는지(< >), 높은 단계에서 적이 더 단단하고 아픈지, 승리하면 다음 단계가 열리는지(개발 세이브는 이미 다 열림: 새로 시험하려면 unlocked_tier를 0으로), 보상·드랍이 늘었는지.
+
+## 2026-12-07 (두 번째 무기: 지팡이)
+- 사용자 결정(2026-12-07): 두 번째 무기는 지팡이, 무기마다 근접·원거리 스킬 대미지 계수가 다름. 스킬 칸은 어떤 무기로도 공통.
+- 한 일: `WeaponData`에 `unlock_cost`, `melee_scale`, `ranged_scale`, `blade_polygon`, `blade_color`, `damage_scale(range_type)`, 무기 종류 `STAFF`. 새 `data/weapons/staff.tres`(원거리 ×1.25, 근접 ×0.85, 구매 300, 기본 대미지 9, 강화표는 검과 같음)와 평타 `staff_attack.tres`(마법탄, 느린 공속). 기본 검은 원거리 ×0.9. `SkillCaster`가 스킬 대미지에 계수를 곱함(평타 포함). 순수 `WeaponSelect`(is_unlocked, can_unlock, pick). 세이브 v10(`unlocked_weapons`, `selected_weapon`), `SaveManager.try_unlock_weapon/set_selected_weapon/unlocked_weapon_ids/get_selected_weapon_id`. `RunData.weapons`(첫 번째 = 기본 무기), `RunManager.run_data()`. `Player`가 고른 무기를 쓰고 손에 든 모양·색을 무기 데이터로 바꿈. 무기 창: 무기 카드(쓰는 무기 ✓, 안 산 무기 잠김), 구매·쓰기·강화 버튼, 계수 표시. 테스트 179개, verify OK, 무기 창·아레나 스크린샷 확인.
+- 알아 둘 것: 지팡이 구슬은 무기 강화 2단계부터 `WeaponVisual`의 주황빛(검 색)이 덮음(필요하면 무기별 색 데이터로 뺌). 무기 강화 단계는 무기 id별 따로 저장됨. 무기 + 무기 조합은 안 만듦.
+- [ ] F5: 무기 창에서 지팡이 구매(300) → 쓰기, 판에서 지팡이 모양과 마법 평타, 원거리 스킬이 더 아픈지, 검으로 돌아오는지, 각 무기 강화가 따로인지.

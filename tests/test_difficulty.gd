@@ -31,3 +31,25 @@ func test_migrate_tiers() -> void:
 	assert_eq(out["selected_tier"], 0)
 	var odd: Dictionary = SaveData.migrate({"unlocked_tier": 2, "selected_tier": 7})
 	assert_eq(odd["selected_tier"], 2, "고른 단계는 열린 단계를 넘지 못함")
+
+
+func test_weapon_select_and_scales() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	assert_eq(run.weapons.size(), 2)
+	var sword: WeaponData = run.weapons[0]
+	var staff: WeaponData = run.weapons[1]
+	assert_eq(WeaponSelect.pick(run.weapons, "staff", []), sword, "안 샀으면 기본 무기")
+	assert_eq(WeaponSelect.pick(run.weapons, "staff", ["staff"]), staff)
+	assert_eq(WeaponSelect.pick(run.weapons, "zzz", ["staff"]), sword, "모르는 id")
+	assert_false(WeaponSelect.can_unlock(100, staff, []), "재화 모자람")
+	assert_true(WeaponSelect.can_unlock(staff.unlock_cost, staff, []))
+	assert_gt(staff.damage_scale(SkillData.RangeType.RANGED), staff.damage_scale(SkillData.RangeType.MELEE))
+	assert_gt(sword.damage_scale(SkillData.RangeType.MELEE), sword.damage_scale(SkillData.RangeType.RANGED))
+	assert_eq(staff.basic_attack.range_type, SkillData.RangeType.RANGED)
+
+
+func test_migrate_weapons() -> void:
+	var out: Dictionary = SaveData.migrate({"version": 9})
+	assert_eq(out["unlocked_weapons"], [])
+	assert_eq(out["selected_weapon"], "")
+	assert_eq(SaveData.migrate({"unlocked_weapons": ["a", 3, "a"], "selected_weapon": 5})["unlocked_weapons"], ["a"])

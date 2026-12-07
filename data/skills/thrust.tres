@@ -1,28 +1,25 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://du2xuv0y6q27a"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="8_effscript"]
 [ext_resource type="Resource" path="res://data/effects/bleed.tres" id="9_effect"]
-[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="91_knockback_up"]
-
 [ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"thrust"
 display_name = "SKILL_THRUST"
-options = Array[ExtResource("89_optscript")]([ExtResource("91_knockback_up"), ExtResource("92_bleed")])
-range_type = 0
+motion = 1
 tags = Array[StringName]([&"thrust"])
 damage_multiplier = 1.2
 area = 22.0
-motion_time = 0.3
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 knockback = 120.0
 cooldown = 3.0
 interrupts = true
+options = Array[ExtResource("89_optscript")]([ExtResource("91_knockback_up"), ExtResource("92_bleed")])
 effect_color = Color(1, 0.95, 0.4, 0.8)
-effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 cast_sfx = &"stab"
 hit_sfx = &"stab_hit"
-motion = 1

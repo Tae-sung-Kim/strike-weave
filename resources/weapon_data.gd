@@ -2,12 +2,20 @@ class_name WeaponData
 extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
-enum WeaponType { DEFAULT }
+enum WeaponType { DEFAULT, STAFF }
 
 @export var id: StringName
 @export var display_name: String
 @export var weapon_type: WeaponType = WeaponType.DEFAULT
 @export var base_damage: int = 0
+## 판 밖에서 재화로 사는 값(0 = 처음부터 가짐).
+@export var unlock_cost: int = 0
+## 스킬 대미지 배율: 근접 스킬, 원거리 스킬에 곱한다(평타 포함). 무기마다 강한 쪽이 다르다.
+@export var melee_scale: float = 1.0
+@export var ranged_scale: float = 1.0
+## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
+@export var blade_polygon: PackedVector2Array = PackedVector2Array()
+@export var blade_color: Color = Color(0.75, 0.75, 0.8)
 
 @export_group("Upgrade")
 ## 판 밖 영구 강화(실패·하락 있음). 지금 단계는 세이브(SaveManager)에 있다. 대미지 = base_damage + 단계 × damage_per_level.
@@ -23,3 +31,8 @@ enum WeaponType { DEFAULT }
 @export var enemies_scale_with_level: bool = true
 ## 이 무기의 평타. 무기 종류마다 평타가 다르다.
 @export var basic_attack: SkillData
+
+
+## 스킬 종류에 맞는 대미지 배율.
+func damage_scale(range_type: SkillData.RangeType) -> float:
+	return ranged_scale if range_type == SkillData.RangeType.RANGED else melee_scale

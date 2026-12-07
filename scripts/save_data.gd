@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 9
+const VERSION: int = 10
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadout": [], "unlocked_tier": 0, "selected_tier": 0, "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadout": [], "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -99,6 +99,16 @@ static func migrate(data: Dictionary) -> Dictionary:
 	# v8 → v9: unlocked_tier(열린 최고 도전 단계)와 selected_tier(고른 단계). 0 이상 정수.
 	out["unlocked_tier"] = _non_negative_int(out.get("unlocked_tier", 0))
 	out["selected_tier"] = mini(_non_negative_int(out.get("selected_tier", 0)), out["unlocked_tier"])
+	# v9 → v10: unlocked_weapons(산 무기 id)와 selected_weapon(쓰는 무기 id, 비면 기본 무기).
+	var unlocked_weapons: Array = []
+	var raw_weapons: Variant = out.get("unlocked_weapons", [])
+	if raw_weapons is Array:
+		for id in raw_weapons:
+			if id is String and not unlocked_weapons.has(id):
+				unlocked_weapons.append(id)
+	out["unlocked_weapons"] = unlocked_weapons
+	var selected_weapon: Variant = out.get("selected_weapon", "")
+	out["selected_weapon"] = selected_weapon if selected_weapon is String else ""
 	out["version"] = VERSION
 	return out
 

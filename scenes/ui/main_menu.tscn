@@ -46,7 +46,7 @@ texture = SubResource("GradientTexture2D_sky")
 expand_mode = 1
 
 [node name="Floor" type="Line2D" parent="." unique_id=1290508104]
-position = Vector2(-5, -68)
+position = Vector2(-28, -109)
 points = PackedVector2Array(320, 296, 320, 360)
 width = 640.0
 gradient = SubResource("Gradient_floor")
@@ -105,7 +105,6 @@ theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 horizontal_alignment = 1
 
 [node name="Buttons" type="Control" parent="." unique_id=1098334736]
-layout_mode = 3
 anchors_preset = 0
 offset_left = 220.0
 offset_top = 104.0
@@ -134,7 +133,7 @@ offset_right = 132.0
 offset_bottom = 88.0
 text = "MENU_SKILLS"
 
-[node name="Equip" type="Button" parent="Buttons"]
+[node name="Equip" type="Button" parent="Buttons" unique_id=553233407]
 layout_mode = 0
 offset_left = 136.0
 offset_top = 52.0
@@ -157,22 +156,14 @@ offset_right = 200.0
 offset_bottom = 118.0
 text = "MENU_QUIT"
 
-[node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
-
-[node name="WeaponScreen" parent="." unique_id=959354798 instance=ExtResource("91_weapon")]
-
-[node name="SkillScreen" parent="." unique_id=586536678 instance=ExtResource("92_skills")]
-
-[node name="EquipScreen" parent="." instance=ExtResource("93_equip")]
-
-[node name="TierPrev" type="Button" parent="Buttons"]
+[node name="TierPrev" type="Button" parent="Buttons" unique_id=1585495760]
 layout_mode = 0
 offset_top = 126.0
 offset_right = 28.0
 offset_bottom = 148.0
 text = "<"
 
-[node name="TierLabel" type="Label" parent="Buttons"]
+[node name="TierLabel" type="Label" parent="Buttons" unique_id=1448676393]
 layout_mode = 0
 offset_left = 32.0
 offset_top = 126.0
@@ -182,10 +173,18 @@ theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TierNext" type="Button" parent="Buttons"]
+[node name="TierNext" type="Button" parent="Buttons" unique_id=916807840]
 layout_mode = 0
 offset_left = 172.0
 offset_top = 126.0
 offset_right = 200.0
 offset_bottom = 148.0
 text = ">"
+
+[node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
+
+[node name="WeaponScreen" parent="." unique_id=959354798 instance=ExtResource("91_weapon")]
+
+[node name="SkillScreen" parent="." unique_id=586536678 instance=ExtResource("92_skills")]
+
+[node name="EquipScreen" parent="." unique_id=1888269944 instance=ExtResource("93_equip")]

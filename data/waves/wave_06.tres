@@ -7,13 +7,13 @@
 [ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="5_water"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="6_lightning"]
 [ext_resource type="Resource" path="res://data/enemies/tank.tres" id="7_tank"]
-[ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="30_wind"]
-[ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
 [ext_resource type="Resource" path="res://data/enemies/shooter.tres" id="8_shooter"]
 [ext_resource type="Resource" path="res://data/enemies/elite_charger.tres" id="9_elite"]
 [ext_resource type="Resource" path="res://data/enemies/shield_bearer.tres" id="20_shield"]
 [ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="21_splitter"]
 [ext_resource type="Resource" path="res://data/enemies/blinker.tres" id="22_blinker"]
+[ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="30_wind"]
+[ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_entry")
