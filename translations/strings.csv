@@ -178,3 +178,5 @@ RUNE_FUSE_RESULT_FAIL,합성 실패… 룬과 재화를 잃었어요,Failed… r
 SKILL_UPGRADE_RESULT_OK,강화 성공!,Upgrade succeeded!
 SKILL_UPGRADE_RESULT_FAIL,강화 실패… 조각과 재화를 잃었어요,Failed… shards and gold lost
 FUSE_RATE, · 성공 %d%%, · Success %d%%
+WEAPON_BOW,활,Bow
+SKILL_BOW_ATTACK,화살,Arrow

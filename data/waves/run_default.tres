@@ -47,6 +47,7 @@
 [ext_resource type="Resource" path="res://data/difficulty_4.tres" id="55_d4"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="56_wdef"]
 [ext_resource type="Resource" path="res://data/weapons/staff.tres" id="57_wstaff"]
+[ext_resource type="Resource" path="res://data/weapons/bow.tres" id="59_wbow"]
 [ext_resource type="Script" uid="uid://clqxjho8r2ei8" path="res://resources/weapon_data.gd" id="58_wscript"]
 
 [sub_resource type="Resource" id="fu1"]
@@ -99,5 +100,5 @@ skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource(
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice")])
-weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff")])
+weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])

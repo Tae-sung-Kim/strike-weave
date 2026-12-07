@@ -35,7 +35,7 @@ func test_migrate_tiers() -> void:
 
 func test_weapon_select_and_scales() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.weapons.size(), 2)
+	assert_eq(run.weapons.size(), 3)
 	var sword: WeaponData = run.weapons[0]
 	var staff: WeaponData = run.weapons[1]
 	assert_eq(WeaponSelect.pick(run.weapons, "staff", []), sword, "안 샀으면 기본 무기")
@@ -92,3 +92,13 @@ func test_default_boss_alternatives() -> void:
 	assert_eq(last.boss_alternatives.size(), 1)
 	assert_true(last.boss_alternatives[0].is_boss)
 	assert_gt(run.difficulties[4].alt_boss_chance, run.difficulties[0].alt_boss_chance)
+
+
+func test_bow_weapon_data() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var bow: WeaponData = run.weapons[2]
+	assert_eq(bow.id, &"bow")
+	assert_eq(bow.basic_attack.range_type, SkillData.RangeType.RANGED)
+	assert_gt(bow.basic_attack.pierce_count, 0)
+	assert_gt(bow.damage_scale(SkillData.RangeType.RANGED), bow.damage_scale(SkillData.RangeType.MELEE))
+	assert_false(bow.blade_polygon.is_empty())

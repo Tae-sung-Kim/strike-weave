@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"bow_attack"
+display_name = "SKILL_BOW_ATTACK"
+range_type = 1
+motion = 1
+damage_multiplier = 0.85
+area = 8.0
+motion_time = 0.22
+knockback = 60.0
+effect_color = Color(0.75, 0.85, 0.5, 1)
+projectile_speed = 520.0
+projectile_range = 280.0
+pierce_count = 1
+projectile_scene = ExtResource("2_proj")
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"
