@@ -57,6 +57,8 @@ enum Motion { SWING, THRUST }
 @export_group("Block")
 ## 막는 시간(초). 이 동안 제자리에 선다.
 @export var block_time: float = 0.0
+## 집중 폭발(지팡이): 쌓인 집중 1회당 이 스킬 대미지에 더하는 배율(0.25 = +25%). 쓰면 집중이 0이 된다. 0이면 꺼짐.
+@export var focus_burst: float = 0.0
 ## 막는 범위(도). 커서 방향 기준 앞쪽.
 @export var block_arc_deg: float = 180.0
 

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"arcane_barrier"
+weapon_types = Array[int]([1])
+display_name = "SKILL_ARCANE_BARRIER"
+action = 3
+tags = Array[StringName]([&"magic", &"block"])
+damage_multiplier = 0.0
+motion_time = 0.4
+cooldown = 8.0
+unlock_cost = 200
+effect_color = Color(0.75, 0.6, 1, 0.9)
+block_time = 1.5
+cast_sfx = &"magic_cast"
+hit_sfx = &"block"

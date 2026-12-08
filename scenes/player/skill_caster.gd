@@ -210,7 +210,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale * weapon.trait_multiplier(tags, bonus_trait) * _focus_multiplier(enemy), multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale * weapon.trait_multiplier(tags, bonus_trait) * _focus_multiplier(enemy, skill), multiplier)
 	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
 	if terrain != null:
 		amount = maxi(1, roundi(amount * terrain.multiplier_at(global_position, tags)))
@@ -301,7 +301,7 @@ func _play_weapon_hit(at: Vector2, dir: Vector2) -> void:
 
 
 ## 집중 무기: 이번 타격의 배율을 돌려주고 쌓인 횟수를 갱신한다(꺼진 무기는 1).
-func _focus_multiplier(enemy: Enemy) -> float:
+func _focus_multiplier(enemy: Enemy, skill: SkillData) -> float:
 	if weapon.focus_per_hit <= 0.0:
 		return 1.0
 	var now: float = RunManager.game_time()
@@ -310,7 +310,10 @@ func _focus_multiplier(enemy: Enemy) -> float:
 	var count: int = FocusStack.stacks(_focus_count, same, now - _focus_time, weapon.focus_reset_time)
 	_focus_enemy = enemy
 	_focus_spawn_id = enemy.spawn_id
-	_focus_count = count + 1
+	# 집중 폭발: 쌓인 집중을 이 타격에 몰아 쓰고 처음부터.
+	var burst: float = 1.0 + count * skill.focus_burst
+	var kept: int = 0 if skill.focus_burst > 0.0 else count + 1
+	_focus_count = kept
 	_focus_time = now
-	Events.focus_changed.emit(count + 1, FocusStack.multiplier(count + 1, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max) - 1.0, weapon.focus_reset_time)
-	return FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max)
+	Events.focus_changed.emit(kept, FocusStack.multiplier(kept, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max) - 1.0, weapon.focus_reset_time)
+	return burst * FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max)

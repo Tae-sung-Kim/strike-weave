@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_q55v8"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="2_el"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"focus_burst"
+weapon_types = Array[int]([1])
+display_name = "SKILL_FOCUS_BURST"
+range_type = 1
+tags = Array[StringName]([&"magic", &"area"])
+area = 8.0
+damage_multiplier = 1.4
+focus_burst = 0.3
+knockback = 120.0
+cooldown = 6.0
+unlock_cost = 250
+effect_color = Color(1, 0.95, 0.35, 1)
+element = ExtResource("2_el")
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 220.0
+projectile_range = 220.0
+explode_radius = 40.0
+cast_sfx = &"magic_cast"
+hit_sfx = &"zap"
