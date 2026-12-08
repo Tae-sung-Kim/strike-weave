@@ -100,7 +100,7 @@ SKILL_SPIRAL_THRUST,나선 찌르기,Spiral Thrust
 SKILL_EARTH_SPLITTER,대지 가르기,Earth Splitter
 SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
 MENU_WEAPON,무기,Weapon
-MENU_SKILLS,스킬 조합·강화,Skill Fusion & Upgrade
+MENU_SKILLS,스킬 조합·강화,Skill Lab
 FUSE_HEADER,스킬 조합,Skill Fusion
 FUSE_COST,%d 조합,Fuse %d
 FUSE_OWNED_TAG,조합됨,Fused
@@ -121,7 +121,7 @@ SKILL_LV_SHARDS,Lv%d · 조각 %d,Lv%d · Shards %d
 SKILL_UPGRADE_ROW,"%s 영구 강화\nLv %d/%d · 조각 %d/%d 필요","%s upgrade\nLv %d/%d · Shards needed: %d/%d"
 SKILL_UPGRADE_COST,%d 강화,Upgrade %d
 SKILL_UPGRADE_MAX,최대,Max
-MENU_EQUIP,스킬 장착,Equip Skills
+MENU_EQUIP,스킬 장착,Loadout
 EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
 EQUIP_NO_RUNE,룬 빼기 (룬이 사라져요),Remove rune (it is lost)
@@ -187,7 +187,7 @@ RUNE_RECIPE,"%s %d/%d + %s %d/%d\n→ %s","%s %d/%d + %s %d/%d\n→ %s"
 EQUIP_CONFIRM_LOSE,한 번 더 누르면 사라져요,Press again to lose it
 RUNE_FUSE_COST,%d 합성,Fuse %d
 RUNE_FUSE_RESULT_OK,%s 룬을 만들었어요!,Made a %s rune!
-MENU_RUNES,룬 합성,Rune Fusion
+MENU_RUNES,룬 합성,Runes
 RUNE_STASH_HEADER,가진 룬 (보관함),Your runes (stash)
 ELEMENT_MAGMA,용암,Magma
 ELEMENT_STORM,폭풍,Storm
@@ -231,4 +231,4 @@ MODE_NORMAL,일반,Normal
 MODE_BOSS_RUSH,보스 러시,Boss Rush
 RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%d (보유 %d)","Bosses %d / %d defeated\nLevel %d\n\nGold +%d (Total %d)"
 MENU_MODE_TITLE,모드,Mode
-MENU_TIER_TITLE,난이도,Difficulty
+MENU_TIER_TITLE,난이도,Tier

@@ -86,6 +86,7 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier()
+	_link_focus()
 
 
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
@@ -98,3 +99,22 @@ func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1
+	_link_focus()
+
+
+## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 켜진 버튼만 이어서 위아래는 같은 칸 위치로, 좌우는 줄 안에서 움직인다.
+func _link_focus() -> void:
+	var rows: Array = []
+	for row in [[start_button], [mode_prev, mode_next], [tier_prev, tier_next], [weapon_button, equip_button, rune_button, skills_button], [settings_button, quit_button]]:
+		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
+		if not live.is_empty():
+			rows.append(live)
+	for r in rows.size():
+		for i in rows[r].size():
+			var b: Button = rows[r][i]
+			var up: Array = rows[maxi(r - 1, 0)]
+			var down: Array = rows[mini(r + 1, rows.size() - 1)]
+			b.focus_neighbor_top = (up[mini(i, up.size() - 1)] as Button).get_path()
+			b.focus_neighbor_bottom = (down[mini(i, down.size() - 1)] as Button).get_path()
+			b.focus_neighbor_left = (rows[r][maxi(i - 1, 0)] as Button).get_path()
+			b.focus_neighbor_right = (rows[r][mini(i + 1, rows[r].size() - 1)] as Button).get_path()

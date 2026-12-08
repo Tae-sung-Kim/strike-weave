@@ -12,6 +12,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
 [ext_resource type="PackedScene" path="res://scenes/ui/equip_screen.tscn" id="93_equip"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rune_screen.tscn" id="94_rune"]
+[ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="96_floor"]
+[ext_resource type="Shader" path="res://shaders/arena_wall.gdshader" id="97_wall"]
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="98_vig"]
+[ext_resource type="Script" path="res://scenes/arena/arena_decor.gd" id="99_decor"]
+[ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="100_torch"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
@@ -27,6 +32,15 @@ colors = PackedColorArray(0.16, 0.13, 0.17, 1, 0.07, 0.06, 0.09, 1)
 offsets = PackedFloat32Array(0, 0.3, 1)
 colors = PackedColorArray(1, 0.8, 0.4, 0, 1, 0.65, 0.25, 0.9, 1, 0.4, 0.15, 0)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = ExtResource("96_floor")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+shader = ExtResource("97_wall")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vig"]
+shader = ExtResource("98_vig")
+
 [node name="MainMenu" type="Control" unique_id=1241508301]
 layout_mode = 3
 anchors_preset = 15
@@ -36,28 +50,66 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="TextureRect" parent="." unique_id=608176972]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = SubResource("GradientTexture2D_sky")
-expand_mode = 1
-
-[node name="Floor" type="Line2D" parent="." unique_id=1290508104]
-position = Vector2(-28, -109)
-points = PackedVector2Array(320, 296, 320, 360)
-width = 640.0
-gradient = SubResource("Gradient_floor")
-
-[node name="FloorEdge" type="ColorRect" parent="." unique_id=1590754053]
+[node name="Floor" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_floor")
 layout_mode = 0
-offset_top = 296.0
 offset_right = 640.0
-offset_bottom = 297.0
-color = Color(0.45, 0.36, 0.26, 0.6)
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="WallTop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_wall")
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 640
+offset_bottom = 16
+mouse_filter = 2
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="WallBottom" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_wall")
+layout_mode = 0
+offset_left = 0
+offset_top = 344
+offset_right = 640
+offset_bottom = 360
+mouse_filter = 2
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="WallLeft" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_wall")
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 16
+offset_bottom = 360
+mouse_filter = 2
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="WallRight" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_wall")
+layout_mode = 0
+offset_left = 624
+offset_top = 0
+offset_right = 640
+offset_bottom = 360
+mouse_filter = 2
+color = Color(0.35, 0.35, 0.4, 1)
+
+[node name="Decor" type="Node2D" parent="." node_paths=PackedStringArray("floor_rect")]
+script = ExtResource("99_decor")
+floor_rect = NodePath("../Floor")
+torch_scene = ExtResource("100_torch")
+torch_positions = PackedVector2Array(70, 70, 570, 70, 20, 200, 620, 200, 230, 346, 410, 346)
+
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vig")
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
 
 [node name="Embers" type="CPUParticles2D" parent="." unique_id=1453592960]
 position = Vector2(320, 370)
