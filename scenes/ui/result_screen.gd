@@ -4,6 +4,8 @@ extends CanvasLayer
 ## 글자는 번역 키(translations/strings.csv).
 @export var victory_text: String = "RESULT_VICTORY"
 @export var defeat_text: String = "RESULT_DEFEAT"
+## 판 제한 시간이 끝났을 때 제목(타임어택).
+@export var time_up_text: String = "RESULT_TIME_UP"
 @export var victory_color: Color = Color(1.0, 0.85, 0.3)
 @export var defeat_color: Color = Color(1.0, 0.4, 0.4)
 ## 순서: 웨이브, 전체 웨이브, 처치, 레벨, 얻은 재화, 보유 재화.
@@ -41,8 +43,8 @@ func _ready() -> void:
 
 func _on_run_result_ready(result: Dictionary) -> void:
 	var victory: bool = result["victory"]
-	title.text = tr(victory_text if victory else defeat_text)
-	title.add_theme_color_override("font_color", victory_color if victory else defeat_color)
+	title.text = tr(time_up_text if result["time_up"] else (victory_text if victory else defeat_text))
+	title.add_theme_color_override("font_color", victory_color if victory or result["time_up"] else defeat_color)
 	_result = result
 	_body_template = tr(body_format)
 	_show_count(0.0)
@@ -83,3 +85,5 @@ func _show_count(t: float) -> void:
 		body.text = tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], roundi(_result["level"] * t), reward, base_currency + reward]
 		return
 	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]
+	if _result["extra_line"] != "":
+		body.text += "\n\n" + _result["extra_line"]

@@ -93,8 +93,8 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_interval = wave.spawn_interval
 	_spawn_timer = 0.0
 	_wave_active = true
-	_has_time_limit = wave.time_limit > 0.0
-	_time_left = wave.time_limit
+	_has_time_limit = RunManager.wave_time_limit(wave) > 0.0
+	_time_left = RunManager.wave_time_limit(wave)
 	_check_cleared()
 
 

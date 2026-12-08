@@ -9,3 +9,8 @@ static func reward(kills: int, cleared_waves: int, victory: bool, run: RunData) 
 	if victory:
 		total += run.victory_bonus
 	return total
+
+
+## 남은 시간(초, 소수 버림) × 초당 보너스. 시간이 없거나 음수면 0.
+static func time_bonus(time_left: float, per_second: int) -> int:
+	return floori(maxf(0.0, time_left)) * maxi(0, per_second)

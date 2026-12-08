@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
@@ -17,7 +17,10 @@ var _wave_index: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
 var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
-var _ended: bool = false
+## 메뉴에 있을 때도 true(판이 없을 때 시간이 흐르거나 끝나지 않게). 아레나가 준비되면 false.
+var _ended: bool = true
+## 이번 판에 흐른 시간(초). 판 제한 시간(GameMode.run_time_limit)에 쓴다.
+var _run_time: float = 0.0
 ## 레벨업 선택 중(일시정지 메뉴를 열지 않는다).
 var _choosing: bool = false
 var _menu_paused: bool = false
@@ -64,6 +67,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_game_time += delta
+	if _ended:
+		return
+	_run_time += delta
+	var limit: float = mode().run_time_limit
+	if limit > 0.0 and _run_time >= limit:
+		_end_run(false, true)
+
+
+## 판 제한 시간이 남은 초. 제한이 없으면 -1.
+func run_time_left() -> float:
+	var limit: float = mode().run_time_limit
+	return -1.0 if limit <= 0.0 else maxf(0.0, limit - _run_time)
 
 
 func game_time() -> float:
@@ -95,6 +110,7 @@ func _on_run_abandoned(retry: bool) -> void:
 func _on_arena_ready() -> void:
 	_run_id += 1
 	_ended = false
+	_run_time = 0.0
 	_choosing = false
 	_menu_paused = false
 	# 선택 화면 중에 씬이 다시 시작돼도 멈춘 채로 시작하지 않게.
@@ -224,7 +240,7 @@ func _on_player_died() -> void:
 	_end_run(false)
 
 
-func _end_run(victory: bool) -> void:
+func _end_run(victory: bool, time_up: bool = false) -> void:
 	if _ended:
 		return
 	_ended = true
@@ -238,6 +254,8 @@ func _end_run(victory: bool) -> void:
 		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
 		"tier": tier_index(), "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
 		"cleared": waves().size() if victory else _wave_index, "result_format": mode().result_format,
+		"time_up": time_up,
+		"extra_line": tr("RESULT_TIME") % [floori(_run_time / 60.0), floori(_run_time) % 60] if victory and mode().run_time_limit > 0.0 else "",
 	}
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
@@ -251,7 +269,10 @@ func _end_run(victory: bool) -> void:
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	var cleared: int = waves().size() if victory else _wave_index
-	var reward: int = roundi(RunReward.reward(_kills, cleared, victory, RUN) * tier().reward_scale * mode().reward_scale)
+	var base: int = RunReward.reward(_kills, cleared, victory, RUN)
+	if victory:
+		base += RunReward.time_bonus(run_time_left(), mode().time_bonus_per_second)
+	var reward: int = roundi(base * tier().reward_scale * mode().reward_scale)
 	if mode().grants_tier:
 		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
 	SaveManager.add_currency(reward)
@@ -309,3 +330,8 @@ func mode() -> GameMode:
 ## 이번 판 웨이브 목록: 모드가 정했으면 그것, 아니면 일반 웨이브.
 func waves() -> Array[WaveData]:
 	return mode().waves if not mode().waves.is_empty() else RUN.waves
+
+
+## 이 웨이브의 제한 시간(초, 0이면 없음). 모드가 웨이브 제한을 끄면 0.
+func wave_time_limit(wave: WaveData) -> float:
+	return wave.time_limit if mode().waves_have_time_limit else 0.0
