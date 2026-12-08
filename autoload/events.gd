@@ -57,6 +57,8 @@ signal skill_slots_changed(skills: Array[SkillData])
 signal skill_used(index: int, cooldown: float)
 ## 회피를 썼다(HUD 쿨타임 표시용).
 signal dodge_used(cooldown: float)
+## 지팡이 집중: 쌓인 횟수, 다음 타격에 붙는 보너스(0.14 = +14%), 이 시간(초) 안에 못 맞히면 초기화.
+signal focus_changed(count: int, bonus: float, hold_time: float)
 ## 바닥 아이템을 주웠다(웨이브가 끝나 자동으로 주운 것 포함). RunManager가 이번 판 드랍에 넣고, 판이 끝나면 보관함으로 간다.
 signal loot_picked(item: Resource)
 ## 이번 판에 주운 드랍이 바뀌었다(주움, 판 시작). items = SkillData·ElementData. HUD가 개수를 보인다.

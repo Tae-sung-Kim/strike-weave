@@ -27,7 +27,7 @@ signal closed
 @export var stat_rate: String = "SKILL_STAT_RATE"
 @export var discovered_format: String = "FUSE_DISCOVERED"
 @export var discovered_chip_size: Vector2 = Vector2(120, 34)
-@export var tab_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
+@export var tab_keys: Array[String] = ["TAB_SKILLS_BASIC", "TAB_SKILLS_FUSED"]
 ## %d = 비용.
 @export var unlock_format: String = "MENU_UNLOCK"
 @export var fuse_format: String = "FUSE_COST"
@@ -56,9 +56,9 @@ signal closed
 @export var skill_font_size: int = 11
 @export var swatch_size: Vector2 = Vector2(8, 8)
 ## 버튼 크기(줄 높이를 정한다).
-@export var button_size: Vector2 = Vector2(64, 18)
+@export var button_size: Vector2 = Vector2(90, 22)
 ## 해금한 스킬 카드(줄 전체가 눌림, 두 줄 글자) 크기.
-@export var card_size: Vector2 = Vector2(0, 30)
+@export var card_size: Vector2 = Vector2(0, 22)
 @export var selected_color: Color = Color(0.25, 0.3, 0.5)
 
 ## 조합할 스킬로 고른 것(최대 둘, 셋째를 고르면 가장 먼저 고른 것이 빠진다).
@@ -79,9 +79,16 @@ var _right_tabs: ListTabs = ListTabs.new()
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	_space_out()
+	$Root/Panel/Columns/Skills/Header.hide()
+	$Root/Panel/Columns/Recipes/Header.hide()
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
+	_banner.title_key = "MENU_SKILLS"
 	_banner.take_label(currency_label)
+	var rule: HSeparator = SectionBox.divider()
+	$Root/Panel.add_child(rule)
+	$Root/Panel.move_child(rule, 1)
 	_tabs.setup(tab_keys, skill_font_size)
 	var scroll: Node = skill_list.get_parent().get_parent()
 	scroll.get_parent().add_child(_tabs)
@@ -92,6 +99,8 @@ func _ready() -> void:
 	right.get_parent().add_child(_right_tabs)
 	right.get_parent().move_child(_right_tabs, right.get_index())
 	_right_tabs.changed.connect(func(_i: int) -> void: _refresh())
+	SectionBox.wrap($Root/Panel/Columns/Skills)
+	SectionBox.wrap($Root/Panel/Columns/Recipes)
 
 
 func open() -> void:
@@ -119,7 +128,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	var currency: int = SaveManager.get_currency()
-	currency_label.text = tr(currency_format) % currency
+	currency_label.text = tr(currency_format) % NumberFormat.group(currency)
 	_banner.refresh()
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	_clear_rows(skill_list)
@@ -127,6 +136,8 @@ func _refresh() -> void:
 		if LoadoutSetup.is_fusion_result(run, skill) != (_tabs.current_tab == 1):
 			continue
 		skill_list.add_child(_make_skill_row(skill, currency, ids))
+	if skill_list.get_child_count() == 0:
+		skill_list.add_child(_label("LIST_EMPTY_SKILLS", true))
 	_clear_rows(recipe_list)
 	if _message != "":
 		var msg: Label = _label(_message, true)
@@ -150,12 +161,22 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
-	var text: String = skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
+	var text: String = skill_format % [skill.title(), skill.tag_text(" ")]
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_card(skill, text))
+		var status: Label = _fixed_label(sub if sub != "" else tr(shards_format) % [level, shards], 90.0)
+		status.add_theme_color_override("font_color", Color(0.6, 0.6, 0.68))
+		status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(status)
 	else:
-		row.add_child(_label(text, true))
-		var button: Button = _button(tr(unlock_format) % skill.unlock_cost, not SkillUnlock.can_unlock(currency, skill, ids))
+		var name_label: Label = _label(text, true)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		name_label.clip_text = true
+		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.tooltip_text = SkillInfo.text(skill, null) + ("\n" + sub if sub != "" else "")
+		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		row.add_child(name_label)
+		var button: Button = _button(tr(unlock_format) % NumberFormat.group(skill.unlock_cost), not SkillUnlock.can_unlock(currency, skill, ids))
 		button.pressed.connect(_on_unlock_pressed.bind(skill))
 		row.add_child(button)
 	return row
@@ -211,6 +232,8 @@ func _make_card(skill: SkillData, text: String) -> Button:
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.tooltip_text = SkillInfo.text(skill, null)
 	var sel: StyleBoxFlat = _selected_style()
 	button.add_theme_stylebox_override("pressed", sel)
 	button.add_theme_stylebox_override("hover_pressed", sel)
@@ -267,7 +290,7 @@ func _make_fuse_view(currency: int, ids: Array) -> VBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_child(_label(status.trim_prefix("→ ") + (_rate_text(recipe.success_rate) if can_fuse else ""), true))
 	if can_fuse:
-		var button: Button = _button(tr(fuse_format) % recipe.result.unlock_cost, not SkillUnlock.can_fuse(currency, recipe, ids))
+		var button: Button = _button(tr(fuse_format) % NumberFormat.group(recipe.result.unlock_cost), not SkillUnlock.can_fuse(currency, recipe, ids))
 		button.pressed.connect(_on_fuse_pressed.bind(recipe))
 		row.add_child(button)
 	box.add_child(row)
@@ -316,6 +339,12 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	title.add_theme_color_override("font_color", header_color)
 	head.add_child(title)
 	box.add_child(head)
+	var info: PackedStringArray = SkillInfo.text(skill).split("
+").slice(1)
+	var info_label: Label = _label("
+".join(info), true)
+	info_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.78))
+	box.add_child(info_label)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 16)
@@ -323,14 +352,14 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	_stat_row(grid, stat_level, "%d / %d" % [level, run.skill_max_level])
 	if level < run.skill_max_level:
 		_stat_row(grid, stat_shards, "%d / %d" % [shards, SkillUpgrade.shards_needed(level)])
-		_stat_row(grid, stat_cost, str(SkillUpgrade.cost(run, level)))
+		_stat_row(grid, stat_cost, NumberFormat.group(SkillUpgrade.cost(run, level)))
 		_stat_row(grid, stat_rate, "%d%%" % roundi(run.skill_upgrade_success_rate * 100.0))
 	box.add_child(_wrap_panel(grid))
 	if level >= run.skill_max_level:
 		box.add_child(_label(tr(upgrade_max_text), false))
 	else:
 		var can: bool = SkillUpgrade.can_upgrade(run, currency, shards, level)
-		var button: Button = _button(tr(upgrade_cost_format) % SkillUpgrade.cost(run, level), not can)
+		var button: Button = _button(tr(upgrade_cost_format) % NumberFormat.group(SkillUpgrade.cost(run, level)), not can)
 		button.custom_minimum_size = Vector2(120, 26)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_on_upgrade_pressed.bind(skill))
@@ -425,3 +454,13 @@ func _make_discovered(ids: Array) -> VBoxContainer:
 	box.add_child(header)
 	box.add_child(chips)
 	return box
+
+
+## 영역·목록 사이 여백(붙어 보이지 않게).
+func _space_out() -> void:
+	$Root/Panel.add_theme_constant_override("separation", 12)
+	$Root/Panel/Columns.add_theme_constant_override("separation", 20)
+	$Root/Panel/Columns/Skills.add_theme_constant_override("separation", 6)
+	$Root/Panel/Columns/Recipes.add_theme_constant_override("separation", 6)
+	skill_list.add_theme_constant_override("separation", 6)
+	recipe_list.add_theme_constant_override("separation", 6)

@@ -1,10 +1,9 @@
 [gd_resource type="Resource" script_class="WaveData" format=3 uid="uid://rkmn8wfv5h87"]
 
+[ext_resource type="Script" uid="uid://d1y0r1oy0jhea" path="res://resources/enemy_data.gd" id="1_7biab"]
 [ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://data/enemies/charger.tres" id="3_none"]
-[ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="48_heavy_shield"]
-[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="46_rusher"]
 [ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="4_fire"]
 [ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="5_water"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="6_lightning"]
@@ -16,6 +15,8 @@
 [ext_resource type="Resource" path="res://data/enemies/blinker.tres" id="22_blinker"]
 [ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="30_wind"]
 [ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
+[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="46_rusher"]
+[ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="48_heavy_shield"]
 
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_entry")

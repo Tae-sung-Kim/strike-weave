@@ -43,8 +43,6 @@ func test_weapon_select_and_scales() -> void:
 	assert_eq(WeaponSelect.pick(run.weapons, "zzz", ["staff"]), sword, "모르는 id")
 	assert_false(WeaponSelect.can_unlock(100, staff, []), "재화 모자람")
 	assert_true(WeaponSelect.can_unlock(staff.unlock_cost, staff, []))
-	assert_gt(staff.damage_scale(SkillData.RangeType.RANGED), staff.damage_scale(SkillData.RangeType.MELEE))
-	assert_gt(sword.damage_scale(SkillData.RangeType.MELEE), sword.damage_scale(SkillData.RangeType.RANGED))
 	assert_eq(staff.basic_attack.range_type, SkillData.RangeType.RANGED)
 
 
@@ -100,7 +98,6 @@ func test_bow_weapon_data() -> void:
 	assert_eq(bow.id, &"bow")
 	assert_eq(bow.basic_attack.range_type, SkillData.RangeType.RANGED)
 	assert_gt(bow.basic_attack.pierce_count, 0)
-	assert_gt(bow.damage_scale(SkillData.RangeType.RANGED), bow.damage_scale(SkillData.RangeType.MELEE))
 	assert_false(bow.blade_polygon.is_empty())
 
 

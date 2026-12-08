@@ -250,7 +250,7 @@ func _place_terrain() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	var none: Array[Vector2] = []
-	var count: int = _zone.terrain_count if _zone != null and _zone.terrain != null else rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
+	var count: int = rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
 	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng)
 	var kinds: Array[TerrainData] = []
 	var first: int = rng.randi() % terrains.size()

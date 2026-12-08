@@ -18,7 +18,7 @@ signal closed
 @export var cancel_text: String = "EQUIP_CANCEL"
 @export var rune_format: String = "EQUIP_RUNE_ROW"
 @export var skill_format: String = "%s · %s"
-@export var slot_size: Vector2 = Vector2(84, 44)
+@export var slot_size: Vector2 = Vector2(108, 28)
 @export var row_height: float = 18.0
 @export var swatch_size: Vector2 = Vector2(8, 8)
 @export var font_size: int = 11
@@ -50,12 +50,22 @@ var _banner: WeaponBanner = WeaponBanner.new()
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	_space_out()
 	_build_footer()
 	_add_tabs(_skill_tabs, skill_list, tab_skill_keys)
 	_add_tabs(_rune_tabs, rune_list, tab_rune_keys)
+	SectionBox.wrap($Root/Panel/Columns/Skills)
+	SectionBox.wrap($Root/Panel/Columns/Runes)
+	var slot_rule: HSeparator = SectionBox.divider()
+	$Root/Panel.add_child(slot_rule)
+	$Root/Panel.move_child(slot_rule, $Root/Panel/Slots.get_index() + 1)
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
+	_banner.title_key = "MENU_EQUIP"
 	_banner.take_label(currency_label)
+	var rule: HSeparator = SectionBox.divider()
+	$Root/Panel.add_child(rule)
+	$Root/Panel.move_child(rule, 1)
 
 
 func open() -> void:
@@ -84,7 +94,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
-	currency_label.text = tr(currency_format) % SaveManager.get_currency()
+	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
 	_banner.refresh()
 	_apply_button.disabled = not _is_dirty()
 	var skills: Array[SkillData] = _skills()
@@ -97,6 +107,8 @@ func _refresh() -> void:
 		if LoadoutSetup.is_fusion_result(run, s) != (_skill_tabs.current_tab == 1):
 			continue
 		skill_list.add_child(_make_skill_row(s))
+	if skill_list.get_child_count() == 0:
+		skill_list.add_child(_hint("LIST_EMPTY_EQUIP_SKILLS"))
 	_clear(rune_pin, 0)
 	rune_pin.add_child(_make_no_rune_row())
 	_clear(rune_list, 0)
@@ -104,6 +116,8 @@ func _refresh() -> void:
 		var is_fused: bool = not run.drop_runes.has(r)
 		if stash.get(String(r.id), 0) > 0 and is_fused == (_rune_tabs.current_tab == 1):
 			rune_list.add_child(_make_rune_row(r, stash))
+	if rune_list.get_child_count() == 0:
+		rune_list.add_child(_hint("LIST_EMPTY_RUNES"))
 
 
 ## 해금한 스킬만(장착할 수 있는 것).
@@ -123,12 +137,15 @@ func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 	var name_text: String = tr(empty_text) if skill == null else tr(skill.display_name)
 	var button: Button = Button.new()
 	button.custom_minimum_size = slot_size
-	button.text = "%s\n%s" % [_key_text(Player.SKILL_ACTIONS[i]), name_text]
+	button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), name_text]
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", font_size)
-	if skill != null and _entries[i]["rune"] != "":
-		var rune: ElementData = _find_rune(_entries[i]["rune"])
-		if rune != null:
-			button.text += "\n" + tr(rune.display_name)
+	var slot_rune: ElementData = _find_rune(_entries[i]["rune"]) if skill != null and _entries[i]["rune"] != "" else null
+	if slot_rune != null:
+		button.text += " · " + tr(slot_rune.display_name)
+	button.tooltip_text = SkillInfo.text(skill, slot_rune)
 	if i == _selected:
 		_apply_style(button, _box_style(select_bg, select_border, 2))
 	button.pressed.connect(_on_slot_pressed.bind(i))
@@ -155,10 +172,12 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	button.custom_minimum_size.y = row_height
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.add_theme_font_size_override("font_size", font_size)
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
 	button.text = prefix + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
+	button.tooltip_text = SkillInfo.text(skill, null)
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
 	if _would_lose_rune(skill):
 		button.disabled = true
@@ -204,6 +223,8 @@ func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_font_size_override("font_size", font_size)
 	button.text = tr(rune_format) % [tr(rune.display_name), left]
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.disabled = left <= 0 or _entries[_selected]["skill"] == "" or _entries[_selected]["rune"] != ""
 	var style: StyleBoxFlat = _box_style(Color(rune.color, chip_alpha), rune.color, 1)
 	_apply_style(button, style)
@@ -326,3 +347,23 @@ func _drop_unusable_slots() -> void:
 	var result: Dictionary = LoadoutSetup.drop_unusable(_entries, ids, _stash)
 	_entries = result["entries"]
 	_stash = result["stash"]
+
+
+## 목록이 비었을 때 보여 주는 안내 글(번역 키).
+func _hint(key: String) -> Label:
+	var label: Label = Label.new()
+	label.text = key
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.68))
+	return label
+
+
+## 영역·목록 사이 여백(붙어 보이지 않게).
+func _space_out() -> void:
+	$Root/Panel.add_theme_constant_override("separation", 6)
+	$Root/Panel/Columns.add_theme_constant_override("separation", 20)
+	$Root/Panel/Columns/Skills.add_theme_constant_override("separation", 6)
+	$Root/Panel/Columns/Runes.add_theme_constant_override("separation", 6)
+	skill_list.add_theme_constant_override("separation", 4)
+	rune_list.add_theme_constant_override("separation", 4)
+

@@ -23,8 +23,10 @@ signal closed
 ## 상세 칸 항목 이름(번역 키)과 안 산 무기·최대 단계 글자.
 @export var stat_level: String = "WEAPON_STAT_LEVEL"
 @export var stat_damage: String = "WEAPON_STAT_DAMAGE"
-@export var stat_melee: String = "WEAPON_STAT_MELEE"
-@export var stat_ranged: String = "WEAPON_STAT_RANGED"
+@export var stat_move: String = "WEAPON_STAT_MOVE"
+@export var stat_attack_speed: String = "WEAPON_STAT_ATTACK_SPEED"
+@export var stat_power: String = "WEAPON_STAT_POWER"
+@export var trait_format: String = "WEAPON_TRAIT_DESC"
 @export var stat_cost: String = "WEAPON_STAT_COST"
 @export var stat_rate: String = "WEAPON_STAT_RATE"
 @export var stat_max: String = "WEAPON_STAT_MAX"
@@ -51,6 +53,7 @@ var _name_label: Label
 var _status_label: Label
 var _pips: HBoxContainer
 var _next_box: VBoxContainer
+var _desc_label: Label
 var _next_grid: GridContainer
 ## 지금 보고 있는 무기(카드로 고른 것).
 var _viewed: WeaponData
@@ -95,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	var currency: int = SaveManager.get_currency()
-	currency_label.text = tr(currency_format) % currency
+	currency_label.text = tr(currency_format) % NumberFormat.group(currency)
 	var unlocked: Array = SaveManager.unlocked_weapon_ids()
 	var weapon: WeaponData = _viewed
 	_rebuild_cards(unlocked)
@@ -106,7 +109,7 @@ func _refresh() -> void:
 	upgrade_button.disabled = not owned or not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	var selected: bool = owned and String(weapon.id) == String(_selected_weapon().id)
 	if not owned:
-		equip_button.text = tr(buy_format) % weapon.unlock_cost
+		equip_button.text = tr(buy_format) % NumberFormat.group(weapon.unlock_cost)
 		equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked)
 	else:
 		equip_button.text = tr(equipped_text) if selected else tr(equip_text)
@@ -130,12 +133,15 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_clear(_next_grid)
 	if owned:
 		_add_row(detail_grid, stat_damage, str(WeaponUpgrade.damage(weapon, level)) if cost < 0 else "%d → %d" % [WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1)], Color.WHITE)
-	_add_row(detail_grid, stat_melee, "×%.2f" % weapon.melee_scale, Color.WHITE)
-	_add_row(detail_grid, stat_ranged, "×%.2f" % weapon.ranged_scale, Color.WHITE)
+	_add_row(detail_grid, stat_power, "×%.2f" % weapon.damage_scale, Color.WHITE)
+	_add_row(detail_grid, stat_attack_speed, "×%.2f" % weapon.attack_speed_scale, Color.WHITE)
+	_add_row(detail_grid, stat_move, "×%.2f" % weapon.move_speed_scale, Color.WHITE)
+	_desc_label.text = tr(weapon.description)
+	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	_next_box.visible = owned and cost >= 0
 	if _next_box.visible:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
-		_add_row(_next_grid, stat_cost, str(cost), Color.WHITE)
+		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, Color.WHITE)
 		if level >= weapon.drop_from_level and rate < 100:
 			_add_row(_next_grid, "", tr(drop_warning).trim_prefix(" · "), drop_color)
@@ -167,10 +173,10 @@ func _build_detail() -> void:
 	style.bg_color = Color(0.14, 0.16, 0.22)
 	style.border_color = Color(0.32, 0.38, 0.55)
 	style.set_border_width_all(1)
-	style.set_content_margin_all(10)
+	style.set_content_margin_all(8)
 	detail.add_theme_stylebox_override("panel", style)
 	var body: VBoxContainer = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 8)
+	body.add_theme_constant_override("separation", 4)
 	detail.add_child(body)
 	var head: HBoxContainer = HBoxContainer.new()
 	_name_label = Label.new()
@@ -185,10 +191,12 @@ func _build_detail() -> void:
 	_pips.add_theme_constant_override("separation", 3)
 	body.add_child(_pips)
 	body.add_child(HSeparator.new())
+	_desc_label = _small_label(Color(0.7, 0.7, 0.78))
+	body.add_child(_desc_label)
 	detail_grid.reparent(body)
 	_next_box = VBoxContainer.new()
 	_next_box.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
-	_next_box.add_theme_constant_override("separation", 4)
+	_next_box.add_theme_constant_override("separation", 2)
 	var title: Label = Label.new()
 	title.text = tr(next_title)
 	title.add_theme_color_override("font_color", name_color)
@@ -196,7 +204,7 @@ func _build_detail() -> void:
 	_next_grid = GridContainer.new()
 	_next_grid.columns = 2
 	_next_grid.add_theme_constant_override("h_separation", 16)
-	_next_grid.add_theme_constant_override("v_separation", 4)
+	_next_grid.add_theme_constant_override("v_separation", 2)
 	_next_box.add_child(_next_grid)
 	body.add_child(_next_box)
 
@@ -275,3 +283,20 @@ func _show_result(result: WeaponUpgrade.Result) -> void:
 	upgrade_result.scale = Vector2.ONE * result_pop_scale
 	_result_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_result_tween.tween_property(upgrade_result, "scale", Vector2.ONE, result_pop_time)
+
+
+func _small_label(color: Color) -> Label:
+	var label: Label = Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+## 고유 특성 설명: 태그 이름들과 보너스 %를 번역 문장에 채운다.
+func trait_text(weapon: WeaponData) -> String:
+	if weapon.focus_per_hit > 0.0:
+		return tr(weapon.trait_description) % [roundi(weapon.focus_per_hit * 100.0), roundi(weapon.focus_max * 100.0)]
+	var names: PackedStringArray = []
+	for tag in weapon.trait_tags:
+		names.append(SkillData.tag_name(tag))
+	return tr(weapon.trait_description) % [" · ".join(names), roundi(weapon.trait_bonus * 100.0)]

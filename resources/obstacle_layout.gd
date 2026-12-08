@@ -9,10 +9,10 @@ extends Resource
 ## 나무 위치와 줄기 반지름(px).
 @export var tree_positions: Array[Vector2] = []
 @export var tree_radius: float = 10.0
-## 나무 그림자: 나무 중심에서 이만큼 떨어진 곳(px)을 중심으로 반지름 shadow_radius인 원. 그 안에 있으면 맞는 공격이 shadow_miss_chance 확률로 빗나간다(플레이어·적 모두).
+## 나무 그림자: 나무 중심에서 이만큼 떨어진 곳(px)을 중심으로 반지름 shadow_radius인 원. 그 안에서 맞는 공격이 shadow_miss_chance 확률로 빗나간다. 기본 0(꺼짐): 그림자 밑에서만 싸우게 되는 것을 막음.
 @export var shadow_offset: Vector2 = Vector2(14, 10)
 @export var shadow_radius: float = 22.0
-@export_range(0.0, 1.0) var shadow_miss_chance: float = 0.35
+@export_range(0.0, 1.0) var shadow_miss_chance: float = 0.0
 
 @export_group("Random Placement")
 ## true면 판마다 무작위로 놓는다(위 positions·tree_positions는 쓰지 않음). false면 위 고정 위치.
@@ -20,7 +20,7 @@ extends Resource
 @export var pillar_count: int = 4
 @export var tree_count: int = 2
 ## 놓을 수 있는 영역(아레나 좌표). 위·아래는 HUD에 안 가리게 띄운다.
-@export var area: Rect2 = Rect2(50, 60, 540, 220)
+@export var area: Rect2 = Rect2(50, 60, 540, 210)
 ## 이 중심에서 이만큼(px) 안은 비운다(플레이어 시작 자리).
 @export var center: Vector2 = Vector2(320, 180)
 @export var center_clear: float = 70.0

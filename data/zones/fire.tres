@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="RoomZone" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="RoomZone" format=3 uid="uid://by1x4m02edg34"]
 
-[ext_resource type="Script" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Script" uid="uid://b3agvdx6vwl2x" path="res://resources/room_zone.gd" id="1_z"]
 [ext_resource type="Resource" path="res://data/terrain/fire.tres" id="2_t"]
 
 [resource]
@@ -9,5 +9,4 @@ display_name = "ZONE_FIRE"
 hint = "ZONE_FIRE_HINT"
 color = Color(1, 0.45, 0.2, 1)
 terrain = ExtResource("2_t")
-terrain_count = 3
 tint = Color(1.12, 0.92, 0.88, 1)

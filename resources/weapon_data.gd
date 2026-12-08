@@ -10,9 +10,24 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 @export var base_damage: int = 0
 ## 판 밖에서 재화로 사는 값(0 = 처음부터 가짐).
 @export var unlock_cost: int = 0
-## 스킬 대미지 배율: 근접 스킬, 원거리 스킬에 곱한다(평타 포함). 무기마다 강한 쪽이 다르다.
-@export var melee_scale: float = 1.0
-@export var ranged_scale: float = 1.0
+@export_group("Stats")
+## 무기별 능력치 배율(검 = 1). 이동 속도, 평타 속도(평타 모션 시간만 나눔), 대미지.
+@export var move_speed_scale: float = 1.0
+@export var attack_speed_scale: float = 1.0
+@export var damage_scale: float = 1.0
+@export_group("Trait")
+## 무기 소개 한 줄, 고유 특성 이름·설명(번역 키). 설명의 %s는 태그 이름, %d는 보너스 %.
+@export var description: String = ""
+@export var trait_name: String = ""
+@export var trait_description: String = ""
+## 고유 특성: 이 태그를 가진 스킬 대미지에 trait_bonus(0.1 = +10%)를 더한다. 평타는 태그가 없어 영향 없음.
+@export var trait_tags: Array[StringName] = []
+@export var trait_bonus: float = 0.0
+## 집중(지팡이): 같은 적을 이어 맞힐 때마다 대미지 +focus_per_hit, 최대 +focus_max. focus_reset_time초 안에 못 맞히거나 다른 적을 맞히면 처음부터. 0이면 꺼짐. 평타도 적용.
+@export var focus_per_hit: float = 0.0
+@export var focus_max: float = 0.0
+@export var focus_reset_time: float = 2.0
+@export_group("")
 ## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
 @export var blade_color: Color = Color(0.75, 0.75, 0.8)
@@ -33,6 +48,9 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 @export var basic_attack: SkillData
 
 
-## 스킬 종류에 맞는 대미지 배율.
-func damage_scale(range_type: SkillData.RangeType) -> float:
-	return ranged_scale if range_type == SkillData.RangeType.RANGED else melee_scale
+## 스킬 태그에 맞는 고유 특성 배율(맞는 태그가 하나라도 있으면 1 + trait_bonus).
+func trait_multiplier(tags: Array[StringName]) -> float:
+	for tag in tags:
+		if trait_tags.has(tag):
+			return 1.0 + trait_bonus
+	return 1.0

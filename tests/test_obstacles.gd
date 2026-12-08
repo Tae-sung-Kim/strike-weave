@@ -17,9 +17,9 @@ func test_bodies_and_enemy_bullets_are_blocked() -> void:
 	assert_ne(_root_mask("res://scenes/projectiles/enemy_bullet.tscn") & OBSTACLE_BIT, 0, "적 투사체")
 
 
-func test_player_projectiles_pass_through() -> void:
+func test_player_projectiles_are_blocked() -> void:
 	for path in ["dagger", "magic_bolt", "sword_wave", "frost_wave"]:
-		assert_eq(_root_mask("res://scenes/projectiles/%s.tscn" % path) & OBSTACLE_BIT, 0, "%s는 통과" % path)
+		assert_ne(_root_mask("res://scenes/projectiles/%s.tscn" % path) & OBSTACLE_BIT, 0, "%s는 막힘" % path)
 
 
 func test_pillar_is_on_obstacle_layer_and_sets_radius() -> void:

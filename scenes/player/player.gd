@@ -138,10 +138,10 @@ func _physics_process(delta: float) -> void:
 		_read_attack_input()
 	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
 	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
-	velocity = direction * move_speed + _knockback
+	velocity = direction * move_speed * weapon.move_speed_scale + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
-	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed)
+	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * weapon.move_speed_scale)
 	motion_fx.run_tick(delta, moving)
 	if moving != _is_moving:
 		_is_moving = moving
@@ -165,7 +165,7 @@ func _read_attack_input() -> void:
 	if Input.is_action_pressed("attack"):
 		mover.clear()
 		motion_fx.lunge(aim_angle)
-		_motion_left = caster.use(weapon.basic_attack, aim_angle)
+		_motion_left = caster.use(weapon.basic_attack, aim_angle) / weapon.attack_speed_scale
 
 
 func _tick_timers(delta: float) -> void:

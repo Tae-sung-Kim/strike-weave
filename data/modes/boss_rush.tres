@@ -1,14 +1,15 @@
-[gd_resource type="Resource" script_class="GameMode" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="GameMode" format=3 uid="uid://cb4sbhc4bdx0e"]
 
-[ext_resource type="Script" path="res://resources/game_mode.gd" id="1_mode"]
-[ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
-[ext_resource type="Script" path="res://resources/wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://bt4ttw7ry82um" path="res://resources/game_mode.gd" id="1_mode"]
+[ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="3_entry"]
+[ext_resource type="Script" uid="uid://d1y0r1oy0jhea" path="res://resources/enemy_data.gd" id="3_tdg1l"]
 [ext_resource type="Resource" path="res://data/enemies/boss.tres" id="e_base"]
-[ext_resource type="Resource" path="res://data/enemies/boss_fan.tres" id="e_fan"]
-[ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="e_dash"]
-[ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="e_summon"]
 [ext_resource type="Resource" path="res://data/enemies/boss_chain.tres" id="e_chain"]
+[ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="e_dash"]
+[ext_resource type="Resource" path="res://data/enemies/boss_fan.tres" id="e_fan"]
 [ext_resource type="Resource" path="res://data/enemies/boss2_nova.tres" id="e_nova"]
+[ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="e_summon"]
 
 [sub_resource type="Resource" id="entry_base"]
 script = ExtResource("3_entry")

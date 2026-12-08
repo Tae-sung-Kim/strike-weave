@@ -7,8 +7,7 @@ extends Resource
 @export var hint: String = ""
 ## 문 카드의 색 띠.
 @export var color: Color = Color(1, 1, 1)
-## 이 지역의 속성 지형 종류와 개수(기본 1~2개보다 많이).
+## 이 지역의 속성 지형 종류(개수는 Arena의 terrain_count_min~max, 판마다 1~2개).
 @export var terrain: TerrainData
-@export var terrain_count: int = 3
 ## 바닥에 곱하는 색조(흰색 = 변화 없음).
 @export var tint: Color = Color(1, 1, 1)

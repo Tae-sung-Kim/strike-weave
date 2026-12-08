@@ -11,8 +11,11 @@ extends CanvasLayer
 @export var card_pop_stagger: float = 0.07
 ## 글자는 번역 키(translations/strings.csv).
 @export var title_text: String = "DOOR_TITLE"
+## 열린 뒤 이 시간(초) 동안은 선택 입력을 무시한다(연타 방지).
+@export var input_guard_time: float = 1.0
 
 var _tween: Tween
+var _opened_msec: int = 0
 
 @onready var title: Label = $Root/Title
 @onready var cards: HBoxContainer = $Root/Cards
@@ -25,6 +28,7 @@ func _ready() -> void:
 
 
 func _on_door_offered(zones: Array) -> void:
+	_opened_msec = Time.get_ticks_msec()
 	for c in cards.get_children():
 		cards.remove_child(c)
 		c.queue_free()
@@ -77,5 +81,7 @@ func _label(text: String, pos: Vector2, variation: StringName) -> Label:
 
 
 func _on_card_pressed(index: int) -> void:
+	if not InputGuard.is_open_for_input(_opened_msec, Time.get_ticks_msec(), input_guard_time):
+		return
 	hide()
 	Events.door_chosen.emit(index)

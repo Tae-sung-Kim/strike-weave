@@ -67,6 +67,9 @@ var _run_time_shown: int = -1
 
 
 func _ready() -> void:
+	var focus: FocusIndicator = FocusIndicator.new()
+	focus.position = Vector2(8, 40)
+	add_child(focus)
 	Events.player_health_changed.connect(_on_player_health_changed)
 	Events.wave_started.connect(_on_wave_started)
 	Events.xp_changed.connect(_on_xp_changed)

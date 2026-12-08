@@ -28,9 +28,12 @@ var hit_burst_size: float = 1.0
 var hit_color: Color = Color.WHITE
 var combo_table: ComboTable
 var hit_mask: int = 2
+## 장애물 물리 레이어. 타격 중심에서 적까지 이 레이어가 가로막으면 맞지 않는다.
+const OBSTACLE_MASK: int = 32
 
 var _hit_shape: CircleShape2D = CircleShape2D.new()
 var _hit_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+var _sight_query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
 var _dash_skill: SkillData
 var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_left: float = 0.0
@@ -39,10 +42,18 @@ var _slam_skill: SkillData
 var _slam_dir: Vector2 = Vector2.RIGHT
 var _slam_left: float = 0.0
 var _block_left: float = 0.0
+## 집중: 마지막으로 맞힌 적과 그 적에게 쌓인 횟수, 마지막으로 맞힌 시각.
+var _focus_enemy: Enemy
+var _focus_spawn_id: int = 0
+var _focus_count: int = 0
+var _focus_time: float = 0.0
+## 집중으로 맞힌 적이 그 타격에 죽었다: 다음 적은 새로 시작하지 않고 쌓인 집중을 이어 받는다(한 번).
+var _focus_carry: bool = false
 
 
 func _ready() -> void:
 	_hit_query.shape = _hit_shape
+	_sight_query.collision_mask = OBSTACLE_MASK
 
 
 ## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
@@ -155,10 +166,16 @@ func _on_projectile_hit(enemy: Enemy, skill: SkillData, at: Vector2) -> void:
 func _strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vector2 = Vector2.INF) -> void:
 	_hit_query.collision_mask = hit_mask
 	_hit_shape.radius = radius if radius > 0.0 else skill.area
-	_hit_query.transform = Transform2D(0.0, global_position + offset)
-	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
+	var center: Vector2 = global_position + offset
+	_hit_query.transform = Transform2D(0.0, center)
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	for hit in space.intersect_shape(_hit_query, MAX_HITS):
 		var enemy: Enemy = hit["collider"] as Enemy
-		if enemy != null:
+		if enemy == null:
+			continue
+		_sight_query.from = center
+		_sight_query.to = enemy.global_position
+		if space.intersect_ray(_sight_query).is_empty():
 			_hit_enemy(enemy, skill, from)
 
 
@@ -189,7 +206,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale(skill.range_type), multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale * weapon.trait_multiplier(tags) * _focus_multiplier(enemy), multiplier)
 	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
 	if terrain != null:
 		amount = maxi(1, roundi(amount * terrain.multiplier_at(global_position, tags)))
@@ -199,6 +216,8 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		amount = maxi(1, roundi(amount * shield))
 	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push, multiplier)
+	if weapon.focus_per_hit > 0.0 and enemy == _focus_enemy and enemy.is_dead():
+		_focus_carry = true
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.
@@ -275,3 +294,19 @@ func _play_weapon_hit(at: Vector2, dir: Vector2) -> void:
 		effect_pool.play(hit_spark, at, dir, hit_color)
 	if hit_burst != null:
 		effect_pool.play(hit_burst, at, Vector2.ZERO, hit_color, hit_burst_size)
+
+
+## 집중 무기: 이번 타격의 배율을 돌려주고 쌓인 횟수를 갱신한다(꺼진 무기는 1).
+func _focus_multiplier(enemy: Enemy) -> float:
+	if weapon.focus_per_hit <= 0.0:
+		return 1.0
+	var now: float = RunManager.game_time()
+	var same: bool = _focus_carry or (enemy == _focus_enemy and enemy.spawn_id == _focus_spawn_id)
+	_focus_carry = false
+	var count: int = FocusStack.stacks(_focus_count, same, now - _focus_time, weapon.focus_reset_time)
+	_focus_enemy = enemy
+	_focus_spawn_id = enemy.spawn_id
+	_focus_count = count + 1
+	_focus_time = now
+	Events.focus_changed.emit(count + 1, FocusStack.multiplier(count + 1, weapon.focus_per_hit, weapon.focus_max) - 1.0, weapon.focus_reset_time)
+	return FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max)

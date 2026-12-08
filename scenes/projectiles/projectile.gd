@@ -23,6 +23,8 @@ var _on_hit: Callable
 var _pierce_left: int = 0
 ## 다 쓰였고 이번 프레임 끝에 사라진다(hit_all_on_contact).
 var _spent: bool = false
+## 장애물 레이어(32) 전용 이동 구간 검사.
+var _sight: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.ZERO, 32)
 
 @onready var visual: Node2D = $Visual
 
@@ -74,6 +76,12 @@ func reset() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _active:
+		return
+	# 장애물은 Area 겹침이 아니라 이동 구간 레이캐스트로 막는다(빠른 투사체가 얇게 스쳐도 확실히).
+	_sight.from = global_position
+	_sight.to = global_position + _velocity * delta
+	if not get_world_2d().direct_space_state.intersect_ray(_sight).is_empty():
+		_finish()
 		return
 	global_position += _velocity * delta
 	_life_left -= delta

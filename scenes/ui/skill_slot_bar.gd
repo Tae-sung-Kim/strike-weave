@@ -141,7 +141,7 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 			title.text = skill.title().replace(" ", "\n")
 		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다.
 		title.size = Vector2(slot_size.x * 3.0, 0.0)
-		title.position = Vector2(-slot_size.x, slot_size.y + 1.0)
+		title.position = Vector2(-slot_size.x, slot_size.y + 2.0)
 		slot.add_child(title)
 
 	_shades.append(shade)

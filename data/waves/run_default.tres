@@ -14,13 +14,13 @@
 [ext_resource type="Resource" uid="uid://du2xuv0y6q27a" path="res://data/skills/thrust.tres" id="8_thrust"]
 [ext_resource type="Resource" uid="uid://ctcm3qeukvvy2" path="res://data/skills/dash_slash.tres" id="10_dash"]
 [ext_resource type="Resource" uid="uid://bgfud1hkd2tw8" path="res://data/skills/spin_slash.tres" id="11_spin"]
-[ext_resource type="Resource" path="res://data/skills/guard.tres" id="12_guard"]
+[ext_resource type="Resource" uid="uid://dgy04s6p536nd" path="res://data/skills/guard.tres" id="12_guard"]
 [ext_resource type="Resource" uid="uid://b7d6dlfor4gsk" path="res://data/skills/sword_wave.tres" id="13_wave"]
 [ext_resource type="Resource" uid="uid://x22dc2dhx1ef" path="res://data/skills/throwing_dagger.tres" id="14_dagger"]
 [ext_resource type="Resource" uid="uid://cvb5o30ef8cbk" path="res://data/skills/magic_bolt.tres" id="15_bolt"]
 [ext_resource type="Resource" uid="uid://y7dlsfhkwnh6" path="res://data/skills/piercing_wave.tres" id="16_pierce"]
 [ext_resource type="Resource" uid="uid://rskdujm5exhw" path="res://data/skills/slam.tres" id="17_slam"]
-[ext_resource type="Resource" path="res://data/skills/leap_slash.tres" id="18_leap"]
+[ext_resource type="Resource" uid="uid://ceyv1dvpkbk3n" path="res://data/skills/leap_slash.tres" id="18_leap"]
 [ext_resource type="Resource" path="res://data/skills/launch_slash.tres" id="19_launch"]
 [ext_resource type="Script" uid="uid://do6van85jfavh" path="res://resources/element_data.gd" id="30_elscript"]
 [ext_resource type="Resource" uid="uid://ci4qheuitcava" path="res://data/elements/fire.tres" id="31_fire"]
@@ -33,9 +33,6 @@
 [ext_resource type="Script" uid="uid://l3gmldanq17y" path="res://resources/rune_recipe.gd" id="44_runerecipe"]
 [ext_resource type="Resource" path="res://data/elements/rune_plasma.tres" id="45_plasma"]
 [ext_resource type="Resource" path="res://data/skills/sweep.tres" id="46_sweep"]
-[ext_resource type="Resource" path="res://data/skills/gale_slash.tres" id="60_gale"]
-[ext_resource type="Resource" path="res://data/skills/quake_smash.tres" id="61_quake"]
-[ext_resource type="Resource" path="res://data/skills/counter_thrust.tres" id="62_counter"]
 [ext_resource type="Resource" path="res://data/elements/rune_ice.tres" id="47_ice"]
 [ext_resource type="Resource" path="res://data/elements/wind.tres" id="48_wind"]
 [ext_resource type="Resource" path="res://data/elements/earth.tres" id="49_earth"]
@@ -45,22 +42,37 @@
 [ext_resource type="Resource" path="res://data/difficulty_2.tres" id="53_d2"]
 [ext_resource type="Resource" path="res://data/difficulty_3.tres" id="54_d3"]
 [ext_resource type="Resource" path="res://data/difficulty_4.tres" id="55_d4"]
-[ext_resource type="Resource" path="res://data/weapons/default.tres" id="56_wdef"]
+[ext_resource type="Resource" uid="uid://c2jvfc6j1lfgo" path="res://data/weapons/default.tres" id="56_wdef"]
 [ext_resource type="Resource" path="res://data/weapons/staff.tres" id="57_wstaff"]
-[ext_resource type="Resource" path="res://data/weapons/bow.tres" id="59_wbow"]
 [ext_resource type="Script" uid="uid://clqxjho8r2ei8" path="res://resources/weapon_data.gd" id="58_wscript"]
-[ext_resource type="Resource" path="res://data/elements/rune_magma.tres" id="70_magma"][ext_resource type="Resource" path="res://data/elements/rune_storm.tres" id="71_storm"][ext_resource type="Resource" path="res://data/elements/rune_mud.tres" id="72_mud"][ext_resource type="Resource" path="res://data/elements/rune_volcano.tres" id="73_volcano"][ext_resource type="Resource" path="res://data/elements/rune_permafrost.tres" id="74_perma"]
-[ext_resource type="Resource" path="res://data/skills/pierce_arrow.tres" id="95_pierce_arrow"][ext_resource type="Resource" path="res://data/skills/explosive_arrow.tres" id="96_explosive_arrow"][ext_resource type="Resource" path="res://data/skills/binding_arrow.tres" id="97_binding_arrow"]
-[ext_resource type="Script" path="res://resources/room_zone.gd" id="97_zscript"]
-[ext_resource type="Resource" path="res://data/zones/fire.tres" id="98_zfire"]
-[ext_resource type="Resource" path="res://data/zones/water.tres" id="99_zwater"]
-[ext_resource type="Resource" path="res://data/zones/lightning.tres" id="100_zlight"]
+[ext_resource type="Resource" path="res://data/weapons/bow.tres" id="59_wbow"]
+[ext_resource type="Resource" path="res://data/skills/gale_slash.tres" id="60_gale"]
+[ext_resource type="Resource" uid="uid://cll2nv5o1or5g" path="res://data/skills/quake_smash.tres" id="61_quake"]
+[ext_resource type="Resource" path="res://data/skills/counter_thrust.tres" id="62_counter"]
+[ext_resource type="Resource" path="res://data/elements/rune_magma.tres" id="70_magma"]
+[ext_resource type="Resource" path="res://data/elements/rune_storm.tres" id="71_storm"]
+[ext_resource type="Resource" path="res://data/elements/rune_mud.tres" id="72_mud"]
+[ext_resource type="Resource" path="res://data/elements/rune_volcano.tres" id="73_volcano"]
+[ext_resource type="Resource" path="res://data/elements/rune_permafrost.tres" id="74_perma"]
+[ext_resource type="Resource" path="res://data/skills/pierce_arrow.tres" id="95_pierce_arrow"]
+[ext_resource type="Resource" path="res://data/skills/explosive_arrow.tres" id="96_explosive_arrow"]
+[ext_resource type="Resource" path="res://data/skills/binding_arrow.tres" id="97_binding_arrow"]
+[ext_resource type="Script" uid="uid://b3agvdx6vwl2x" path="res://resources/room_zone.gd" id="97_zscript"]
+[ext_resource type="Resource" uid="uid://by1x4m02edg34" path="res://data/zones/fire.tres" id="98_zfire"]
+[ext_resource type="Resource" uid="uid://lg3nv8g3jbc7" path="res://data/zones/water.tres" id="99_zwater"]
+[ext_resource type="Resource" uid="uid://cfwrai6tm7bqm" path="res://data/zones/lightning.tres" id="100_zlight"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
 tag_a = &"thrust"
 tag_b = &"area"
 result = ExtResource("41_spiral")
+
+[sub_resource type="Resource" id="fu6"]
+script = ExtResource("40_fusion")
+tag_a = &"smash"
+tag_b = &"launch"
+result = ExtResource("61_quake")
 
 [sub_resource type="Resource" id="fu2"]
 script = ExtResource("40_fusion")
@@ -85,12 +97,6 @@ script = ExtResource("40_fusion")
 tag_a = &"dash"
 tag_b = &"slash"
 result = ExtResource("60_gale")
-
-[sub_resource type="Resource" id="fu6"]
-script = ExtResource("40_fusion")
-tag_a = &"smash"
-tag_b = &"launch"
-result = ExtResource("61_quake")
 
 [sub_resource type="Resource" id="fu7"]
 script = ExtResource("40_fusion")

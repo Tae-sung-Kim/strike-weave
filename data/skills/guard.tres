@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dgy04s6p536nd"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_4aq36"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="2_8hfrx"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"guard"
+weapon_types = Array[int]([0])
 display_name = "SKILL_GUARD"
-range_type = 0
 action = 3
 tags = Array[StringName]([&"block"])
 damage_multiplier = 0.0
@@ -14,6 +16,5 @@ motion_time = 0.5
 cooldown = 4.0
 effect_color = Color(0.6, 0.85, 1, 0.9)
 block_time = 0.5
-block_arc_deg = 180.0
 cast_sfx = &""
 hit_sfx = &"block"

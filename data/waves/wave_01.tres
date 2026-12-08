@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WaveData" format=3 uid="uid://2x2804wkfjf7"]
 
+[ext_resource type="Script" uid="uid://d1y0r1oy0jhea" path="res://resources/enemy_data.gd" id="1_07nkl"]
 [ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://data/enemies/charger.tres" id="3_none"]

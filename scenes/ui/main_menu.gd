@@ -73,7 +73,7 @@ func _link(button: Button, open: Callable, closed: Signal) -> void:
 
 
 func _refresh() -> void:
-	currency_label.text = tr(currency_format) % SaveManager.get_currency()
+	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
 	_refresh_tier()
 	_refresh_mode()
 

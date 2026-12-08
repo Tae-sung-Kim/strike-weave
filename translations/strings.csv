@@ -5,10 +5,10 @@ MENU_QUIT,종료,Quit
 MENU_UPGRADE_HEADER,무기,Weapons
 MENU_UPGRADE,강화,Upgrade
 MENU_UNLOCK_HEADER,스킬 해금,Unlock Skills
-MENU_CURRENCY,재화 %d,Gold %d
+MENU_CURRENCY,재화 %s,Gold %s
 MENU_UPGRADE_DROP, · 실패 시 하락, · Fail = -1
 MENU_OWNED,보유,Owned
-MENU_UNLOCK,%d 해금,Unlock %d
+MENU_UNLOCK,%s 해금,Unlock %s
 UPGRADE_SUCCESS,성공!,Success!
 UPGRADE_FAIL,실패,Failed
 UPGRADE_DROP,실패: 한 단계 하락,Failed: -1 level
@@ -29,7 +29,7 @@ CANCEL,취소,Cancel
 BAG,획득,Loot
 RESULT_VICTORY,승리!,Victory!
 RESULT_DEFEAT,패배,Defeat
-RESULT_BODY,"웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%d (보유 %d)","Wave %d / %d\nKills %d\nLevel %d\n\nGold +%d (Total %d)"
+RESULT_BODY,"웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%s (보유 %s)","Wave %d / %d\nKills %d\nLevel %d\n\nGold +%s (Total %s)"
 HUD_WAVE,웨이브 %d/%d,Wave %d/%d
 HUD_WAVE_CLEAR,웨이브 %d 클리어!,Wave %d cleared!
 SLOT_DODGE,회피,Dodge
@@ -72,6 +72,7 @@ REACTION_SPREAD,감전 확산,Chain Shock
 REACTION_MELT,융해,Melt
 TAG_SLASH,베기,Slash
 TAG_THRUST,찌르기,Thrust
+TAG_SHOT,사격,Shot
 TAG_FIRE,불,Fire
 TAG_WATER,물,Water
 TAG_LIGHTNING,번개,Lightning
@@ -99,7 +100,7 @@ SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
 MENU_WEAPON,무기,Weapon
 MENU_SKILLS,스킬 조합·강화,Skill Lab
 FUSE_HEADER,스킬 조합,Skill Fusion
-FUSE_COST,%d 조합,Fuse %d
+FUSE_COST,%s 조합,Fuse %s
 FUSE_OWNED_TAG,조합됨,Fused
 ELEMENT_PLASMA,플라즈마,Plasma
 TAG_PLASMA,플라즈마,Plasma
@@ -113,7 +114,7 @@ FUSE_NONE,이 둘은 조합되지 않아요,These two cannot be fused
 FUSE_PREVIEW,"%s + %s\n→ %s","%s + %s\n→ %s"
 SKILL_LV_SHARDS,Lv%d · 조각 %d,Lv%d · Shards %d
 SKILL_UPGRADE_ROW,"%s 영구 강화\nLv %d/%d · 조각 %d/%d 필요","%s upgrade\nLv %d/%d · Shards needed: %d/%d"
-SKILL_UPGRADE_COST,%d 강화,Upgrade %d
+SKILL_UPGRADE_COST,%s 강화,Upgrade %s
 SKILL_UPGRADE_MAX,최대,Max
 MENU_EQUIP,스킬 장착,Loadout
 EQUIP_RUNES,룬,Runes
@@ -143,8 +144,7 @@ TIER_BASE,기본 난이도,Normal
 TIER_LABEL,도전 %d단계 (적 +%d%%),Challenge %d (Enemies +%d%%)
 WEAPON_STAFF,지팡이,Staff
 SKILL_STAFF_ATTACK,마법 평타,Magic Shot
-WEAPON_SCALE,근접 스킬 ×%.2f · 원거리 스킬 ×%.2f,Melee skills ×%.2f · Ranged skills ×%.2f
-WEAPON_BUY,%d 구매,Buy %d
+WEAPON_BUY,%s 구매,Buy %s
 WEAPON_EQUIP,장착,Equip
 WEAPON_EQUIPPED,장착 중,Equipped
 WEAPON_CARD_LOCKED,%s (잠김),%s (locked)
@@ -176,7 +176,7 @@ MENU_WEAPON_BASIS,%s 기준,For %s
 FUSE_WRONG_WEAPON,이 무기로는 쓸 수 없는 스킬이 나와요,The result cannot be used with this weapon
 FUSE_READY,조합할 수 있어요,Ready to fuse
 RUNE_RECIPE,"%s %d/%d + %s %d/%d\n→ %s","%s %d/%d + %s %d/%d\n→ %s"
-RUNE_FUSE_COST,%d 합성,Fuse %d
+RUNE_FUSE_COST,%s 합성,Fuse %s
 RUNE_FUSE_RESULT_OK,%s 룬을 만들었어요!,Made a %s rune!
 MENU_RUNES,룬 합성,Runes
 ELEMENT_MAGMA,용암,Magma
@@ -197,14 +197,10 @@ TAB_FUSED,조합,Fused
 TAB_RUNE_FUSED,합성,Fused
 WEAPON_STAT_LEVEL,강화,Level
 WEAPON_STAT_DAMAGE,대미지,Damage
-WEAPON_STAT_MELEE,근접 스킬,Melee skills
-WEAPON_STAT_RANGED,원거리 스킬,Ranged skills
 WEAPON_STAT_COST,강화 비용,Upgrade cost
 WEAPON_STAT_RATE,성공률,Success rate
 WEAPON_STAT_MAX,+%d (최대),+%d (Max)
 WEAPON_NOT_OWNED,아직 없음,Not owned
-TAB_RUNE_RECIPES,합성표,Recipes
-TAB_RUNE_STASH,보관함,Stash
 TAB_SKILL_FUSE,조합,Fuse
 TAB_SKILL_UPGRADE,강화,Upgrade
 SKILL_STAT_LEVEL,레벨,Level
@@ -217,7 +213,7 @@ SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
 SKILL_BINDING_ARROW,속박 화살,Binding Arrow
 MODE_NORMAL,일반,Normal
 MODE_BOSS_RUSH,보스 러시,Boss Rush
-RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%d (보유 %d)","Bosses %d / %d defeated\nLevel %d\n\nGold +%d (Total %d)"
+RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%s (보유 %s)","Bosses %d / %d defeated\nLevel %d\n\nGold +%s (Total %s)"
 MENU_MODE_TITLE,모드,Mode
 MENU_TIER_TITLE,난이도,Tier
 MODE_TIME_ATTACK,타임어택,Time Attack
@@ -227,7 +223,7 @@ RESULT_TIME_UP,시간 종료!,Time Up!
 MODE_ENDLESS,무한 웨이브,Endless
 HUD_WAVE_ENDLESS,웨이브 %d,Wave %d
 RESULT_ENDLESS_END,여기까지!,Run Over!
-RESULT_ENDLESS_BODY,"클리어 웨이브 %d (최고 %d)\n레벨 %d\n\n재화 +%d (보유 %d)","Waves cleared %d (Best %d)\nLevel %d\n\nGold +%d (Total %d)"
+RESULT_ENDLESS_BODY,"클리어 웨이브 %d (최고 %d)\n레벨 %d\n\n재화 +%s (보유 %s)","Waves cleared %d (Best %d)\nLevel %d\n\nGold +%s (Total %s)"
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
 DOOR_TITLE,다음 방을 고르세요,Choose the next room
@@ -237,3 +233,29 @@ ZONE_WATER,물 지역,Water Zone
 ZONE_WATER_HINT,물 바닥이 넓다.\n물 스킬이 강해진다.,Wide water ground.\nWater skills get stronger.
 ZONE_LIGHTNING,번개 지역,Lightning Zone
 ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 스킬이 강해진다.,Wide lightning ground.\nLightning skills get stronger.
+LIST_EMPTY_SKILLS,표시할 스킬이 없어요.,No skills to show.
+LIST_EMPTY_EQUIP_SKILLS,장착할 스킬이 없어요.\n'스킬 조합·강화'에서 해금하세요.,No skills to equip.\nUnlock some in 'Skill Fusion / Upgrade'.
+LIST_EMPTY_RUNES,가진 룬이 없어요.,No runes yet.
+DETAIL_TYPE,종류,Type
+DETAIL_MELEE,근접,Melee
+DETAIL_RANGED,원거리,Ranged
+DETAIL_TAGS,태그,Tags
+DETAIL_DAMAGE,대미지 배율,Damage
+DETAIL_COOLDOWN,쿨타임,Cooldown
+DETAIL_SECONDS,%.1f초,%.1fs
+DETAIL_AREA,범위,Area
+DETAIL_RUNE,박힌 룬,Rune
+TAB_SKILLS_BASIC,기본 스킬,Base skills
+TAB_SKILLS_FUSED,조합 스킬,Fused skills
+WEAPON_SWORD_DESC,가까이서 베고 콤보를 잇는 균형형 무기.,A balanced melee weapon built on combos.
+WEAPON_SWORD_TRAIT,베기 숙련,Slash Mastery
+WEAPON_BOW_DESC,빠르게 움직이며 멀리서 쏘는 기동형 무기.,A fast ranged weapon for kiting.
+WEAPON_BOW_TRAIT,사격 숙련,Shot Mastery
+WEAPON_STAFF_DESC,느리지만 한 방이 센 마법 무기.,A slow but hard-hitting magic weapon.
+WEAPON_STAFF_TRAIT,집중,Focus
+WEAPON_TRAIT_DESC,%s 스킬 대미지 +%d%%,%s skill damage +%d%%
+WEAPON_STAT_MOVE,이동 속도,Move speed
+WEAPON_STAT_ATTACK_SPEED,공격 속도,Attack speed
+WEAPON_STAT_POWER,공격력 배율,Damage scale
+WEAPON_FOCUS_DESC,같은 적을 이어 맞힐수록 대미지 +%d%% (최대 +%d%%),Hitting the same enemy in a row: damage +%d%% each (max +%d%%)
+HUD_FOCUS,집중 ×%d  +%d%%,Focus ×%d  +%d%%

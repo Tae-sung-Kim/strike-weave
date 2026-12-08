@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://q71jwjr1sudx"
-path="res://.godot/imported/DungGeunMo.ttf-836bd80f5a0296ec1c125d828363710f.fontdata"
+uid="uid://4jto0h8ioa8h"
+path="res://.godot/imported/NanumGothic-Bold.ttf-cd3a56dd23626f2eed6e1c06f58863bb.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/dunggeunmo/DungGeunMo.ttf"
-dest_files=["res://.godot/imported/DungGeunMo.ttf-836bd80f5a0296ec1c125d828363710f.fontdata"]
+source_file="res://assets/fonts/nanum/NanumGothic-Bold.ttf"
+dest_files=["res://.godot/imported/NanumGothic-Bold.ttf-cd3a56dd23626f2eed6e1c06f58863bb.fontdata"]
 
 [params]
 

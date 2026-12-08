@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="SkillData" format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://cll2nv5o1or5g"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Script" path="res://resources/status_effect.gd" id="2_effscript"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="2_effscript"]
 [ext_resource type="Resource" path="res://data/effects/airborne.tres" id="3_air"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="3_npioo"]
 
 [resource]
 script = ExtResource("1_skill")
 id = &"quake_smash"
+weapon_types = Array[int]([0])
 display_name = "SKILL_QUAKE_SMASH"
 action = 4
 tags = Array[StringName]([&"smash", &"area"])

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="GameMode" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="GameMode" format=3 uid="uid://bcc6w3q00e0cn"]
 
-[ext_resource type="Script" path="res://resources/game_mode.gd" id="1_mode"]
-[ext_resource type="Resource" path="res://data/modes/boss_rush.tres" id="2_rush"]
+[ext_resource type="Script" uid="uid://bt4ttw7ry82um" path="res://resources/game_mode.gd" id="1_mode"]
+[ext_resource type="Resource" uid="uid://cb4sbhc4bdx0e" path="res://data/modes/boss_rush.tres" id="2_rush"]
+[ext_resource type="Script" uid="uid://ttueothav2yr" path="res://resources/wave_data.gd" id="3_1qj4l"]
 
 [resource]
 script = ExtResource("1_mode")
@@ -9,8 +10,8 @@ display_name = "MODE_ENDLESS"
 grants_tier = false
 result_format = "RESULT_ENDLESS_BODY"
 waves_have_time_limit = false
+random_zone = true
 end_text = "RESULT_ENDLESS_END"
 requires_clear = true
 endless = true
 endless_boss_source = ExtResource("2_rush")
-door_choice = true

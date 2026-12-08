@@ -11,10 +11,11 @@
 [resource]
 script = ExtResource("1_skill")
 id = &"throwing_dagger"
+weapon_types = Array[int]([2])
 display_name = "SKILL_THROWING_DAGGER"
 range_type = 1
 motion = 1
-tags = Array[StringName]([&"thrust"])
+tags = Array[StringName]([&"shot"])
 damage_multiplier = 0.8
 area = 8.0
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])

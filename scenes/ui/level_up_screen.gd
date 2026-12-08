@@ -25,6 +25,8 @@ extends CanvasLayer
 @export var flash_alpha: float = 0.6
 @export var flash_time: float = 0.35
 @export var rays_fade_time: float = 0.4
+## 카드가 뜬 뒤 이 시간(초) 동안은 클릭·키 입력을 무시한다(이동 연타 중 잘못 고르는 것 방지).
+@export var input_guard_time: float = 1.0
 
 var _choices: Array = []
 var _texts: PackedStringArray = []
@@ -33,6 +35,7 @@ var _picked: int = -1
 var _title_tween: Tween
 var _title_y: float
 var _flash_tween: Tween
+var _opened_msec: int = 0
 
 @onready var title: Label = $Root/Title
 @onready var cards: HBoxContainer = $Root/Cards
@@ -84,7 +87,9 @@ func _make_button(text: String, color: Color, size: Vector2, on_pressed: Callabl
 	var button: Button = Button.new()
 	button.custom_minimum_size = size
 	button.pivot_offset = size / 2.0
-	button.pressed.connect(on_pressed)
+	button.pressed.connect(func() -> void:
+		if InputGuard.is_open_for_input(_opened_msec, Time.get_ticks_msec(), input_guard_time):
+			on_pressed.call())
 	var band: ColorRect = ColorRect.new()
 	band.position = Vector2(1, 1)
 	band.size = Vector2(size.x - 2.0, band_height)
@@ -122,6 +127,9 @@ func _make_label(text: String, variation: StringName, at: Vector2, width: float)
 
 ## 카드가 아주 작게 시작해 차례로 튀어나온다. hover와 같은 Tween 칸(meta)을 써서 겹치지 않는다(골라도 그 자리에서 이어 커짐).
 func _pop_cards() -> void:
+	_opened_msec = Time.get_ticks_msec()
+	cards.modulate.a = 0.5
+	get_tree().create_timer(input_guard_time, true, false, true).timeout.connect(func() -> void: cards.modulate.a = 1.0)
 	var i: int = 0
 	for child in cards.get_children():
 		var card: Button = child as Button

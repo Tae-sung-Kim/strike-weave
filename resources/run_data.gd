@@ -4,9 +4,9 @@ extends Resource
 
 @export var waves: Array[WaveData] = []
 ## 레벨업이 없을 때 웨이브 사이 쉬는 시간(초).
-@export var wave_break_time: float = 3.0
+@export var wave_break_time: float = 0.3
 ## 레벨업을 고른 뒤 다음 웨이브까지 쉬는 시간(초).
-@export var pick_break_time: float = 2.0
+@export var pick_break_time: float = 0.3
 ## 웨이브 사이 회복량 = 최대 체력 × 이 비율.
 @export var heal_ratio: float = 0.3
 

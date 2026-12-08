@@ -7,7 +7,7 @@ size = Vector2(6, 40)
 
 [node name="SwordWave" type="Area2D"]
 collision_layer = 8
-collision_mask = 6
+collision_mask = 38
 monitorable = false
 script = ExtResource("1_proj")
 hit_all_on_contact = true

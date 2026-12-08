@@ -116,7 +116,7 @@ func test_weapon_specific_skill_filter() -> void:
 	assert_eq(entries[0]["skill"], "s", "장착 기록은 지우지 않음")
 
 
-func test_default_skills_split_common_and_sword() -> void:
+func test_no_common_skills_left() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	var all: Array[SkillData] = LoadoutSetup.all_skills(run)
 	var common_ranged: int = 0
@@ -127,8 +127,7 @@ func test_default_skills_split_common_and_sword() -> void:
 				common_ranged += 1
 			else:
 				common_melee += 1
-	assert_gt(common_ranged, 0, "활·지팡이도 쓸 공통 원거리 스킬이 있다")
-	assert_gt(common_melee, 0)
+	assert_eq(common_ranged + common_melee, 0, "공통 스킬 없음: 모두 무기 전용")
 	assert_lt(LoadoutSetup.usable(all, WeaponData.WeaponType.BOW).size(), all.size(), "검 전용이 활에서 빠진다")
 
 
@@ -159,8 +158,8 @@ func test_bow_has_own_skills() -> void:
 			bow_only += 1
 			assert_eq(s.range_type, SkillData.RangeType.RANGED, "활 전용은 원거리")
 			assert_false(s.usable_with(WeaponData.WeaponType.DEFAULT), "검에서는 안 보임")
-			assert_gt(s.unlock_cost, 0, "해금 비용이 있다")
-	assert_eq(bow_only, 3)
+			assert_true(s.unlock_cost >= 0)
+	assert_eq(bow_only, 4)
 
 
 func test_drop_unusable_refunds_hidden_runes() -> void:

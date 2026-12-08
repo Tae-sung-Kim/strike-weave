@@ -19,7 +19,7 @@ point_count = 2
 
 [node name="MagicBolt" type="Area2D"]
 collision_layer = 8
-collision_mask = 6
+collision_mask = 38
 monitorable = false
 script = ExtResource("1_proj")
 

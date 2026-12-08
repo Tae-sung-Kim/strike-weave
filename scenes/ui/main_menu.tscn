@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://caqlu5olwueyl"]
 
 [ext_resource type="Script" uid="uid://dl505saajcasi" path="res://scenes/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="FontFile" uid="uid://dd74sj5fd03r1" path="res://assets/fonts/galmuri/Galmuri11-Bold.ttf" id="4_bold"]
+[ext_resource type="FontFile" uid="uid://4jto0h8ioa8h" path="res://assets/fonts/nanum/NanumGothic-Bold.ttf" id="4_bold"]
 [ext_resource type="Script" uid="uid://gh4rysb14uep" path="res://scenes/ui/menu_stage.gd" id="5_stage"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="7_charger"]
@@ -12,34 +12,46 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
 [ext_resource type="PackedScene" path="res://scenes/ui/equip_screen.tscn" id="93_equip"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rune_screen.tscn" id="94_rune"]
-[ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="96_floor"]
-[ext_resource type="Shader" path="res://shaders/arena_wall.gdshader" id="97_wall"]
-[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="98_vig"]
-[ext_resource type="Script" path="res://scenes/arena/arena_decor.gd" id="99_decor"]
+[ext_resource type="Shader" uid="uid://7iuxfgnk0h0w" path="res://shaders/arena_floor.gdshader" id="96_floor"]
+[ext_resource type="Shader" uid="uid://bt7h4p2nbxue3" path="res://shaders/arena_wall.gdshader" id="97_wall"]
+[ext_resource type="Shader" uid="uid://dtrl7hlgbr4kd" path="res://shaders/vignette.gdshader" id="98_vig"]
+[ext_resource type="Script" uid="uid://dfmj32fgkvpck" path="res://scenes/arena/arena_decor.gd" id="99_decor"]
 [ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="100_torch"]
 
-[sub_resource type="Gradient" id="Gradient_sky"]
-colors = PackedColorArray(0.04, 0.04, 0.08, 1, 0.14, 0.11, 0.17, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = ExtResource("96_floor")
+shader_parameter/tile_px = 16.0
+shader_parameter/base_color = Color(0.13, 0.13, 0.16, 1)
+shader_parameter/mortar_color = Color(0.07, 0.07, 0.09, 1)
+shader_parameter/variation = 0.025
+shader_parameter/mortar_px = 1.0
+shader_parameter/speckle = 0.03
+shader_parameter/light_color = Color(1, 0.55, 0.25, 1)
+shader_parameter/light_radius = 110.0
+shader_parameter/light_strength = 0.22
+shader_parameter/flicker = 0.08
+shader_parameter/light_count = 0
+shader_parameter/lights = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
-gradient = SubResource("Gradient_sky")
-fill_to = Vector2(0, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
+shader = ExtResource("97_wall")
+shader_parameter/brick_px = Vector2(16, 8)
+shader_parameter/brick_color = Color(0.33, 0.31, 0.36, 1)
+shader_parameter/mortar_color = Color(0.16, 0.15, 0.18, 1)
+shader_parameter/highlight_color = Color(0.45, 0.43, 0.48, 1)
+shader_parameter/variation = 0.04
 
-[sub_resource type="Gradient" id="Gradient_floor"]
-colors = PackedColorArray(0.16, 0.13, 0.17, 1, 0.07, 0.06, 0.09, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vig"]
+shader = ExtResource("98_vig")
+shader_parameter/tint = Color(0, 0, 0.02, 1)
+shader_parameter/inner = 0.35
+shader_parameter/outer = 0.8
+shader_parameter/strength = 0.55
+shader_parameter/aspect = 1.333
 
 [sub_resource type="Gradient" id="Gradient_ember"]
 offsets = PackedFloat32Array(0, 0.3, 1)
 colors = PackedColorArray(1, 0.8, 0.4, 0, 1, 0.65, 0.25, 0.9, 1, 0.4, 0.15, 0)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
-shader = ExtResource("96_floor")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wall"]
-shader = ExtResource("97_wall")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vig"]
-shader = ExtResource("98_vig")
 
 [node name="MainMenu" type="Control" unique_id=1241508301]
 layout_mode = 3
@@ -50,7 +62,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Floor" type="ColorRect" parent="."]
+[node name="Floor" type="ColorRect" parent="." unique_id=1870798373]
 material = SubResource("ShaderMaterial_floor")
 layout_mode = 0
 offset_right = 640.0
@@ -58,57 +70,53 @@ offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.35, 0.35, 0.4, 1)
 
-[node name="WallTop" type="ColorRect" parent="."]
+[node name="WallTop" type="ColorRect" parent="." unique_id=117562366]
 material = SubResource("ShaderMaterial_wall")
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 640
-offset_bottom = 16
+offset_right = 640.0
+offset_bottom = 16.0
 mouse_filter = 2
 color = Color(0.35, 0.35, 0.4, 1)
 
-[node name="WallBottom" type="ColorRect" parent="."]
+[node name="WallBottom" type="ColorRect" parent="." unique_id=2116677628]
 material = SubResource("ShaderMaterial_wall")
 layout_mode = 0
-offset_left = 0
-offset_top = 344
-offset_right = 640
-offset_bottom = 360
+offset_top = 344.0
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.35, 0.35, 0.4, 1)
 
-[node name="WallLeft" type="ColorRect" parent="."]
+[node name="WallLeft" type="ColorRect" parent="." unique_id=1216144780]
 material = SubResource("ShaderMaterial_wall")
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 16
-offset_bottom = 360
+offset_right = 16.0
+offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.35, 0.35, 0.4, 1)
 
-[node name="WallRight" type="ColorRect" parent="."]
+[node name="WallRight" type="ColorRect" parent="." unique_id=2046673551]
 material = SubResource("ShaderMaterial_wall")
 layout_mode = 0
-offset_left = 624
-offset_top = 0
-offset_right = 640
-offset_bottom = 360
+offset_left = 624.0
+offset_right = 640.0
+offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0.35, 0.35, 0.4, 1)
 
-[node name="Decor" type="Node2D" parent="." node_paths=PackedStringArray("floor_rect")]
+[node name="Decor" type="Node2D" parent="." unique_id=1402175564 node_paths=PackedStringArray("floor_rect")]
 script = ExtResource("99_decor")
 floor_rect = NodePath("../Floor")
 torch_scene = ExtResource("100_torch")
 torch_positions = PackedVector2Array(70, 70, 570, 70, 20, 200, 620, 200, 230, 346, 410, 346)
 
-[node name="Shade" type="ColorRect" parent="."]
+[node name="Shade" type="ColorRect" parent="." unique_id=201598189]
 material = SubResource("ShaderMaterial_vig")
 layout_mode = 0
-offset_right = 640.0
-offset_bottom = 360.0
+offset_left = -1.0
+offset_top = 6.0
+offset_right = 639.0
+offset_bottom = 366.0
 mouse_filter = 2
 
 [node name="Embers" type="CPUParticles2D" parent="." unique_id=1453592960]
@@ -159,14 +167,14 @@ theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.07, 1)
 theme_override_constants/outline_size = 4
 horizontal_alignment = 1
 
-[node name="Buttons" type="Control" parent="."]
+[node name="Buttons" type="Control" parent="." unique_id=1751330974]
 anchors_preset = 0
 offset_left = 170.0
 offset_top = 96.0
 offset_right = 470.0
 offset_bottom = 232.0
 
-[node name="Backdrop" type="ColorRect" parent="Buttons"]
+[node name="Backdrop" type="ColorRect" parent="Buttons" unique_id=1032305687]
 layout_mode = 0
 offset_left = -10.0
 offset_top = -8.0
@@ -175,16 +183,14 @@ offset_bottom = 144.0
 mouse_filter = 2
 color = Color(0.04, 0.04, 0.07, 0.8)
 
-[node name="Start" type="Button" parent="Buttons"]
+[node name="Start" type="Button" parent="Buttons" unique_id=638595153]
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 300
-offset_bottom = 40
+offset_right = 300.0
+offset_bottom = 40.0
 theme_override_font_sizes/font_size = 22
 text = "MENU_START"
 
-[node name="Card" type="ColorRect" parent="Buttons"]
+[node name="Card" type="ColorRect" parent="Buttons" unique_id=794408363]
 layout_mode = 0
 offset_top = 48.0
 offset_right = 300.0
@@ -192,124 +198,123 @@ offset_bottom = 100.0
 mouse_filter = 2
 color = Color(0.1, 0.1, 0.14, 0.85)
 
-[node name="ModeTitle" type="Label" parent="Buttons"]
+[node name="ModeTitle" type="Label" parent="Buttons" unique_id=2007425522]
 layout_mode = 0
-offset_left = 8
-offset_top = 52
-offset_right = 62
-offset_bottom = 74
+offset_left = 8.0
+offset_top = 52.0
+offset_right = 62.0
+offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
 text = "MENU_MODE_TITLE"
-[node name="ModePrev" type="Button" parent="Buttons"]
+vertical_alignment = 1
+
+[node name="ModePrev" type="Button" parent="Buttons" unique_id=615734367]
 layout_mode = 0
-offset_left = 64
-offset_top = 52
-offset_right = 90
-offset_bottom = 74
+offset_left = 64.0
+offset_top = 52.0
+offset_right = 90.0
+offset_bottom = 74.0
 text = "<"
 
-[node name="ModeLabel" type="Label" parent="Buttons"]
+[node name="ModeLabel" type="Label" parent="Buttons" unique_id=1105917451]
 layout_mode = 0
-offset_left = 92
-offset_top = 52
-offset_right = 266
-offset_bottom = 74
+offset_left = 92.0
+offset_top = 52.0
+offset_right = 266.0
+offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ModeNext" type="Button" parent="Buttons"]
+[node name="ModeNext" type="Button" parent="Buttons" unique_id=771844602]
 layout_mode = 0
-offset_left = 268
-offset_top = 52
-offset_right = 294
-offset_bottom = 74
+offset_left = 268.0
+offset_top = 52.0
+offset_right = 294.0
+offset_bottom = 74.0
 text = ">"
 
-[node name="TierTitle" type="Label" parent="Buttons"]
+[node name="TierTitle" type="Label" parent="Buttons" unique_id=1449476075]
 layout_mode = 0
-offset_left = 8
-offset_top = 76
-offset_right = 62
-offset_bottom = 98
+offset_left = 8.0
+offset_top = 76.0
+offset_right = 62.0
+offset_bottom = 98.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
 text = "MENU_TIER_TITLE"
-[node name="TierPrev" type="Button" parent="Buttons"]
+vertical_alignment = 1
+
+[node name="TierPrev" type="Button" parent="Buttons" unique_id=1609282168]
 layout_mode = 0
-offset_left = 64
-offset_top = 76
-offset_right = 90
-offset_bottom = 98
+offset_left = 64.0
+offset_top = 76.0
+offset_right = 90.0
+offset_bottom = 98.0
 text = "<"
 
-[node name="TierLabel" type="Label" parent="Buttons"]
+[node name="TierLabel" type="Label" parent="Buttons" unique_id=1418212]
 layout_mode = 0
-offset_left = 92
-offset_top = 76
-offset_right = 266
-offset_bottom = 98
+offset_left = 92.0
+offset_top = 76.0
+offset_right = 266.0
+offset_bottom = 98.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TierNext" type="Button" parent="Buttons"]
+[node name="TierNext" type="Button" parent="Buttons" unique_id=106886696]
 layout_mode = 0
-offset_left = 268
-offset_top = 76
-offset_right = 294
-offset_bottom = 98
+offset_left = 268.0
+offset_top = 76.0
+offset_right = 294.0
+offset_bottom = 98.0
 text = ">"
 
-[node name="Weapon" type="Button" parent="Buttons"]
+[node name="Weapon" type="Button" parent="Buttons" unique_id=773807928]
 layout_mode = 0
-offset_left = 0
-offset_top = 108
-offset_right = 72
-offset_bottom = 136
+offset_top = 108.0
+offset_right = 72.0
+offset_bottom = 136.0
 text = "MENU_WEAPON"
 
-[node name="Equip" type="Button" parent="Buttons"]
+[node name="Equip" type="Button" parent="Buttons" unique_id=963088231]
 layout_mode = 0
-offset_left = 76
-offset_top = 108
-offset_right = 148
-offset_bottom = 136
+offset_left = 76.0
+offset_top = 108.0
+offset_right = 148.0
+offset_bottom = 136.0
 text = "MENU_EQUIP"
 
-[node name="Rune" type="Button" parent="Buttons"]
+[node name="Rune" type="Button" parent="Buttons" unique_id=1111478046]
 layout_mode = 0
-offset_left = 152
-offset_top = 108
-offset_right = 224
-offset_bottom = 136
+offset_left = 152.0
+offset_top = 108.0
+offset_right = 224.0
+offset_bottom = 136.0
 text = "MENU_RUNES"
 
-[node name="Skills" type="Button" parent="Buttons"]
+[node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
-offset_left = 228
-offset_top = 108
-offset_right = 300
-offset_bottom = 136
+offset_left = 228.0
+offset_top = 108.0
+offset_right = 300.0
+offset_bottom = 136.0
 text = "MENU_SKILLS"
 
-[node name="Settings" type="Button" parent="Buttons"]
+[node name="Settings" type="Button" parent="Buttons" unique_id=502208258]
 layout_mode = 0
-offset_left = 302
-offset_top = -88
-offset_right = 362
-offset_bottom = -66
+offset_left = 302.0
+offset_top = -88.0
+offset_right = 362.0
+offset_bottom = -66.0
 text = "SETTINGS"
 
-[node name="Quit" type="Button" parent="Buttons"]
+[node name="Quit" type="Button" parent="Buttons" unique_id=784207491]
 layout_mode = 0
-offset_left = 366
-offset_top = -88
-offset_right = 426
-offset_bottom = -66
+offset_left = 366.0
+offset_top = -88.0
+offset_right = 426.0
+offset_bottom = -66.0
 text = "MENU_QUIT"
 
 [node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
@@ -320,4 +325,4 @@ text = "MENU_QUIT"
 
 [node name="EquipScreen" parent="." unique_id=1888269944 instance=ExtResource("93_equip")]
 
-[node name="RuneScreen" parent="." instance=ExtResource("94_rune")]
+[node name="RuneScreen" parent="." unique_id=294933578 instance=ExtResource("94_rune")]

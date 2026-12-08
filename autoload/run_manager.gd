@@ -196,12 +196,13 @@ func _on_wave_cleared(wave_index: int) -> void:
 		return
 	if run_id != _run_id:
 		return
-	await _offer_doors(run_id)
-	if run_id != _run_id:
-		return
 	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
 	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time, false).timeout
+	if run_id != _run_id:
+		return
+	# 쉬고 난 뒤에 문을 고르게 해서, 고르면 바로 다음 방이 시작된다.
+	await _offer_doors(run_id)
 	if run_id != _run_id:
 		return
 	_wave_index += 1
@@ -367,9 +368,12 @@ func wave_time_limit(wave: WaveData) -> float:
 	return wave.time_limit if mode().waves_have_time_limit else 0.0
 
 
-## 문 선택을 켠 모드면, 다음 방(보스 방 제외)의 속성 지역을 고르게 한다(게임 멈춤). 고른 지역이 다음 방에 적용된다.
+## 다음 방(보스 방 제외)의 속성 지역을 정한다: 문 선택 모드면 고르게 하고(게임 멈춤), 무작위 모드면 지금과 다른 지역을 뽑는다.
 func _offer_doors(run_id: int) -> void:
-	if not mode().door_choice or RUN.zones.is_empty() or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
+	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty() or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
+		return
+	if not mode().door_choice:
+		_set_zone(RoomPick.next_zone(RUN.zones, _zone, _rng))
 		return
 	var options: Array[RoomZone] = RoomPick.options(RUN.zones, RUN.door_count, _rng)
 	if options.size() < 2:
@@ -391,8 +395,8 @@ func _set_zone(zone: RoomZone) -> void:
 	Events.zone_changed.emit(zone)
 
 
-## 첫 방의 지역: 문 선택을 켠 모드면 무작위, 아니면 없음.
+## 첫 방의 지역: 문 선택·무작위 지역 모드면 무작위, 아니면 없음.
 func _random_zone() -> RoomZone:
-	if not mode().door_choice or RUN.zones.is_empty():
+	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty():
 		return null
 	return RUN.zones[_rng.randi() % RUN.zones.size()]

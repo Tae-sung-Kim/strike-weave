@@ -10,19 +10,13 @@ signal closed
 @export var run: RunData
 ## 글자는 모두 번역 키(translations/strings.csv).
 @export var currency_format: String = "MENU_CURRENCY"
-@export var tab_keys: Array[String] = ["TAB_RUNE_RECIPES", "TAB_RUNE_STASH"]
 ## 순서: 재료 A 이름·보유·필요, 재료 B 이름·보유·필요, 결과. 재료가 모자라면 빨강.
 @export var recipe_format: String = "RUNE_RECIPE"
 @export var cost_format: String = "RUNE_FUSE_COST"
 @export var rate_format: String = "FUSE_RATE"
 @export var ok_text: String = "RUNE_FUSE_RESULT_OK"
 @export var fail_text: String = "RUNE_FUSE_RESULT_FAIL"
-## 룬 칩: 크기, 가진 게 없을 때의 투명도.
-@export var chip_size: Vector2 = Vector2(84, 22)
-@export var chip_empty_alpha: float = 0.35
 ## 보관함 영역 배경과 테두리 색.
-@export var stash_panel_color: Color = Color(0.14, 0.16, 0.22)
-@export var stash_panel_border: Color = Color(0.32, 0.38, 0.55)
 @export var ok_color: Color = Color(1.0, 0.85, 0.3)
 @export var fail_color: Color = Color(1.0, 0.45, 0.4)
 @export var font_size: int = 11
@@ -42,10 +36,8 @@ signal closed
 ## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
 var _message: String = ""
 var _message_color: Color = Color.WHITE
-var _tabs: ListTabs = ListTabs.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
-@onready var stash_box: VBoxContainer = $Root/Panel/Stash
 @onready var recipe_list: VBoxContainer = $Root/Panel/Scroll/Recipes
 @onready var scroll: ScrollContainer = $Root/Panel/Scroll
 @onready var close_button: Button = $Root/Panel/Close
@@ -54,14 +46,10 @@ var _tabs: ListTabs = ListTabs.new()
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
-	_tabs.setup(tab_keys, font_size)
-	$Root/Panel.add_child(_tabs)
-	$Root/Panel.move_child(_tabs, $Root/Panel/Header.get_index() + 1)
-	_tabs.changed.connect(func(_i: int) -> void: _refresh())
+	_build_frame()
 
 
 func open() -> void:
-	_tabs.reset()
 	_message = ""
 	_refresh()
 	show()
@@ -84,10 +72,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	var currency: int = SaveManager.get_currency()
 	var stash: Dictionary = SaveManager.stash_runes()
-	currency_label.text = tr(currency_format) % currency
-	_refresh_stash(stash)
-	stash_box.visible = _tabs.current_tab == 1
-	scroll.visible = _tabs.current_tab == 0
+	currency_label.text = tr(currency_format) % NumberFormat.group(currency)
 	for i in range(recipe_list.get_child_count() - 1, -1, -1):
 		var old: Node = recipe_list.get_child(i)
 		recipe_list.remove_child(old)
@@ -122,7 +107,7 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 	result_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(result_chip)
 	var button: Button = Button.new()
-	button.text = tr(cost_format) % recipe.cost
+	button.text = tr(cost_format) % NumberFormat.group(recipe.cost)
 	button.custom_minimum_size = button_size
 	button.add_theme_font_size_override("font_size", font_size)
 	button.disabled = not RuneFusion.can_fuse(currency, recipe, stash)
@@ -138,7 +123,7 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 
 ## 재료 칩: "이름 가진 개수/필요". 모자라면 글자가 빨강.
 func _make_material(rune: ElementData, have: int, need: int) -> PanelContainer:
-	var chip: PanelContainer = _make_box("%s %d/%d" % [tr(rune.display_name), mini(have, need), need], rune.color, material_chip_size, 1)
+	var chip: PanelContainer = _make_box("%s %d/%d" % [tr(rune.display_name), have, need], rune.color, material_chip_size, 1)
 	if have < need:
 		(chip.get_child(0) as Label).add_theme_color_override("font_color", fail_color)
 	return chip
@@ -186,50 +171,6 @@ func _label(text: String, expand: bool) -> Label:
 	return label
 
 
-## 보관함: 룬마다 색 테두리 칩(이름 + 개수). 가진 게 없는 룬은 흐리게 보여 어떤 룬이 있는지 한눈에 본다.
-func _refresh_stash(stash: Dictionary) -> void:
-	for i in range(stash_box.get_child_count() - 1, -1, -1):
-		var old: Node = stash_box.get_child(i)
-		stash_box.remove_child(old)
-		old.queue_free()
-	var flow: HFlowContainer = HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 4)
-	flow.add_theme_constant_override("v_separation", 4)
-	for rune in LoadoutSetup.all_runes(run):
-		flow.add_child(_make_chip(rune, stash.get(String(rune.id), 0)))
-	stash_box.add_child(_wrap_panel(flow))
-
-
-func _make_chip(rune: ElementData, count: int) -> PanelContainer:
-	var chip: PanelContainer = PanelContainer.new()
-	chip.custom_minimum_size = chip_size
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(rune.color, 0.18)
-	style.border_color = rune.color
-	style.set_border_width_all(1)
-	style.set_content_margin_all(2)
-	chip.add_theme_stylebox_override("panel", style)
-	var text: Label = _label("%s ×%d" % [tr(rune.display_name), count], true)
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chip.add_child(text)
-	if count <= 0:
-		chip.modulate.a = chip_empty_alpha
-	return chip
-
-
-## 보관함 영역을 배경과 테두리가 있는 칸으로 감싸 아래 합성표와 구분한다.
-func _wrap_panel(content: Control) -> PanelContainer:
-	var panel: PanelContainer = PanelContainer.new()
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = stash_panel_color
-	style.border_color = stash_panel_border
-	style.set_border_width_all(1)
-	style.set_content_margin_all(4)
-	panel.add_theme_stylebox_override("panel", style)
-	panel.add_child(content)
-	return panel
-
-
 ## 합성표 한 줄을 카드로 묶는다. 합성할 수 없는 줄은 흐리게 해서 할 수 있는 줄이 차분하게 눈에 띄게 한다.
 func _wrap_card(row: Control, ready: bool) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
@@ -260,3 +201,28 @@ func _style_fuse_button(button: Button) -> void:
 	off.set_content_margin_all(4)
 	button.add_theme_stylebox_override("disabled", off)
 	button.add_theme_color_override("font_color", Color.WHITE)
+
+
+## 다른 창과 같은 틀: 제목 띠(재화 뱃지) + 구분선 + 탭과 내용을 감싼 테두리 상자.
+func _build_frame() -> void:
+	var panel: VBoxContainer = $Root/Panel
+	panel.add_theme_constant_override("separation", 12)
+	$Root/Panel/Header.queue_free()
+	var banner: WeaponBanner = WeaponBanner.new()
+	banner.title_key = "MENU_RUNES"
+	banner.show_basis = false
+	panel.add_child(banner)
+	panel.move_child(banner, 0)
+	banner.take_label(currency_label)
+	banner.refresh()
+	var rule: HSeparator = SectionBox.divider()
+	panel.add_child(rule)
+	panel.move_child(rule, 1)
+	var body: VBoxContainer = VBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 6)
+	panel.add_child(body)
+	panel.move_child(body, 2)
+	for node in [scroll]:
+		node.reparent(body)
+	SectionBox.wrap(body)
