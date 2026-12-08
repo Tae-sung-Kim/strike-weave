@@ -19,6 +19,14 @@ signal closed
 ## 순서: 이름, 태그.
 @export var skill_format: String = "%s · %s"
 @export var owned_text: String = "MENU_OWNED"
+## 오른쪽 탭(조합 / 강화)과 강화 항목 이름, 만든 조합 줄(%d / %d).
+@export var right_tab_keys: Array[String] = ["TAB_SKILL_UPGRADE", "TAB_SKILL_FUSE"]
+@export var stat_level: String = "SKILL_STAT_LEVEL"
+@export var stat_shards: String = "SKILL_STAT_SHARDS"
+@export var stat_cost: String = "SKILL_STAT_COST"
+@export var stat_rate: String = "SKILL_STAT_RATE"
+@export var discovered_format: String = "FUSE_DISCOVERED"
+@export var discovered_chip_size: Vector2 = Vector2(120, 34)
 @export var tab_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
 ## %d = 비용.
 @export var unlock_format: String = "MENU_UNLOCK"
@@ -62,6 +70,7 @@ var _message: String = ""
 var _message_color: Color = Color.WHITE
 var _banner: WeaponBanner = WeaponBanner.new()
 var _tabs: ListTabs = ListTabs.new()
+var _right_tabs: ListTabs = ListTabs.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/Margin/List
@@ -80,10 +89,16 @@ func _ready() -> void:
 	scroll.get_parent().add_child(_tabs)
 	scroll.get_parent().move_child(_tabs, scroll.get_index())
 	_tabs.changed.connect(func(_i: int) -> void: _refresh())
+	_right_tabs.setup(right_tab_keys, skill_font_size)
+	var right: Node = recipe_list.get_parent().get_parent()
+	right.get_parent().add_child(_right_tabs)
+	right.get_parent().move_child(_right_tabs, right.get_index())
+	_right_tabs.changed.connect(func(_i: int) -> void: _refresh())
 
 
 func open() -> void:
 	_tabs.reset()
+	_right_tabs.reset()
 	_picked.clear()
 	_message = ""
 	_refresh()
@@ -119,7 +134,7 @@ func _refresh() -> void:
 		var msg: Label = _label(_message, true)
 		msg.add_theme_color_override("font_color", _message_color)
 		recipe_list.add_child(msg)
-	recipe_list.add_child(_make_preview_row(currency, ids))
+	recipe_list.add_child(_make_upgrade_view(currency) if _right_tabs.current_tab == 0 else _make_fuse_view(currency, ids))
 
 
 ## 목록의 줄을 모두 지운다(헤더는 목록 밖에 있다).
@@ -214,11 +229,12 @@ func _on_pick_toggled(on: bool, skill: SkillData) -> void:
 		_picked.append(skill)
 		if _picked.size() > 2:
 			_picked.pop_front()
+	_right_tabs.select(1 if _picked.size() == 2 else 0)
 	_refresh()
 
 
-## 고른 스킬 둘과 결과(아직 못 만든 결과는 ???), 조합 버튼.
-func _make_preview_row(currency: int, ids: Array) -> VBoxContainer:
+## 조합 탭: 고른 스킬 둘과 결과(아직 못 만든 결과는 ???), 조합 버튼, 만든 조합 목록.
+func _make_fuse_view(currency: int, ids: Array) -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	var a: SkillData = _picked[0] if _picked.size() > 0 else null
 	var b: SkillData = _picked[1] if _picked.size() > 1 else null
@@ -239,10 +255,7 @@ func _make_preview_row(currency: int, ids: Array) -> VBoxContainer:
 	slots.add_child(_label("→", false))
 	slots.add_child(_make_slot(result_text, result_color))
 	box.add_child(slots)
-	# 안내 줄: 아무것도 안 골랐으면 규칙, 하나면 강화, 둘이면 조합 결과 이유.
-	if _picked.size() == 1:
-		box.add_child(_make_upgrade_row(a, currency))
-		return box
+	# 안내 줄: 둘 고르기 전에는 규칙, 둘이면 조합 결과 이유.
 	var status: String = tr(pick_hint)
 	if _picked.size() == 2:
 		if recipe == null:
@@ -260,13 +273,14 @@ func _make_preview_row(currency: int, ids: Array) -> VBoxContainer:
 		button.pressed.connect(_on_fuse_pressed.bind(recipe))
 		row.add_child(button)
 	box.add_child(row)
+	box.add_child(_make_discovered(ids))
 	return box
 
 
 ## 조합 슬롯 하나(테두리 색 = 스킬 색).
-func _make_slot(text: String, color: Color) -> PanelContainer:
+func _make_slot(text: String, color: Color, min_size: Vector2 = Vector2.ZERO) -> PanelContainer:
 	var slot: PanelContainer = PanelContainer.new()
-	slot.custom_minimum_size = slot_size
+	slot.custom_minimum_size = slot_size if min_size == Vector2.ZERO else min_size
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.06, 0.09)
 	style.border_color = color
@@ -282,24 +296,69 @@ func _make_slot(text: String, color: Color) -> PanelContainer:
 
 func _on_fuse_pressed(recipe: FusionRecipe) -> void:
 	_report(SaveManager.try_fuse(recipe), fuse_ok_text, fuse_fail_text)
+	_right_tabs.select(1)
 	_picked.clear()
 	_refresh()
 
 
-## 스킬 하나만 골랐을 때: 영구 강화 줄(단계, 조각, 비용). 재화와 조각을 내고 단계를 올린다.
-func _make_upgrade_row(skill: SkillData, currency: int) -> HBoxContainer:
-	var row: HBoxContainer = HBoxContainer.new()
+## 강화 탭: 스킬 하나를 골랐을 때 항목 줄(레벨, 조각, 비용, 성공률) + 강화 버튼. 아니면 안내 글자.
+func _make_upgrade_view(currency: int) -> VBoxContainer:
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	if _picked.size() != 1:
+		box.add_child(_label(tr(pick_hint), true))
+		return box
+	var skill: SkillData = _picked[0]
 	var level: int = SaveManager.get_skill_level(skill)
 	var shards: int = SaveManager.stash_count("shards", skill.id)
-	row.add_child(_label(tr(upgrade_format) % [skill.title(), level, run.skill_max_level, shards, SkillUpgrade.shards_needed(level)] + _rate_text(run.skill_upgrade_success_rate), true))
+	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 4)
+	head.add_child(_swatch(skill.color()))
+	var title: Label = _label(skill.title(), true)
+	title.add_theme_color_override("font_color", header_color)
+	head.add_child(title)
+	box.add_child(head)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 4)
+	_stat_row(grid, stat_level, "%d / %d" % [level, run.skill_max_level])
+	if level < run.skill_max_level:
+		_stat_row(grid, stat_shards, "%d / %d" % [shards, SkillUpgrade.shards_needed(level)])
+		_stat_row(grid, stat_cost, str(SkillUpgrade.cost(run, level)))
+		_stat_row(grid, stat_rate, "%d%%" % roundi(run.skill_upgrade_success_rate * 100.0))
+	box.add_child(_wrap_panel(grid))
 	if level >= run.skill_max_level:
-		row.add_child(_fixed_label(tr(upgrade_max_text)))
+		box.add_child(_label(tr(upgrade_max_text), false))
 	else:
 		var can: bool = SkillUpgrade.can_upgrade(run, currency, shards, level)
 		var button: Button = _button(tr(upgrade_cost_format) % SkillUpgrade.cost(run, level), not can)
+		button.custom_minimum_size = Vector2(120, 26)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_on_upgrade_pressed.bind(skill))
-		row.add_child(button)
-	return row
+		box.add_child(button)
+	return box
+
+
+func _stat_row(grid: GridContainer, key: String, value: String) -> void:
+	var left: Label = _label(tr(key), false)
+	left.add_theme_color_override("font_color", stash_color)
+	left.custom_minimum_size.x = 90.0
+	grid.add_child(left)
+	grid.add_child(_label(value, true))
+
+
+## 배경과 테두리가 있는 칸으로 감싼다.
+func _wrap_panel(content: Control) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.14, 0.16, 0.22)
+	style.border_color = Color(0.32, 0.38, 0.55)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(6)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.add_child(content)
+	return panel
 
 
 func _on_upgrade_pressed(skill: SkillData) -> void:
@@ -342,3 +401,29 @@ func _listed_skills(ids: Array) -> Array[SkillData]:
 		if SkillUnlock.is_unlocked(r, ids) and not out.has(r):
 			out.append(r)
 	return out
+
+
+## 만든 조합 목록: 만든 건 스킬 이름(스킬 색), 아직 못 만든 건 ???. "n / 전체"로 목표를 보여 준다.
+func _make_discovered(ids: Array) -> VBoxContainer:
+	var box: VBoxContainer = VBoxContainer.new()
+	var chips: HFlowContainer = HFlowContainer.new()
+	chips.add_theme_constant_override("h_separation", 4)
+	chips.add_theme_constant_override("v_separation", 4)
+	var made: int = 0
+	var total: int = 0
+	for recipe in run.fusions:
+		if recipe == null or recipe.result == null or not recipe.result.usable_with(RunManager.weapon_type()):
+			continue
+		total += 1
+		if SkillUnlock.is_unlocked(recipe.result, ids):
+			made += 1
+			# 만들면 규칙(재료 태그 둘)을 보여 준다.
+			chips.add_child(_make_slot("%s\n%s + %s" % [recipe.result.title(), SkillData.tag_name(recipe.tag_a), SkillData.tag_name(recipe.tag_b)], recipe.result.color(), discovered_chip_size))
+		else:
+			# 아직 못 만들면 재료 태그 하나만 힌트로 보여 준다.
+			chips.add_child(_make_slot("???\n%s + ?" % SkillData.tag_name(recipe.tag_a), slot_empty_color, discovered_chip_size))
+	var header: Label = _label(tr(discovered_format) % [made, total], false)
+	header.add_theme_color_override("font_color", header_color)
+	box.add_child(header)
+	box.add_child(chips)
+	return box

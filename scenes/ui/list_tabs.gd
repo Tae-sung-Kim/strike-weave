@@ -17,3 +17,10 @@ func reset() -> void:
 	set_block_signals(true)
 	current_tab = 0
 	set_block_signals(false)
+
+
+## 코드로 탭을 바꾼다(신호는 보내지 않는다. 호출한 쪽이 다시 그린다).
+func select(index: int) -> void:
+	set_block_signals(true)
+	current_tab = index
+	set_block_signals(false)

@@ -217,3 +217,10 @@ WEAPON_STAT_MAX,+%d (최대),+%d (Max)
 WEAPON_NOT_OWNED,아직 없음,Not owned
 TAB_RUNE_RECIPES,합성표,Recipes
 TAB_RUNE_STASH,보관함,Stash
+TAB_SKILL_FUSE,조합,Fuse
+TAB_SKILL_UPGRADE,강화,Upgrade
+SKILL_STAT_LEVEL,레벨,Level
+SKILL_STAT_SHARDS,조각,Shards
+SKILL_STAT_COST,강화 비용,Upgrade cost
+SKILL_STAT_RATE,성공률,Success rate
+FUSE_DISCOVERED,만든 조합 %d / %d,Fusions made %d / %d
