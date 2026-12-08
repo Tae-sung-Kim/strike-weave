@@ -229,3 +229,4 @@ HUD_WAVE_ENDLESS,웨이브 %d,Wave %d
 RESULT_ENDLESS_END,여기까지!,Run Over!
 RESULT_ENDLESS_BODY,"클리어 웨이브 %d (최고 %d)\n레벨 %d\n\n재화 +%d (보유 %d)","Waves cleared %d (Best %d)\nLevel %d\n\nGold +%d (Total %d)"
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
+HUD_MISS,빗나감,MISS

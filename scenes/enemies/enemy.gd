@@ -42,6 +42,8 @@ var _hp: int = 0
 var _max_hp: int = 1
 ## 적 강함 배율(무기 강화 단계에 비례). EnemyPool이 꺼낼 때 넣는다.
 var power: float = 1.0
+## 나무 그림자(빗나감 판정). EnemyPool이 넣는다. 비어 있으면 그림자 없음.
+var shadows: ShadowField
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
@@ -269,3 +271,8 @@ func _die() -> void:
 	if effects != null and death_effect != null:
 		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, data.visual_scale)
 	animator.die(released.emit.bind(self))
+
+
+## 나무 그림자 안에 있으면 확률로 플레이어 공격이 빗나간다(부를 때마다 한 번 굴림).
+func roll_miss() -> bool:
+	return shadows != null and shadows.roll_miss(global_position)

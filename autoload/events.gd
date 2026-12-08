@@ -44,6 +44,8 @@ signal combo_landed(multiplier: float, at: Vector2)
 signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 ## 플레이어 공격(평타 포함)이 적을 맞혔다. 맞은 적마다 보낸다(HUD HIT 수).
 signal enemy_hit_landed
+## 공격이 나무 그림자 때문에 빗나갔다(플레이어 공격·적 공격 모두). at = 빗나간 대상 위치. "MISS" 글자용.
+signal attack_missed(at: Vector2)
 ## 스킬 칸 구성이 정해지거나 바뀌었다(빈 칸은 null). RunManager가 보내고 Player·HUD가 받는다.
 signal skill_slots_changed(skills: Array[SkillData])
 ## 스킬 칸 index의 스킬을 썼다. 남은 쿨타임은 받는 쪽이 센다(매 프레임 알리지 않는다).

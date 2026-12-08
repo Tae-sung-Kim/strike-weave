@@ -18,6 +18,7 @@ extends Node2D
 ## 맵 장애물: 배치(ObstacleLayout)와 기둥 씬. 판이 시작될 때 한 번 놓는다(움직이지 않아 풀링 없음).
 @export var obstacles: ObstacleLayout
 @export var pillar_scene: PackedScene
+@export var tree_scene: PackedScene
 
 ## 보스 후보를 고르는 난수(판마다 새로 섞인다).
 var _boss_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -184,12 +185,32 @@ func _on_loot_dropped(item: Resource, at: Vector2) -> void:
 	p.setup.call_deferred(item, at)
 
 
-## 배치대로 기둥을 놓는다. 플레이어 시작 자리(가운데)는 배치 데이터에서 비워 둔다.
+## 기둥과 나무를 놓고(무작위 또는 고정 위치), 나무 그림자(ShadowField)를 적 풀과 플레이어 체력에 넣는다. 플레이어 시작 자리(가운데)는 비운다.
 func _place_obstacles() -> void:
-	if obstacles == null or pillar_scene == null:
+	if obstacles == null:
 		return
-	for pos in obstacles.positions:
-		var pillar: Pillar = pillar_scene.instantiate() as Pillar
-		add_child(pillar)
-		pillar.position = pos
-		pillar.setup(obstacles.radius)
+	var pillar_positions: Array[Vector2] = obstacles.positions
+	var tree_positions: Array[Vector2] = obstacles.tree_positions
+	if obstacles.randomize_positions:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.randomize()
+		var none: Array[Vector2] = []
+		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, none, rng)
+		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, pillar_positions, rng)
+	if pillar_scene != null:
+		for pos in pillar_positions:
+			var pillar: Pillar = pillar_scene.instantiate() as Pillar
+			add_child(pillar)
+			pillar.position = pos
+			pillar.setup(obstacles.radius)
+	var centers: Array[Vector2] = []
+	if tree_scene != null:
+		for pos in tree_positions:
+			var tree: TreeObstacle = tree_scene.instantiate() as TreeObstacle
+			add_child(tree)
+			tree.position = pos
+			tree.setup(obstacles.tree_radius, obstacles.shadow_offset, obstacles.shadow_radius)
+			centers.append(pos + obstacles.shadow_offset)
+	var shadows: ShadowField = ShadowField.new(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
+	pool.shadows = shadows
+	player.health.shadows = shadows

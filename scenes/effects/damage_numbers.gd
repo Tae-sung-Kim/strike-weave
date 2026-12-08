@@ -9,6 +9,9 @@ extends Node2D
 @export var bonus_color: Color = Color(1.0, 0.85, 0.3)
 ## 콤보 감소(배율 < 1).
 @export var penalty_color: Color = Color(1.0, 0.4, 0.4)
+## 빗나감 글자(번역 키)와 색.
+@export var miss_text: String = "HUD_MISS"
+@export var miss_color: Color = Color(0.7, 0.72, 0.8)
 @export_group("Size")
 @export var normal_font_size: int = 9
 @export var bonus_font_size: int = 14
@@ -31,16 +34,22 @@ var _idle: Array[Label] = []
 
 func _ready() -> void:
 	Events.damage_dealt.connect(_on_damage_dealt)
+	Events.attack_missed.connect(_on_attack_missed)
 
 
 func _on_damage_dealt(amount: int, at: Vector2, multiplier: float, _is_skill: bool) -> void:
 	show_damage(amount, at, multiplier)
 
 
-func show_damage(amount: int, at: Vector2, multiplier: float) -> void:
+## 빗나감: 회색 "MISS" 글자.
+func _on_attack_missed(at: Vector2) -> void:
+	show_damage(0, at, 1.0, tr(miss_text))
+
+
+func show_damage(amount: int, at: Vector2, multiplier: float, text: String = "") -> void:
 	var label: Label = _acquire()
-	label.text = str(amount)
-	label.modulate = color_for(multiplier)
+	label.text = text if text != "" else str(amount)
+	label.modulate = miss_color if text != "" else color_for(multiplier)
 	label.add_theme_font_size_override("font_size", font_size_for(multiplier))
 	var start: Vector2 = at + start_offset
 	label.position = start

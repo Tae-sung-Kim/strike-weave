@@ -18,7 +18,9 @@
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="22_vignette"]
 [ext_resource type="Script" path="res://scenes/arena/arena_decor.gd" id="23_decor"]
 [ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="24_torch"]
-[ext_resource type="Resource" path="res://data/maps/pillars_basic.tres" id="90_layout"][ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="91_pillar"]
+[ext_resource type="Resource" path="res://data/maps/pillars_basic.tres" id="90_layout"]
+[ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="91_pillar"]
+[ext_resource type="PackedScene" path="res://scenes/arena/tree_obstacle.tscn" id="92_tree"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 shader = ExtResource("20_floor")
@@ -46,6 +48,7 @@ script = ExtResource("1_arena")
 pickup_scene = ExtResource("16_pickup")
 obstacles = ExtResource("90_layout")
 pillar_scene = ExtResource("91_pillar")
+tree_scene = ExtResource("92_tree")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1493882750]
 position = Vector2(320, 180)

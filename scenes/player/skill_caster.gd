@@ -165,6 +165,9 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 같은 프레임에 이미 죽은 적(충돌은 다음 프레임에 꺼짐)은 콤보 연출·HIT 수를 다시 내지 않는다.
 	if enemy.is_dead():
 		return
+	if enemy.roll_miss():
+		Events.attack_missed.emit(enemy.global_position)
+		return
 	if from == Vector2.INF:
 		from = global_position
 	var multiplier: float = 1.0

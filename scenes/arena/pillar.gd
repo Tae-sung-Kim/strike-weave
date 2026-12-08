@@ -1,6 +1,6 @@
 class_name Pillar
 extends StaticBody2D
-# 책임: 기둥 하나. 충돌 원 + 도형으로 그린 겉모습(외부 그림 없음). setup()으로 크기를 정한다.
+# 책임: 기둥 하나(돌 장애물). 충돌 원 + 도형으로 그린 겉모습(외부 그림 없음). setup()으로 크기를 정한다.
 
 @export var fill_color: Color = Color(0.32, 0.34, 0.42)
 @export var rim_color: Color = Color(0.55, 0.58, 0.7)

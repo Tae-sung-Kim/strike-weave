@@ -1,0 +1,36 @@
+class_name TreeObstacle
+extends StaticBody2D
+# 책임: 나무 하나(장애물의 한 종류). 충돌 원(줄기) + 도형으로 그린 줄기·잎·그림자. setup()으로 크기와 그림자 자리를 정한다.
+# 그림자 안의 빗나감 판정은 ShadowField가 한다(여기는 그리기만).
+
+@export var trunk_color: Color = Color(0.4, 0.28, 0.18)
+@export var leaf_color: Color = Color(0.2, 0.4, 0.26)
+@export var leaf_rim_color: Color = Color(0.12, 0.26, 0.17)
+@export var shadow_color: Color = Color(0, 0, 0, 0.5)
+## 잎이 충돌 원보다 이만큼(px) 더 크다.
+@export var leaf_extra: float = 4.0
+
+var _radius: float = 12.0
+var _shadow_offset: Vector2 = Vector2.ZERO
+var _shadow_radius: float = 0.0
+
+@onready var shape_node: CollisionShape2D = $CollisionShape2D
+
+
+func setup(radius: float, shadow_offset: Vector2 = Vector2.ZERO, shadow_radius: float = 0.0) -> void:
+	_radius = radius
+	_shadow_offset = shadow_offset
+	_shadow_radius = shadow_radius
+	var circle: CircleShape2D = CircleShape2D.new()
+	circle.radius = radius
+	shape_node.shape = circle
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _shadow_radius > 0.0:
+		draw_circle(_shadow_offset, _shadow_radius, shadow_color)
+	var leaf: float = _radius + leaf_extra
+	draw_circle(Vector2.ZERO, _radius * 0.45, trunk_color)
+	draw_circle(Vector2(0, -2), leaf, leaf_color)
+	draw_arc(Vector2(0, -2), leaf, 0.0, TAU, 24, leaf_rim_color, 2.0)

@@ -36,3 +36,19 @@ func test_default_layout_keeps_center_clear() -> void:
 	assert_eq(layout.positions.size(), 4)
 	for p in layout.positions:
 		assert_gt(p.distance_to(Vector2(320, 180)), 60.0 + layout.radius, "플레이어 시작 자리를 비운다")
+
+
+func test_tree_is_on_obstacle_layer_and_sets_radius() -> void:
+	var tree: TreeObstacle = (load("res://scenes/arena/tree_obstacle.tscn") as PackedScene).instantiate() as TreeObstacle
+	add_child_autofree(tree)
+	tree.setup(8.0, Vector2(10, 5), 20.0)
+	assert_eq(tree.collision_layer, OBSTACLE_BIT)
+	assert_eq(tree.collision_mask, 0)
+	assert_eq((tree.get_node("CollisionShape2D").shape as CircleShape2D).radius, 8.0)
+
+
+func test_default_trees_keep_center_clear() -> void:
+	var layout: ObstacleLayout = load("res://data/maps/pillars_basic.tres")
+	assert_eq(layout.tree_positions.size(), 2)
+	for p in layout.tree_positions:
+		assert_gt(p.distance_to(Vector2(320, 180)), 60.0 + layout.tree_radius)

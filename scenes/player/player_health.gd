@@ -5,8 +5,8 @@ extends Area2D
 # Player의 _physics_process(회피 입력)가 먼저 돌고 자식인 이 노드가 나중에 돌아서, 닿은 순간 회피하면 무적이 먼저 걸린다.
 
 signal damaged(from: Vector2)
-## take_hit 결과: 맞음 / 무적이라 무시 / 막음.
-enum HitResult { HIT, IGNORED, BLOCKED }
+## take_hit 결과: 맞음 / 무적이라 무시 / 막음 / 나무 그림자 때문에 빗나감.
+enum HitResult { HIT, IGNORED, BLOCKED, MISSED }
 signal died()
 
 @export var max_hp: int = 100
@@ -21,6 +21,10 @@ signal died()
 
 ## 적 강함 배율(무기 강화와 같은 비율). 접촉·내려찍기·투사체 모든 적 공격이 take_hit을 거친다. Player가 넣는다.
 var enemy_power: float = 1.0
+## 나무 그림자(빗나감 판정). Arena가 넣는다. 비어 있으면 그림자 없음.
+var shadows: ShadowField
+## 빗나간 뒤 같은 공격이 다시 판정되지 않게 거는 짧은 무적(초).
+@export var miss_invuln_time: float = 0.4
 var _hp: int = 0
 var _invuln_left: float = 0.0
 var _blink_left: float = 0.0
@@ -80,6 +84,10 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		if source != null:
 			source.mark_blocked()
 		return HitResult.BLOCKED
+	if shadows != null and shadows.roll_miss(global_position):
+		_invuln_left = miss_invuln_time
+		Events.attack_missed.emit(global_position)
+		return HitResult.MISSED
 	_take_damage(roundi(amount * enemy_power), from)
 	return HitResult.HIT
 

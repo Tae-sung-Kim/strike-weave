@@ -843,3 +843,18 @@
 - 한 일: 보상 전체 계산을 `RunReward.total`(순수, 테스트 추가)로, 웨이브 목록·n번째 웨이브·마지막 판정을 `scripts/run_waves.gd`(RunWaves)로 옮김. `RunManager`의 `waves()`·`wave_at()`·`is_last_wave()`는 얇은 래퍼로 남겨 호출부 변경 없음. `run_manager.gd` 371 → 360줄. 테스트 220개, verify OK(280).
 - 결론: 300줄 아래로 가려면 순수 계산 분리만으로는 부족함(남은 건 상태·시그널 코드). `RunProgress`(레벨·경험치·스킬 칸·레벨업 선택)를 별도 노드로 빼야 하는데 위험이 커서 보류. `skill_screen.gd`(427)·`equip_screen.gd`(328)·`skill_effects.gd`(307)도 줄이려면 화면 공용 부품(`UiParts`) 같은 큰 구조 변경이 필요해서 보류. 필요해지면 새 기능 계획과 함께 다시 제안.
 - [ ] F5: 판 끝 보상(일반 승리·패배, 타임어택 시간 보너스, 보스 러시, 무한 모드)이 이전과 같은 값인지, 웨이브 진행·마지막 웨이브 승리가 그대로인지.
+
+## 2026-12-08 (1d-1단계: 나무 그림자와 미스 확률)
+- 한 일: 기둥을 나무로 바꿔 그림(줄기·잎·그림자 원, `Pillar`) + 그림자 영역(`ObstacleLayout.shadow_offset`·`shadow_radius`·`shadow_miss_chance`, 기본 (14,10)·22px·35%). 순수 함수 `scripts/shadow_zone.gd`(`covers`, `missed`), 판정 담당 `scripts/shadow_field.gd`(`ShadowField.roll_miss`). Arena가 `ShadowField`를 만들어 `EnemyPool.shadows`(→ 꺼내는 적 `Enemy.shadows`)와 `PlayerHealth.shadows`에 넣음. 플레이어가 그림자 안: `take_hit`이 확률로 `HitResult.MISSED`(0.4초 무적을 걸어 한 공격에 한 번만 굴림, 투사체는 사라짐). 적이 그림자 안: `SkillCaster._hit_enemy`가 맨 앞에서 미스 판정(대미지·콤보·HIT 수 없음). `Events.attack_missed` → `DamageNumbers`가 회색 "빗나감"(`HUD_MISS`) 글자. 테스트 223개, verify OK(283).
+- 알고 있는 한계: 폭발 범위 피해(`splash`)·출혈 등 지속 피해는 그림자 영향 없음(손맛 보고 정함). 그림자 색이 어두운 바닥에선 약해서 `Pillar.shadow_color` 알파 0.5로 올림.
+- 남음: 2단계(속성 지형, 같은 속성 스킬 강화·반대 속성 약화).
+- [ ] F5: 나무 모양·그림자 보임, 그림자 안에서 적 공격(접촉·투사체·내려찍기)이 가끔 "빗나감"으로 안 맞는지, 그림자 안 적을 때릴 때 가끔 빗나가는지, 그림자 밖에서는 평소와 같은지, 회피·막기·일반 동작이 그대로인지.
+
+## 2026-12-08 (1d-1단계 수정: 나무는 장애물의 한 종류)
+- 사용자 정정: 장애물이 전부 나무가 아니라, 나무도 하나의 장애물로 "추가"하는 것. 기둥(돌)은 원래 모습으로 되돌리고 나무를 별도 `TreeObstacle`(`tree_obstacle.tscn/.gd`)로 분리. `ObstacleLayout`에 `tree_positions`·`tree_radius` 추가(그림자 수치는 나무에만 적용), `Arena.tree_scene`, 기본 배치 = 기둥 4개 + 나무 2개((320,75), (320,262), 아래 나무는 스킬 바에 안 가리게). 그림자는 나무만 가짐. 테스트 225개, verify OK(285).
+- [ ] F5: 기둥은 예전 돌 모양, 나무 2개가 따로 있고 나무 그림자 안에서만 빗나감, 기둥 근처는 빗나감 없음, 나무가 HUD에 가려지지 않는지.
+
+## 2026-12-08 (장애물 위치 무작위)
+- 한 일: `scripts/obstacle_placer.gd`(순수, `ObstaclePlacer.place`: 영역 안·가운데 비우기·서로 간격·이미 놓인 것 피하기, 못 놓으면 적게). `ObstacleLayout`에 `randomize_positions`(기본 true)·`pillar_count` 4·`tree_count` 2·`area`(50,60,540,220, HUD 안 가리게)·`center`·`center_clear` 70·`min_gap` 70 추가(고정 `positions`·`tree_positions`는 `randomize_positions = false`일 때만 씀). `Arena._place_obstacles`가 판 시작마다 새로 뽑음. 테스트 228개, verify OK(287), 스크린샷 2번이 서로 다른 배치.
+- 알고 있는 한계: 장애물이 서로 막아 적이 갇히는 배치는 간격 70px이라 사실상 없지만 길찾기 검증은 안 함. 무한 모드에서 웨이브마다 새로 섞지는 않음(판당 한 번).
+- [ ] F5: 판을 여러 번 시작해 위치가 매번 바뀌는지, 가운데·HUD(웨이브 표시·스킬 바)를 안 가리는지, 장애물끼리 너무 붙지 않는지, 그림자 빗나감이 나무에서만 되는지.
