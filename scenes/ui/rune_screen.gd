@@ -10,7 +10,7 @@ signal closed
 @export var run: RunData
 ## 글자는 모두 번역 키(translations/strings.csv).
 @export var currency_format: String = "MENU_CURRENCY"
-@export var stash_header: String = "RUNE_STASH_HEADER"
+@export var tab_keys: Array[String] = ["TAB_RUNE_RECIPES", "TAB_RUNE_STASH"]
 ## 순서: 재료 A 이름·보유·필요, 재료 B 이름·보유·필요, 결과. 재료가 모자라면 빨강.
 @export var recipe_format: String = "RUNE_RECIPE"
 @export var cost_format: String = "RUNE_FUSE_COST"
@@ -33,23 +33,35 @@ signal closed
 @export var material_chip_size: Vector2 = Vector2(74, 26)
 @export var result_chip_size: Vector2 = Vector2(80, 30)
 @export var result_border: int = 2
+## 합성표 카드(줄)와 합성 버튼 색.
+@export var card_color: Color = Color(0.13, 0.14, 0.19)
+@export var card_border: Color = Color(0.25, 0.27, 0.35)
+@export var ready_color: Color = Color(0.4, 0.85, 0.5)
+@export var button_color: Color = Color(0.16, 0.4, 0.24)
 
 ## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
 var _message: String = ""
 var _message_color: Color = Color.WHITE
+var _tabs: ListTabs = ListTabs.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var stash_box: VBoxContainer = $Root/Panel/Stash
 @onready var recipe_list: VBoxContainer = $Root/Panel/Scroll/Recipes
+@onready var scroll: ScrollContainer = $Root/Panel/Scroll
 @onready var close_button: Button = $Root/Panel/Close
 
 
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	_tabs.setup(tab_keys, font_size)
+	$Root/Panel.add_child(_tabs)
+	$Root/Panel.move_child(_tabs, $Root/Panel/Header.get_index() + 1)
+	_tabs.changed.connect(func(_i: int) -> void: _refresh())
 
 
 func open() -> void:
+	_tabs.reset()
 	_message = ""
 	_refresh()
 	show()
@@ -74,6 +86,8 @@ func _refresh() -> void:
 	var stash: Dictionary = SaveManager.stash_runes()
 	currency_label.text = tr(currency_format) % currency
 	_refresh_stash(stash)
+	stash_box.visible = _tabs.current_tab == 1
+	scroll.visible = _tabs.current_tab == 0
 	for i in range(recipe_list.get_child_count() - 1, -1, -1):
 		var old: Node = recipe_list.get_child(i)
 		recipe_list.remove_child(old)
@@ -89,7 +103,7 @@ func _refresh() -> void:
 
 ## 합성표 한 줄: [재료 A n/필요] + [재료 B n/필요] → [결과(크게, 성공률 포함)] [합성 버튼].
 ## 재료 칩은 모자라면 빨강 글자, 결과 칩은 룬 색 테두리를 굵게 해서 눈에 띄게 한다.
-func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> HBoxContainer:
+func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var need_a: int = RuneFusion.need_a(recipe)
@@ -112,13 +126,14 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> HBoxCont
 	button.custom_minimum_size = button_size
 	button.add_theme_font_size_override("font_size", font_size)
 	button.disabled = not RuneFusion.can_fuse(currency, recipe, stash)
+	_style_fuse_button(button)
 	button.pressed.connect(_on_fuse_pressed.bind(recipe))
 	row.add_child(button)
 	# 스크롤바가 버튼을 덮지 않게 오른쪽을 비워 둔다.
 	var gap: Control = Control.new()
 	gap.custom_minimum_size.x = scrollbar_gap
 	row.add_child(gap)
-	return row
+	return _wrap_card(row, RuneFusion.can_fuse(currency, recipe, stash))
 
 
 ## 재료 칩: "이름 가진 개수/필요". 모자라면 글자가 빨강.
@@ -177,7 +192,6 @@ func _refresh_stash(stash: Dictionary) -> void:
 		var old: Node = stash_box.get_child(i)
 		stash_box.remove_child(old)
 		old.queue_free()
-	stash_box.add_child(_label(tr(stash_header), false))
 	var flow: HFlowContainer = HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 4)
 	flow.add_theme_constant_override("v_separation", 4)
@@ -214,3 +228,34 @@ func _wrap_panel(content: Control) -> PanelContainer:
 	panel.add_theme_stylebox_override("panel", style)
 	panel.add_child(content)
 	return panel
+
+
+## 합성표 한 줄을 카드로 묶는다. 합성할 수 있으면 테두리가 초록.
+func _wrap_card(row: Control, ready: bool) -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = card_color
+	style.border_color = ready_color if ready else card_border
+	style.set_border_width_all(2 if ready else 1)
+	style.set_content_margin_all(4)
+	card.add_theme_stylebox_override("panel", style)
+	card.add_child(row)
+	return card
+
+
+## 합성 버튼: 초록(누를 수 있음) / 어두운 회색(재료·재화 부족). 칩과 다른 색이라 버튼으로 읽힌다.
+func _style_fuse_button(button: Button) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = button_color.lightened(0.15) if state == "hover" else button_color
+		style.border_color = ready_color
+		style.set_border_width_all(2)
+		style.set_content_margin_all(4)
+		button.add_theme_stylebox_override(state, style)
+	var off: StyleBoxFlat = StyleBoxFlat.new()
+	off.bg_color = Color(0.12, 0.12, 0.15)
+	off.border_color = Color(0.25, 0.25, 0.3)
+	off.set_border_width_all(1)
+	off.set_content_margin_all(4)
+	button.add_theme_stylebox_override("disabled", off)
+	button.add_theme_color_override("font_color", Color.WHITE)

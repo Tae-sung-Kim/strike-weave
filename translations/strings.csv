@@ -215,3 +215,5 @@ WEAPON_STAT_COST,강화 비용,Upgrade cost
 WEAPON_STAT_RATE,성공률,Success rate
 WEAPON_STAT_MAX,+%d (최대),+%d (Max)
 WEAPON_NOT_OWNED,아직 없음,Not owned
+TAB_RUNE_RECIPES,합성표,Recipes
+TAB_RUNE_STASH,보관함,Stash

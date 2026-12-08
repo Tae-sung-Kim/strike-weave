@@ -53,14 +53,8 @@ text = "RUNE_FUSE_HEADER"
 
 [node name="Stash" type="VBoxContainer" parent="Root/Panel"]
 layout_mode = 2
+size_flags_vertical = 3
 
-[node name="Divider" type="HSeparator" parent="Root/Panel"]
-layout_mode = 2
-
-[node name="RecipesHeader" type="Label" parent="Root/Panel"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-text = "RUNE_RECIPES_HEADER"
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Panel"]
 layout_mode = 2
