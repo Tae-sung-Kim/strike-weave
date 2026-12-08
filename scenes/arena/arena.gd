@@ -15,6 +15,9 @@ extends Node2D
 @export var pickup_settle_time: float = 0.3
 ## 바닥 아이템 씬(Pickup). RunManager가 정한 드랍을 놓는다.
 @export var pickup_scene: PackedScene
+## 맵 장애물: 배치(ObstacleLayout)와 기둥 씬. 판이 시작될 때 한 번 놓는다(움직이지 않아 풀링 없음).
+@export var obstacles: ObstacleLayout
+@export var pillar_scene: PackedScene
 
 ## 보스 후보를 고르는 난수(판마다 새로 섞인다).
 var _boss_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -38,6 +41,7 @@ var _time_left: float = 0.0
 
 func _ready() -> void:
 	_boss_rng.randomize()
+	_place_obstacles()
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
 	pool.power = player.enemy_power
@@ -174,3 +178,14 @@ func _on_loot_dropped(item: Resource, at: Vector2) -> void:
 	var p: Pickup = pickup_scene.instantiate()
 	pickups.add_child.call_deferred(p)
 	p.setup.call_deferred(item, at)
+
+
+## 배치대로 기둥을 놓는다. 플레이어 시작 자리(가운데)는 배치 데이터에서 비워 둔다.
+func _place_obstacles() -> void:
+	if obstacles == null or pillar_scene == null:
+		return
+	for pos in obstacles.positions:
+		var pillar: Pillar = pillar_scene.instantiate() as Pillar
+		add_child(pillar)
+		pillar.position = pos
+		pillar.setup(obstacles.radius)

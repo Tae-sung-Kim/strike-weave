@@ -18,6 +18,7 @@
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="22_vignette"]
 [ext_resource type="Script" path="res://scenes/arena/arena_decor.gd" id="23_decor"]
 [ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="24_torch"]
+[ext_resource type="Resource" path="res://data/maps/pillars_basic.tres" id="90_layout"][ext_resource type="PackedScene" path="res://scenes/arena/pillar.tscn" id="91_pillar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 shader = ExtResource("20_floor")
@@ -43,6 +44,8 @@ size = Vector2(16, 360)
 [node name="Arena" type="Node2D" unique_id=1315983297]
 script = ExtResource("1_arena")
 pickup_scene = ExtResource("16_pickup")
+obstacles = ExtResource("90_layout")
+pillar_scene = ExtResource("91_pillar")
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1493882750]
 position = Vector2(320, 180)

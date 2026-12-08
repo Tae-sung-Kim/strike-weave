@@ -17,7 +17,7 @@ size = Vector2(14, 14)
 
 [node name="Enemy" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 7
+collision_mask = 39
 motion_mode = 1
 script = ExtResource("1_enemy")
 hit_effect = ExtResource("10_spark")
