@@ -167,7 +167,7 @@ func test_default_recipes_pick_expected_results() -> void:
 func test_skill_upgrade_costs_and_levels() -> void:
 	var run: RunData = RunData.new()
 	assert_eq(SkillUpgrade.cost(run, 0), 50)
-	assert_eq(SkillUpgrade.cost(run, 2), 150)
+	assert_eq(SkillUpgrade.cost(run, 2), 450)
 	assert_true(SkillUpgrade.can_upgrade(run, 50, 1, 0))
 	assert_false(SkillUpgrade.can_upgrade(run, 50, 1, 1), "조각·재화 모자람")
 	assert_false(SkillUpgrade.can_upgrade(run, 9999, 99, run.skill_max_level), "최대")

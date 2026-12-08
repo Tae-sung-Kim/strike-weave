@@ -44,7 +44,7 @@ extends Resource
 ## 영구 단계 하나: 대미지 배율 × (1 + 이 값), 쿨타임 × (1 - 이 값).
 @export var skill_damage_step: float = 0.1
 @export var skill_cooldown_step: float = 0.05
-## 다음 단계 비용: 재화 = base × (단계 + 1), 조각 = 단계 + 1.
+## 다음 단계 비용: 재화 = base × (단계 + 1)², 조각 = 단계 + 1.
 @export var skill_upgrade_cost_base: int = 50
 ## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
 @export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0

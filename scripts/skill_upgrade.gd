@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func cost(run: RunData, level: int) -> int:
-	return run.skill_upgrade_cost_base * (level + 1)
+	return run.skill_upgrade_cost_base * (level + 1) * (level + 1)
 
 
 static func shards_needed(level: int) -> int:
