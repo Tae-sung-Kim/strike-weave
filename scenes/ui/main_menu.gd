@@ -1,3 +1,4 @@
+class_name MainMenu
 extends Control
 # 책임: 메인 화면. 보유 재화, 시작(RunManager가 아레나로 보냄)·종료, 모드·난이도 고르기, 무기·스킬·장착·룬·설정 창 열기.
 # 무기 강화는 WeaponScreen, 스킬 해금·조합은 SkillScreen이 맡는다(각자 SaveManager로 재화를 쓰고 저장).
@@ -25,6 +26,9 @@ extends Control
 @onready var mode_prev: Button = $Buttons/ModePrev
 @onready var mode_next: Button = $Buttons/ModeNext
 @onready var mode_label: Label = $Buttons/ModeLabel
+
+var _mode_focus: Button
+var _tier_focus: Button
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -37,6 +41,9 @@ extends Control
 func _ready() -> void:
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
+	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
+	_mode_focus = _make_row_focus(mode_label, _change_mode)
+	_tier_focus = _make_row_focus(tier_label, _change_tier)
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
@@ -46,10 +53,15 @@ func _ready() -> void:
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))
+	mode_prev.focus_mode = Control.FOCUS_NONE
+	mode_next.focus_mode = Control.FOCUS_NONE
+	tier_prev.focus_mode = Control.FOCUS_NONE
+	tier_next.focus_mode = Control.FOCUS_NONE
 	mode_prev.pressed.connect(_change_mode.bind(-1))
 	mode_next.pressed.connect(_change_mode.bind(1))
 	_refresh()
 	start_button.grab_focus()
+	_link_focus()
 	_float_title()
 
 
@@ -86,7 +98,6 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier()
-	_link_focus()
 
 
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
@@ -99,13 +110,12 @@ func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1
-	_link_focus()
 
 
-## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 켜진 버튼만 이어서 위아래는 같은 칸 위치로, 좌우는 줄 안에서 움직인다.
+## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로 움직이고, 준비 메뉴·설정 줄은 좌우로 움직인다. 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [mode_prev, mode_next], [tier_prev, tier_next], [weapon_button, equip_button, rune_button, skills_button], [settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, equip_button, rune_button, skills_button], [settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
 		if not live.is_empty():
 			rows.append(live)
@@ -118,3 +128,21 @@ func _link_focus() -> void:
 			b.focus_neighbor_bottom = (down[mini(i, down.size() - 1)] as Button).get_path()
 			b.focus_neighbor_left = (rows[r][maxi(i - 1, 0)] as Button).get_path()
 			b.focus_neighbor_right = (rows[r][mini(i + 1, rows[r].size() - 1)] as Button).get_path()
+
+
+## label 자리에 겹치는 투명 버튼. 좌우 키를 받으면 step(-1/+1)을 부른다(마우스는 통과).
+func _make_row_focus(label: Label, step: Callable) -> Button:
+	var button: Button = Button.new()
+	button.flat = true
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.position = label.position
+	button.size = label.size
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_left"):
+			step.call(-1)
+			button.accept_event()
+		elif event.is_action_pressed("ui_right"):
+			step.call(1)
+			button.accept_event())
+	label.get_parent().add_child(button)
+	return button
