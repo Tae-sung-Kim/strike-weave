@@ -9,6 +9,5 @@
 | RPG Audio (`drawKnife*`, `knifeSlice*`, `cloth*`) | Kenney | https://kenney.nl/assets/rpg-audio | CC0 1.0 | 가능 (출처 표기 의무 없음) |
 | Sci-fi Sounds (`explosionCrunch*`, `forceField*`, `laserLarge*`, `laserSmall*`, `lowFrequency_explosion*`) | Kenney | https://kenney.nl/assets/sci-fi-sounds | CC0 1.0 | 가능 (출처 표기 의무 없음) |
 | Digital Audio (`zap*`, `pepSound*`, `powerUp*`, `threeTone*`, `zapThreeTone*`) | Kenney | https://kenney.nl/assets/digital-audio | CC0 1.0 | 가능 (출처 표기 의무 없음) |
-| Galmuri 2.40.4 (`assets/fonts/galmuri/Galmuri11*.ttf`, `Galmuri9.ttf`, `Galmuri7.ttf`) | Lee Minseo (quiple) | https://github.com/quiple/galmuri | SIL OFL 1.1 (`assets/fonts/galmuri/OFL.txt`) | 가능 (폰트 단독 판매 금지, 라이선스 파일 동봉) |
 | Interface Sounds (`tick_*`, `click_*`) | Kenney | https://kenney.nl/assets/interface-sounds | CC0 1.0 | 가능 (출처 표기 의무 없음) |
 | Nanum Gothic (`assets/fonts/nanum/NanumGothic-Regular.ttf`, `NanumGothic-Bold.ttf`) | NHN Corporation | https://github.com/google/fonts/tree/main/ofl/nanumgothic | SIL OFL 1.1 (`assets/fonts/nanum/OFL.txt`) | 가능 (폰트 단독 판매 금지, 라이선스 파일 동봉) |
