@@ -200,3 +200,7 @@ TAG_MUD,진흙,Mud
 TAG_VOLCANO,화산,Volcano
 TAG_PERMAFROST,동토,Permafrost
 RUNE_RECIPES_HEADER,합성표 (만들 수 있는 룬),Recipes (runes you can make)
+SKILL_FUSED_MARK,[조합],[Fused]
+EQUIP_RUNE_FIRST,룬 박힘 · 먼저 룬 빼기,Has rune · remove it first
+EQUIP_APPLY,적용,Apply
+EQUIP_CANCEL,취소,Cancel

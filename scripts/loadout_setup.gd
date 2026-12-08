@@ -112,3 +112,11 @@ static func usable(skills: Array[SkillData], weapon_type: WeaponData.WeaponType)
 		if s != null and s.usable_with(weapon_type):
 			out.append(s)
 	return out
+
+
+## 스킬 조합(run.fusions)으로 얻는 결과 스킬인가(목록에서 원래 스킬과 구분하는 표시용).
+static func is_fusion_result(run: RunData, skill: SkillData) -> bool:
+	for recipe in run.fusions:
+		if recipe != null and recipe.result == skill:
+			return true
+	return false

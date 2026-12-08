@@ -137,3 +137,14 @@ func test_basis_and_rename_keys_exist() -> void:
 	for r in run.fusions:
 		assert_not_null(r.result, "조합 결과는 스킬")
 	assert_eq(load("res://data/weapons/default.tres").display_name, "WEAPON_DEFAULT")
+
+
+func test_is_fusion_result() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var recipe: FusionRecipe = run.fusions[0]
+	assert_true(LoadoutSetup.is_fusion_result(run, recipe.result), "조합 결과는 표시")
+	var plain: int = 0
+	for s in LoadoutSetup.all_skills(run):
+		if not LoadoutSetup.is_fusion_result(run, s):
+			plain += 1
+	assert_gt(plain, 0, "원래 스킬은 표시 안 함")

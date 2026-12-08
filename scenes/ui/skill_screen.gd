@@ -19,6 +19,7 @@ signal closed
 ## 순서: 이름, 태그.
 @export var skill_format: String = "%s · %s"
 @export var owned_text: String = "MENU_OWNED"
+@export var fused_mark: String = "SKILL_FUSED_MARK"
 ## %d = 비용.
 @export var unlock_format: String = "MENU_UNLOCK"
 @export var fuse_format: String = "FUSE_COST"
@@ -102,7 +103,7 @@ func _refresh() -> void:
 	_banner.refresh()
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	_clear_rows(skill_list)
-	for skill in LoadoutSetup.usable(run.skill_pool, RunManager.weapon_type()):
+	for skill in LoadoutSetup.usable(_listed_skills(ids), RunManager.weapon_type()):
 		skill_list.add_child(_make_skill_row(skill, currency, ids))
 	_clear_rows(recipe_list)
 	if _message != "":
@@ -127,7 +128,8 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
-	var text: String = skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
+	var mark: String = tr(fused_mark) + " " if LoadoutSetup.is_fusion_result(run, skill) else ""
+	var text: String = mark + skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_card(skill, text))
 	else:
@@ -323,3 +325,12 @@ func _selected_style() -> StyleBoxFlat:
 	style.set_border_width_all(2)
 	style.set_content_margin_all(4)
 	return style
+
+
+## 목록에 보일 스킬: 기본 스킬 전부 + 이미 조합해 얻은 결과 스킬(맨 아래, [조합] 표시).
+func _listed_skills(ids: Array) -> Array[SkillData]:
+	var out: Array[SkillData] = run.skill_pool.duplicate()
+	for r in SkillUnlock.fusion_results(run.fusions):
+		if SkillUnlock.is_unlocked(r, ids) and not out.has(r):
+			out.append(r)
+	return out

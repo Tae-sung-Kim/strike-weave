@@ -1,7 +1,8 @@
 class_name EquipScreen
 extends CanvasLayer
 # 책임: 메인 화면의 장착 창. 스킬 칸(Q/W/E/R/F)을 고르고 해금한 스킬과 보관한 룬을 영구 장착한다(규칙은 LoadoutSetup, 저장은 SaveManager).
-# 줄은 코드로 만든다. open()으로 열고 닫으면 closed. Esc = 닫기.
+# 바꿈은 화면에서만 하고 "적용"을 눌러야 저장한다(룬이 사라지는 일을 되돌릴 수 있게). 취소·Esc = 버리고 닫기.
+# 줄은 코드로 만든다. open()으로 열고 닫으면 closed.
 
 signal closed
 
@@ -10,8 +11,10 @@ signal closed
 @export var currency_format: String = "MENU_CURRENCY"
 @export var empty_text: String = "EQUIP_EMPTY"
 @export var no_rune_text: String = "EQUIP_NO_RUNE"
-## 룬이 사라지는 동작을 처음 눌렀을 때 버튼에 뜨는 글자(한 번 더 누르면 실행).
-@export var confirm_text: String = "EQUIP_CONFIRM_LOSE"
+@export var rune_first_text: String = "EQUIP_RUNE_FIRST"
+@export var fused_mark: String = "SKILL_FUSED_MARK"
+@export var apply_text: String = "EQUIP_APPLY"
+@export var cancel_text: String = "EQUIP_CANCEL"
 @export var rune_format: String = "EQUIP_RUNE_ROW"
 @export var skill_format: String = "%s · %s"
 @export var slot_size: Vector2 = Vector2(84, 44)
@@ -20,11 +23,16 @@ signal closed
 @export var font_size: int = 11
 @export var selected_modulate: Color = Color(1.4, 1.3, 1.0)
 @export var dim_color: Color = Color(0.55, 0.55, 0.6)
+## 고른 칸·지금 칸에 끼워진 스킬의 강조 색(배경, 테두리).
+@export var select_bg: Color = Color(0.25, 0.3, 0.5)
+@export var select_border: Color = Color(1.0, 0.86, 0.5)
+@export var chip_alpha: float = 0.2
 
 var _entries: Array = []
 var _selected: int = 0
-## 룬이 사라지는 동작을 한 번 눌러 확인을 기다리는 중인 키("skill:id", "rune:id", "rune:"). 비면 없음.
-var _confirm_key: String = ""
+## 편집 중인 룬 보관함 복사본(적용 전에는 저장하지 않는다). 룬을 박으면 여기서 줄어든다.
+var _stash: Dictionary = {}
+var _apply_button: Button
 var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -39,6 +47,7 @@ var _banner: WeaponBanner = WeaponBanner.new()
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	_build_footer()
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
 	_banner.take_label(currency_label)
@@ -46,6 +55,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
+	_stash = SaveManager.stash_runes().duplicate()
 	_selected = 0
 	_refresh()
 	show()
@@ -68,8 +78,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh() -> void:
 	currency_label.text = tr(currency_format) % SaveManager.get_currency()
 	_banner.refresh()
+	_apply_button.disabled = not _is_dirty()
 	var skills: Array[SkillData] = _skills()
-	var stash: Dictionary = SaveManager.stash_runes()
+	var stash: Dictionary = _stash
 	_clear(slot_row, 0)
 	for i in _entries.size():
 		slot_row.add_child(_make_slot(i, skills))
@@ -108,7 +119,7 @@ func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 		if rune != null:
 			button.text += "\n" + tr(rune.display_name)
 	if i == _selected:
-		button.modulate = selected_modulate
+		_apply_style(button, _box_style(select_bg, select_border, 2))
 	button.pressed.connect(_on_slot_pressed.bind(i))
 	return button
 
@@ -136,10 +147,15 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	button.add_theme_font_size_override("font_size", font_size)
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
-	button.text = prefix + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
-	if _confirm_key == "skill:" + String(skill.id):
-		button.text = tr(confirm_text)
-	if at >= 0:
+	var mark: String = tr(fused_mark) + " " if LoadoutSetup.is_fusion_result(run, skill) else ""
+	button.text = prefix + mark + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
+	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
+	if _would_lose_rune(skill):
+		button.disabled = true
+		button.text = prefix + mark + tr(skill.display_name) + " · " + tr(rune_first_text)
+	if at == _selected:
+		_apply_style(button, _box_style(select_bg, select_border, 2))
+	elif at >= 0:
 		button.modulate = dim_color
 	button.pressed.connect(_on_skill_pressed.bind(skill))
 	row.add_child(button)
@@ -155,7 +171,7 @@ func _slot_of(skill_id: String) -> int:
 
 func _make_no_rune_row() -> Button:
 	var button: Button = Button.new()
-	button.text = tr(confirm_text) if _confirm_key == "rune:" else tr(no_rune_text)
+	button.text = tr(no_rune_text)
 	button.disabled = _entries[_selected]["rune"] == ""
 	button.custom_minimum_size.y = row_height
 	button.add_theme_font_size_override("font_size", font_size)
@@ -179,6 +195,9 @@ func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 	button.add_theme_font_size_override("font_size", font_size)
 	button.text = tr(rune_format) % [tr(rune.display_name), left]
 	button.disabled = left <= 0 or _entries[_selected]["skill"] == "" or _entries[_selected]["rune"] != ""
+	var style: StyleBoxFlat = _box_style(Color(rune.color, chip_alpha), rune.color, 1)
+	_apply_style(button, style)
+	button.add_theme_stylebox_override("disabled", _box_style(Color(rune.color, chip_alpha * 0.5), Color(rune.color, 0.4), 1))
 	button.pressed.connect(_on_rune_pressed.bind(String(rune.id)))
 	row.add_child(button)
 	return row
@@ -186,41 +205,45 @@ func _make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 
 func _on_slot_pressed(i: int) -> void:
 	_selected = i
-	_confirm_key = ""
 	_refresh()
 
 
-## 고른 칸에 스킬을 끼운다. 이미 그 칸에 있는 스킬을 다시 누르면 비운다.
-## 룬이 사라지는 동작(칸 비우기, 룬이 박힌 다른 칸에서 옮겨 오기)은 한 번 더 눌러야 실행된다.
+## 고른 칸에 스킬을 끼운다(화면에서만 바뀜, "적용"을 눌러야 저장). 이미 그 칸에 있는 스킬을 다시 누르면 비운다.
+## 룬이 사라지는 동작(칸 비우기, 룬이 박힌 다른 칸에서 옮겨 오기)은 막혀 있다: 먼저 룬을 뺀다.
 func _on_skill_pressed(skill: SkillData) -> void:
+	if _would_lose_rune(skill):
+		return
 	var id: String = String(skill.id)
-	var new_id: String = "" if _entries[_selected]["skill"] == id else id
-	if LoadoutSetup.lost_rune(_entries, _selected, new_id) != "" and _confirm_key != "skill:" + id:
-		_confirm_key = "skill:" + id
-		_refresh()
-		return
-	_confirm_key = ""
-	_entries = LoadoutSetup.equip_skill(_entries, _selected, new_id)
-	_save_and_refresh()
+	_entries = LoadoutSetup.equip_skill(_entries, _selected, "" if _entries[_selected]["skill"] == id else id)
+	_refresh()
 
 
-## 룬을 박는다(보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 부순다(사라지고 돌려받지 못함, 한 번 더 눌러야 실행).
+## 이 스킬을 누르면 박힌 룬이 사라지나(칸 비우기, 룬이 박힌 다른 칸에서 옮겨 오기).
+func _would_lose_rune(skill: SkillData) -> bool:
+	var id: String = String(skill.id)
+	return LoadoutSetup.lost_rune(_entries, _selected, "" if _entries[_selected]["skill"] == id else id) != ""
+
+
+## 룬을 박는다(편집 중인 보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 뺀다(적용하면 사라지고 돌려받지 못함).
 func _on_rune_pressed(rune_id: String) -> void:
-	if rune_id == "" and _confirm_key != "rune:":
-		_confirm_key = "rune:"
-		_refresh()
-		return
-	_confirm_key = ""
-	var result: Dictionary = LoadoutSetup.equip_rune(_entries, _selected, rune_id, SaveManager.stash_runes())
+	var result: Dictionary = LoadoutSetup.equip_rune(_entries, _selected, rune_id, _stash)
 	_entries = result["entries"]
-	_save_and_refresh(result["stash"])
+	_stash = result["stash"]
+	_refresh()
 
 
-## 장착을 저장한다. runes(Dictionary)를 주면 룬 보관 개수도 함께 바꾼다(룬을 박을 때, 빈 Dictionary도 해당). 저장 실패면 저장된 쪽으로 되돌린다.
-func _save_and_refresh(runes: Variant = null) -> void:
-	var ok: bool = SaveManager.set_loadout_and_runes(_entries, runes) if runes is Dictionary else SaveManager.set_loadout(_entries)
-	if not ok:
-		_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())  # 저장 실패면 화면도 저장된 쪽으로 되돌린다
+## 바꾼 게 있나(적용 버튼을 켜는 조건).
+func _is_dirty() -> bool:
+	return _entries != LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size()) or _stash != SaveManager.stash_runes()
+
+
+## 장착과 룬 보관 개수를 한꺼번에 저장하고 닫는다. 저장 실패면 저장된 쪽으로 되돌리고 열어 둔다.
+func _on_apply_pressed() -> void:
+	if SaveManager.set_loadout_and_runes(_entries, _stash):
+		close()
+		return
+	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
+	_stash = SaveManager.stash_runes().duplicate()
 	_refresh()
 
 
@@ -238,3 +261,36 @@ func _key_text(action: StringName) -> String:
 		if key_event != null:
 			return key_event.as_text_physical_keycode()
 	return ""
+
+
+## 테두리 색 칸 스타일(고른 칸·끼워진 스킬은 굵은 금색, 룬은 룬 색).
+func _box_style(bg: Color, border: Color, width: int) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.set_content_margin_all(3)
+	return style
+
+
+func _apply_style(button: Button, style: StyleBoxFlat) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		button.add_theme_stylebox_override(state, style)
+
+
+## 아래 버튼 줄: [적용] [취소]. 취소(닫기·Esc)는 편집 중인 바꿈을 버린다.
+func _build_footer() -> void:
+	var footer: HBoxContainer = HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_theme_constant_override("separation", 8)
+	var panel: Node = close_button.get_parent()
+	panel.add_child(footer)
+	panel.move_child(footer, close_button.get_index())
+	_apply_button = Button.new()
+	_apply_button.text = tr(apply_text)
+	_apply_button.custom_minimum_size = close_button.custom_minimum_size
+	_apply_button.pressed.connect(_on_apply_pressed)
+	close_button.reparent(footer)
+	close_button.text = tr(cancel_text)
+	footer.add_child(_apply_button)
+	footer.move_child(_apply_button, 0)
