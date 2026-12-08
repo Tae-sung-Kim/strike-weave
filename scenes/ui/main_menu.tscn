@@ -273,31 +273,31 @@ text = ">"
 [node name="Weapon" type="Button" parent="Buttons" unique_id=773807928]
 layout_mode = 0
 offset_top = 108.0
-offset_right = 72.0
+offset_right = 60.0
 offset_bottom = 136.0
 text = "MENU_WEAPON"
 
 [node name="Equip" type="Button" parent="Buttons" unique_id=963088231]
 layout_mode = 0
-offset_left = 76.0
+offset_left = 64.0
 offset_top = 108.0
-offset_right = 148.0
+offset_right = 134.0
 offset_bottom = 136.0
 text = "MENU_EQUIP"
 
 [node name="Rune" type="Button" parent="Buttons" unique_id=1111478046]
 layout_mode = 0
-offset_left = 152.0
+offset_left = 230.0
 offset_top = 108.0
-offset_right = 224.0
+offset_right = 300.0
 offset_bottom = 136.0
 text = "MENU_RUNES"
 
 [node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
-offset_left = 228.0
+offset_left = 138.0
 offset_top = 108.0
-offset_right = 300.0
+offset_right = 226.0
 offset_bottom = 136.0
 text = "MENU_SKILLS"
 

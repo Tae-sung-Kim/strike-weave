@@ -119,7 +119,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, equip_button, rune_button, skills_button], [settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
 		if not live.is_empty():
 			rows.append(live)
