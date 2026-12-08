@@ -717,3 +717,8 @@
 - 스킬 창: 이미 만든 조합 스킬(휘두르기 등)이 목록에 없던 문제 → 목록 맨 아래에 `[조합]` 표시로 추가(`_listed_skills`).
 - 점검(godot-ui 체크리스트, 코드 확인만): 네 창 모두 open()에서 선택·메시지 상태를 초기화함, 닫히면 메뉴 버튼으로 포커스 복귀, Esc 처리 있음. 아직 안 본 것: 무기 창 레이아웃(계획대로 다음), 키보드 포커스 이동 순서, 영어 글자 길이.
 - [ ] F5: 장착 창 적용·취소(룬 박았다가 취소하면 보관함 개수 그대로), 룬 빼고 적용하면 사라짐, 스킬 창 목록에 조합 스킬 표시.
+
+## 2026-12-08 (스킬·룬 목록 탭)
+- 새 `scenes/ui/list_tabs.gd`(ListTabs: TabBar + `setup(키들, 글자크기)`, `changed`, `reset()`). 장착 창: 스킬 `기본/조합`, 룬 `기본/합성`(기본 룬 = `run.drop_runes`). 스킬 창: `기본/조합`. 열 때 첫 탭으로 되돌림. `[조합]` 글자 표시는 탭으로 대체해 뺌(`SKILL_FUSED_MARK` 키는 안 씀). 번역 키 `TAB_BASIC`·`TAB_FUSED`·`TAB_RUNE_FUSED`. 테스트 197개, verify OK(262), 장착 창 스크린샷 확인(스킬 창은 코드·verify만).
+- 안 쓰는 번역 키 정리 후보: `SKILL_FUSED_MARK`, `EQUIP_CONFIRM_LOSE`, `RUNE_STASH`, `RUNE_STASH_NONE`, `FUSE_PICK`, `FUSE_UNPICK`.
+- [ ] F5: 장착 창 스킬·룬 탭 전환, 스킬 창 탭 전환, 창을 다시 열면 첫 탭.

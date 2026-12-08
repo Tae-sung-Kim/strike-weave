@@ -19,7 +19,7 @@ signal closed
 ## 순서: 이름, 태그.
 @export var skill_format: String = "%s · %s"
 @export var owned_text: String = "MENU_OWNED"
-@export var fused_mark: String = "SKILL_FUSED_MARK"
+@export var tab_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
 ## %d = 비용.
 @export var unlock_format: String = "MENU_UNLOCK"
 @export var fuse_format: String = "FUSE_COST"
@@ -61,6 +61,7 @@ var _picked: Array[SkillData] = []
 var _message: String = ""
 var _message_color: Color = Color.WHITE
 var _banner: WeaponBanner = WeaponBanner.new()
+var _tabs: ListTabs = ListTabs.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/Margin/List
@@ -74,9 +75,15 @@ func _ready() -> void:
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
 	_banner.take_label(currency_label)
+	_tabs.setup(tab_keys, skill_font_size)
+	var scroll: Node = skill_list.get_parent().get_parent()
+	scroll.get_parent().add_child(_tabs)
+	scroll.get_parent().move_child(_tabs, scroll.get_index())
+	_tabs.changed.connect(func(_i: int) -> void: _refresh())
 
 
 func open() -> void:
+	_tabs.reset()
 	_picked.clear()
 	_message = ""
 	_refresh()
@@ -104,6 +111,8 @@ func _refresh() -> void:
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	_clear_rows(skill_list)
 	for skill in LoadoutSetup.usable(_listed_skills(ids), RunManager.weapon_type()):
+		if LoadoutSetup.is_fusion_result(run, skill) != (_tabs.current_tab == 1):
+			continue
 		skill_list.add_child(_make_skill_row(skill, currency, ids))
 	_clear_rows(recipe_list)
 	if _message != "":
@@ -128,8 +137,7 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
-	var mark: String = tr(fused_mark) + " " if LoadoutSetup.is_fusion_result(run, skill) else ""
-	var text: String = mark + skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
+	var text: String = skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_card(skill, text))
 	else:

@@ -12,7 +12,8 @@ signal closed
 @export var empty_text: String = "EQUIP_EMPTY"
 @export var no_rune_text: String = "EQUIP_NO_RUNE"
 @export var rune_first_text: String = "EQUIP_RUNE_FIRST"
-@export var fused_mark: String = "SKILL_FUSED_MARK"
+@export var tab_skill_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
+@export var tab_rune_keys: Array[String] = ["TAB_BASIC", "TAB_RUNE_FUSED"]
 @export var apply_text: String = "EQUIP_APPLY"
 @export var cancel_text: String = "EQUIP_CANCEL"
 @export var rune_format: String = "EQUIP_RUNE_ROW"
@@ -33,6 +34,8 @@ var _selected: int = 0
 ## 편집 중인 룬 보관함 복사본(적용 전에는 저장하지 않는다). 룬을 박으면 여기서 줄어든다.
 var _stash: Dictionary = {}
 var _apply_button: Button
+var _skill_tabs: ListTabs = ListTabs.new()
+var _rune_tabs: ListTabs = ListTabs.new()
 var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -48,6 +51,8 @@ func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	_build_footer()
+	_add_tabs(_skill_tabs, skill_list, tab_skill_keys)
+	_add_tabs(_rune_tabs, rune_list, tab_rune_keys)
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
 	_banner.take_label(currency_label)
@@ -56,6 +61,8 @@ func _ready() -> void:
 func open() -> void:
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_skill_tabs.reset()
+	_rune_tabs.reset()
 	_selected = 0
 	_refresh()
 	show()
@@ -86,12 +93,15 @@ func _refresh() -> void:
 		slot_row.add_child(_make_slot(i, skills))
 	_clear(skill_list, 0)
 	for s in skills:
+		if LoadoutSetup.is_fusion_result(run, s) != (_skill_tabs.current_tab == 1):
+			continue
 		skill_list.add_child(_make_skill_row(s))
 	_clear(rune_pin, 0)
 	rune_pin.add_child(_make_no_rune_row())
 	_clear(rune_list, 0)
 	for r in LoadoutSetup.all_runes(run):
-		if stash.get(String(r.id), 0) > 0:
+		var is_fused: bool = not run.drop_runes.has(r)
+		if stash.get(String(r.id), 0) > 0 and is_fused == (_rune_tabs.current_tab == 1):
 			rune_list.add_child(_make_rune_row(r, stash))
 
 
@@ -147,12 +157,11 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	button.add_theme_font_size_override("font_size", font_size)
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
-	var mark: String = tr(fused_mark) + " " if LoadoutSetup.is_fusion_result(run, skill) else ""
-	button.text = prefix + mark + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
+	button.text = prefix + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
 	if _would_lose_rune(skill):
 		button.disabled = true
-		button.text = prefix + mark + tr(skill.display_name) + " · " + tr(rune_first_text)
+		button.text = prefix + tr(skill.display_name) + " · " + tr(rune_first_text)
 	if at == _selected:
 		_apply_style(button, _box_style(select_bg, select_border, 2))
 	elif at >= 0:
@@ -244,6 +253,8 @@ func _on_apply_pressed() -> void:
 		return
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_skill_tabs.reset()
+	_rune_tabs.reset()
 	_refresh()
 
 
@@ -294,3 +305,12 @@ func _build_footer() -> void:
 	close_button.text = tr(cancel_text)
 	footer.add_child(_apply_button)
 	footer.move_child(_apply_button, 0)
+
+
+## 목록(Scroll 안의 List) 위에 탭 줄을 끼운다. 탭을 바꾸면 다시 그린다.
+func _add_tabs(tabs: ListTabs, list: Control, keys: Array[String]) -> void:
+	var scroll: Node = list.get_parent()
+	tabs.setup(keys, font_size)
+	scroll.get_parent().add_child(tabs)
+	scroll.get_parent().move_child(tabs, scroll.get_index())
+	tabs.changed.connect(func(_i: int) -> void: _refresh())
