@@ -271,12 +271,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	var cleared: int = waves().size() if victory else _wave_index
-	var base: int = RunReward.reward(_kills, cleared, victory, RUN)
-	if mode().endless:
-		base += EndlessWave.depth_bonus(cleared, mode().endless_bonus_start, mode().endless_bonus_step)
-	if victory:
-		base += RunReward.time_bonus(run_time_left(), mode().time_bonus_per_second)
-	var reward: int = roundi(base * tier().reward_scale * mode().reward_scale)
+	var reward: int = RunReward.total(_kills, cleared, victory, RUN, mode(), tier(), run_time_left())
 	if mode().grants_tier:
 		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
 	if mode().endless:
@@ -335,25 +330,19 @@ func mode() -> GameMode:
 	return MODES[clampi(selected_mode, 0, MODES.size() - 1)]
 
 
-## 이번 판 웨이브 목록: 모드가 정했으면 그것, 아니면 일반 웨이브.
+## 이번 판 웨이브 목록(RunWaves).
 func waves() -> Array[WaveData]:
-	return mode().waves if not mode().waves.is_empty() else RUN.waves
+	return RunWaves.list(mode(), RUN)
 
 
 ## index번째 웨이브. 무한 모드는 그때그때 만든다(보스 제외한 일반 웨이브를 순환).
 func wave_at(index: int) -> WaveData:
-	if not mode().endless:
-		return waves()[index]
-	var normal: Array[WaveData] = []
-	for w in RUN.waves:
-		if not w.is_boss_wave:
-			normal.append(w)
-	return EndlessWave.make(index, normal, mode())
+	return RunWaves.wave_at(mode(), RUN, index)
 
 
 ## 이 웨이브를 클리어하면 판이 이기고 끝나는가(무한 모드는 없음).
 func is_last_wave(index: int) -> bool:
-	return not mode().endless and index >= waves().size() - 1
+	return RunWaves.is_last(mode(), RUN, index)
 
 
 ## 깊이에 따른 적 강함 배율(무한 모드가 아니면 1).

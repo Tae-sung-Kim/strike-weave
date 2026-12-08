@@ -836,3 +836,8 @@
 - 한 일: 안 쓰는 번역 키 12개 삭제(`EQUIP_CONFIRM_LOSE`, `FUSE_RECIPE`, `MENU_UPGRADE_INFO`, `MENU_UPGRADE_MAX`, `RUNE_NAME`, `RUNE_RECIPES_HEADER`, `RUNE_STASH_HEADER`, `RUNE_STASH_NONE`, `SKILL_FUSED_MARK`, `WEAPON_LOCKED_INFO`, `FUSE_PICK`, `FUSE_UNPICK`)와 스킬 창의 안 쓰는 export 2개. `TAG_*`·`LANG_*`는 코드에서 키를 이어 붙여 쓰니 남김. 세이브 v14: 옛 `unlocked_runes` 키를 지움(룬은 보관함 소비 체계라 안 씀, `migrate`가 erase). 테스트 219개, verify OK(279).
 - 남음(2단계, 승인 대기): 300줄 넘는 파일 분리 — `skill_screen.gd`(427), `run_manager.gd`(371), `equip_screen.gd`(328), `skill_effects.gd`(307).
 - [ ] F5: 번역 키 삭제 후 글자가 비지 않는지(메인·스킬·장착·룬·무기 창 한 번씩 열기), 옛 세이브로 시작해도 정상인지.
+
+## 2026-12-08 (정리 작업 2단계: run_manager 계산 분리)
+- 한 일: 보상 전체 계산을 `RunReward.total`(순수, 테스트 추가)로, 웨이브 목록·n번째 웨이브·마지막 판정을 `scripts/run_waves.gd`(RunWaves)로 옮김. `RunManager`의 `waves()`·`wave_at()`·`is_last_wave()`는 얇은 래퍼로 남겨 호출부 변경 없음. `run_manager.gd` 371 → 360줄. 테스트 220개, verify OK(280).
+- 결론: 300줄 아래로 가려면 순수 계산 분리만으로는 부족함(남은 건 상태·시그널 코드). `RunProgress`(레벨·경험치·스킬 칸·레벨업 선택)를 별도 노드로 빼야 하는데 위험이 커서 보류. `skill_screen.gd`(427)·`equip_screen.gd`(328)·`skill_effects.gd`(307)도 줄이려면 화면 공용 부품(`UiParts`) 같은 큰 구조 변경이 필요해서 보류. 필요해지면 새 기능 계획과 함께 다시 제안.
+- [ ] F5: 판 끝 보상(일반 승리·패배, 타임어택 시간 보너스, 보스 러시, 무한 모드)이 이전과 같은 값인지, 웨이브 진행·마지막 웨이브 승리가 그대로인지.
