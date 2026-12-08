@@ -70,6 +70,18 @@ var _viewed: WeaponData
 func _ready() -> void:
 	hide()
 	_build_detail()
+	var header: Node = $Root/Panel/Header
+	header.hide()
+	var banner: WeaponBanner = WeaponBanner.new()
+	banner.title_key = "MENU_UPGRADE_HEADER"
+	banner.show_basis = false
+	$Root/Panel.add_child(banner)
+	$Root/Panel.move_child(banner, 0)
+	banner.take_label(currency_label)
+	banner.refresh()
+	var rule: HSeparator = SectionBox.divider()
+	$Root/Panel.add_child(rule)
+	$Root/Panel.move_child(rule, 1)
 	upgrade_button.pressed.connect(_on_upgrade_pressed)
 	equip_button.pressed.connect(_on_equip_pressed)
 	close_button.pressed.connect(close)
@@ -77,6 +89,7 @@ func _ready() -> void:
 
 func open() -> void:
 	upgrade_result.text = ""
+	upgrade_result.hide()
 	_viewed = WeaponSelect.pick(run.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 	_refresh()
 	show()
@@ -196,7 +209,7 @@ func _build_detail() -> void:
 	body.add_child(_desc_label)
 	detail_grid.reparent(body)
 	_next_box = VBoxContainer.new()
-	_next_box.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+	_next_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_next_box.add_theme_constant_override("separation", 2)
 	var title: Label = Label.new()
 	title.text = tr(next_title)
@@ -247,6 +260,7 @@ func _rebuild_cards(unlocked: Array) -> void:
 func _on_card_pressed(w: WeaponData) -> void:
 	_viewed = w
 	upgrade_result.text = ""
+	upgrade_result.hide()
 	_refresh()
 
 
@@ -269,12 +283,15 @@ func _show_result(result: WeaponUpgrade.Result) -> void:
 	match result:
 		WeaponUpgrade.Result.SUCCESS:
 			upgrade_result.text = tr(success_text)
+			upgrade_result.show()
 			upgrade_result.modulate = success_color
 		WeaponUpgrade.Result.FAIL:
 			upgrade_result.text = tr(fail_text)
+			upgrade_result.show()
 			upgrade_result.modulate = fail_color
 		WeaponUpgrade.Result.DROP:
 			upgrade_result.text = tr(drop_text)
+			upgrade_result.show()
 			upgrade_result.modulate = drop_color
 		_:
 			return

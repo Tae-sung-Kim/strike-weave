@@ -32,6 +32,7 @@ var _body_template: String = ""
 
 
 func _ready() -> void:
+	_add_title_rule(Vector2(220, 80), 200.0)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.run_result_ready.connect(_on_run_result_ready)
@@ -85,3 +86,11 @@ func _show_count(t: float) -> void:
 	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 	if _result["extra_line"] != "":
 		body.text += "\n\n" + _result["extra_line"]
+
+
+## 제목 밑 가로 구분선(다른 창과 같은 모양).
+func _add_title_rule(at: Vector2, width: float) -> void:
+	var rule: HSeparator = SectionBox.divider()
+	rule.position = at
+	rule.size.x = width
+	$Root.add_child(rule)

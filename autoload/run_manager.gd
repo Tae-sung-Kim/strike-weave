@@ -139,6 +139,8 @@ func _on_arena_ready() -> void:
 		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), weapon_type())
 	if equipped.all(func(s: SkillData) -> bool: return s == null):
 		equipped = LoadoutSetup.usable(RUN.start_skills, weapon_type())
+		if equipped.all(func(s: SkillData) -> bool: return s == null):
+			equipped = LoadoutSetup.usable(weapon().start_skills, weapon_type())
 	for i in mini(equipped.size(), _slots.size()):
 		if equipped[i] != null:
 			_slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), RUN)

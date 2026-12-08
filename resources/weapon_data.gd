@@ -36,6 +36,9 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
 @export var blade_color: Color = Color(0.75, 0.75, 0.8)
 
+## 저장된 스킬 장착이 없는 무기(막 산 무기)가 판을 시작할 때 쓰는 스킬. 판 안에서만 쓰고 저장하지 않는다.
+@export var start_skills: Array[SkillData] = []
+
 @export_group("Upgrade")
 ## 판 밖 영구 강화(실패·하락 있음). 지금 단계는 세이브(SaveManager)에 있다. 대미지 = base_damage + 단계 × damage_per_level.
 @export var max_level: int = 10

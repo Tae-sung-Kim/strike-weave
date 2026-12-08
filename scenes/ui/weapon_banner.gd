@@ -14,7 +14,7 @@ signal weapon_switched
 @export var switch_key: String = "MENU_WEAPON_SWITCH"
 @export var basis_format: String = "MENU_WEAPON_BASIS"
 @export var icon_size: Vector2 = Vector2(18, 18)
-@export var title_font_size: int = 22
+@export var title_font_size: int = 16
 @export var title_color: Color = Color(1, 0.86, 0.5)
 ## 무기에 모양 데이터가 없을 때(검) 쓰는 칼날 모양.
 @export var fallback_polygon: PackedVector2Array = PackedVector2Array([Vector2(-2, -12), Vector2(2, -12), Vector2(3, 8), Vector2(6, 8), Vector2(6, 11), Vector2(-6, 11), Vector2(-6, 8), Vector2(-3, 8)])

@@ -28,17 +28,17 @@ color = Color(0, 0, 0, 0.8)
 [node name="Back" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_left = 110.0
-offset_top = 6.0
+offset_top = 8.0
 offset_right = 530.0
-offset_bottom = 354.0
+offset_bottom = 352.0
 color = Color(0.1, 0.1, 0.13, 1)
 
 [node name="Panel" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 124.0
-offset_top = 12.0
+offset_top = 16.0
 offset_right = 516.0
-offset_bottom = 348.0
+offset_bottom = 344.0
 theme_override_constants/separation = 5
 
 [node name="Header" type="HBoxContainer" parent="Root/Panel"]
@@ -61,7 +61,7 @@ theme_override_constants/separation = 6
 
 [node name="Detail" type="PanelContainer" parent="Root/Panel"]
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_vertical = 0
 
 [node name="Grid" type="GridContainer" parent="Root/Panel/Detail"]
 layout_mode = 2

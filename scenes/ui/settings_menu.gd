@@ -14,6 +14,9 @@ signal closed
 
 
 func _ready() -> void:
+	var rule: HSeparator = SectionBox.divider()
+	$Root/Panel.add_child(rule)
+	$Root/Panel.move_child(rule, 1)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	shake_check.toggled.connect(_on_toggled.bind("shake"))

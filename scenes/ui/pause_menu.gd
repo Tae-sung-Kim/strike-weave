@@ -15,6 +15,7 @@ var _pop_tween: Tween
 
 
 func _ready() -> void:
+	_add_title_rule(Vector2(250, 131), 140.0)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.pause_changed.connect(_on_pause_changed)
@@ -51,3 +52,11 @@ func _pop_in() -> void:
 	_pop_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_pop_tween.tween_property(root, "scale", Vector2.ONE, pop_time)
 	_pop_tween.tween_property(root, "modulate:a", 1.0, pop_time * 0.6)
+
+
+## 제목 밑 가로 구분선(다른 창과 같은 모양).
+func _add_title_rule(at: Vector2, width: float) -> void:
+	var rule: HSeparator = SectionBox.divider()
+	rule.position = at
+	rule.size.x = width
+	$Root.add_child(rule)

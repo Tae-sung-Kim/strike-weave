@@ -14,6 +14,8 @@ signal closed
 @export var recipe_format: String = "RUNE_RECIPE"
 @export var cost_format: String = "RUNE_FUSE_COST"
 @export var rate_format: String = "FUSE_RATE"
+## 합성 결과 글자가 그 줄에 머무는 시간(초). 지나면 원래 글자로 돌아온다.
+@export var message_time: float = 2.0
 @export var ok_text: String = "RUNE_FUSE_RESULT_OK"
 @export var fail_text: String = "RUNE_FUSE_RESULT_FAIL"
 ## 보관함 영역 배경과 테두리 색.
@@ -35,6 +37,7 @@ signal closed
 
 ## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
 var _message: String = ""
+var _message_recipe: RuneRecipe
 var _message_color: Color = Color.WHITE
 
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -77,10 +80,6 @@ func _refresh() -> void:
 		var old: Node = recipe_list.get_child(i)
 		recipe_list.remove_child(old)
 		old.queue_free()
-	if _message != "":
-		var msg: Label = _label(_message, true)
-		msg.add_theme_color_override("font_color", _message_color)
-		recipe_list.add_child(msg)
 	for recipe in run.rune_fusions:
 		if recipe != null and recipe.a != null and recipe.b != null and recipe.result != null:
 			recipe_list.add_child(_make_row(recipe, currency, stash))
@@ -100,10 +99,14 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 		row.add_child(_label("+", false))
 		row.add_child(_make_material(recipe.b, have_b, need_b))
 	row.add_child(_label("→", false))
-	var result_text: String = tr(recipe.result.display_name)
+	var result_text: String = tr(recipe.result.display_name) + " (%d)" % stash.get(String(recipe.result.id), 0)
 	if recipe.success_rate < 1.0:
 		result_text += "\n" + tr(rate_format).trim_prefix(" · ") % roundi(recipe.success_rate * 100.0)
 	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border, true)
+	if _message != "" and recipe == _message_recipe:
+		# 방금 합성한 줄: 결과 칸에 성공·실패 글자를 그 색으로 보인다.
+		(result_chip.get_child(0) as Label).text = _message
+		(result_chip.get_child(0) as Label).add_theme_color_override("font_color", _message_color)
 	result_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(result_chip)
 	var button: Button = Button.new()
@@ -147,6 +150,7 @@ func _make_box(text: String, color: Color, min_size: Vector2, border: int, stron
 
 
 func _on_fuse_pressed(recipe: RuneRecipe) -> void:
+	_message_recipe = recipe
 	match SaveManager.try_fuse_runes(recipe):
 		Fusion.Result.SUCCESS:
 			_message = tr(ok_text) % tr(recipe.result.display_name)
@@ -157,6 +161,8 @@ func _on_fuse_pressed(recipe: RuneRecipe) -> void:
 		_:
 			_message = ""
 	_refresh()
+	if _message != "":
+		_clear_message_later(recipe)
 
 
 ## 영어처럼 긴 언어에서도 패널을 넘지 않게 끝을 … 으로 자른다.
@@ -226,3 +232,12 @@ func _build_frame() -> void:
 	for node in [scroll]:
 		node.reparent(body)
 	SectionBox.wrap(body)
+
+
+## message_time 뒤에 아직 같은 줄의 같은 글자면 지우고 다시 그린다(그 사이 다른 합성을 했으면 건드리지 않는다).
+func _clear_message_later(recipe: RuneRecipe) -> void:
+	var shown: String = _message
+	await get_tree().create_timer(message_time).timeout
+	if _message_recipe == recipe and _message == shown and is_inside_tree():
+		_message = ""
+		_refresh()

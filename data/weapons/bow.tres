@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://data/skills/bow_attack.tres" id="2_basic"]
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="3_skillscript"]
+[ext_resource type="Resource" path="res://data/skills/throwing_dagger.tres" id="4_start"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -29,3 +31,4 @@ drop_from_level = 6
 bonus_levels = PackedInt32Array(3, 5, 10)
 bonus_kinds = Array[StringName]([&"move", &"trait", &"attack_speed"])
 bonus_values = PackedFloat32Array(0.05, 0.05, 0.1)
+start_skills = Array[ExtResource("3_skillscript")]([ExtResource("4_start")])
