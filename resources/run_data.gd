@@ -52,6 +52,8 @@ extends Resource
 @export_group("Weapons")
 ## 고를 수 있는 무기(첫 번째 = 기본 무기, 처음부터 가짐).
 @export var weapons: Array[WeaponData] = []
+## 무기 해금 값: n번째로 사는 무기의 값(무기 종류와 상관없음, 검은 처음부터 가짐). 길이를 넘으면 마지막 값.
+@export var weapon_unlock_costs: PackedInt32Array = PackedInt32Array([500, 1000])
 
 @export_group("Difficulty")
 ## 도전 단계 목록(순서 = 단계 번호, 0이 기본).

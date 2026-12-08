@@ -7,8 +7,15 @@ static func is_unlocked(weapon: WeaponData, unlocked_ids: Array) -> bool:
 	return weapon.unlock_cost <= 0 or unlocked_ids.has(String(weapon.id))
 
 
-static func can_unlock(currency: int, weapon: WeaponData, unlocked_ids: Array) -> bool:
-	return not is_unlocked(weapon, unlocked_ids) and currency >= weapon.unlock_cost
+## 이 무기를 지금 해금하는 값. 무기 종류와 상관없이 몇 번째로 사느냐로 정한다(costs[n] = n번째 구매, 넘치면 마지막 값). costs가 비면 무기 자신의 unlock_cost.
+static func price(weapon: WeaponData, unlocked_ids: Array, costs: PackedInt32Array = PackedInt32Array()) -> int:
+	if costs.is_empty():
+		return weapon.unlock_cost
+	return costs[mini(unlocked_ids.size(), costs.size() - 1)]
+
+
+static func can_unlock(currency: int, weapon: WeaponData, unlocked_ids: Array, costs: PackedInt32Array = PackedInt32Array()) -> bool:
+	return not is_unlocked(weapon, unlocked_ids) and currency >= price(weapon, unlocked_ids, costs)
 
 
 ## 쓸 무기: selected_id가 해금된 무기면 그것, 아니면 목록의 첫 무기. 목록이 비면 null.

@@ -109,8 +109,8 @@ func _refresh() -> void:
 	upgrade_button.disabled = not owned or not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	var selected: bool = owned and String(weapon.id) == String(_selected_weapon().id)
 	if not owned:
-		equip_button.text = tr(buy_format) % NumberFormat.group(weapon.unlock_cost)
-		equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked)
+		equip_button.text = tr(buy_format) % NumberFormat.group(WeaponSelect.price(weapon, unlocked, run.weapon_unlock_costs))
+		equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked, run.weapon_unlock_costs)
 	else:
 		equip_button.text = tr(equipped_text) if selected else tr(equip_text)
 		equip_button.disabled = selected
@@ -259,7 +259,7 @@ func _on_upgrade_pressed() -> void:
 func _on_equip_pressed() -> void:
 	if WeaponSelect.is_unlocked(_viewed, SaveManager.unlocked_weapon_ids()):
 		SaveManager.set_selected_weapon(_viewed)
-	elif SaveManager.try_unlock_weapon(_viewed):
+	elif SaveManager.try_unlock_weapon(_viewed, run.weapon_unlock_costs):
 		SaveManager.set_selected_weapon(_viewed)
 	_refresh()
 

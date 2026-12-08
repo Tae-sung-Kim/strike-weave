@@ -238,11 +238,12 @@ func unlocked_weapon_ids() -> Array:
 
 
 ## 재화를 내고 무기를 사서 바로 저장한다. 이미 있거나 모자라거나 저장 실패(되돌림)면 false.
-func try_unlock_weapon(weapon: WeaponData) -> bool:
-	if not WeaponSelect.can_unlock(get_currency(), weapon, unlocked_weapon_ids()):
+func try_unlock_weapon(weapon: WeaponData, costs: PackedInt32Array = PackedInt32Array()) -> bool:
+	var price: int = WeaponSelect.price(weapon, unlocked_weapon_ids(), costs)
+	if not WeaponSelect.can_unlock(get_currency(), weapon, unlocked_weapon_ids(), costs):
 		return false
 	var before: Dictionary = data.duplicate(true)
-	data["currency"] -= weapon.unlock_cost
+	data["currency"] -= price
 	data["unlocked_weapons"].append(String(weapon.id))
 	if not save():
 		data = before

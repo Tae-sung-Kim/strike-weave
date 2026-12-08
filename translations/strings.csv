@@ -173,6 +173,7 @@ WEAPON_BOW,활,Bow
 SKILL_BOW_ATTACK,화살,Arrow
 EQUIP_SKILLS,스킬,Skills
 MENU_WEAPON_BASIS,%s 기준,For %s
+MENU_WEAPON_SWITCH,무기 고르기,Choose weapon
 FUSE_WRONG_WEAPON,이 무기로는 쓸 수 없는 스킬이 나와요,The result cannot be used with this weapon
 FUSE_READY,조합할 수 있어요,Ready to fuse
 RUNE_RECIPE,"%s %d/%d + %s %d/%d\n→ %s","%s %d/%d + %s %d/%d\n→ %s"

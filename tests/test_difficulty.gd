@@ -114,3 +114,15 @@ func test_rune_fusion_tiers() -> void:
 	assert_eq([String(volcano.a.id), String(volcano.b.id)], ["magma", "storm"], "합성 룬끼리 다시 합성")
 	assert_lt(volcano.success_rate, results["magma"].success_rate, "위 단계일수록 어렵다")
 	assert_gt(volcano.cost, results["magma"].cost)
+
+
+func test_weapon_price_by_purchase_order() -> void:
+	var w: WeaponData = WeaponData.new()
+	w.unlock_cost = 300
+	var costs: PackedInt32Array = PackedInt32Array([500, 1000])
+	assert_eq(WeaponSelect.price(w, [], costs), 500, "첫 구매")
+	assert_eq(WeaponSelect.price(w, ["bow"], costs), 1000, "두 번째 구매")
+	assert_eq(WeaponSelect.price(w, ["bow", "staff"], costs), 1000, "넘치면 마지막 값")
+	assert_eq(WeaponSelect.price(w, [], PackedInt32Array()), 300, "값 목록이 없으면 무기 자신의 값")
+	assert_false(WeaponSelect.can_unlock(499, w, [], costs))
+	assert_true(WeaponSelect.can_unlock(500, w, [], costs))

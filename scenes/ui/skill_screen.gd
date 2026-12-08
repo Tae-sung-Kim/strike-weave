@@ -86,6 +86,7 @@ func _ready() -> void:
 	$Root/Panel.move_child(_banner, 0)
 	_banner.title_key = "MENU_SKILLS"
 	_banner.take_label(currency_label)
+	_banner.weapon_switched.connect(open)
 	var rule: HSeparator = SectionBox.divider()
 	$Root/Panel.add_child(rule)
 	$Root/Panel.move_child(rule, 1)

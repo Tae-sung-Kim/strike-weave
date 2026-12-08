@@ -7,7 +7,11 @@ extends HBoxContainer
 @export var title_key: String = ""
 ## false면 "○○ 기준"(무기 모양·이름)을 숨긴다(무기와 상관없는 창).
 @export var show_basis: bool = true
+## 무기를 바꿨을 때(쓰는 무기가 저장된 뒤). 창이 목록을 다시 만든다.
+signal weapon_switched
+
 ## 순서: 무기 이름.
+@export var switch_key: String = "MENU_WEAPON_SWITCH"
 @export var basis_format: String = "MENU_WEAPON_BASIS"
 @export var icon_size: Vector2 = Vector2(18, 18)
 @export var title_font_size: int = 22
@@ -18,6 +22,8 @@ extends HBoxContainer
 var _title: Label = Label.new()
 var _icon: Control = Control.new()
 var _name: Label = Label.new()
+var _switch: OptionButton = OptionButton.new()
+var _owned: Array[WeaponData] = []
 var _polygon: PackedVector2Array = PackedVector2Array()
 var _color: Color = Color.WHITE
 
@@ -35,6 +41,9 @@ func _init() -> void:
 	add_child(_title)
 	add_child(_icon)
 	add_child(_name)
+	_switch.size_flags_vertical = Control.SIZE_SHRINK_END
+	_switch.item_selected.connect(_on_switch_selected)
+	add_child(_switch)
 
 
 ## 재화 글자를 금테 뱃지에 담아 띠 오른쪽 끝에 둔다.
@@ -54,6 +63,8 @@ func refresh() -> void:
 	_icon.queue_redraw()
 	_icon.visible = show_basis
 	_name.visible = show_basis
+	_switch.visible = show_basis
+	_fill_switch(weapon)
 	_title.size_flags_horizontal = Control.SIZE_FILL if show_basis else Control.SIZE_EXPAND_FILL
 
 
@@ -72,3 +83,26 @@ func _draw_icon() -> void:
 	for p in _polygon:
 		pts.append((p - lo) * s + offset)
 	_icon.draw_colored_polygon(pts, _color)
+
+
+
+## 해금한 무기를 목록으로 채우고 지금 무기를 고른 상태로 둔다. 하나뿐이면 목록을 막는다.
+func _fill_switch(current: WeaponData) -> void:
+	_owned.clear()
+	var ids: Array = SaveManager.unlocked_weapon_ids()
+	for w in RunManager.RUN.weapons:
+		if WeaponSelect.is_unlocked(w, ids):
+			_owned.append(w)
+	_switch.clear()
+	for w in _owned:
+		_switch.add_item(tr(w.display_name))
+	_switch.select(maxi(0, _owned.find(current)))
+	_switch.disabled = _owned.size() < 2
+	_switch.tooltip_text = tr(switch_key)
+
+
+## 목록에서 고른 무기로 바꾼다(바로 저장 = 실제 장착 무기).
+func _on_switch_selected(index: int) -> void:
+	if SaveManager.set_selected_weapon(_owned[index]):
+		refresh()
+		weapon_switched.emit()
