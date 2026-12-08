@@ -8,22 +8,27 @@ signal closed
 @export var run: RunData
 ## 글자는 모두 번역 키(translations/strings.csv).
 @export var currency_format: String = "MENU_CURRENCY"
-## 순서: 무기 이름, 단계, 최대 단계, 지금 대미지, 다음 대미지, 비용, 성공 확률(%), 하락 경고(drop_warning 또는 빈 글자).
-@export var upgrade_format: String = "MENU_UPGRADE_INFO"
 ## 실패하면 한 단계 떨어지는 단계일 때 붙는 글자.
 @export var drop_warning: String = "MENU_UPGRADE_DROP"
-## 순서: 무기 이름, 근접·원거리 배율 줄(scale_format).
-@export var locked_format: String = "WEAPON_LOCKED_INFO"
-@export var scale_format: String = "WEAPON_SCALE"
 @export var buy_format: String = "WEAPON_BUY"
 @export var equip_text: String = "WEAPON_EQUIP"
 @export var equipped_text: String = "WEAPON_EQUIPPED"
 @export var locked_card: String = "WEAPON_CARD_LOCKED"
 @export var equipped_card: String = "WEAPON_CARD_EQUIPPED"
-@export var card_size: Vector2 = Vector2(100, 24)
-@export var viewed_modulate: Color = Color(1.4, 1.3, 1.0)
-## 순서: 무기 이름, 최대 단계, 대미지.
-@export var max_format: String = "MENU_UPGRADE_MAX"
+@export var card_size: Vector2 = Vector2(0, 30)
+@export var viewed_bg: Color = Color(0.25, 0.3, 0.5)
+@export var name_color: Color = Color(1, 0.86, 0.5)
+@export var dim_color: Color = Color(0.6, 0.62, 0.7)
+@export var label_width: float = 110.0
+## 상세 칸 항목 이름(번역 키)과 안 산 무기·최대 단계 글자.
+@export var stat_level: String = "WEAPON_STAT_LEVEL"
+@export var stat_damage: String = "WEAPON_STAT_DAMAGE"
+@export var stat_melee: String = "WEAPON_STAT_MELEE"
+@export var stat_ranged: String = "WEAPON_STAT_RANGED"
+@export var stat_cost: String = "WEAPON_STAT_COST"
+@export var stat_rate: String = "WEAPON_STAT_RATE"
+@export var stat_max: String = "WEAPON_STAT_MAX"
+@export var not_owned_text: String = "WEAPON_NOT_OWNED"
 ## 강화 결과 글자와 색(성공, 실패, 하락), 튀어나오는 크기·시간.
 @export var success_text: String = "UPGRADE_SUCCESS"
 @export var fail_text: String = "UPGRADE_FAIL"
@@ -38,11 +43,11 @@ var _result_tween: Tween
 ## 지금 보고 있는 무기(카드로 고른 것).
 var _viewed: WeaponData
 
-@onready var currency_label: Label = $Root/Panel/Currency
-@onready var upgrade_label: Label = $Root/Panel/Info
-@onready var upgrade_button: Button = $Root/Panel/Upgrade
+@onready var currency_label: Label = $Root/Panel/Header/Currency
+@onready var upgrade_button: Button = $Root/Panel/Buttons/Upgrade
 @onready var cards: HBoxContainer = $Root/Panel/Cards
-@onready var equip_button: Button = $Root/Panel/Equip
+@onready var detail_grid: GridContainer = $Root/Panel/Detail/Grid
+@onready var equip_button: Button = $Root/Panel/Buttons/Equip
 @onready var upgrade_result: Label = $Root/Panel/Result
 @onready var close_button: Button = $Root/Panel/Close
 
@@ -84,15 +89,7 @@ func _refresh() -> void:
 	var owned: bool = WeaponSelect.is_unlocked(weapon, unlocked)
 	var level: int = SaveManager.get_weapon_level(weapon)
 	var cost: int = WeaponUpgrade.cost(weapon, level)
-	var scale_line: String = tr(scale_format) % [weapon.melee_scale, weapon.ranged_scale]
-	if not owned:
-		upgrade_label.text = tr(locked_format) % [tr(weapon.display_name), scale_line]
-	elif cost < 0:
-		upgrade_label.text = tr(max_format) % [tr(weapon.display_name), level, WeaponUpgrade.damage(weapon, level)] + "\n" + scale_line
-	else:
-		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
-		var warn: String = tr(drop_warning) if level >= weapon.drop_from_level and rate < 100 else ""
-		upgrade_label.text = tr(upgrade_format) % [tr(weapon.display_name), level, weapon.max_level, WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1), cost, rate, warn] + "\n" + scale_line
+	_rebuild_detail(weapon, owned, level, cost)
 	upgrade_button.disabled = not owned or not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	var selected: bool = owned and String(weapon.id) == String(_selected_weapon().id)
 	if not owned:
@@ -103,11 +100,42 @@ func _refresh() -> void:
 		equip_button.disabled = selected
 
 
+## 상세 칸: 무기 이름 + 항목 줄(왼쪽 이름, 오른쪽 값).
+func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> void:
+	for child in detail_grid.get_children():
+		detail_grid.remove_child(child)
+		child.queue_free()
+	_add_row(stat_level, tr(not_owned_text) if not owned else (tr(stat_max) % level if cost < 0 else "+%d / %d" % [level, weapon.max_level]), name_color)
+	if owned:
+		_add_row(stat_damage, str(WeaponUpgrade.damage(weapon, level)) if cost < 0 else "%d → %d" % [WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1)], Color.WHITE)
+	_add_row(stat_melee, "×%.2f" % weapon.melee_scale, Color.WHITE)
+	_add_row(stat_ranged, "×%.2f" % weapon.ranged_scale, Color.WHITE)
+	if owned and cost >= 0:
+		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
+		_add_row(stat_cost, str(cost), Color.WHITE)
+		_add_row(stat_rate, "%d%%" % rate, Color.WHITE)
+		if level >= weapon.drop_from_level and rate < 100:
+			_add_row("", tr(drop_warning).trim_prefix(" · "), drop_color)
+
+
+func _add_row(title: String, value: String, color: Color) -> void:
+	var left: Label = Label.new()
+	left.text = tr(title) if title != "" else ""
+	left.add_theme_color_override("font_color", dim_color)
+	left.custom_minimum_size.x = label_width
+	detail_grid.add_child(left)
+	var right: Label = Label.new()
+	right.text = value
+	right.add_theme_color_override("font_color", color)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_grid.add_child(right)
+
+
 func _selected_weapon() -> WeaponData:
 	return WeaponSelect.pick(run.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 
 
-## 무기 카드: 이름(쓰는 무기는 표시, 안 산 무기는 자물쇠 글자). 보고 있는 카드는 밝게.
+## 무기 카드: 같은 폭 카드 3장(쓰는 무기는 ✓, 안 산 무기는 잠김 글자). 보고 있는 카드는 금색 굵은 테두리.
 func _rebuild_cards(unlocked: Array) -> void:
 	for child in cards.get_children():
 		cards.remove_child(child)
@@ -116,15 +144,23 @@ func _rebuild_cards(unlocked: Array) -> void:
 	for w in run.weapons:
 		var button: Button = Button.new()
 		button.custom_minimum_size = card_size
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var label: String = tr(w.display_name)
 		if not WeaponSelect.is_unlocked(w, unlocked):
 			label = tr(locked_card) % label
+			button.modulate = dim_color
 		elif w == current:
 			label = tr(equipped_card) % label
 		button.text = label
 		button.clip_text = true
 		if w == _viewed:
-			button.modulate = viewed_modulate
+			var style: StyleBoxFlat = StyleBoxFlat.new()
+			style.bg_color = viewed_bg
+			style.border_color = name_color
+			style.set_border_width_all(2)
+			style.set_content_margin_all(4)
+			for state in ["normal", "hover", "pressed", "focus"]:
+				button.add_theme_stylebox_override(state, style)
 		button.pressed.connect(_on_card_pressed.bind(w))
 		cards.add_child(button)
 

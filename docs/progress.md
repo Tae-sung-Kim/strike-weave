@@ -722,3 +722,10 @@
 - 새 `scenes/ui/list_tabs.gd`(ListTabs: TabBar + `setup(키들, 글자크기)`, `changed`, `reset()`). 장착 창: 스킬 `기본/조합`, 룬 `기본/합성`(기본 룬 = `run.drop_runes`). 스킬 창: `기본/조합`. 열 때 첫 탭으로 되돌림. `[조합]` 글자 표시는 탭으로 대체해 뺌(`SKILL_FUSED_MARK` 키는 안 씀). 번역 키 `TAB_BASIC`·`TAB_FUSED`·`TAB_RUNE_FUSED`. 테스트 197개, verify OK(262), 장착 창 스크린샷 확인(스킬 창은 코드·verify만).
 - 안 쓰는 번역 키 정리 후보: `SKILL_FUSED_MARK`, `EQUIP_CONFIRM_LOSE`, `RUNE_STASH`, `RUNE_STASH_NONE`, `FUSE_PICK`, `FUSE_UNPICK`.
 - [ ] F5: 장착 창 스킬·룬 탭 전환, 스킬 창 탭 전환, 창을 다시 열면 첫 탭.
+
+## 2026-12-08 (무기 창 UI 3단계)
+- `weapon_screen.gd/.tscn` 재작성: 제목 + 재화 한 줄, 같은 폭 카드 3장(고른 카드 금색 굵은 테두리, 쓰는 무기 ✓, 안 산 무기 흐리게 + 잠김), 상세 칸(항목 줄: 강화·대미지·근접·원거리·강화 비용·성공률, 하락 경고는 빨강 한 줄), [강화][장착] 한 줄 + 닫기. 동작·시그널은 그대로. 번역 키 `WEAPON_STAT_*`·`WEAPON_NOT_OWNED` 추가(`MENU_UPGRADE_INFO`·`MENU_UPGRADE_MAX`·`WEAPON_SCALE`·`WEAPON_LOCKED_INFO`는 안 씀).
+- `autoload/sfx.gd`: 버튼에 `sfx_connected` 메타를 달아 한 번만 연결(장착 창이 닫기 버튼을 `reparent`하면 `node_added`가 다시 와서 "already connected" 오류가 나던 것). 이 오류는 소리엔 영향 없었음.
+- 테스트 197개, verify OK(262), 스크린샷 확인(검 최대 강화, 활 +9).
+- 남음: 룬 합성 창 탭(합성/보관함) → 스킬 창 오른쪽 탭(조합/강화 + 발견한 조합 목록). 사용자는 하나씩 확인하길 원함.
+- [ ] F5: 무기 창 카드 전환, 강화·장착·구매 동작, 상세 칸 값(안 산 무기, 최대 강화), 닫으면 메뉴로 포커스.

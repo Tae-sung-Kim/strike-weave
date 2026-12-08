@@ -207,3 +207,11 @@ EQUIP_CANCEL,취소,Cancel
 TAB_BASIC,기본,Basic
 TAB_FUSED,조합,Fused
 TAB_RUNE_FUSED,합성,Fused
+WEAPON_STAT_LEVEL,강화,Level
+WEAPON_STAT_DAMAGE,대미지,Damage
+WEAPON_STAT_MELEE,근접 스킬,Melee skills
+WEAPON_STAT_RANGED,원거리 스킬,Ranged skills
+WEAPON_STAT_COST,강화 비용,Upgrade cost
+WEAPON_STAT_RATE,성공률,Success rate
+WEAPON_STAT_MAX,+%d (최대),+%d (Max)
+WEAPON_NOT_OWNED,아직 없음,Not owned

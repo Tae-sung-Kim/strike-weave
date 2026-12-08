@@ -16,6 +16,9 @@ var _players: Array[AudioStreamPlayer] = []
 var _next: int = 0
 
 
+const SFX_META: StringName = &"sfx_connected"
+
+
 func _ready() -> void:
 	# 레벨업 선택·결과 화면(멈춤 중)에도 소리가 나야 한다.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -64,8 +67,10 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 
 func _on_node_added(node: Node) -> void:
 	var button: BaseButton = node as BaseButton
-	if button == null:
+	if button == null or button.has_meta(SFX_META):
 		return
+	# 노드를 옮기면(reparent) node_added가 또 와서 중복 연결 오류가 나므로 한 번만 연결한다.
+	button.set_meta(SFX_META, true)
 	button.mouse_entered.connect(_on_button_hovered.bind(button))
 	button.focus_entered.connect(_on_button_hovered.bind(button))
 	button.pressed.connect(play.bind(&"ui_click"))
