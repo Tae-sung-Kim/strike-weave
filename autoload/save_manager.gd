@@ -175,17 +175,23 @@ func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerato
 	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
 
 
-## 영구 스킬 칸 장착(칸마다 {"skill", "rune"} id). 복사본.
+## 영구 스킬 칸 장착(칸마다 {"skill", "rune"} id). 지금 쓰는 무기의 칸. 복사본.
 func get_loadout() -> Array:
-	return data["loadout"].duplicate(true)
+	return data["loadouts"].get(_loadout_key(), []).duplicate(true)
 
 
-## 장착을 바꾸고 바로 저장한다. 저장 실패면 되돌리고 false.
+## 무기마다 칸을 따로 저장하는 키(쓰는 무기 id, 비면 기본 무기).
+func _loadout_key() -> String:
+	var id: String = data["selected_weapon"]
+	return id if id != "" else "default"
+
+
+## 장착을 바꾸고 바로 저장한다(지금 쓰는 무기의 칸). 저장 실패면 되돌리고 false.
 func set_loadout(entries: Array) -> bool:
-	var before: Array = data["loadout"]
-	data["loadout"] = entries.duplicate(true)
+	var before: Dictionary = data["loadouts"].duplicate(true)
+	data["loadouts"][_loadout_key()] = entries.duplicate(true)
 	if not save():
-		data["loadout"] = before
+		data["loadouts"] = before
 		return false
 	return true
 
@@ -263,7 +269,7 @@ func add_currency(amount: int) -> void:
 ## 장착과 룬 보관 개수를 한 번에 바꾸고 저장한다(룬을 박거나 부술 때). 저장 실패면 되돌리고 false.
 func set_loadout_and_runes(entries: Array, runes: Dictionary) -> bool:
 	var before: Dictionary = data.duplicate(true)
-	data["loadout"] = entries.duplicate(true)
+	data["loadouts"][_loadout_key()] = entries.duplicate(true)
 	data["stash"]["runes"] = runes.duplicate()
 	if not save():
 		data = before

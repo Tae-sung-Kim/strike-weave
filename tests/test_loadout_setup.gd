@@ -91,9 +91,9 @@ func test_fit_pads_and_trims() -> void:
 
 
 func test_migrate_loadout_sanitized() -> void:
-	var out: Dictionary = SaveData.migrate({"loadout": [{"skill": "a", "rune": 5}, 3, {"skill": "b"}]})
-	assert_eq(out["loadout"], [{"skill": "a", "rune": ""}, {"skill": "", "rune": ""}, {"skill": "b", "rune": ""}])
-	assert_eq(SaveData.migrate({})["loadout"], [])
+	var out: Dictionary = SaveData.migrate({"loadouts": {"default": [{"skill": "a", "rune": 5}, 3, {"skill": "b"}]}})
+	assert_eq(out["loadouts"]["default"], [{"skill": "a", "rune": ""}, {"skill": "", "rune": ""}, {"skill": "b", "rune": ""}])
+	assert_eq(SaveData.migrate({})["loadouts"], {})
 
 
 func test_weapon_specific_skill_filter() -> void:
@@ -148,3 +148,16 @@ func test_is_fusion_result() -> void:
 		if not LoadoutSetup.is_fusion_result(run, s):
 			plain += 1
 	assert_gt(plain, 0, "원래 스킬은 표시 안 함")
+
+
+func test_bow_has_own_skills() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var all: Array[SkillData] = LoadoutSetup.all_skills(run)
+	var bow_only: int = 0
+	for s in all:
+		if s.weapon_types.has(WeaponData.WeaponType.BOW):
+			bow_only += 1
+			assert_eq(s.range_type, SkillData.RangeType.RANGED, "활 전용은 원거리")
+			assert_false(s.usable_with(WeaponData.WeaponType.DEFAULT), "검에서는 안 보임")
+			assert_gt(s.unlock_cost, 0, "해금 비용이 있다")
+	assert_eq(bow_only, 3)

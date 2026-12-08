@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 11
+const VERSION: int = 12
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadout": [], "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -84,18 +84,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if lv > 0:
 				skill_levels[str(id)] = lv
 	out["skill_levels"] = skill_levels
-	# v7 → v8: loadout(영구 스킬 칸. 칸마다 {"skill": 스킬 id, "rune": 룬 id}, 빈 칸은 ""). 딕셔너리가 아닌 칸은 빈 칸으로, 최대 16칸.
-	var loadout: Array = []
-	var raw_loadout: Variant = out.get("loadout", [])
-	if raw_loadout is Array:
-		for entry in raw_loadout.slice(0, 16):
-			var e: Dictionary = {"skill": "", "rune": ""}
-			if entry is Dictionary:
-				for key in ["skill", "rune"]:
-					if entry.get(key, "") is String:
-						e[key] = entry.get(key, "")
-			loadout.append(e)
-	out["loadout"] = loadout
+	# v7 → v8: loadout(영구 스킬 칸. 칸마다 {"skill": 스킬 id, "rune": 룬 id}, 빈 칸은 ""). 옛 칸 목록 하나(v12에서 무기별 loadouts로 바뀜).
+	var loadout: Array = _clean_loadout(out.get("loadout", []))
 	# v8 → v9: unlocked_tier(열린 최고 도전 단계)와 selected_tier(고른 단계). 0 이상 정수.
 	out["unlocked_tier"] = _non_negative_int(out.get("unlocked_tier", 0))
 	out["selected_tier"] = mini(_non_negative_int(out.get("selected_tier", 0)), out["unlocked_tier"])
@@ -118,6 +108,17 @@ static func migrate(data: Dictionary) -> Dictionary:
 					stash["runes"][e["rune"]] = left
 				else:
 					stash["runes"].erase(e["rune"])
+	# v11 → v12: loadouts(무기 id → 칸 목록). 옛 loadout은 지금 쓰는 무기(없으면 기본 무기)의 칸으로만 옮긴다.
+	var loadouts: Dictionary = {}
+	var raw_loadouts: Variant = out.get("loadouts", {})
+	if raw_loadouts is Dictionary:
+		for id in raw_loadouts:
+			if id is String:
+				loadouts[id] = _clean_loadout(raw_loadouts[id])
+	if _non_negative_int(data.get("version", 0)) < 12 and not loadout.is_empty():
+		loadouts[out["selected_weapon"] if out["selected_weapon"] != "" else "default"] = loadout
+	out.erase("loadout")
+	out["loadouts"] = loadouts
 	out["version"] = VERSION
 	return out
 
@@ -131,3 +132,17 @@ static func _non_negative_int(value: Variant) -> int:
 	if value is int or value is float:
 		return maxi(0, int(value))
 	return 0
+
+
+## 칸 목록 하나를 정리한다: 딕셔너리가 아닌 칸은 빈 칸으로, 최대 16칸.
+static func _clean_loadout(raw: Variant) -> Array:
+	var out: Array = []
+	if raw is Array:
+		for entry in raw.slice(0, 16):
+			var e: Dictionary = {"skill": "", "rune": ""}
+			if entry is Dictionary:
+				for key in ["skill", "rune"]:
+					if entry.get(key, "") is String:
+						e[key] = entry.get(key, "")
+			out.append(e)
+	return out

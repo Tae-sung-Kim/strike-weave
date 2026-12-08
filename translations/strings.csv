@@ -224,3 +224,6 @@ SKILL_STAT_SHARDS,조각,Shards
 SKILL_STAT_COST,강화 비용,Upgrade cost
 SKILL_STAT_RATE,성공률,Success rate
 FUSE_DISCOVERED,만든 조합 %d / %d,Fusions made %d / %d
+SKILL_PIERCE_ARROW,관통 화살,Piercing Arrow
+SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
+SKILL_BINDING_ARROW,속박 화살,Binding Arrow

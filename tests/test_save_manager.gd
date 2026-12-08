@@ -92,3 +92,16 @@ func test_upgrade_fail_and_drop_are_saved() -> void:
 	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS, "+5는 성공(1)")
 	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.FAIL)
 	assert_eq(SaveManager.get_weapon_level(weapon), 6, "실패는 그대로")
+
+
+func test_loadout_is_per_weapon() -> void:
+	SaveManager.data["loadouts"] = {}
+	SaveManager.data["selected_weapon"] = "default"
+	assert_true(SaveManager.set_loadout([{"skill": "a", "rune": ""}]), "기본 무기(검) 칸 저장")
+	SaveManager.data["selected_weapon"] = "bow"
+	assert_eq(SaveManager.get_loadout(), [], "활은 빈 칸으로 시작")
+	assert_true(SaveManager.set_loadout([{"skill": "b", "rune": ""}]))
+	SaveManager.data["selected_weapon"] = "default"
+	assert_eq(SaveManager.get_loadout()[0]["skill"], "a", "검 칸은 그대로")
+	SaveManager.data["selected_weapon"] = "bow"
+	assert_eq(SaveManager.get_loadout()[0]["skill"], "b")

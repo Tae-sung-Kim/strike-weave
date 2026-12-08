@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://resources/status_effect.gd" id="8_effscript"]
+[ext_resource type="Resource" path="res://data/effects/chill.tres" id="9_effect"]
+[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/freeze.tres" id="91_a"]
+[ext_resource type="Resource" path="res://data/skills/options/pierce_up.tres" id="92_b"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"binding_arrow"
+weapon_types = Array[int]([2])
+display_name = "SKILL_BINDING_ARROW"
+range_type = 1
+motion = 1
+tags = Array[StringName]([&"thrust"])
+damage_multiplier = 0.9
+area = 8.0
+effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
+motion_time = 0.22
+knockback = 20.0
+cooldown = 3.5
+unlock_cost = 150
+options = Array[ExtResource("89_optscript")]([ExtResource("91_a"), ExtResource("92_b")])
+effect_color = Color(0.6, 0.85, 1, 1)
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 500.0
+projectile_range = 320.0
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"
