@@ -29,3 +29,10 @@ func terrain_at(point: Vector2) -> TerrainData:
 func multiplier_at(point: Vector2, tags: Array[StringName]) -> float:
 	var terrain: TerrainData = terrain_at(point)
 	return 1.0 if terrain == null else TerrainRules.multiplier(tags, terrain)
+
+
+## 지형들을 새로 정한다(같은 객체를 쥔 쪽이 그대로 새 값을 본다).
+func set_zones(zone_centers: Array[Vector2], zone_kinds: Array[TerrainData], zone_radius: float) -> void:
+	centers = zone_centers
+	kinds = zone_kinds
+	radius = zone_radius

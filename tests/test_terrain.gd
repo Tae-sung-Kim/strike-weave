@@ -30,3 +30,12 @@ func test_field_picks_nearest_and_ignores_outside() -> void:
 	assert_null(field.terrain_at(Vector2(400, 400)))
 	assert_eq(field.multiplier_at(Vector2(400, 400), _tags(["fire"])), 1.0)
 	assert_almost_eq(field.multiplier_at(Vector2(100, 100), _tags(["fire"])), FIRE.boost, 0.001)
+
+
+func test_set_zones_replaces_in_place() -> void:
+	var field: TerrainField = TerrainField.new()
+	assert_null(field.terrain_at(Vector2.ZERO))
+	var centers: Array[Vector2] = [Vector2.ZERO]
+	var kinds: Array[TerrainData] = [FIRE]
+	field.set_zones(centers, kinds, 20.0)
+	assert_eq(field.terrain_at(Vector2(5, 0)), FIRE)

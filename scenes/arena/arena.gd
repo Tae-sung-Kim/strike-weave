@@ -38,6 +38,10 @@ var _spawn_timer: float = 0.0
 var _wave_active: bool = false
 var _has_time_limit: bool = false
 var _time_left: float = 0.0
+## 이번 웨이브에 놓인 장애물·나무·지형 노드(다음 웨이브 시작 때 지운다)와, 계속 쓰는 그림자·지형 판정.
+var _map_nodes: Array[Node] = []
+var _shadows: ShadowField = ShadowField.new()
+var _terrain: TerrainField = TerrainField.new()
 
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
@@ -48,8 +52,10 @@ var _time_left: float = 0.0
 
 func _ready() -> void:
 	_boss_rng.randomize()
-	_place_terrain()
-	_place_obstacles()
+	pool.shadows = _shadows
+	player.health.shadows = _shadows
+	player.caster.terrain = _terrain
+	player.health.terrain = _terrain
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
 	pool.power = player.enemy_power
@@ -85,6 +91,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_wave_index = wave_index
+	_rebuild_map()
 	# 무한 모드는 깊어질수록 적이 강해진다(체력은 풀, 받는 대미지는 플레이어 쪽).
 	var depth: float = RunManager.depth_power(wave_index)
 	pool.power = player.enemy_power * depth
@@ -192,7 +199,16 @@ func _on_loot_dropped(item: Resource, at: Vector2) -> void:
 	p.setup.call_deferred(item, at)
 
 
-## 기둥과 나무를 놓고(무작위 또는 고정 위치), 나무 그림자(ShadowField)를 적 풀과 플레이어 체력에 넣는다. 플레이어 시작 자리(가운데)는 비운다.
+## 웨이브가 시작될 때 장애물·나무·지형을 지우고 새로 뽑는다(웨이브 사이 쉬는 시간에 바뀐다). 판정 객체는 하나를 계속 써서(남은 적이 쥐고 있어도) 내용만 갈아 끼운다.
+func _rebuild_map() -> void:
+	for n in _map_nodes:
+		n.queue_free()
+	_map_nodes.clear()
+	_place_terrain()
+	_place_obstacles()
+
+
+## 기둥과 나무를 놓는다(무작위 또는 고정 위치). 가운데와 플레이어가 서 있는 자리는 비우고, 나무 그림자는 ShadowField에 넣는다.
 func _place_obstacles() -> void:
 	if obstacles == null:
 		return
@@ -201,13 +217,15 @@ func _place_obstacles() -> void:
 	if obstacles.randomize_positions:
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.randomize()
-		var none: Array[Vector2] = []
-		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, none, rng)
-		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, pillar_positions, rng)
+		var taken: Array[Vector2] = [player.global_position]
+		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng)
+		taken.append_array(pillar_positions)
+		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng)
 	if pillar_scene != null:
 		for pos in pillar_positions:
 			var pillar: Pillar = pillar_scene.instantiate() as Pillar
 			add_child(pillar)
+			_map_nodes.append(pillar)
 			pillar.position = pos
 			pillar.setup(obstacles.radius)
 	var centers: Array[Vector2] = []
@@ -215,15 +233,14 @@ func _place_obstacles() -> void:
 		for pos in tree_positions:
 			var tree: TreeObstacle = tree_scene.instantiate() as TreeObstacle
 			add_child(tree)
+			_map_nodes.append(tree)
 			tree.position = pos
 			tree.setup(obstacles.tree_radius, obstacles.shadow_offset, obstacles.shadow_radius)
 			centers.append(pos + obstacles.shadow_offset)
-	var shadows: ShadowField = ShadowField.new(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
-	pool.shadows = shadows
-	player.health.shadows = shadows
+	_shadows.set_zones(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
 
 
-## 속성 지형을 무작위로 놓고(바닥에 칠함), 그 판정(TerrainField)을 플레이어 시전·체력에 넣는다. 종류는 돌아가며 쓴다.
+## 속성 지형을 무작위로 놓고(바닥에 칠함) TerrainField를 갈아 끼운다. 종류는 돌아가며 쓴다.
 func _place_terrain() -> void:
 	if terrains.is_empty() or obstacles == null:
 		return
@@ -238,10 +255,9 @@ func _place_terrain() -> void:
 		kinds.append(kind)
 		var patch: TerrainPatch = TerrainPatch.new()
 		add_child(patch)
+		_map_nodes.append(patch)
 		# 바닥(Floor) 바로 위, 플레이어·적·장애물 아래에 그린다.
 		move_child(patch, $Floor.get_index() + 1 + i)
 		patch.position = centers[i]
 		patch.setup(kind, terrain_radius)
-	var field: TerrainField = TerrainField.new(centers, kinds, terrain_radius)
-	player.caster.terrain = field
-	player.health.terrain = field
+	_terrain.set_zones(centers, kinds, terrain_radius)

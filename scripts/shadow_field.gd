@@ -22,3 +22,10 @@ func covers(point: Vector2) -> bool:
 ## point에 있는 대상을 향한 공격이 빗나가는가. 부를 때마다 한 번 굴린다.
 func roll_miss(point: Vector2) -> bool:
 	return ShadowZone.missed(covers(point), miss_chance, _rng.randf())
+
+
+## 그림자들을 새로 정한다(같은 객체를 쥔 쪽이 그대로 새 값을 본다).
+func set_zones(shadow_centers: Array[Vector2], shadow_radius: float, chance: float) -> void:
+	centers = shadow_centers
+	radius = shadow_radius
+	miss_chance = chance

@@ -24,3 +24,13 @@ func test_field_never_misses_outside_and_always_with_full_chance() -> void:
 	assert_false(field.roll_miss(Vector2(200, 200)))
 	var none: ShadowField = ShadowField.new(centers, 10.0, 0.0)
 	assert_false(none.roll_miss(Vector2(55, 50)))
+
+
+func test_set_zones_replaces_in_place() -> void:
+	var first: Array[Vector2] = [Vector2(0, 0)]
+	var field: ShadowField = ShadowField.new(first, 10.0, 1.0)
+	assert_true(field.covers(Vector2(5, 0)))
+	var second: Array[Vector2] = [Vector2(100, 100)]
+	field.set_zones(second, 10.0, 1.0)
+	assert_false(field.covers(Vector2(5, 0)))
+	assert_true(field.covers(Vector2(100, 105)))
