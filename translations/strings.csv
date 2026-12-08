@@ -6,9 +6,7 @@ MENU_UPGRADE_HEADER,무기,Weapons
 MENU_UPGRADE,강화,Upgrade
 MENU_UNLOCK_HEADER,스킬 해금,Unlock Skills
 MENU_CURRENCY,재화 %d,Gold %d
-MENU_UPGRADE_INFO,"%s +%d/%d\n대미지 %d → %d\n비용 %d · 성공 %d%%%s","%s +%d/%d\nDamage %d → %d\nCost %d · Success %d%%%s"
 MENU_UPGRADE_DROP, · 실패 시 하락, · Fail = -1
-MENU_UPGRADE_MAX,"%s +%d (최대)\n대미지 %d","%s +%d (Max)\nDamage %d"
 MENU_OWNED,보유,Owned
 MENU_UNLOCK,%d 해금,Unlock %d
 UPGRADE_SUCCESS,성공!,Success!
@@ -40,7 +38,6 @@ LEVELUP_SLOT,%s: 어느 칸과 바꿀까요?,%s: Replace which slot?
 LEVELUP_NEW,"새 스킬\n%s","New Skill\n%s"
 LEVELUP_DAMAGE,"%s 강화\n대미지 +%d%%","%s Up\nDamage +%d%%"
 LEVELUP_COOLDOWN,"%s 강화\n쿨타임 -%d%%","%s Up\nCooldown -%d%%"
-RUNE_NAME,%s 룬,%s Rune
 PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
 COMBO_BONUS,효과적!,Effective!
@@ -104,15 +101,12 @@ MENU_SKILLS,스킬 조합·강화,Skill Lab
 FUSE_HEADER,스킬 조합,Skill Fusion
 FUSE_COST,%d 조합,Fuse %d
 FUSE_OWNED_TAG,조합됨,Fused
-FUSE_RECIPE,"%s + %s\n→ %s","%s + %s\n→ %s"
 ELEMENT_PLASMA,플라즈마,Plasma
 TAG_PLASMA,플라즈마,Plasma
 RUNE_FUSE_HEADER,룬 합성,Rune Fusion
 RUNE_STASH,보관한 룬: %s,Stored runes: %s
-RUNE_STASH_NONE,없음,none
 SKILL_SWEEP,휘두르기,Sweep
 TAG_MAGIC,마법,Magic
-FUSE_PICK,선택,Pick
 FUSE_PICK_HINT,왼쪽에서 스킬을 고르세요 (하나: 강화 · 둘: 조합),Pick skills on the left (one: upgrade · two: fuse)
 FUSE_UNKNOWN,→ ???,→ ???
 FUSE_NONE,이 둘은 조합되지 않아요,These two cannot be fused
@@ -150,7 +144,6 @@ TIER_LABEL,도전 %d단계 (적 +%d%%),Challenge %d (Enemies +%d%%)
 WEAPON_STAFF,지팡이,Staff
 SKILL_STAFF_ATTACK,마법 평타,Magic Shot
 WEAPON_SCALE,근접 스킬 ×%.2f · 원거리 스킬 ×%.2f,Melee skills ×%.2f · Ranged skills ×%.2f
-WEAPON_LOCKED_INFO,"%s (아직 없음)\n%s","%s (not owned)\n%s"
 WEAPON_BUY,%d 구매,Buy %d
 WEAPON_EQUIP,장착,Equip
 WEAPON_EQUIPPED,장착 중,Equipped
@@ -182,13 +175,10 @@ EQUIP_SKILLS,스킬,Skills
 MENU_WEAPON_BASIS,%s 기준,For %s
 FUSE_WRONG_WEAPON,이 무기로는 쓸 수 없는 스킬이 나와요,The result cannot be used with this weapon
 FUSE_READY,조합할 수 있어요,Ready to fuse
-FUSE_UNPICK,해제,Clear
 RUNE_RECIPE,"%s %d/%d + %s %d/%d\n→ %s","%s %d/%d + %s %d/%d\n→ %s"
-EQUIP_CONFIRM_LOSE,한 번 더 누르면 사라져요,Press again to lose it
 RUNE_FUSE_COST,%d 합성,Fuse %d
 RUNE_FUSE_RESULT_OK,%s 룬을 만들었어요!,Made a %s rune!
 MENU_RUNES,룬 합성,Runes
-RUNE_STASH_HEADER,가진 룬 (보관함),Your runes (stash)
 ELEMENT_MAGMA,용암,Magma
 ELEMENT_STORM,폭풍,Storm
 ELEMENT_MUD,진흙,Mud
@@ -199,8 +189,6 @@ TAG_STORM,폭풍,Storm
 TAG_MUD,진흙,Mud
 TAG_VOLCANO,화산,Volcano
 TAG_PERMAFROST,동토,Permafrost
-RUNE_RECIPES_HEADER,합성표 (만들 수 있는 룬),Recipes (runes you can make)
-SKILL_FUSED_MARK,[조합],[Fused]
 EQUIP_RUNE_FIRST,룬 박힘 · 먼저 룬 빼기,Has rune · remove it first
 EQUIP_APPLY,적용,Apply
 EQUIP_CANCEL,취소,Cancel

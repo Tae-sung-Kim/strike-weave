@@ -34,8 +34,6 @@ signal closed
 @export var fused_text: String = "FUSE_OWNED_TAG"
 ## 순서: 재료 A, 재료 B, 결과(또는 ???).
 @export var recipe_format: String = "FUSE_PREVIEW"
-@export var pick_text: String = "FUSE_PICK"
-@export var unpick_text: String = "FUSE_UNPICK"
 @export var pick_hint: String = "FUSE_PICK_HINT"
 @export var unknown_text: String = "FUSE_UNKNOWN"
 @export var none_text: String = "FUSE_NONE"

@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 13
+const VERSION: int = 14
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -56,14 +56,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		if language is String and GameSettings.LANGUAGES.has(language):
 			settings["language"] = language
 	out["settings"] = settings
-	# v5 → v6: unlocked_runes(합성으로 해금한 룬 id)와 stash(판에서 모은 룬 개수, 스킬 조각 개수). 문자열 id → 0 이상 정수만 남긴다.
-	var unlocked_runes: Array = []
-	var raw_runes: Variant = out.get("unlocked_runes", [])
-	if raw_runes is Array:
-		for id in raw_runes:
-			if id is String and not unlocked_runes.has(id):
-				unlocked_runes.append(id)
-	out["unlocked_runes"] = unlocked_runes
+	# v5 → v6: stash(판에서 모은 룬 개수, 스킬 조각 개수). 문자열 id → 0 이상 정수만 남긴다. (옛 unlocked_runes는 v14에서 지움: 룬은 보관함 소비 체계라 안 쓴다)
+	out.erase("unlocked_runes")
 	var stash: Dictionary = {"runes": {}, "shards": {}}
 	var raw_stash: Variant = out.get("stash", {})
 	if raw_stash is Dictionary:
