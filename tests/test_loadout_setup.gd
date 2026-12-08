@@ -161,3 +161,13 @@ func test_bow_has_own_skills() -> void:
 			assert_false(s.usable_with(WeaponData.WeaponType.DEFAULT), "검에서는 안 보임")
 			assert_gt(s.unlock_cost, 0, "해금 비용이 있다")
 	assert_eq(bow_only, 3)
+
+
+func test_drop_unusable_refunds_hidden_runes() -> void:
+	var e: Array = [{"skill": "a", "rune": "fire"}, {"skill": "sword_only", "rune": "ice"}, {"skill": "", "rune": "wind"}, {"skill": "b", "rune": ""}]
+	var out: Dictionary = LoadoutSetup.drop_unusable(e, ["a", "b"], {"ice": 1})
+	assert_eq(out["entries"][0], {"skill": "a", "rune": "fire"}, "쓸 수 있는 칸은 그대로")
+	assert_eq(out["entries"][1], {"skill": "", "rune": ""}, "못 쓰는 스킬 칸은 비움")
+	assert_eq(out["entries"][2], {"skill": "", "rune": ""}, "스킬 없는 칸의 룬도 정리")
+	assert_eq(out["stash"], {"ice": 2, "wind": 1}, "박혀 있던 룬은 보관함으로 돌아감")
+	assert_eq(e[1]["skill"], "sword_only", "입력은 그대로")

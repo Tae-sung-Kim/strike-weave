@@ -61,6 +61,7 @@ func _ready() -> void:
 func open() -> void:
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_drop_unusable_slots()
 	_skill_tabs.reset()
 	_rune_tabs.reset()
 	_selected = 0
@@ -253,6 +254,7 @@ func _on_apply_pressed() -> void:
 		return
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_drop_unusable_slots()
 	_skill_tabs.reset()
 	_rune_tabs.reset()
 	_refresh()
@@ -314,3 +316,13 @@ func _add_tabs(tabs: ListTabs, list: Control, keys: Array[String]) -> void:
 	scroll.get_parent().add_child(tabs)
 	scroll.get_parent().move_child(tabs, scroll.get_index())
 	tabs.changed.connect(func(_i: int) -> void: _refresh())
+
+
+## 지금 무기로 못 쓰는 스킬이 든 칸을 비운다(룬은 보관함으로 돌려줌). 적용을 눌러야 저장된다.
+func _drop_unusable_slots() -> void:
+	var ids: Array = []
+	for s in _skills():
+		ids.append(String(s.id))
+	var result: Dictionary = LoadoutSetup.drop_unusable(_entries, ids, _stash)
+	_entries = result["entries"]
+	_stash = result["stash"]

@@ -120,3 +120,17 @@ static func is_fusion_result(run: RunData, skill: SkillData) -> bool:
 		if recipe != null and recipe.result == skill:
 			return true
 	return false
+
+
+## 지금 쓸 수 없는 칸을 비운다: 스킬이 없거나 usable_ids에 없는 칸(다른 무기 전용이거나 해금 전). 그 칸에 박힌 룬은 사라지지 않고 보관함으로 돌려준다.
+## 화면에 "비어 있음"으로 보이는데 룬이 남아 있는 칸이 생기지 않게 한다. 돌려주는 값: {"entries": 장착, "stash": 룬 보관 개수}(입력은 그대로).
+static func drop_unusable(entries: Array, usable_ids: Array, stash_runes: Dictionary) -> Dictionary:
+	var out: Array = entries.duplicate(true)
+	var stash: Dictionary = stash_runes.duplicate()
+	for e in out:
+		if e["skill"] == "" or not usable_ids.has(e["skill"]):
+			if e["rune"] != "":
+				stash[e["rune"]] = stash.get(e["rune"], 0) + 1
+			e["skill"] = ""
+			e["rune"] = ""
+	return {"entries": out, "stash": stash}
