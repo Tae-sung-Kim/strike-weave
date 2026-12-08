@@ -112,7 +112,7 @@ func _refresh_mode() -> void:
 	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1
 
 
-## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로 움직이고, 준비 메뉴·설정 줄은 좌우로 움직인다. 모드·난이도 줄은 좌우 키가 값을 바꾼다.
+## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
 	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, equip_button, rune_button, skills_button], [settings_button, quit_button]]:
@@ -122,12 +122,12 @@ func _link_focus() -> void:
 	for r in rows.size():
 		for i in rows[r].size():
 			var b: Button = rows[r][i]
-			var up: Array = rows[maxi(r - 1, 0)]
-			var down: Array = rows[mini(r + 1, rows.size() - 1)]
+			var up: Array = rows[posmod(r - 1, rows.size())]
+			var down: Array = rows[posmod(r + 1, rows.size())]
 			b.focus_neighbor_top = (up[mini(i, up.size() - 1)] as Button).get_path()
 			b.focus_neighbor_bottom = (down[mini(i, down.size() - 1)] as Button).get_path()
-			b.focus_neighbor_left = (rows[r][maxi(i - 1, 0)] as Button).get_path()
-			b.focus_neighbor_right = (rows[r][mini(i + 1, rows[r].size() - 1)] as Button).get_path()
+			b.focus_neighbor_left = (rows[r][posmod(i - 1, rows[r].size())] as Button).get_path()
+			b.focus_neighbor_right = (rows[r][posmod(i + 1, rows[r].size())] as Button).get_path()
 
 
 ## label 자리에 겹치는 투명 버튼. 좌우 키를 받으면 step(-1/+1)을 부른다(마우스는 통과).
