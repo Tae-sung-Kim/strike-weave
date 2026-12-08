@@ -229,5 +229,6 @@ SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
 SKILL_BINDING_ARROW,속박 화살,Binding Arrow
 MODE_NORMAL,일반,Normal
 MODE_BOSS_RUSH,보스 러시,Boss Rush
-MODE_LABEL,모드: %s,Mode: %s
 RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%d (보유 %d)","Bosses %d / %d defeated\nLevel %d\n\nGold +%d (Total %d)"
+MENU_MODE_TITLE,모드,Mode
+MENU_TIER_TITLE,난이도,Difficulty

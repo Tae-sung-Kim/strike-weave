@@ -1,5 +1,5 @@
 extends Control
-# 책임: 메인 화면. 보유 재화, 시작(RunManager가 아레나로 보냄)·종료, 무기·스킬·장착·설정 창 열기.
+# 책임: 메인 화면. 보유 재화, 시작(RunManager가 아레나로 보냄)·종료, 모드·난이도 고르기, 무기·스킬·장착·룬·설정 창 열기.
 # 무기 강화는 WeaponScreen, 스킬 해금·조합은 SkillScreen이 맡는다(각자 SaveManager로 재화를 쓰고 저장).
 
 ## 글자는 번역 키(translations/strings.csv). %d = 보유 재화.
@@ -95,6 +95,6 @@ func _change_mode(step: int) -> void:
 
 
 func _refresh_mode() -> void:
-	mode_label.text = tr("MODE_LABEL") % tr(RunManager.mode().display_name)
+	mode_label.text = tr(RunManager.mode().display_name)
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1
