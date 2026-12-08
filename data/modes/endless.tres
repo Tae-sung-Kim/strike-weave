@@ -13,3 +13,4 @@ end_text = "RESULT_ENDLESS_END"
 requires_clear = true
 endless = true
 endless_boss_source = ExtResource("2_rush")
+door_choice = true

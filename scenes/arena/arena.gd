@@ -42,6 +42,8 @@ var _time_left: float = 0.0
 var _map_nodes: Array[Node] = []
 var _shadows: ShadowField = ShadowField.new()
 var _terrain: TerrainField = TerrainField.new()
+## 지금 방의 속성 지역(null = 기본 맵). RunManager가 zone_changed로 알린다.
+var _zone: RoomZone
 
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
@@ -62,6 +64,7 @@ func _ready() -> void:
 	player.caster.projectiles = projectile_pool
 	player.caster.effect_pool = effect_pool
 	pool.summon_requested.connect(_on_summon_requested)
+	Events.zone_changed.connect(_on_zone_changed)
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
 	Events.loot_dropped.connect(_on_loot_dropped)
@@ -247,11 +250,12 @@ func _place_terrain() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	var none: Array[Vector2] = []
-	var centers: Array[Vector2] = ObstaclePlacer.place(rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max)), obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng)
+	var count: int = _zone.terrain_count if _zone != null and _zone.terrain != null else rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
+	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng)
 	var kinds: Array[TerrainData] = []
 	var first: int = rng.randi() % terrains.size()
 	for i in centers.size():
-		var kind: TerrainData = terrains[(first + i) % terrains.size()]
+		var kind: TerrainData = _zone.terrain if _zone != null and _zone.terrain != null else terrains[(first + i) % terrains.size()]
 		kinds.append(kind)
 		var patch: TerrainPatch = TerrainPatch.new()
 		add_child(patch)
@@ -261,3 +265,8 @@ func _place_terrain() -> void:
 		patch.position = centers[i]
 		patch.setup(kind, terrain_radius)
 	_terrain.set_zones(centers, kinds, terrain_radius)
+
+
+func _on_zone_changed(zone: RoomZone) -> void:
+	_zone = zone
+	$Floor.modulate = zone.tint if zone != null else Color.WHITE

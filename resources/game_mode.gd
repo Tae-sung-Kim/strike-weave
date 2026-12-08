@@ -21,6 +21,8 @@ extends Resource
 @export var time_bonus_per_second: int = 0
 ## false면 웨이브 시간 제한을 쓰지 않는다(웨이브는 적을 다 잡아야 끝남). 타임어택은 판 전체 시간만 쓴다.
 @export var waves_have_time_limit: bool = true
+## true면 방을 클리어할 때마다 문 선택(다음 방의 속성 지역 고르기)을 연다.
+@export var door_choice: bool = false
 ## 결과 화면 제목(번역 키). 비면 승리·패배 제목. 값이 있으면 금색.
 @export var end_text: String = ""
 ## true면 일반 모드를 한 번 클리어해야 메인 화면에서 고를 수 있다.

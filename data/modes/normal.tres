@@ -4,3 +4,4 @@
 
 [resource]
 script = ExtResource("1_mode")
+door_choice = true

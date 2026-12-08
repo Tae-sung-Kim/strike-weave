@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
 [ext_resource type="Script" uid="uid://xsq4ym22jcgi" path="res://scenes/arena/enemy_pool.gd" id="9_pool"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="10_levelup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/door_screen.tscn" id="97_door"]
 [ext_resource type="Script" uid="uid://bom2ateansb27" path="res://scenes/arena/projectile_pool.gd" id="11_proj_pool"]
 [ext_resource type="Script" uid="uid://b0oyegfx4oqn" path="res://scenes/arena/effect_pool.gd" id="12_fx_pool"]
 [ext_resource type="Script" uid="uid://08y507nbri4q" path="res://scenes/arena/arena_camera.gd" id="13_camera"]
@@ -156,6 +157,8 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="HUD" parent="." unique_id=2026610821 instance=ExtResource("8_hud")]
+
+[node name="DoorScreen" parent="." instance=ExtResource("97_door")]
 
 [node name="LevelUpScreen" parent="." unique_id=1217283568 instance=ExtResource("10_levelup")]
 

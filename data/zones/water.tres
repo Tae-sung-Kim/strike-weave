@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RoomZone" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Resource" path="res://data/terrain/water.tres" id="2_t"]
+
+[resource]
+script = ExtResource("1_z")
+display_name = "ZONE_WATER"
+hint = "ZONE_WATER_HINT"
+color = Color(0.3, 0.6, 1, 1)
+terrain = ExtResource("2_t")
+terrain_count = 3
+tint = Color(0.88, 0.95, 1.12, 1)

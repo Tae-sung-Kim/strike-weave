@@ -230,3 +230,10 @@ RESULT_ENDLESS_END,여기까지!,Run Over!
 RESULT_ENDLESS_BODY,"클리어 웨이브 %d (최고 %d)\n레벨 %d\n\n재화 +%d (보유 %d)","Waves cleared %d (Best %d)\nLevel %d\n\nGold +%d (Total %d)"
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
+DOOR_TITLE,다음 방을 고르세요,Choose the next room
+ZONE_FIRE,불 지역,Fire Zone
+ZONE_FIRE_HINT,불 바닥이 넓다.\n불 스킬이 강해진다.,Wide fire ground.\nFire skills get stronger.
+ZONE_WATER,물 지역,Water Zone
+ZONE_WATER_HINT,물 바닥이 넓다.\n물 스킬이 강해진다.,Wide water ground.\nWater skills get stronger.
+ZONE_LIGHTNING,번개 지역,Lightning Zone
+ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 스킬이 강해진다.,Wide lightning ground.\nLightning skills get stronger.

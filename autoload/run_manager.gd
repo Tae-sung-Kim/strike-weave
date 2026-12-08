@@ -26,6 +26,8 @@ var _choosing: bool = false
 var _menu_paused: bool = false
 ## 게임 시간(초). 멈춘 동안(일시정지·레벨업) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
 var _game_time: float = 0.0
+## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
+var _zone: RoomZone
 
 var _level: int = 1
 var _xp: int = 0
@@ -143,6 +145,8 @@ func _on_arena_ready() -> void:
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
 	_emit_xp()
+	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
+	_set_zone(_random_zone())
 	_start_wave()
 
 
@@ -190,6 +194,9 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
+	if run_id != _run_id:
+		return
+	await _offer_doors(run_id)
 	if run_id != _run_id:
 		return
 	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
@@ -358,3 +365,34 @@ func mode_unlocked(index: int) -> bool:
 ## 이 웨이브의 제한 시간(초, 0이면 없음). 모드가 웨이브 제한을 끄면 0.
 func wave_time_limit(wave: WaveData) -> float:
 	return wave.time_limit if mode().waves_have_time_limit else 0.0
+
+
+## 문 선택을 켠 모드면, 다음 방(보스 방 제외)의 속성 지역을 고르게 한다(게임 멈춤). 고른 지역이 다음 방에 적용된다.
+func _offer_doors(run_id: int) -> void:
+	if not mode().door_choice or RUN.zones.is_empty() or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
+		return
+	var options: Array[RoomZone] = RoomPick.options(RUN.zones, RUN.door_count, _rng)
+	if options.size() < 2:
+		_set_zone(options[0] if options.size() == 1 else null)
+		return
+	_choosing = true
+	get_tree().paused = true
+	Events.door_offered.emit(options)
+	var index: int = await Events.door_chosen
+	if run_id != _run_id:
+		return
+	_choosing = false
+	get_tree().paused = false
+	_set_zone(options[clampi(index, 0, options.size() - 1)])
+
+
+func _set_zone(zone: RoomZone) -> void:
+	_zone = zone
+	Events.zone_changed.emit(zone)
+
+
+## 첫 방의 지역: 문 선택을 켠 모드면 무작위, 아니면 없음.
+func _random_zone() -> RoomZone:
+	if not mode().door_choice or RUN.zones.is_empty():
+		return null
+	return RUN.zones[_rng.randi() % RUN.zones.size()]

@@ -21,6 +21,11 @@ signal xp_changed(level: int, xp: int, xp_to_next: int)
 signal level_up_offered(choices: Array, texts: PackedStringArray, slots: Array)
 ## 선택 화면에서 index번 선택지를 골랐다. slot = 새 스킬을 넣을(교체할) 칸, -1이면 빈 칸 자동.
 signal level_up_chosen(index: int, slot: int)
+## 문 선택: 지역 후보를 보여 주고(RunManager → 문 화면), 고른 번호를 돌려준다. 게임이 멈춘 채 고른다.
+signal door_offered(zones: Array)
+signal door_chosen(index: int)
+## 다음 방의 속성 지역이 정해졌다(null = 지역 없음, 기본 맵). 웨이브가 시작되기 전에 보낸다.
+signal zone_changed(zone: RoomZone)
 ## 웨이브 사이 회복: 최대 체력 × ratio.
 signal player_heal_granted(ratio: float)
 signal run_ended(victory: bool)
