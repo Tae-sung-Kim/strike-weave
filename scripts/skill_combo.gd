@@ -10,8 +10,8 @@ static func _matches(rule_tag: StringName, tags: Array[StringName]) -> bool:
 
 
 ## 앞 스킬 태그 → 뒤 스킬 태그로 맞는 규칙의 배율을 모두 곱한다. 앞 스킬이 없거나 시간이 지났으면 1.0.
-static func sequence_multiplier(prev_tags: Array[StringName], next_tags: Array[StringName], elapsed: float, table: ComboTable) -> float:
-	if prev_tags.is_empty() or elapsed > table.chain_time:
+static func sequence_multiplier(prev_tags: Array[StringName], next_tags: Array[StringName], elapsed: float, table: ComboTable, extra_time: float = 0.0) -> float:
+	if prev_tags.is_empty() or elapsed > table.chain_time + extra_time:
 		return 1.0
 	var result: float = 1.0
 	for rule in table.rules:

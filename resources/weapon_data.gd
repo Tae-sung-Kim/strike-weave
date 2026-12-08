@@ -27,6 +27,10 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 @export var focus_per_hit: float = 0.0
 @export var focus_max: float = 0.0
 @export var focus_reset_time: float = 2.0
+## 강화 단계 보너스(같은 번호끼리 한 항목): 요구 단계, 종류(chain_time 초·move·attack_speed·trait·focus_max 비율), 값. WeaponBonus.total이 합친다.
+@export var bonus_levels: PackedInt32Array = PackedInt32Array()
+@export var bonus_kinds: Array[StringName] = []
+@export var bonus_values: PackedFloat32Array = PackedFloat32Array()
 @export_group("")
 ## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
@@ -49,8 +53,8 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 
 
 ## 스킬 태그에 맞는 고유 특성 배율(맞는 태그가 하나라도 있으면 1 + trait_bonus).
-func trait_multiplier(tags: Array[StringName]) -> float:
+func trait_multiplier(tags: Array[StringName], extra: float = 0.0) -> float:
 	for tag in tags:
 		if trait_tags.has(tag):
-			return 1.0 + trait_bonus
+			return 1.0 + trait_bonus + extra
 	return 1.0

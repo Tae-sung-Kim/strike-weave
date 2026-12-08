@@ -45,6 +45,9 @@ var skills: Array[SkillData] = []
 
 var aim_angle: float = 0.0
 
+## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
+var _move_scale: float = 1.0
+var _attack_scale: float = 1.0
 var _is_moving: bool = false
 var _visual_tween: Tween
 var _motion_left: float = 0.0
@@ -82,6 +85,11 @@ func _ready() -> void:
 	# 판 밖 강화 단계는 판 시작 때 한 번 읽는다(판 중에는 바뀌지 않는다).
 	var level: int = SaveManager.get_weapon_level(weapon)
 	caster.damage = WeaponUpgrade.damage(weapon, level)
+	caster.bonus_chain_time = WeaponBonus.total(weapon, level, WeaponBonus.CHAIN_TIME)
+	caster.bonus_trait = WeaponBonus.total(weapon, level, WeaponBonus.TRAIT)
+	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)
+	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE)
+	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED)
 	enemy_power = WeaponUpgrade.enemy_power(weapon, level) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power
 	if not weapon.blade_polygon.is_empty():
@@ -138,10 +146,10 @@ func _physics_process(delta: float) -> void:
 		_read_attack_input()
 	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
 	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
-	velocity = direction * move_speed * weapon.move_speed_scale + _knockback
+	velocity = direction * move_speed * _move_scale + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
-	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * weapon.move_speed_scale)
+	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * _move_scale)
 	motion_fx.run_tick(delta, moving)
 	if moving != _is_moving:
 		_is_moving = moving
@@ -165,7 +173,7 @@ func _read_attack_input() -> void:
 	if Input.is_action_pressed("attack"):
 		mover.clear()
 		motion_fx.lunge(aim_angle)
-		_motion_left = caster.use(weapon.basic_attack, aim_angle) / weapon.attack_speed_scale
+		_motion_left = caster.use(weapon.basic_attack, aim_angle) / _attack_scale
 
 
 func _tick_timers(delta: float) -> void:

@@ -10,3 +10,6 @@ hint = "ZONE_FIRE_HINT"
 color = Color(1, 0.45, 0.2, 1)
 terrain = ExtResource("2_t")
 tint = Color(1.12, 0.92, 0.88, 1)
+element = &"fire"
+rune_weight = 2
+enemy_swap_chance = 0.5

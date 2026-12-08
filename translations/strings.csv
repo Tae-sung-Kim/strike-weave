@@ -228,11 +228,11 @@ WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
 DOOR_TITLE,다음 방을 고르세요,Choose the next room
 ZONE_FIRE,불 지역,Fire Zone
-ZONE_FIRE_HINT,불 바닥이 넓다.\n불 스킬이 강해진다.,Wide fire ground.\nFire skills get stronger.
+ZONE_FIRE_HINT,불 바닥이 넓다.\n불 룬이 더 잘 나오고 불 적이 많다.,Wide fire ground.\nMore fire runes and fire enemies.
 ZONE_WATER,물 지역,Water Zone
-ZONE_WATER_HINT,물 바닥이 넓다.\n물 스킬이 강해진다.,Wide water ground.\nWater skills get stronger.
+ZONE_WATER_HINT,물 바닥이 넓다.\n물 룬이 더 잘 나오고 물 적이 많다.,Wide water ground.\nMore water runes and water enemies.
 ZONE_LIGHTNING,번개 지역,Lightning Zone
-ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 스킬이 강해진다.,Wide lightning ground.\nLightning skills get stronger.
+ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 룬이 더 잘 나오고 번개 적이 많다.,Wide lightning ground.\nMore lightning runes and lightning enemies.
 LIST_EMPTY_SKILLS,표시할 스킬이 없어요.,No skills to show.
 LIST_EMPTY_EQUIP_SKILLS,장착할 스킬이 없어요.\n'스킬 조합·강화'에서 해금하세요.,No skills to equip.\nUnlock some in 'Skill Fusion / Upgrade'.
 LIST_EMPTY_RUNES,가진 룬이 없어요.,No runes yet.
@@ -254,8 +254,11 @@ WEAPON_BOW_TRAIT,사격 숙련,Shot Mastery
 WEAPON_STAFF_DESC,느리지만 한 방이 센 마법 무기.,A slow but hard-hitting magic weapon.
 WEAPON_STAFF_TRAIT,집중,Focus
 WEAPON_TRAIT_DESC,%s 스킬 대미지 +%d%%,%s skill damage +%d%%
-WEAPON_STAT_MOVE,이동 속도,Move speed
-WEAPON_STAT_ATTACK_SPEED,공격 속도,Attack speed
-WEAPON_STAT_POWER,공격력 배율,Damage scale
+WEAPON_STAT_SCALES,공격력·공속·이속,Damage · Atk spd · Move
 WEAPON_FOCUS_DESC,같은 적을 이어 맞힐수록 대미지 +%d%% (최대 +%d%%),Hitting the same enemy in a row: damage +%d%% each (max +%d%%)
 HUD_FOCUS,집중 ×%d  +%d%%,Focus ×%d  +%d%%
+WEAPON_BONUS_CHAIN,콤보 제한 시간 +%s초,Combo window +%ss
+WEAPON_BONUS_MOVE,이동 속도 +%s%%,Move speed +%s%%
+WEAPON_BONUS_ATTACK,공격 속도 +%s%%,Attack speed +%s%%
+WEAPON_BONUS_TRAIT,고유 특성 +%s%%p,Trait +%s%%p
+WEAPON_BONUS_FOCUS,집중 최대 +%s%%p,Max focus +%s%%p

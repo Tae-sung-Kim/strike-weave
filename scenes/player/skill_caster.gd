@@ -27,6 +27,10 @@ var hit_burst: PackedScene
 var hit_burst_size: float = 1.0
 var hit_color: Color = Color.WHITE
 var combo_table: ComboTable
+## 무기 강화 단계 보너스(WeaponBonus). Player가 판 시작 때 채운다.
+var bonus_chain_time: float = 0.0
+var bonus_trait: float = 0.0
+var bonus_focus_max: float = 0.0
 var hit_mask: int = 2
 ## 장애물 물리 레이어. 타격 중심에서 적까지 이 레이어가 가로막으면 맞지 않는다.
 const OBSTACLE_MASK: int = 32
@@ -196,7 +200,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 		var now: float = RunManager.game_time()
 		var situation_tags: Array[StringName] = enemy.situation_tags(now, combo_table.chain_time)
 		reactions = Reactions.find(situation_tags, tags, combo_table.reactions)
-		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, combo_table)
+		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, combo_table, bonus_chain_time)
 		var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, combo_table) * Reactions.multiplier(reactions)
 		var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, combo_table)
 		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, combo_table)
@@ -206,7 +210,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale * weapon.trait_multiplier(tags) * _focus_multiplier(enemy), multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale * weapon.trait_multiplier(tags, bonus_trait) * _focus_multiplier(enemy), multiplier)
 	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
 	if terrain != null:
 		amount = maxi(1, roundi(amount * terrain.multiplier_at(global_position, tags)))
@@ -308,5 +312,5 @@ func _focus_multiplier(enemy: Enemy) -> float:
 	_focus_spawn_id = enemy.spawn_id
 	_focus_count = count + 1
 	_focus_time = now
-	Events.focus_changed.emit(count + 1, FocusStack.multiplier(count + 1, weapon.focus_per_hit, weapon.focus_max) - 1.0, weapon.focus_reset_time)
-	return FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max)
+	Events.focus_changed.emit(count + 1, FocusStack.multiplier(count + 1, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max) - 1.0, weapon.focus_reset_time)
+	return FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max)

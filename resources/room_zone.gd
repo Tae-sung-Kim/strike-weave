@@ -11,3 +11,9 @@ extends Resource
 @export var terrain: TerrainData
 ## 바닥에 곱하는 색조(흰색 = 변화 없음).
 @export var tint: Color = Color(1, 1, 1)
+## 이 지역의 속성(적·룬 편중 기준). 비우면 편중 없음.
+@export var element: StringName = &""
+## 이 속성 룬이 드랍에서 나올 가중치(다른 룬은 1). 2 = 두 배.
+@export var rune_weight: int = 2
+## 웨이브의 다른 속성 적이 이 지역 속성 적으로 바뀔 확률(그 웨이브에 지역 속성 적이 있을 때만).
+@export_range(0.0, 1.0) var enemy_swap_chance: float = 0.5

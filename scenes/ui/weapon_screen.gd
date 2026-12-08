@@ -23,9 +23,9 @@ signal closed
 ## 상세 칸 항목 이름(번역 키)과 안 산 무기·최대 단계 글자.
 @export var stat_level: String = "WEAPON_STAT_LEVEL"
 @export var stat_damage: String = "WEAPON_STAT_DAMAGE"
-@export var stat_move: String = "WEAPON_STAT_MOVE"
-@export var stat_attack_speed: String = "WEAPON_STAT_ATTACK_SPEED"
-@export var stat_power: String = "WEAPON_STAT_POWER"
+@export var stat_scales: String = "WEAPON_STAT_SCALES"
+## 단계 보너스 종류 → 번역 키(% 자리에 값).
+const BONUS_KEYS: Dictionary = {&"chain_time": "WEAPON_BONUS_CHAIN", &"move": "WEAPON_BONUS_MOVE", &"attack_speed": "WEAPON_BONUS_ATTACK", &"trait": "WEAPON_BONUS_TRAIT", &"focus_max": "WEAPON_BONUS_FOCUS"}
 @export var trait_format: String = "WEAPON_TRAIT_DESC"
 @export var stat_cost: String = "WEAPON_STAT_COST"
 @export var stat_rate: String = "WEAPON_STAT_RATE"
@@ -133,11 +133,12 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_clear(_next_grid)
 	if owned:
 		_add_row(detail_grid, stat_damage, str(WeaponUpgrade.damage(weapon, level)) if cost < 0 else "%d → %d" % [WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1)], Color.WHITE)
-	_add_row(detail_grid, stat_power, "×%.2f" % weapon.damage_scale, Color.WHITE)
-	_add_row(detail_grid, stat_attack_speed, "×%.2f" % weapon.attack_speed_scale, Color.WHITE)
-	_add_row(detail_grid, stat_move, "×%.2f" % weapon.move_speed_scale, Color.WHITE)
+	_add_row(detail_grid, stat_scales, "×%.2f · ×%.2f · ×%.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale], Color.WHITE)
 	_desc_label.text = tr(weapon.description)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
+	for i in weapon.bonus_levels.size():
+		var reached: bool = owned and level >= weapon.bonus_levels[i]
+		_add_row(detail_grid, "+%d" % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
 	_next_box.visible = owned and cost >= 0
 	if _next_box.visible:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
@@ -300,3 +301,11 @@ func trait_text(weapon: WeaponData) -> String:
 	for tag in weapon.trait_tags:
 		names.append(SkillData.tag_name(tag))
 	return tr(weapon.trait_description) % [" · ".join(names), roundi(weapon.trait_bonus * 100.0)]
+
+
+## 단계 보너스 한 줄("콤보 제한 시간 +1초" 등). 종류별 번역 키는 BONUS_KEYS.
+func bonus_text(weapon: WeaponData, index: int) -> String:
+	var kind: StringName = weapon.bonus_kinds[index]
+	var value: float = weapon.bonus_values[index]
+	var shown: String = "%s" % snappedf(value, 0.01) if kind == WeaponBonus.CHAIN_TIME else "%d" % roundi(value * 100.0)
+	return tr(BONUS_KEYS.get(kind, "")) % shown

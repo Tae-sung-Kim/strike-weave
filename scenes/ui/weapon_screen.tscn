@@ -66,7 +66,7 @@ size_flags_vertical = 3
 [node name="Grid" type="GridContainer" parent="Root/Panel/Detail"]
 layout_mode = 2
 theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 3
+theme_override_constants/v_separation = 1
 columns = 2
 
 [node name="Result" type="Label" parent="Root/Panel"]

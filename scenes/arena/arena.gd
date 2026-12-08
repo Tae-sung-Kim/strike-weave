@@ -108,6 +108,9 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 		var boss: EnemyData = BossPick.pick(built[0], wave.boss_alternatives, RunManager.tier().alt_boss_chance, _boss_rng) if not built.is_empty() else null
 		if boss != null:
 			built[0] = boss
+	var zone: RoomZone = RunManager.zone()
+	if zone != null:
+		built = ZoneBias.bias_queue(built, wave, zone.element, zone.enemy_swap_chance, _boss_rng)
 	queue.append_array(built)
 	_queue = queue
 	_next = 0

@@ -1,0 +1,33 @@
+class_name ZoneBias
+extends RefCounted
+# 순수 함수: 속성 지역이 룬 드랍과 적 구성을 한쪽으로 기울인다.
+
+
+## 지역 속성 룬을 weight배 가중한 드랍 풀(복사본을 더한다). 속성이 비었거나 weight ≤ 1이면 그대로.
+static func rune_pool(runes: Array[ElementData], element: StringName, weight: int) -> Array[ElementData]:
+	var out: Array[ElementData] = runes.duplicate()
+	if element == &"":
+		return out
+	for r in runes:
+		if r != null and r.id == element:
+			for i in maxi(0, weight - 1):
+				out.append(r)
+	return out
+
+
+## 스폰 순서에서 지역과 다른 속성의 적을, 같은 웨이브에 있는 지역 속성 적으로 swap_chance만큼 바꾼다. 속성 없는 적(일반 적)은 건드리지 않는다.
+static func bias_queue(queue: Array[EnemyData], wave: WaveData, element: StringName, swap_chance: float, rng: RandomNumberGenerator) -> Array[EnemyData]:
+	var out: Array[EnemyData] = queue.duplicate()
+	if element == &"" or swap_chance <= 0.0:
+		return out
+	var native: Array[EnemyData] = []
+	for e in wave.entries:
+		if e != null and e.enemy != null and e.enemy.element == element:
+			native.append(e.enemy)
+	if native.is_empty():
+		return out
+	for i in out.size():
+		var el: StringName = out[i].element
+		if el != &"" and el != element and rng.randf() < swap_chance:
+			out[i] = native[rng.randi_range(0, native.size() - 1)]
+	return out
