@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 12
+const VERSION: int = 13
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "unlocked_runes": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -119,6 +119,9 @@ static func migrate(data: Dictionary) -> Dictionary:
 		loadouts[out["selected_weapon"] if out["selected_weapon"] != "" else "default"] = loadout
 	out.erase("loadout")
 	out["loadouts"] = loadouts
+	# v12 → v13: endless_unlocked(무한 웨이브 해금)와 best_endless_wave(최고 클리어 웨이브).
+	out["endless_unlocked"] = out.get("endless_unlocked", false) == true
+	out["best_endless_wave"] = _non_negative_int(out.get("best_endless_wave", 0))
 	out["version"] = VERSION
 	return out
 

@@ -123,10 +123,15 @@ func _on_xp_changed(level: int, xp: int, xp_to_next: int) -> void:
 
 func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
 	_wave_numbers = [wave_index + 1, total]
-	_wave_text = tr("HUD_WAVE") % _wave_numbers
+	_wave_text = _wave_title()
 	_wave_time_left = RunManager.wave_time_limit(wave)
 	_wave_shown_sec = -1
 	wave_label.text = _wave_text
+
+
+## 전체 웨이브가 0이면(무한 모드) 번호만 보인다.
+func _wave_title() -> String:
+	return tr("HUD_WAVE_ENDLESS") % _wave_numbers[0] if _wave_numbers[1] == 0 else tr("HUD_WAVE") % _wave_numbers
 
 
 ## 남은 초가 바뀔 때만 글자를 새로 만든다. 마지막 웨이브는 0이 되어도 "0:00"으로 남는다.
@@ -207,7 +212,7 @@ func _punch(label: Label, text: String, old: Tween) -> Tween:
 ## 일시정지 → 설정에서 언어를 바꾸면 웨이브 글자를 새 언어로(남은 시간은 다음 틱에 다시 그린다).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _wave_numbers[0] > 0:
-		_wave_text = tr("HUD_WAVE") % _wave_numbers
+		_wave_text = _wave_title()
 		_wave_shown_sec = -1
 
 

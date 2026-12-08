@@ -77,6 +77,10 @@ func _physics_process(delta: float) -> void:
 
 func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_wave_index = wave_index
+	# 무한 모드는 깊어질수록 적이 강해진다(체력은 풀, 받는 대미지는 플레이어 쪽).
+	var depth: float = RunManager.depth_power(wave_index)
+	pool.power = player.enemy_power * depth
+	player.health.enemy_power = player.enemy_power * depth
 	# 앞 웨이브가 시간 초과로 넘어왔으면 살아 있는 적(_alive)과 아직 안 나온 적은 이어진다.
 	var queue: Array[EnemyData] = []
 	for i in range(_next, _queue.size()):

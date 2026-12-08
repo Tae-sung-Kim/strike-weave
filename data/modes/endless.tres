@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GameMode" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/game_mode.gd" id="1_mode"]
+[ext_resource type="Resource" path="res://data/modes/boss_rush.tres" id="2_rush"]
+
+[resource]
+script = ExtResource("1_mode")
+display_name = "MODE_ENDLESS"
+grants_tier = false
+result_format = "RESULT_ENDLESS_BODY"
+waves_have_time_limit = false
+end_text = "RESULT_ENDLESS_END"
+requires_clear = true
+endless = true
+endless_boss_source = ExtResource("2_rush")

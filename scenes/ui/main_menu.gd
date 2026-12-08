@@ -102,14 +102,18 @@ func _refresh_tier() -> void:
 
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
 func _change_mode(step: int) -> void:
-	RunManager.selected_mode = clampi(RunManager.selected_mode + step, 0, RunManager.MODES.size() - 1)
+	var next: int = RunManager.selected_mode + step
+	if next < 0 or next >= RunManager.MODES.size() or not RunManager.mode_unlocked(next):
+		return
+	RunManager.selected_mode = next
 	_refresh_mode()
 
 
 func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	mode_prev.disabled = RunManager.selected_mode <= 0
-	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1
+	var next: int = RunManager.selected_mode + 1
+	mode_next.disabled = next >= RunManager.MODES.size() or not RunManager.mode_unlocked(next)
 
 
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.

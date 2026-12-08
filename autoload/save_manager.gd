@@ -214,6 +214,25 @@ func record_run_tier(played: int, count: int, victory: bool) -> void:
 	data["unlocked_tier"] = Difficulty.unlocked_after(data["unlocked_tier"], played, count, victory)
 
 
+func endless_unlocked() -> bool:
+	return data["endless_unlocked"]
+
+
+## 일반 모드를 클리어하면 무한 웨이브가 열린다(저장은 부르는 쪽).
+func unlock_endless() -> void:
+	data["endless_unlocked"] = true
+
+
+func best_endless_wave() -> int:
+	return data["best_endless_wave"]
+
+
+## 클리어한 웨이브 수가 최고 기록이면 갱신한다(저장은 부르는 쪽). 최고 기록을 돌려준다.
+func record_endless_wave(cleared: int) -> int:
+	data["best_endless_wave"] = maxi(data["best_endless_wave"], cleared)
+	return data["best_endless_wave"]
+
+
 func unlocked_weapon_ids() -> Array:
 	return data["unlocked_weapons"].duplicate()
 

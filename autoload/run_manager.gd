@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres"), preload("res://data/modes/endless.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
@@ -147,7 +147,7 @@ func _on_arena_ready() -> void:
 
 
 func _start_wave() -> void:
-	Events.wave_started.emit(_wave_index, waves().size(), waves()[_wave_index])
+	Events.wave_started.emit(_wave_index, 0 if mode().endless else waves().size(), wave_at(_wave_index))
 
 
 func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
@@ -182,7 +182,7 @@ func _emit_xp() -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
-	if _wave_index >= waves().size() - 1:
+	if is_last_wave(_wave_index):
 		_end_run(true)
 		return
 	var run_id: int = _run_id
@@ -230,7 +230,7 @@ func _offer_level_ups(run_id: int) -> bool:
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
 ## 레벨업은 쌓아 두고 다음 클리어 때 고른다.
 func _on_wave_timed_out(wave_index: int) -> void:
-	if _ended or wave_index != _wave_index or _wave_index >= waves().size() - 1:
+	if _ended or wave_index != _wave_index or is_last_wave(_wave_index):
 		return
 	_wave_index += 1
 	_start_wave()
@@ -249,8 +249,10 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 	Events.run_ended.emit(victory)
 	var tier_before: int = SaveManager.get_unlocked_tier()
 	var reward: int = _grant_reward(victory)
+	# 무한 모드는 전체 웨이브가 없어서 total_waves 자리에 최고 기록을 넣는다.
+	var total: int = SaveManager.best_endless_wave() if mode().endless else waves().size()
 	var result: Dictionary = {
-		"victory": victory, "wave": _wave_index + 1, "total_waves": waves().size(),
+		"victory": victory, "wave": _wave_index + 1, "total_waves": total, "end_text": "RESULT_TIME_UP" if time_up else mode().end_text,
 		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
 		"tier": tier_index(), "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
 		"cleared": waves().size() if victory else _wave_index, "result_format": mode().result_format,
@@ -270,11 +272,17 @@ func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	var cleared: int = waves().size() if victory else _wave_index
 	var base: int = RunReward.reward(_kills, cleared, victory, RUN)
+	if mode().endless:
+		base += EndlessWave.depth_bonus(cleared, mode().endless_bonus_start, mode().endless_bonus_step)
 	if victory:
 		base += RunReward.time_bonus(run_time_left(), mode().time_bonus_per_second)
 	var reward: int = roundi(base * tier().reward_scale * mode().reward_scale)
 	if mode().grants_tier:
 		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
+	if mode().endless:
+		SaveManager.record_endless_wave(cleared)
+	elif mode().grants_tier and victory:
+		SaveManager.unlock_endless()
 	SaveManager.add_currency(reward)
 	SaveManager.add_drops(_drops)
 	if not SaveManager.save():
@@ -330,6 +338,32 @@ func mode() -> GameMode:
 ## 이번 판 웨이브 목록: 모드가 정했으면 그것, 아니면 일반 웨이브.
 func waves() -> Array[WaveData]:
 	return mode().waves if not mode().waves.is_empty() else RUN.waves
+
+
+## index번째 웨이브. 무한 모드는 그때그때 만든다(보스 제외한 일반 웨이브를 순환).
+func wave_at(index: int) -> WaveData:
+	if not mode().endless:
+		return waves()[index]
+	var normal: Array[WaveData] = []
+	for w in RUN.waves:
+		if not w.is_boss_wave:
+			normal.append(w)
+	return EndlessWave.make(index, normal, mode())
+
+
+## 이 웨이브를 클리어하면 판이 이기고 끝나는가(무한 모드는 없음).
+func is_last_wave(index: int) -> bool:
+	return not mode().endless and index >= waves().size() - 1
+
+
+## 깊이에 따른 적 강함 배율(무한 모드가 아니면 1).
+func depth_power(index: int) -> float:
+	return EndlessWave.power(index, mode().endless_power_growth) if mode().endless else 1.0
+
+
+## 이 모드를 메인 화면에서 고를 수 있는가.
+func mode_unlocked(index: int) -> bool:
+	return not MODES[index].requires_clear or SaveManager.endless_unlocked()
 
 
 ## 이 웨이브의 제한 시간(초, 0이면 없음). 모드가 웨이브 제한을 끄면 0.

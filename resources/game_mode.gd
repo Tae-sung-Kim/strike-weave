@@ -21,3 +21,22 @@ extends Resource
 @export var time_bonus_per_second: int = 0
 ## false면 웨이브 시간 제한을 쓰지 않는다(웨이브는 적을 다 잡아야 끝남). 타임어택은 판 전체 시간만 쓴다.
 @export var waves_have_time_limit: bool = true
+## 결과 화면 제목(번역 키). 비면 승리·패배 제목. 값이 있으면 금색.
+@export var end_text: String = ""
+## true면 일반 모드를 한 번 클리어해야 메인 화면에서 고를 수 있다.
+@export var requires_clear: bool = false
+
+@export_group("Endless")
+## true면 무한 웨이브: 죽을 때까지 계속. 일반 웨이브(보스 제외)를 순환하며 깊어질수록 늘고 강해진다.
+@export var endless: bool = false
+## 이 웨이브 수마다 보스 웨이브(endless_boss_source 모드의 웨이브를 차례로. 보스 러시 모드를 넣는다).
+@export var endless_boss_every: int = 5
+@export var endless_boss_source: GameMode
+## 웨이브 하나 깊어질 때마다 적 수에 더하는 비율, 적 강함(체력·대미지)에 더하는 비율.
+@export var endless_count_growth: float = 0.08
+@export var endless_power_growth: float = 0.04
+## 한 번에 나오는 최대 수의 상한(웨이브 3개마다 1씩 늘어난다).
+@export var endless_max_alive_cap: int = 30
+## 이 웨이브보다 깊이 클리어한 웨이브마다 (깊이 × step) 재화를 더 준다.
+@export var endless_bonus_start: int = 6
+@export var endless_bonus_step: int = 4
