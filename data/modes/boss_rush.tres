@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="GameMode" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://resources/game_mode.gd" id="1_mode"]
+[ext_resource type="Script" path="res://resources/wave_data.gd" id="2_wave"]
+[ext_resource type="Script" path="res://resources/wave_entry.gd" id="3_entry"]
+[ext_resource type="Resource" path="res://data/enemies/boss.tres" id="e_base"]
+[ext_resource type="Resource" path="res://data/enemies/boss_fan.tres" id="e_fan"]
+[ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="e_dash"]
+[ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="e_summon"]
+[ext_resource type="Resource" path="res://data/enemies/boss_chain.tres" id="e_chain"]
+[ext_resource type="Resource" path="res://data/enemies/boss2_nova.tres" id="e_nova"]
+
+[sub_resource type="Resource" id="entry_base"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_base")
+
+[sub_resource type="Resource" id="wave_base"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_base")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[sub_resource type="Resource" id="entry_fan"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_fan")
+
+[sub_resource type="Resource" id="wave_fan"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_fan")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[sub_resource type="Resource" id="entry_dash"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_dash")
+
+[sub_resource type="Resource" id="wave_dash"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_dash")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[sub_resource type="Resource" id="entry_summon"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_summon")
+
+[sub_resource type="Resource" id="wave_summon"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_summon")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[sub_resource type="Resource" id="entry_chain"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_chain")
+
+[sub_resource type="Resource" id="wave_chain"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_chain")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[sub_resource type="Resource" id="entry_nova"]
+script = ExtResource("3_entry")
+enemy = ExtResource("e_nova")
+
+[sub_resource type="Resource" id="wave_nova"]
+script = ExtResource("2_wave")
+entries = Array[ExtResource("3_entry")]([SubResource("entry_nova")])
+spawn_interval = 0.0
+max_alive = 1
+is_boss_wave = true
+
+[resource]
+script = ExtResource("1_mode")
+display_name = "MODE_BOSS_RUSH"
+waves = Array[ExtResource("2_wave")]([SubResource("wave_base"), SubResource("wave_fan"), SubResource("wave_dash"), SubResource("wave_summon"), SubResource("wave_chain"), SubResource("wave_nova")])
+heal_ratio = 0.5
+reward_scale = 1.5
+grants_tier = false
+level_ups_per_wave = 1
+result_format = "RESULT_BOSS_BODY"

@@ -79,4 +79,7 @@ func _show_count(t: float) -> void:
 	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
 	if _result["tier_unlocked"]:
 		tier_line += "\n" + tr(tier_unlocked_text)
+	if _result["result_format"] != "":
+		body.text = tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], roundi(_result["level"] * t), reward, base_currency + reward]
+		return
 	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), reward, base_currency + reward]

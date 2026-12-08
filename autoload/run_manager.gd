@@ -3,12 +3,16 @@
 extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
+## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
+const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
 ## 판이 끝난 뒤(승리·패배) 결과 화면이 뜰 때까지 기다리는 시간(초). 마지막 순간을 보여 준다.
 @export var result_delay: float = 1.0
 
+## 고른 모드(MODES 인덱스). 판 중간에는 안 바뀐다.
+var selected_mode: int = 0
 var _wave_index: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
 var _run_id: int = 0
@@ -127,7 +131,7 @@ func _on_arena_ready() -> void:
 
 
 func _start_wave() -> void:
-	Events.wave_started.emit(_wave_index, RUN.waves.size(), RUN.waves[_wave_index])
+	Events.wave_started.emit(_wave_index, waves().size(), waves()[_wave_index])
 
 
 func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
@@ -162,16 +166,17 @@ func _emit_xp() -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
-	if _wave_index >= RUN.waves.size() - 1:
+	if _wave_index >= waves().size() - 1:
 		_end_run(true)
 		return
 	var run_id: int = _run_id
+	_pending += mode().level_ups_per_wave
 	var picked: bool = await _offer_level_ups(run_id)
 	if run_id != _run_id:
 		return
 	if run_id != _run_id:
 		return
-	Events.player_heal_granted.emit(RUN.heal_ratio)
+	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
 	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time, false).timeout
 	if run_id != _run_id:
@@ -209,7 +214,7 @@ func _offer_level_ups(run_id: int) -> bool:
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
 ## 레벨업은 쌓아 두고 다음 클리어 때 고른다.
 func _on_wave_timed_out(wave_index: int) -> void:
-	if _ended or wave_index != _wave_index or _wave_index >= RUN.waves.size() - 1:
+	if _ended or wave_index != _wave_index or _wave_index >= waves().size() - 1:
 		return
 	_wave_index += 1
 	_start_wave()
@@ -229,9 +234,10 @@ func _end_run(victory: bool) -> void:
 	var tier_before: int = SaveManager.get_unlocked_tier()
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = {
-		"victory": victory, "wave": _wave_index + 1, "total_waves": RUN.waves.size(),
+		"victory": victory, "wave": _wave_index + 1, "total_waves": waves().size(),
 		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
 		"tier": tier_index(), "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
+		"cleared": waves().size() if victory else _wave_index, "result_format": mode().result_format,
 	}
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
@@ -244,9 +250,10 @@ func _end_run(victory: bool) -> void:
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	var cleared: int = RUN.waves.size() if victory else _wave_index
-	var reward: int = roundi(RunReward.reward(_kills, cleared, victory, RUN) * tier().reward_scale)
-	SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
+	var cleared: int = waves().size() if victory else _wave_index
+	var reward: int = roundi(RunReward.reward(_kills, cleared, victory, RUN) * tier().reward_scale * mode().reward_scale)
+	if mode().grants_tier:
+		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
 	SaveManager.add_currency(reward)
 	SaveManager.add_drops(_drops)
 	if not SaveManager.save():
@@ -293,3 +300,12 @@ func weapon() -> WeaponData:
 
 func weapon_type() -> WeaponData.WeaponType:
 	return weapon().weapon_type
+
+
+func mode() -> GameMode:
+	return MODES[clampi(selected_mode, 0, MODES.size() - 1)]
+
+
+## 이번 판 웨이브 목록: 모드가 정했으면 그것, 아니면 일반 웨이브.
+func waves() -> Array[WaveData]:
+	return mode().waves if not mode().waves.is_empty() else RUN.waves

@@ -22,6 +22,9 @@ extends Control
 @onready var tier_prev: Button = $Buttons/TierPrev
 @onready var tier_next: Button = $Buttons/TierNext
 @onready var tier_label: Label = $Buttons/TierLabel
+@onready var mode_prev: Button = $Buttons/ModePrev
+@onready var mode_next: Button = $Buttons/ModeNext
+@onready var mode_label: Label = $Buttons/ModeLabel
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -43,6 +46,8 @@ func _ready() -> void:
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))
+	mode_prev.pressed.connect(_change_mode.bind(-1))
+	mode_next.pressed.connect(_change_mode.bind(1))
 	_refresh()
 	start_button.grab_focus()
 	_float_title()
@@ -58,6 +63,7 @@ func _link(button: Button, open: Callable, closed: Signal) -> void:
 func _refresh() -> void:
 	currency_label.text = tr(currency_format) % SaveManager.get_currency()
 	_refresh_tier()
+	_refresh_mode()
 
 
 func _float_title() -> void:
@@ -80,3 +86,15 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier()
+
+
+## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
+func _change_mode(step: int) -> void:
+	RunManager.selected_mode = clampi(RunManager.selected_mode + step, 0, RunManager.MODES.size() - 1)
+	_refresh_mode()
+
+
+func _refresh_mode() -> void:
+	mode_label.text = tr("MODE_LABEL") % tr(RunManager.mode().display_name)
+	mode_prev.disabled = RunManager.selected_mode <= 0
+	mode_next.disabled = RunManager.selected_mode >= RunManager.MODES.size() - 1

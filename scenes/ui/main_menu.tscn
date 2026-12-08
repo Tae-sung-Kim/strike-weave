@@ -189,6 +189,31 @@ offset_right = 200.0
 offset_bottom = 172.0
 text = ">"
 
+[node name="ModePrev" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_top = 176.0
+offset_right = 28.0
+offset_bottom = 198.0
+text = "<"
+
+[node name="ModeLabel" type="Label" parent="Buttons"]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 176.0
+offset_right = 168.0
+offset_bottom = 198.0
+theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ModeNext" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 172.0
+offset_top = 176.0
+offset_right = 200.0
+offset_bottom = 198.0
+text = ">"
+
 [node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]
 
 [node name="WeaponScreen" parent="." unique_id=959354798 instance=ExtResource("91_weapon")]
