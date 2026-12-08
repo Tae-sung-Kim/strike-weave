@@ -30,7 +30,10 @@ func _ready() -> void:
 		push_error("씬을 열 수 없음: " + scene_path)
 		get_tree().quit(1)
 		return
-	add_child(packed.instantiate())
+	var inst: Node = packed.instantiate()
+	add_child(inst)
+	if inst.has_method("open"):
+		inst.open()
 	for i in WAIT_FRAMES:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw

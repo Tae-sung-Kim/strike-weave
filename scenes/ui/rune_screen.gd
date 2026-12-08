@@ -32,12 +32,12 @@ signal closed
 ## 합성표 칩: 재료 칩과 결과 칩 크기, 결과 칩 테두리 굵기.
 @export var material_chip_size: Vector2 = Vector2(74, 26)
 @export var result_chip_size: Vector2 = Vector2(80, 30)
-@export var result_border: int = 2
+@export var result_border: int = 1
 ## 합성표 카드(줄)와 합성 버튼 색.
 @export var card_color: Color = Color(0.13, 0.14, 0.19)
 @export var card_border: Color = Color(0.25, 0.27, 0.35)
-@export var ready_color: Color = Color(0.4, 0.85, 0.5)
-@export var button_color: Color = Color(0.16, 0.4, 0.24)
+@export var ready_color: Color = Color(0.45, 0.62, 0.55)
+@export var button_color: Color = Color(0.2, 0.34, 0.3)
 
 ## 방금 한 합성의 결과 글자와 색(다시 그려도 남고, 새로 열면 지운다).
 var _message: String = ""
@@ -118,7 +118,7 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 	var result_text: String = tr(recipe.result.display_name)
 	if recipe.success_rate < 1.0:
 		result_text += "\n" + tr(rate_format).trim_prefix(" · ") % roundi(recipe.success_rate * 100.0)
-	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border)
+	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border, true)
 	result_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(result_chip)
 	var button: Button = Button.new()
@@ -145,12 +145,12 @@ func _make_material(rune: ElementData, have: int, need: int) -> PanelContainer:
 
 
 ## 색 테두리 칸 하나(글자는 가운데, 줄바꿈 가능). border = 테두리 굵기.
-func _make_box(text: String, color: Color, min_size: Vector2, border: int) -> PanelContainer:
+func _make_box(text: String, color: Color, min_size: Vector2, border: int, strong: bool = false) -> PanelContainer:
 	var box: PanelContainer = PanelContainer.new()
 	box.custom_minimum_size = min_size
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(color, 0.22)
-	style.border_color = color
+	style.bg_color = Color(color, 0.18 if strong else 0.07)
+	style.border_color = color if strong else Color(color, 0.4)
 	style.set_border_width_all(border)
 	style.set_content_margin_all(2)
 	box.add_theme_stylebox_override("panel", style)
@@ -230,26 +230,27 @@ func _wrap_panel(content: Control) -> PanelContainer:
 	return panel
 
 
-## 합성표 한 줄을 카드로 묶는다. 합성할 수 있으면 테두리가 초록.
+## 합성표 한 줄을 카드로 묶는다. 합성할 수 없는 줄은 흐리게 해서 할 수 있는 줄이 차분하게 눈에 띄게 한다.
 func _wrap_card(row: Control, ready: bool) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = card_color
-	style.border_color = ready_color if ready else card_border
-	style.set_border_width_all(2 if ready else 1)
+	style.border_color = card_border
+	style.set_border_width_all(1)
 	style.set_content_margin_all(4)
 	card.add_theme_stylebox_override("panel", style)
+	card.modulate = Color.WHITE if ready else Color(1, 1, 1, 0.55)
 	card.add_child(row)
 	return card
 
 
-## 합성 버튼: 초록(누를 수 있음) / 어두운 회색(재료·재화 부족). 칩과 다른 색이라 버튼으로 읽힌다.
+## 합성 버튼: 은은한 청록(누를 수 있음) / 어두운 회색(재료·재화 부족). 칩과 다른 색이라 버튼으로 읽힌다.
 func _style_fuse_button(button: Button) -> void:
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.bg_color = button_color.lightened(0.15) if state == "hover" else button_color
-		style.border_color = ready_color
-		style.set_border_width_all(2)
+		style.border_color = ready_color.darkened(0.2)
+		style.set_border_width_all(1)
 		style.set_content_margin_all(4)
 		button.add_theme_stylebox_override(state, style)
 	var off: StyleBoxFlat = StyleBoxFlat.new()
