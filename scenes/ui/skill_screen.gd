@@ -50,6 +50,9 @@ signal closed
 @export var swatch_size: Vector2 = Vector2(8, 8)
 ## 버튼 크기(줄 높이를 정한다).
 @export var button_size: Vector2 = Vector2(64, 18)
+## 해금한 스킬 카드(줄 전체가 눌림, 두 줄 글자) 크기.
+@export var card_size: Vector2 = Vector2(0, 30)
+@export var selected_color: Color = Color(0.25, 0.3, 0.5)
 
 ## 조합할 스킬로 고른 것(최대 둘, 셋째를 고르면 가장 먼저 고른 것이 빠진다).
 var _picked: Array[SkillData] = []
@@ -119,14 +122,16 @@ func _clear_rows(list: VBoxContainer) -> void:
 
 func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
 	row.add_child(_swatch(skill.color()))
-	row.add_child(_label(skill_format % [skill.title(), skill.tag_text(" ")], true))
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
-	row.add_child(_fixed_label(tr(shards_format) % [level, shards] if shards > 0 or level > 0 else "", shards_width))
+	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
+	var text: String = skill_format % [skill.title(), skill.tag_text(" ")] + ("\n" + sub if sub != "" else "")
 	if SkillUnlock.is_unlocked(skill, ids):
-		row.add_child(_make_pick_button(skill))
+		row.add_child(_make_card(skill, text))
 	else:
+		row.add_child(_label(text, true))
 		var button: Button = _button(tr(unlock_format) % skill.unlock_cost, not SkillUnlock.can_unlock(currency, skill, ids))
 		button.pressed.connect(_on_unlock_pressed.bind(skill))
 		row.add_child(button)
@@ -147,8 +152,7 @@ func _label(text: String, expand: bool) -> Label:
 	label.text = text
 	label.add_theme_font_size_override("font_size", skill_font_size)
 	if expand:
-		label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return label
 
@@ -178,8 +182,15 @@ func _fixed_label(text: String, width: float = 0.0) -> Label:
 
 
 ## 조합 재료로 고르는 토글(해금한 스킬 줄). 켜면 고른 것에 들어간다.
-func _make_pick_button(skill: SkillData) -> Button:
-	var button: Button = _button(tr(unpick_text if _picked.has(skill) else pick_text), false)
+func _make_card(skill: SkillData, text: String) -> Button:
+	var button: Button = _button(text, false)
+	button.custom_minimum_size = card_size
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.clip_text = true
+	var sel: StyleBoxFlat = _selected_style()
+	button.add_theme_stylebox_override("pressed", sel)
+	button.add_theme_stylebox_override("hover_pressed", sel)
 	button.toggle_mode = true
 	button.button_pressed = _picked.has(skill)
 	button.toggled.connect(_on_pick_toggled.bind(skill))
@@ -302,3 +313,13 @@ func _report(result: Fusion.Result, ok_key: String, fail_key: String) -> void:
 ## 성공률이 100% 미만이면 " · 성공 n%" 글자를, 아니면 빈 글자.
 func _rate_text(rate: float) -> String:
 	return tr(rate_format) % roundi(rate * 100.0) if rate < 1.0 else ""
+
+
+## 고른 카드를 밝은 배경과 굵은 금색 테두리로 구분한다.
+func _selected_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = selected_color
+	style.border_color = header_color
+	style.set_border_width_all(2)
+	style.set_content_margin_all(4)
+	return style
