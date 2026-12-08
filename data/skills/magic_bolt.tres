@@ -26,6 +26,6 @@ element = ExtResource("2_el")
 projectile_scene = ExtResource("2_proj")
 projectile_speed = 220.0
 projectile_range = 220.0
-explode_radius = 28.0
+explode_radius = 36.0
 cast_sfx = &"magic_cast"
 hit_sfx = &"zap"
