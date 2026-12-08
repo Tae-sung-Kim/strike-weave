@@ -20,6 +20,8 @@ var damage: int = 0
 var projectiles: ProjectilePool
 ## 타격 이펙트 풀(Arena가 넣어 줌)과 무기 강화 단계별 타격 이펙트(Player가 WeaponVisual 값으로 넣어 줌). 장면이 null이면 없음.
 var effect_pool: EffectPool
+## 속성 지형(불·물·번개 바닥). Arena가 넣는다. 비어 있으면 지형 효과 없음.
+var terrain: TerrainField
 var hit_spark: PackedScene
 var hit_burst: PackedScene
 var hit_burst_size: float = 1.0
@@ -188,6 +190,9 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	if skill.interrupts:
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * weapon.damage_scale(skill.range_type), multiplier)
+	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
+	if terrain != null:
+		amount = maxi(1, roundi(amount * terrain.multiplier_at(global_position, tags)))
 	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
 	var shield: float = enemy.shield_scale(from, tags)
 	if shield < 1.0:

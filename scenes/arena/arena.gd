@@ -19,6 +19,12 @@ extends Node2D
 @export var obstacles: ObstacleLayout
 @export var pillar_scene: PackedScene
 @export var tree_scene: PackedScene
+## 속성 지형: 종류(불·물·번개 …), 개수(판마다 min~max 중 무작위), 반지름(px), 서로 간격(px). 판마다 무작위로 놓는다(영역은 obstacles.area).
+@export var terrains: Array[TerrainData] = []
+@export var terrain_count_min: int = 1
+@export var terrain_count_max: int = 2
+@export var terrain_radius: float = 38.0
+@export var terrain_min_gap: float = 100.0
 
 ## 보스 후보를 고르는 난수(판마다 새로 섞인다).
 var _boss_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -42,6 +48,7 @@ var _time_left: float = 0.0
 
 func _ready() -> void:
 	_boss_rng.randomize()
+	_place_terrain()
 	_place_obstacles()
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
@@ -214,3 +221,27 @@ func _place_obstacles() -> void:
 	var shadows: ShadowField = ShadowField.new(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
 	pool.shadows = shadows
 	player.health.shadows = shadows
+
+
+## 속성 지형을 무작위로 놓고(바닥에 칠함), 그 판정(TerrainField)을 플레이어 시전·체력에 넣는다. 종류는 돌아가며 쓴다.
+func _place_terrain() -> void:
+	if terrains.is_empty() or obstacles == null:
+		return
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	var none: Array[Vector2] = []
+	var centers: Array[Vector2] = ObstaclePlacer.place(rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max)), obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng)
+	var kinds: Array[TerrainData] = []
+	var first: int = rng.randi() % terrains.size()
+	for i in centers.size():
+		var kind: TerrainData = terrains[(first + i) % terrains.size()]
+		kinds.append(kind)
+		var patch: TerrainPatch = TerrainPatch.new()
+		add_child(patch)
+		# 바닥(Floor) 바로 위, 플레이어·적·장애물 아래에 그린다.
+		move_child(patch, $Floor.get_index() + 1 + i)
+		patch.position = centers[i]
+		patch.setup(kind, terrain_radius)
+	var field: TerrainField = TerrainField.new(centers, kinds, terrain_radius)
+	player.caster.terrain = field
+	player.health.terrain = field

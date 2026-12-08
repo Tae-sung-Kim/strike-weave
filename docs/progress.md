@@ -858,3 +858,8 @@
 - 한 일: `scripts/obstacle_placer.gd`(순수, `ObstaclePlacer.place`: 영역 안·가운데 비우기·서로 간격·이미 놓인 것 피하기, 못 놓으면 적게). `ObstacleLayout`에 `randomize_positions`(기본 true)·`pillar_count` 4·`tree_count` 2·`area`(50,60,540,220, HUD 안 가리게)·`center`·`center_clear` 70·`min_gap` 70 추가(고정 `positions`·`tree_positions`는 `randomize_positions = false`일 때만 씀). `Arena._place_obstacles`가 판 시작마다 새로 뽑음. 테스트 228개, verify OK(287), 스크린샷 2번이 서로 다른 배치.
 - 알고 있는 한계: 장애물이 서로 막아 적이 갇히는 배치는 간격 70px이라 사실상 없지만 길찾기 검증은 안 함. 무한 모드에서 웨이브마다 새로 섞지는 않음(판당 한 번).
 - [ ] F5: 판을 여러 번 시작해 위치가 매번 바뀌는지, 가운데·HUD(웨이브 표시·스킬 바)를 안 가리는지, 장애물끼리 너무 붙지 않는지, 그림자 빗나감이 나무에서만 되는지.
+
+## 2026-12-08 (1d-2단계: 속성 지형)
+- 한 일: `TerrainData`(`resources/terrain_data.gd`, `data/terrain/fire·water·lightning.tres`: `tag`, `opposite`, `boost` 1.3, `penalty` 0.7, `color`) — 불↔물 서로 반대, 번개의 반대는 땅(기본값, `.tres`에서 조정). 순수 `TerrainRules.multiplier`(같은 속성 ×boost, 반대 ×penalty), `TerrainField`(원 영역, 가장 가까운 지형 선택, `multiplier_at`). `Arena._place_terrain`이 판마다 1~2곳(`terrain_count_min`·`terrain_count_max`, 사용자가 3개는 많다고 해서 2026-12-08 수정)을 무작위로 놓고(영역·간격은 `obstacles.area`·`terrain_min_gap`, 반지름 38, 종류는 돌아가며) 바닥(Floor) 바로 위에 `TerrainPatch`로 칠함. 플레이어: `SkillCaster._hit_enemy`가 내가 선 자리의 지형을 스킬 태그에 곱함(평타는 태그가 없어 영향 없음). 적: `PlayerHealth.take_hit`이 속성 있는 적이 선 자리의 지형을 그 적 속성으로 곱함(속성 없는 적은 영향 없음). 테스트 230개, verify OK(295), 스크린샷 확인(색 원 3개, 알파 0.17~0.18로 낮춤).
+- 알고 있는 한계: 지형 효과는 공격하는 쪽 위치만 봄(맞는 쪽 위치 아님). 효과가 났다는 글자·소리 표시 없음(색 원만). 적 속성이 있는 적은 불·물·번개·땅 충전형뿐이라 지형 영향 받는 적이 일부.
+- [ ] F5: 바닥에 불(주황)·물(파랑)·번개(노랑) 원이 판마다 다른 자리에, 불 스킬을 불 지형에서 쓰면 대미지 숫자가 커지고 물 지형에서는 작아지는지, 불 속성 적이 물 지형에서 공격하면 덜 아프고 불 지형에서는 더 아픈지, 평타·무속성은 그대로인지.

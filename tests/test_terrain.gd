@@ -1,0 +1,32 @@
+extends GutTest
+
+const FIRE: TerrainData = preload("res://data/terrain/fire.tres")
+const WATER: TerrainData = preload("res://data/terrain/water.tres")
+const LIGHT: TerrainData = preload("res://data/terrain/lightning.tres")
+
+
+func _tags(list: Array) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for t in list:
+		out.append(StringName(t))
+	return out
+
+
+func test_same_element_boosts_opposite_weakens() -> void:
+	assert_almost_eq(TerrainRules.multiplier(_tags(["fire"]), FIRE), FIRE.boost, 0.001)
+	assert_almost_eq(TerrainRules.multiplier(_tags(["water"]), FIRE), FIRE.penalty, 0.001)
+	assert_almost_eq(TerrainRules.multiplier(_tags(["fire"]), WATER), WATER.penalty, 0.001)
+	assert_eq(TerrainRules.multiplier(_tags(["slash"]), FIRE), 1.0)
+	assert_eq(TerrainRules.multiplier(_tags([]), FIRE), 1.0)
+	assert_almost_eq(TerrainRules.multiplier(_tags(["earth"]), LIGHT), LIGHT.penalty, 0.001)
+
+
+func test_field_picks_nearest_and_ignores_outside() -> void:
+	var centers: Array[Vector2] = [Vector2(100, 100), Vector2(150, 100)]
+	var kinds: Array[TerrainData] = [FIRE, WATER]
+	var field: TerrainField = TerrainField.new(centers, kinds, 40.0)
+	assert_eq(field.terrain_at(Vector2(95, 100)), FIRE)
+	assert_eq(field.terrain_at(Vector2(145, 100)), WATER)
+	assert_null(field.terrain_at(Vector2(400, 400)))
+	assert_eq(field.multiplier_at(Vector2(400, 400), _tags(["fire"])), 1.0)
+	assert_almost_eq(field.multiplier_at(Vector2(100, 100), _tags(["fire"])), FIRE.boost, 0.001)
