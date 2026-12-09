@@ -104,7 +104,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="Close" type="Button" parent="Root/Panel"]
-custom_minimum_size = Vector2(100, 24)
+custom_minimum_size = Vector2(72, 24)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "CLOSE"

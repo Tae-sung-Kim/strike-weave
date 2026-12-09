@@ -361,7 +361,7 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	else:
 		var can: bool = SkillUpgrade.can_upgrade(run, currency, shards, level)
 		var button: Button = _button(tr(upgrade_cost_format) % NumberFormat.group(SkillUpgrade.cost(run, level)), not can)
-		button.custom_minimum_size = Vector2(120, 26)
+		button.custom_minimum_size = Vector2(84, 26)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(_on_upgrade_pressed.bind(skill))
 		box.add_child(button)
