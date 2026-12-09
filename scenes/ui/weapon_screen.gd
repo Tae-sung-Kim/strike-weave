@@ -28,6 +28,8 @@ signal closed
 @export var stat_level: String = "WEAPON_STAT_LEVEL"
 @export var stat_damage: String = "WEAPON_STAT_DAMAGE"
 @export var stat_scales: String = "WEAPON_STAT_SCALES"
+@export var stat_dodge: String = "WEAPON_STAT_DODGE"
+@export var dodge_format: String = "DETAIL_SECONDS"
 ## 단계 보너스 종류 → 번역 키(% 자리에 값).
 const BONUS_KEYS: Dictionary = {&"chain_time": "WEAPON_BONUS_CHAIN", &"move": "WEAPON_BONUS_MOVE", &"attack_speed": "WEAPON_BONUS_ATTACK", &"trait": "WEAPON_BONUS_TRAIT", &"focus_max": "WEAPON_BONUS_FOCUS"}
 @export var trait_format: String = "WEAPON_TRAIT_DESC"
@@ -172,6 +174,7 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	if owned:
 		_add_row(detail_grid, stat_damage, str(WeaponUpgrade.damage(weapon, level)) if cost < 0 else "%d → %d" % [WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1)], Color.WHITE)
 	_add_row(detail_grid, stat_scales, "×%.2f · ×%.2f · ×%.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale], Color.WHITE)
+	_add_row(detail_grid, stat_dodge, "%s · %s" % [tr(DodgeRule.name_key(weapon.dodge_kind)), tr(dodge_format) % weapon.dodge_cooldown], Color.WHITE)
 	_desc_label.text = tr(weapon.description)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	for i in weapon.bonus_levels.size():

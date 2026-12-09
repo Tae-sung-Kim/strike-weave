@@ -3,6 +3,8 @@ extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
 enum WeaponType { DEFAULT, STAFF, BOW }
+## 회피 종류: 구르기(조준 방향), 뒷걸음(조준 반대로 물러남), 순간이동(아주 빠르게 조준 방향으로 이동, 벽에서 멈춤).
+enum DodgeKind { ROLL, BACKSTEP, BLINK }
 
 @export var id: StringName
 @export var display_name: String
@@ -15,6 +17,13 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 @export var move_speed_scale: float = 1.0
 @export var attack_speed_scale: float = 1.0
 @export var damage_scale: float = 1.0
+@export_group("Dodge")
+@export var dodge_kind: DodgeKind = DodgeKind.ROLL
+@export var dodge_speed: float = 360.0
+@export var dodge_time: float = 0.18
+@export var dodge_cooldown: float = 1.6
+## 회피 시작부터 무적 시간(초).
+@export var dodge_invuln_time: float = 0.2
 @export_group("Trait")
 ## 무기 소개 한 줄, 고유 특성 이름·설명(번역 키). 설명의 %s는 태그 이름, %d는 보너스 %.
 @export var description: String = ""

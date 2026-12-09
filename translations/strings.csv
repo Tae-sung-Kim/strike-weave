@@ -280,3 +280,7 @@ PERK_KNOCKBACK,넉백 +%d%%,Knockback +%d%%
 PERK_FINISHER,센 타격,Heavy hit
 PERK_FINISHER_AREA,센 타격 · 범위 +%d%%,Heavy hit · Area +%d%%
 PERK_LEVEL,%d강,Lv %d
+WEAPON_STAT_DODGE,회피,Dodge
+DODGE_ROLL,구르기,Roll
+DODGE_BACKSTEP,뒷걸음,Backstep
+DODGE_BLINK,순간이동,Blink

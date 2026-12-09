@@ -96,6 +96,10 @@ func _ready() -> void:
 	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)
 	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE)
 	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED)
+	dodge_speed = weapon.dodge_speed
+	dodge_time = weapon.dodge_time
+	dodge_cooldown = weapon.dodge_cooldown
+	dodge_invuln_time = weapon.dodge_invuln_time
 	enemy_power = WeaponUpgrade.enemy_power(weapon, level) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power
 	if not weapon.blade_polygon.is_empty():
@@ -226,7 +230,7 @@ func _tick_timers(delta: float) -> void:
 func _start_dodge() -> void:
 	motion_fx.start_dodge()
 	_end_leap()
-	_dodge_dir = Vector2.from_angle(aim_angle)
+	_dodge_dir = DodgeRule.direction(weapon.dodge_kind, aim_angle)
 	_dodge_left = dodge_time
 	set_collision_mask_value(ENEMY_LAYER, false)
 	set_collision_layer_value(PLAYER_LAYER, false)
@@ -238,8 +242,8 @@ func _start_dodge() -> void:
 	_kill_visual_tween()
 	_visual_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_visual_tween.tween_property(visual, "position:y", 0.0, dodge_time * dodge_squash_ratio)
-	_visual_tween.parallel().tween_property(visual, "scale", dodge_squash, dodge_time * dodge_squash_ratio)
-	_visual_tween.parallel().tween_property(visual, "modulate:a", dodge_alpha, dodge_time * dodge_squash_ratio)
+	_visual_tween.parallel().tween_property(visual, "scale", DodgeRule.squash(weapon.dodge_kind, dodge_squash), dodge_time * dodge_squash_ratio)
+	_visual_tween.parallel().tween_property(visual, "modulate:a", DodgeRule.alpha(weapon.dodge_kind, dodge_alpha), dodge_time * dodge_squash_ratio)
 
 
 func _end_dodge() -> void:
