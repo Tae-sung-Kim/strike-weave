@@ -31,6 +31,7 @@ func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.player_hurt.connect(_on_player_hurt)
 	Events.wave_cleared.connect(_on_wave_cleared)
+	Events.combo_boosted.connect(_on_combo_boosted)
 	Events.hit_landed.connect(_on_hit_landed)
 
 
@@ -101,6 +102,13 @@ func _on_hit_landed(strength: int, _killed: bool) -> void:
 ## 웨이브의 마지막 적·보스를 잡았다: 잠깐 느려진다(히트스톱과 같은 시간 배율 관리를 쓴다).
 func _on_wave_cleared(_wave_index: int) -> void:
 	_slow_end = maxf(_slow_end, _now() + Feel.config.slowmo_duration)
+
+
+## 콤보 강화(연속 3회+): 단계가 높을수록 화면이 더 흔들리고, 최대 단계에서는 카메라 펀치도.
+func _on_combo_boosted(_chain: int, level: int) -> void:
+	shake(Feel.config.shake_heavy * level, Feel.config.shake_hit_time)
+	if level >= 2:
+		_punch()
 
 
 func _punch() -> void:

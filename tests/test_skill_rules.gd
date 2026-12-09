@@ -22,6 +22,8 @@ func test_has_ranged_skills() -> void:
 
 func test_ranged_flight_time_and_scene() -> void:
 	for s in _ranged_skills():
+		if s.action == SkillData.Action.RAIN:
+			continue  # 떨어지는 공격은 투사체 없음(아래 시험)
 		assert_not_null(s.projectile_scene, "%s 투사체 씬" % s.id)
 		assert_gt(s.projectile_speed, 0.0, "%s 속도" % s.id)
 		assert_lte(s.projectile_range / s.projectile_speed, 1.0, "%s 날아가는 시간 ≤ 1초" % s.id)
@@ -32,3 +34,16 @@ func test_slam_then_thrust_rule() -> void:
 	var strong: Array[StringName] = [&"smash"]
 	var thrust: Array[StringName] = [&"thrust"]
 	assert_almost_eq(SkillCombo.sequence_multiplier(strong, thrust, 0.0, table), 1.4, 0.0001, "강타 → 찌르기")
+
+
+func test_rain_skills_fall_within_a_second() -> void:
+	var found: int = 0
+	for s in _ranged_skills():
+		if s.action != SkillData.Action.RAIN:
+			continue
+		found += 1
+		assert_gt(s.rain_count, 0, "%s 기본 낙하 수" % s.id)
+		assert_gt(s.area, 0.0, "%s 폭발 반지름" % s.id)
+		assert_lte(s.rain_delay + s.rain_interval * (s.rain_count + s.combo_extra_count), 1.5, "%s 다 떨어지는 시간" % s.id)
+		assert_lte(s.combo_damage_scale, 1.0, "%s 개수가 늘면 개당 대미지는 같거나 낮춘다" % s.id)
+	assert_gt(found, 1, "메테오·화살비")

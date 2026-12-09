@@ -35,6 +35,8 @@ func _ready() -> void:
 		_players.append(player)
 	Events.player_hurt.connect(func(_amount: int) -> void: play(&"player_hurt"))
 	Events.combo_landed.connect(_on_combo_landed)
+	# 콤보 강화: 단계가 높을수록 높은 소리.
+	Events.combo_boosted.connect(func(_chain: int, level: int) -> void: play(&"level_up", 1.0 + 0.25 * level))
 	# 처치한 타격(FINISHER)은 타격음 위에 저음을 겹친다.
 	Events.hit_landed.connect(func(strength: int, _killed: bool) -> void:
 		if strength == SkillData.HitStrength.FINISHER:

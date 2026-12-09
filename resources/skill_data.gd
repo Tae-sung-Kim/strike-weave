@@ -5,8 +5,9 @@ extends Resource
 enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
 ## SLAM = hit_delay 동안 들어 올린 뒤 앞쪽 hit_offset 지점에 반지름 area 원으로 내려찍기.
+## RAIN = 커서 쪽에 rain_count개가 시간차로 떨어져 반지름 area 원으로 터진다(Rain 항목).
 ## LEAP = 돌진처럼 커서 쪽으로 dash_distance를 날아가며(몸은 jump_height만큼 포물선) 착지 때 내 주변 반지름 area 원을 친다.
-enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP }
+enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP, RAIN }
 ## 칼 모션. 회전·내려찍기·막기는 action으로 정해진다.
 enum Motion { SWING, THRUST }
 
@@ -88,6 +89,11 @@ enum HitStrength { LIGHT, HEAVY, FINISHER }
 @export var lunge_distance: float = -1.0
 
 
+## 콤보 강화 때 개수가 늘 수 있는 행동인가(베기·회전·낙하만. 도약·돌진·내려찍기·막기는 아니다).
+func multi_allowed() -> bool:
+	return combo_multi and (action == Action.STRIKE or action == Action.SPIN or action == Action.RAIN)
+
+
 ## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).
 func combo_tags() -> Array[StringName]:
 	var result: Array[StringName] = tags.duplicate()
@@ -134,3 +140,22 @@ func effective_cancel_point() -> float:
 ## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true).
 func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
 	return weapon_types.is_empty() or weapon_types.has(weapon_type)
+
+@export_group("Rain")
+## RAIN 행동: 커서 쪽(rain_range 안)에 시간차로 떨어지는 공격. 기본 개수, 흩어지는 반지름(px), 떨어지는 데 걸리는 시간과 하나씩의 간격(초). 폭발 반지름은 area.
+@export var rain_count: int = 1
+@export var rain_scatter: float = 60.0
+@export var rain_delay: float = 0.6
+@export var rain_interval: float = 0.12
+@export var rain_range: float = 240.0
+@export_group("Combo Boost")
+## 콤보 강화 때 같은 스킬이 여러 번 나갈 수 있는가(근접은 연타, 원거리는 부채꼴, 낙하는 개수). 막기·도약·돌진·내려찍기는 항상 한 번.
+@export var combo_multi: bool = true
+## 최대 단계에서 더하는 개수를 이 스킬만 따로 정한다. 0 = 공통 규칙(ComboTable.boost_counts)을 따른다.
+@export var combo_extra_count: int = 0
+## 최대 단계에서 범위(area·폭발 반지름) 배율. 1 = 변화 없음.
+@export var combo_area_scale: float = 1.2
+## 공통 규칙(개당 대미지 비율)에 더 곱하는 이 스킬만의 최대 단계 배율. 1 = 공통 규칙 그대로.
+@export var combo_damage_scale: float = 1.0
+## true면 강화된 타격은 센 타격(히트스톱·흔들림·불꽃이 커짐)으로 친다.
+@export var combo_heavy: bool = true

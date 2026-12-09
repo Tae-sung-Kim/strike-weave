@@ -12,3 +12,11 @@ extends Resource
 @export var affinity_rules: Array[ComboRule] = []
 ## 속성 반응(적 상태 + 공격 속성 → 배율·상태 지우기·주변 퍼짐).
 @export var reactions: Array[ReactionRule] = []
+@export_group("Combo Boost")
+## 스킬을 이어 쓴 횟수(연속 수)가 이 값 이상이면 모든 스킬이 강화된다(3 = 세 번째 스킬부터).
+@export var boost_from_chain: int = 3
+## 단계별 같은 스킬이 나가는 개수와 하나당 대미지 비율(1단계, 2단계 …). 모든 스킬에 똑같이 적용된다(막기·도약·돌진·내려찍기 제외). 개수가 늘수록 하나는 약해져 합계가 너무 세지 않게 한다.
+@export var boost_counts: PackedInt32Array = PackedInt32Array([2, 3])
+@export var boost_damage: PackedFloat32Array = PackedFloat32Array([0.9, 0.8])
+## 강화 단계 수. 연속 수가 boost_from_chain이면 1단계, 하나 더 이어질 때마다 1단계씩 올라 이 값에서 멈춘다.
+@export var boost_max_level: int = 2

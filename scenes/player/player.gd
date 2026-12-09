@@ -121,6 +121,7 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	aim_angle = (get_global_mouse_position() - global_position).angle()
+	caster.aim_point = get_global_mouse_position()
 	weapon_pivot.rotation = aim_angle
 	eyes.position = Vector2.from_angle(aim_angle) * eye_look
 	_tick_timers(delta)

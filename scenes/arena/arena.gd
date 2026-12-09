@@ -73,6 +73,8 @@ func _ready() -> void:
 	move_child(_hazards, $Floor.get_index() + 1)
 	pool.hazards = _hazards.field
 	player.hazards = _hazards.field
+	player.caster.rain.bounds = spawn_area
+	player.caster.rain.inside = _inside
 	player.health.shadows = _shadows
 	player.caster.terrain = _terrain
 	player.health.terrain = _terrain
@@ -235,6 +237,7 @@ func _rebuild_map(wave: WaveData) -> void:
 	room_walls.set_shape(ROOM_BOUNDS, _shape)
 	_place_terrain()
 	_place_obstacles()
+	player.caster.rain.clear()
 	var taken: Array[Vector2] = [player.global_position]
 	for n in _map_nodes:
 		taken.append((n as Node2D).position)

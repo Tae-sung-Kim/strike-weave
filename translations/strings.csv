@@ -269,3 +269,5 @@ TAG_BREAKER,방패깨기,Shield Break
 HUD_REWARD,획득 재화 %s,Gold earned %s
 WEAPON_SECTION_BONUS,단계 보너스,Level bonuses
 WEAPON_SECTION_STATS,능력치,Stats
+SKILL_METEOR,메테오,Meteor
+SKILL_ARROW_RAIN,화살비,Arrow Rain

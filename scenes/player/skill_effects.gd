@@ -111,10 +111,10 @@ func _ready() -> void:
 	_rest()
 
 
-func play_slash(skill: SkillData) -> void:
+func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 	_side = -_side
 	var swing: float = deg_to_rad(swing_angle_deg) * _side
-	_start_effect(skill, _make_fan(skill.area * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
+	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
 	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
 	if skill.motion == SkillData.Motion.THRUST:
 		_thrust(skill.motion_time)
