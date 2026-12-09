@@ -43,6 +43,8 @@ var _max_hp: int = 1
 var power: float = 1.0
 ## 나무 그림자(빗나감 판정). EnemyPool이 넣는다. 비어 있으면 그림자 없음.
 var shadows: ShadowField
+## 물웅덩이(안에 있으면 느려짐). 풀이 넣는다.
+var hazards: HazardField
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
@@ -106,7 +108,7 @@ func _physics_process(delta: float) -> void:
 	var move: Vector2 = Vector2.ZERO
 	_hitstun_left = maxf(0.0, _hitstun_left - delta)
 	if target != null and not _status.stunned() and _hitstun_left <= 0.0:
-		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale)
+		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0))
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()

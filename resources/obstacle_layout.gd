@@ -17,8 +17,11 @@ extends Resource
 @export_group("Random Placement")
 ## true면 판마다 무작위로 놓는다(위 positions·tree_positions는 쓰지 않음). false면 위 고정 위치.
 @export var randomize_positions: bool = true
+## 개수는 웨이브마다 (기본값 ~ max) 사이에서 무작위로 뽑는다(max가 기본값보다 작으면 고정).
 @export var pillar_count: int = 4
+@export var pillar_count_max: int = 6
 @export var tree_count: int = 2
+@export var tree_count_max: int = 3
 ## 놓을 수 있는 영역(아레나 좌표). 위·아래는 HUD에 안 가리게 띄운다.
 @export var area: Rect2 = Rect2(50, 60, 540, 210)
 ## 이 중심에서 이만큼(px) 안은 비운다(플레이어 시작 자리).

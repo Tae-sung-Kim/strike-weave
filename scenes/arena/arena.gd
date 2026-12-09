@@ -42,6 +42,7 @@ var _time_left: float = 0.0
 var _map_nodes: Array[Node] = []
 var _shadows: ShadowField = ShadowField.new()
 var _terrain: TerrainField = TerrainField.new()
+var _hazards: MapHazards
 ## 지금 방의 속성 지역(null = 기본 맵). RunManager가 zone_changed로 알린다.
 var _zone: RoomZone
 
@@ -66,6 +67,12 @@ func _ready() -> void:
 	move_child(room_walls, $Floor.get_index() + 1)
 	_boss_rng.randomize()
 	pool.shadows = _shadows
+	_hazards = MapHazards.new()
+	_hazards.player = player
+	add_child(_hazards)
+	move_child(_hazards, $Floor.get_index() + 1)
+	pool.hazards = _hazards.field
+	player.hazards = _hazards.field
 	player.health.shadows = _shadows
 	player.caster.terrain = _terrain
 	player.health.terrain = _terrain
@@ -228,6 +235,10 @@ func _rebuild_map(wave: WaveData) -> void:
 	room_walls.set_shape(ROOM_BOUNDS, _shape)
 	_place_terrain()
 	_place_obstacles()
+	var taken: Array[Vector2] = [player.global_position]
+	for n in _map_nodes:
+		taken.append((n as Node2D).position)
+	_hazards.rebuild(obstacles.area, obstacles.center, taken, _inside)
 
 
 ## 기둥과 나무를 놓는다(무작위 또는 고정 위치). 가운데와 플레이어가 서 있는 자리는 비우고, 나무 그림자는 ShadowField에 넣는다.
@@ -240,9 +251,9 @@ func _place_obstacles() -> void:
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.randomize()
 		var taken: Array[Vector2] = [player.global_position]
-		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
+		pillar_positions = ObstaclePlacer.place(rng.randi_range(obstacles.pillar_count, maxi(obstacles.pillar_count, obstacles.pillar_count_max)), obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
 		taken.append_array(pillar_positions)
-		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
+		tree_positions = ObstaclePlacer.place(rng.randi_range(obstacles.tree_count, maxi(obstacles.tree_count, obstacles.tree_count_max)), obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
 	if pillar_scene != null:
 		for pos in pillar_positions:
 			var pillar: Pillar = pillar_scene.instantiate() as Pillar
@@ -251,6 +262,7 @@ func _place_obstacles() -> void:
 			pillar.position = pos
 			pillar.setup(obstacles.radius)
 	var centers: Array[Vector2] = []
+	var trees: Array[TreeObstacle] = []
 	if tree_scene != null:
 		for pos in tree_positions:
 			var tree: TreeObstacle = tree_scene.instantiate() as TreeObstacle
@@ -258,8 +270,10 @@ func _place_obstacles() -> void:
 			_map_nodes.append(tree)
 			tree.position = pos
 			tree.setup(obstacles.tree_radius, obstacles.shadow_offset, obstacles.shadow_radius)
+			trees.append(tree)
 			centers.append(pos + obstacles.shadow_offset)
 	_shadows.set_zones(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
+	_hazards.set_trees(trees)
 
 
 ## 속성 지형을 무작위로 놓고(바닥에 칠함) TerrainField를 갈아 끼운다. 종류는 돌아가며 쓴다.

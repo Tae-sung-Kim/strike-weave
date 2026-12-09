@@ -7,12 +7,21 @@ extends StaticBody2D
 @export var leaf_color: Color = Color(0.2, 0.4, 0.26)
 @export var leaf_rim_color: Color = Color(0.12, 0.26, 0.17)
 @export var shadow_color: Color = Color(0, 0, 0, 0.5)
+## 그림자 밑 회복을 쓴 뒤 시든 잎 색(초록이 빠진 회갈색)과 시드는 시간(초).
+@export var used_leaf_color: Color = Color(0.42, 0.4, 0.34)
+@export var used_rim_color: Color = Color(0.28, 0.26, 0.22)
+@export var wither_time: float = 0.6
+
+## 그림자 회복을 이미 썼는가.
+var used: bool = false
 ## 잎이 충돌 원보다 이만큼(px) 더 크다.
 @export var leaf_extra: float = 4.0
 
 var _radius: float = 12.0
 var _shadow_offset: Vector2 = Vector2.ZERO
 var _shadow_radius: float = 0.0
+var _wither: float = 0.0
+var _wither_tween: Tween
 
 @onready var shape_node: CollisionShape2D = $CollisionShape2D
 
@@ -27,10 +36,29 @@ func setup(radius: float, shadow_offset: Vector2 = Vector2.ZERO, shadow_radius: 
 	queue_redraw()
 
 
+## point가 이 나무 그림자 안인가(그림자 반지름이 0이면 항상 false).
+func shade_covers(point: Vector2) -> bool:
+	return _shadow_radius > 0.0 and point.distance_to(global_position + _shadow_offset) <= _shadow_radius
+
+
+## 회복을 썼다: 잎이 초록에서 회갈색으로 시든다.
+func mark_used() -> void:
+	used = true
+	if _wither_tween != null and _wither_tween.is_valid():
+		_wither_tween.kill()
+	_wither_tween = create_tween()
+	_wither_tween.tween_method(_set_wither, 0.0, 1.0, wither_time)
+
+
+func _set_wither(value: float) -> void:
+	_wither = value
+	queue_redraw()
+
+
 func _draw() -> void:
 	if _shadow_radius > 0.0:
 		draw_circle(_shadow_offset, _shadow_radius, shadow_color)
 	var leaf: float = _radius + leaf_extra
 	draw_circle(Vector2.ZERO, _radius * 0.45, trunk_color)
-	draw_circle(Vector2(0, -2), leaf, leaf_color)
-	draw_arc(Vector2(0, -2), leaf, 0.0, TAU, 24, leaf_rim_color, 2.0)
+	draw_circle(Vector2(0, -2), leaf, leaf_color.lerp(used_leaf_color, _wither))
+	draw_arc(Vector2(0, -2), leaf, 0.0, TAU, 24, leaf_rim_color.lerp(used_rim_color, _wither), 2.0)

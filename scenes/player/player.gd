@@ -47,6 +47,8 @@ var aim_angle: float = 0.0
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
+## 물웅덩이(안에 있으면 느려짐). Arena가 넣는다.
+var hazards: HazardField
 var _attack_scale: float = 1.0
 var _is_moving: bool = false
 var _visual_tween: Tween
@@ -154,10 +156,11 @@ func _physics_process(delta: float) -> void:
 		_read_basic_input()
 	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
 	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
-	velocity = direction * move_speed * _move_scale + _knockback
+	var puddle: float = hazards.speed_scale_at(global_position) if hazards != null else 1.0
+	velocity = direction * move_speed * _move_scale * puddle + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
-	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * _move_scale)
+	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * _move_scale * puddle)
 	motion_fx.run_tick(delta, moving)
 	if moving != _is_moving:
 		_is_moving = moving

@@ -11,6 +11,8 @@ var effects: EffectPool
 var power: float = 1.0
 ## 꺼내는 적에게 넘길 나무 그림자. Arena가 넣는다.
 var shadows: ShadowField
+## 꺼내는 적에게 넘길 물웅덩이(느려짐). Arena가 넣는다.
+var hazards: HazardField
 
 ## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
 signal summon_requested(attack: EnemyAttack, at: Vector2)
@@ -23,6 +25,7 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 	enemy.data = data
 	enemy.power = power
 	enemy.shadows = shadows
+	enemy.hazards = hazards
 	# 새 적은 붙을 때 _ready에서 reset한다. 다시 쓰는 적만 여기서.
 	if enemy.is_node_ready():
 		enemy.reset()
