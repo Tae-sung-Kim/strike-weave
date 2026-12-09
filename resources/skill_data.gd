@@ -72,6 +72,8 @@ enum Motion { SWING, THRUST }
 @export var explode_radius: float = 0.0
 ## 더 지나갈 수 있는 적 수. 0 = 처음 맞은 적에서 사라짐.
 @export var pierce_count: int = 0
+## 한 번에 나가는 투사체 수(부채꼴, 콤보 강화 추가분은 별도로 더한다).
+@export var multi_shot: int = 1
 
 @export_group("Sound")
 ## 쓸 때 소리(Sfx id). 내려찍기는 내려칠 때. 비우면 소리 없음.

@@ -284,3 +284,7 @@ WEAPON_STAT_DODGE,회피,Dodge
 DODGE_ROLL,구르기,Roll
 DODGE_BACKSTEP,뒷걸음,Backstep
 DODGE_BLINK,순간이동,Blink
+SKILL_ICE_LANCE,얼음 창,Ice Lance
+SKILL_ARCANE_BURST,마력 폭발,Arcane Burst
+SKILL_POISON_ARROW,독 화살,Poison Arrow
+SKILL_VOLLEY,일제 사격,Volley

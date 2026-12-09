@@ -60,6 +60,10 @@
 [ext_resource type="Resource" path="res://data/skills/explosive_arrow.tres" id="96_explosive_arrow"]
 [ext_resource type="Resource" path="res://data/skills/meteor.tres" id="101_meteor"]
 [ext_resource type="Resource" path="res://data/skills/arrow_rain.tres" id="102_arrow_rain"]
+[ext_resource type="Resource" path="res://data/skills/ice_lance.tres" id="103_ice_lance"]
+[ext_resource type="Resource" path="res://data/skills/arcane_burst.tres" id="104_arcane_burst"]
+[ext_resource type="Resource" path="res://data/skills/poison_arrow.tres" id="105_poison_arrow"]
+[ext_resource type="Resource" path="res://data/skills/volley.tres" id="106_volley"]
 [ext_resource type="Resource" path="res://data/skills/binding_arrow.tres" id="97_binding_arrow"]
 [ext_resource type="Script" uid="uid://b3agvdx6vwl2x" path="res://resources/room_zone.gd" id="97_zscript"]
 [ext_resource type="Resource" uid="uid://by1x4m02edg34" path="res://data/zones/fire.tres" id="98_zfire"]
@@ -112,7 +116,7 @@ result = ExtResource("62_counter")
 script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
-skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain")])
+skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma")])

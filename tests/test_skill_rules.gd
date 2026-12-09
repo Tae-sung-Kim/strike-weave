@@ -47,3 +47,17 @@ func test_rain_skills_fall_within_a_second() -> void:
 		assert_lte(s.rain_delay + s.rain_interval * (s.rain_count + s.combo_extra_count), 1.5, "%s 다 떨어지는 시간" % s.id)
 		assert_lte(s.combo_damage_scale, 1.0, "%s 개수가 늘면 개당 대미지는 같거나 낮춘다" % s.id)
 	assert_gt(found, 1, "메테오·화살비")
+
+
+func test_new_weapon_skills_data() -> void:
+	var volley: SkillData = load("res://data/skills/volley.tres")
+	assert_eq(volley.multi_shot, 3, "일제 사격은 3발")
+	assert_true(volley.weapon_types.has(WeaponData.WeaponType.BOW))
+	assert_eq((load("res://data/skills/ice_lance.tres") as SkillData).pierce_count, 3)
+	var burst: SkillData = load("res://data/skills/arcane_burst.tres")
+	assert_eq(burst.action, SkillData.Action.SLAM)
+	assert_true(burst.weapon_types.has(WeaponData.WeaponType.STAFF))
+	assert_eq((load("res://data/skills/poison_arrow.tres") as SkillData).effects.size(), 1, "출혈")
+	for id in ["ice_lance", "arcane_burst", "poison_arrow", "volley"]:
+		var s: SkillData = load("res://data/skills/%s.tres" % id)
+		assert_true(s.unlock_cost >= 150 and s.unlock_cost <= 250, "%s 해금 가격 범위" % id)

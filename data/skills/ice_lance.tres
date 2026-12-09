@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/ice.tres" id="2_el"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/pierce_up.tres" id="91_a"]
+[ext_resource type="Resource" path="res://data/skills/options/freeze.tres" id="92_b"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"ice_lance"
+weapon_types = Array[int]([1])
+display_name = "SKILL_ICE_LANCE"
+range_type = 1
+tags = Array[StringName]([&"magic"])
+damage_multiplier = 1.1
+area = 8.0
+knockback = 30.0
+cooldown = 4.5
+unlock_cost = 200
+options = Array[ExtResource("89_optscript")]([ExtResource("91_a"), ExtResource("92_b")])
+effect_color = Color(0.6, 0.9, 1, 1)
+element = ExtResource("2_el")
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 380.0
+projectile_range = 340.0
+pierce_count = 3
+cast_sfx = &"magic_cast"
+hit_sfx = &"zap"

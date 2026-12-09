@@ -227,7 +227,7 @@ func _shoot(skill: SkillData, aim: float) -> void:
 	var lifetime: float = skill.projectile_range / skill.projectile_speed
 	var on_hit: Callable = func(enemy: Enemy, at: Vector2) -> void: _on_projectile_hit(enemy, skill, at)
 	# 콤보 강화: 투사체가 부채꼴로 더 나간다(가운데가 조준 방향).
-	var count: int = 1 + _boost.extra
+	var count: int = maxi(1, skill.multi_shot) + _boost.extra
 	for i in count:
 		var angle: float = aim + (i - (count - 1) / 2.0) * deg_to_rad(FAN_STEP_DEG)
 		projectiles.acquire(skill.projectile_scene).launch_skill(global_position, Vector2.from_angle(angle), skill.projectile_speed, lifetime, skill.pierce_count, skill.color(), on_hit)
