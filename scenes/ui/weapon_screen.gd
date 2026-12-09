@@ -15,7 +15,7 @@ signal closed
 @export var equipped_text: String = "WEAPON_EQUIPPED"
 @export var locked_card: String = "WEAPON_CARD_LOCKED"
 @export var equipped_card: String = "WEAPON_CARD_EQUIPPED"
-@export var card_size: Vector2 = Vector2(0, 30)
+@export var card_size: Vector2 = Vector2(0, 26)
 @export var viewed_bg: Color = Color(0.25, 0.3, 0.5)
 @export var name_color: Color = Color(1, 0.86, 0.5)
 @export var dim_color: Color = Color(0.6, 0.62, 0.7)
@@ -45,6 +45,14 @@ const BONUS_KEYS: Dictionary = {&"chain_time": "WEAPON_BONUS_CHAIN", &"move": "W
 @export var pip_size: Vector2 = Vector2(14, 6)
 @export var pip_on_color: Color = Color(1, 0.86, 0.5)
 @export var pip_off_color: Color = Color(0.25, 0.27, 0.35)
+## 단계 보너스가 있는 칸은 더 높게 그려 막대에서 위치가 보인다(받기 전 색, 받은 뒤는 pip_on_color).
+@export var pip_bonus_height: float = 10.0
+@export var pip_bonus_off_color: Color = Color(0.45, 0.5, 0.75)
+## 비용 부족·성공률 위험 색.
+@export var short_color: Color = Color(1.0, 0.45, 0.4)
+@export var risky_color: Color = Color(1.0, 0.8, 0.35)
+@export var safe_color: Color = Color(0.55, 0.9, 0.55)
+@export var section_bonus: String = "WEAPON_SECTION_BONUS"
 ## 상세 칸 아래 "다음 강화" 제목(번역 키).
 @export var next_title: String = "WEAPON_NEXT_UPGRADE"
 
@@ -57,6 +65,7 @@ var _desc_label: Label
 var _next_grid: GridContainer
 ## 지금 보고 있는 무기(카드로 고른 것).
 var _viewed: WeaponData
+var _currency: int = 0
 
 @onready var currency_label: Label = $Root/Panel/Header/Currency
 @onready var upgrade_button: Button = $Root/Panel/Buttons/Upgrade
@@ -121,6 +130,7 @@ func _refresh() -> void:
 	var owned: bool = WeaponSelect.is_unlocked(weapon, unlocked)
 	var level: int = SaveManager.get_weapon_level(weapon)
 	var cost: int = WeaponUpgrade.cost(weapon, level)
+	_currency = currency
 	_rebuild_detail(weapon, owned, level, cost)
 	upgrade_button.disabled = not owned or not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	var selected: bool = owned and String(weapon.id) == String(_selected_weapon().id)
@@ -140,11 +150,16 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	while _pips.get_child_count() < weapon.max_level:
 		var pip: ColorRect = ColorRect.new()
 		pip.custom_minimum_size = pip_size
+		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pip.size_flags_vertical = Control.SIZE_SHRINK_END
 		_pips.add_child(pip)
 	while _pips.get_child_count() > weapon.max_level:
 		_pips.get_child(0).free()
 	for i in _pips.get_child_count():
-		(_pips.get_child(i) as ColorRect).color = pip_on_color if owned and i < level else pip_off_color
+		var pip: ColorRect = _pips.get_child(i) as ColorRect
+		var bonus: bool = weapon.bonus_levels.has(i + 1)
+		pip.custom_minimum_size.y = pip_bonus_height if bonus else pip_size.y
+		pip.color = pip_on_color if owned and i < level else (pip_bonus_off_color if bonus else pip_off_color)
 	_clear(detail_grid)
 	_clear(_next_grid)
 	if owned:
@@ -152,16 +167,23 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_add_row(detail_grid, stat_scales, "×%.2f · ×%.2f · ×%.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale], Color.WHITE)
 	_desc_label.text = tr(weapon.description)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
+	_add_section(detail_grid, section_bonus)
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
-		_add_row(detail_grid, "+%d" % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
+		_add_row(detail_grid, ("✓ +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
 	_next_box.visible = owned and cost >= 0
 	if _next_box.visible:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
-		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE)
-		_add_row(_next_grid, stat_rate, "%d%%" % rate, Color.WHITE)
+		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
+		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
 		if level >= weapon.drop_from_level and rate < 100:
 			_add_row(_next_grid, "", tr(drop_warning).trim_prefix(" · "), drop_color)
+
+
+## 구역 제목 줄(왼쪽 칸에만 글자).
+func _add_section(grid: GridContainer, key: String) -> void:
+	_add_row(grid, key, "", name_color)
+	(grid.get_child(grid.get_child_count() - 2) as Label).add_theme_color_override("font_color", name_color)
 
 
 func _clear(grid: GridContainer) -> void:
@@ -232,7 +254,7 @@ func _build_detail() -> void:
 	title.add_theme_color_override("font_color", name_color)
 	_next_box.add_child(title)
 	_next_grid = GridContainer.new()
-	_next_grid.columns = 2
+	_next_grid.columns = 4  # 강화 비용 · 성공률을 한 줄에(세로 공간 절약)
 	_next_grid.add_theme_constant_override("h_separation", 16)
 	_next_grid.add_theme_constant_override("v_separation", 2)
 	_next_box.add_child(_next_grid)
