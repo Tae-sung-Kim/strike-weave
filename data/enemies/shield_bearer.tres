@@ -18,4 +18,4 @@ tint = Color(0.55, 0.68, 0.9, 1)
 visual_scale = 1.1
 shield_arc_deg = 140.0
 shield_damage_scale = 0.2
-shield_turn_speed = 240.0
+shield_turn_speed = 120.0
