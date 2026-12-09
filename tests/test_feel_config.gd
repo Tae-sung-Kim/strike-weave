@@ -62,3 +62,11 @@ func test_screen_and_spark_by_strength() -> void:
 	assert_gt(c.spark_scale_for(2), c.spark_scale_for(0))
 	assert_eq(c.spark_count_for(0), 1)
 	assert_eq(c.spark_count_for(2), 3)
+
+
+func test_damage_number_size_bonus() -> void:
+	var n: DamageNumbers = DamageNumbers.new()
+	add_child_autofree(n)
+	assert_eq(n.size_bonus(5), 0)
+	assert_eq(n.size_bonus(35), 3)
+	assert_eq(n.size_bonus(9999), Feel.config.number_size_max_bonus)

@@ -50,7 +50,7 @@ func show_damage(amount: int, at: Vector2, multiplier: float, text: String = "")
 	var label: Label = _acquire()
 	label.text = text if text != "" else str(amount)
 	label.modulate = miss_color if text != "" else color_for(multiplier)
-	label.add_theme_font_size_override("font_size", font_size_for(multiplier))
+	label.add_theme_font_size_override("font_size", font_size_for(multiplier) + (0 if text != "" else size_bonus(amount)))
 	var start: Vector2 = at + start_offset
 	label.position = start
 	label.pivot_offset = label.get_minimum_size() / 2.0
@@ -63,6 +63,14 @@ func show_damage(amount: int, at: Vector2, multiplier: float, text: String = "")
 	tween.tween_property(label, "position:y", start.y - jump_height + fall_distance, fall_time).from(start.y - jump_height).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(rise_time)
 	tween.tween_property(label, "modulate:a", 0.0, fall_time).set_delay(rise_time)
 	tween.chain().tween_callback(_release.bind(label))
+
+
+## 대미지가 클수록 글자를 키운다(FeelConfig.number_size_step마다 1pt, 최대 number_size_max_bonus).
+func size_bonus(amount: int) -> int:
+	var step: float = Feel.config.number_size_step
+	if step <= 0.0:
+		return 0
+	return mini(int(amount / step), Feel.config.number_size_max_bonus)
 
 
 func color_for(multiplier: float) -> Color:
