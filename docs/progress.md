@@ -1131,3 +1131,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `ArenaCamera`가 받아 `Feel.config.hitstop_for(strength)`(`FeelConfig`, 테스트)로 히트스톱. 옛 `basic_hit_hitstop`(0.012)·`skill_hit_hitstop`(0.03) 삭제. 겹침은 기존 `hitstop()` 그대로 남은 시간과 새 값 중 긴 쪽(누적 안 함). 콤보 히트스톱(`combo_hitstop_*`)과 피격 히트스톱은 그대로. 258개 통과.
 - 주의: 기획서 기본값(0.05/0.08/0.12)이 옛 값(0.012/0.03)보다 훨씬 길어 평타 연타가 묵직하게(느리게) 느껴질 수 있음. F1 패널에서 hitstop_light부터 줄여 가며 맞출 것. 스플래시(폭발 주변 적) 타격은 강도 신호를 내지 않음(주 타격만).
 - [ ] F5: 평타·센 스킬·처치할 때 멈춤 길이가 다르게 느껴지는지, F1 패널에서 hitstop_* 슬라이더를 바꾸면 바로 달라지는지, 설정 창 히트스톱 끄기가 먹는지.
+
+## 2026-12-09 (타격감 2단계: 적 반응)
+- 이미 있던 것: 넉백(스킬 `knockback` 수치 + 속성 추가분, 0단계에서 `knockback_force` 배율·`knockback_decay` 연결), 번쩍임(0단계 `hit_flash_duration`), 떨림·찌그러짐(고정 모양). 새로 한 것: ① 경직(`FeelConfig.hitstun_duration` 0.12초, `HitReaction.hitstun`이 넉백 저항만큼 줄임 → 보스 0.95 저항은 거의 안 멈춤, `Enemy._hitstun_left`가 이동·공격 준비를 멈춤, 풀 `reset`에서 0) ② 찌그러짐을 맞는 방향으로(`HitReaction.squash_scale` 순수 함수, `squash_amount` 0.3·`squash_duration` 0.18을 FeelConfig로 옮기고 `EnemyAnimator.squash_scale/squash_time` 삭제; 넉백 0인 스킬은 위·아래 방향으로 대신). 테스트 2개(260개 통과).
+- 건너뜀: 쳐올리기·공중 상태(높이 시스템 없음). 이미 있는 "공중" 상태 효과(`airborne`)와 별개라 높이를 새로 만들 때 설계.
+- 주의: 경직이 짧아도 연타하면 적이 계속 멈춰 있어 쉬워질 수 있음(보스급은 저항으로 면제). 너무 쉬우면 `hitstun_duration`을 F1 패널에서 낮춘다.
+- [ ] F5: 적이 맞으면 잠깐 멈추고 맞은 쪽으로 납작해졌다 돌아오는지, 보스는 거의 안 멈추는지, F1 패널에서 hitstun_duration·squash_amount·squash_duration이 바로 적용되는지.

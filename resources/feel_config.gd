@@ -24,3 +24,9 @@ extends Resource
 ## 타격 강도(SkillData.HitStrength 0~2)의 히트스톱 시간(초). 범위를 벗어나면 가까운 쪽.
 func hitstop_for(strength: int) -> float:
 	return [hitstop_light, hitstop_heavy, hitstop_finisher][clampi(strength, 0, 2)]
+@export_group("Hit Reaction")
+## 적 경직(초, 넉백 저항만큼 줄어든다): 맞는 동안 이동과 공격 준비가 멈춘다.
+@export_range(0.0, 0.5, 0.01) var hitstun_duration: float = 0.12
+## 찌그러짐: 맞는 방향으로 이만큼 납작해지고(0.3 = 30%) 이 시간 동안 튕기며 돌아온다.
+@export_range(0.0, 0.6, 0.01) var squash_amount: float = 0.3
+@export_range(0.05, 0.6, 0.01) var squash_duration: float = 0.18

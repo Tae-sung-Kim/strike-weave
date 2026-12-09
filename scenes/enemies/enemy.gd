@@ -47,6 +47,8 @@ var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
 var _knockback: Vector2 = Vector2.ZERO
+## 맞은 뒤 남은 경직 시간(초): 이동·공격 준비가 멈춘다.
+var _hitstun_left: float = 0.0
 ## 보스 단계(BossPhase). 0 = 처음.
 var _phase: int = 0
 ## 보스 단계 속도 배율. 상태 효과(빙결) 배율과 곱해 attacker.speed_scale이 된다.
@@ -77,6 +79,7 @@ func reset() -> void:
 	_max_hp = maxi(1, roundi(data.max_hp * power))
 	_hp = _max_hp
 	_dead = false
+	_hitstun_left = 0.0
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
 	last_skill_time = -INF
@@ -101,7 +104,8 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	var move: Vector2 = Vector2.ZERO
-	if target != null and not _status.stunned():
+	_hitstun_left = maxf(0.0, _hitstun_left - delta)
+	if target != null and not _status.stunned() and _hitstun_left <= 0.0:
 		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale)
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
@@ -224,7 +228,8 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0)
 		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, 1.0, 2 if combo else 1)
 	_apply_damage(amount)
 	if not _dead:
-		animator.shake(data.visual_scale)
+		animator.shake(data.visual_scale, knockback if knockback != Vector2.ZERO else Vector2.UP)
+		_hitstun_left = HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist)
 
 
 ## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
