@@ -23,11 +23,11 @@ signal closed
 @export var fail_color: Color = Color(1.0, 0.45, 0.4)
 @export var font_size: int = 11
 @export var swatch_size: Vector2 = Vector2(8, 8)
-@export var button_size: Vector2 = Vector2(72, 20)
+@export var button_size: Vector2 = Vector2(64, 20)
 @export var scrollbar_gap: float = 10.0
 ## 합성표 칩: 재료 칩과 결과 칩 크기, 결과 칩 테두리 굵기.
-@export var material_chip_size: Vector2 = Vector2(74, 26)
-@export var result_chip_size: Vector2 = Vector2(80, 30)
+@export var material_chip_size: Vector2 = Vector2(70, 22)
+@export var result_chip_size: Vector2 = Vector2(190, 24)
 @export var result_border: int = 1
 ## 합성표 카드(줄)와 합성 버튼 색.
 @export var card_color: Color = Color(0.13, 0.14, 0.19)
@@ -90,6 +90,7 @@ func _refresh() -> void:
 func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER  # 칩 폭이 고정이라 가운데 모아 끝까지 늘어지지 않게
 	var need_a: int = RuneFusion.need_a(recipe)
 	var need_b: int = RuneFusion.need_b(recipe)
 	var have_a: int = stash.get(String(recipe.a.id), 0)
@@ -101,13 +102,12 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 	row.add_child(_label("→", false))
 	var result_text: String = tr(recipe.result.display_name) + " (%d)" % stash.get(String(recipe.result.id), 0)
 	if recipe.success_rate < 1.0:
-		result_text += "\n" + tr(rate_format).trim_prefix(" · ") % roundi(recipe.success_rate * 100.0)
+		result_text += tr(rate_format) % roundi(recipe.success_rate * 100.0)  # 한 줄로(줄 높이를 줄여 더 많이 보이게)
 	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border, true)
 	if _message != "" and recipe == _message_recipe:
 		# 방금 합성한 줄: 결과 칸에 성공·실패 글자를 그 색으로 보인다.
 		(result_chip.get_child(0) as Label).text = _message
 		(result_chip.get_child(0) as Label).add_theme_color_override("font_color", _message_color)
-	result_chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(result_chip)
 	var button: Button = Button.new()
 	button.text = tr(cost_format) % NumberFormat.group(recipe.cost)
