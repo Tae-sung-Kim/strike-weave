@@ -52,6 +52,8 @@ signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 ## 타격 강도(SkillData.HitStrength 값)와 그 타격에 적이 죽었는지. 히트스톱이 쓴다.
 ## 콤보 연속이 강화 단계에 들어섰다(연속 수, 단계).
 signal combo_boosted(chain: int, level: int)
+## 스킬을 이어 쓴 연속 수가 바뀌었다(HUD용). count = 지금 스킬이 나가는 개수(강화 아님 = 1), hold_time = 이어 쓸 수 있는 시간(초).
+signal combo_chain_changed(chain: int, count: int, hold_time: float)
 signal hit_landed(strength: int, killed: bool)
 ## 플레이어 공격(평타 포함)이 적을 맞혔다. 맞은 적마다 보낸다(HUD HIT 수).
 signal enemy_hit_landed

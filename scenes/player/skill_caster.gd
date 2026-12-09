@@ -188,6 +188,7 @@ func _begin_boost(skill: SkillData) -> void:
 	var tags: Array[StringName] = skill.combo_tags()
 	if combo_table != null and not tags.is_empty():
 		_boost_level = _chain.register(tags, RunManager.game_time(), combo_table, bonus_chain_time)
+		Events.combo_chain_changed.emit(_chain.chain, ComboChain.count_for(_boost_level, combo_table), combo_table.chain_time + bonus_chain_time)
 	_area_mult = ComboChain.scaled(skill.combo_area_scale, _boost_level, combo_table) if _boost_level > 0 else 1.0
 	# 공통 규칙: 개수는 늘고 하나당 대미지는 줄어든다(모든 스킬에 같은 함수).
 	_extra = ComboChain.extras(skill.combo_extra_count, _boost_level, combo_table) if skill.multi_allowed() else 0

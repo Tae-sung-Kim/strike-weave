@@ -11,6 +11,16 @@ func setup(data: HazardData) -> void:
 	color = data.color
 	radius = data.radius
 	warn_color = data.warn_color
+	if get_child_count() == 0:
+		var label: Label = Label.new()
+		label.text = tr("HAZARD_SLOW")
+		label.add_theme_font_size_override("font_size", 8)
+		label.add_theme_color_override("font_color", warn_color)
+		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		label.add_theme_constant_override("outline_size", 3)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.position = Vector2(-16.0, 1.0)
+		add_child(label)
 	queue_redraw()
 
 
@@ -21,6 +31,4 @@ func _draw() -> void:
 	for i in dashes:
 		var a: float = TAU * i / dashes
 		draw_arc(Vector2.ZERO, radius, a, a + TAU / dashes * 0.55, 6, Color(warn_color, 0.9), 1.5)
-	for dx in [-7.0, 0.0, 7.0]:
-		var tip: Vector2 = Vector2(dx, 5.0)
-		draw_polyline(PackedVector2Array([tip + Vector2(-3, -4), tip, tip + Vector2(3, -4)]), Color(warn_color, 0.8), 1.5)
+	draw_colored_polygon(PackedVector2Array([Vector2(-9, -12), Vector2(9, -12), Vector2(0, -1)]), Color(warn_color, 0.9))

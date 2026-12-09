@@ -67,3 +67,14 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, _radius * 0.45, trunk_color)
 	draw_circle(Vector2(0, -2), leaf, leaf_color.lerp(used_leaf_color, _wither))
 	draw_arc(Vector2(0, -2), leaf, 0.0, TAU, 24, leaf_rim_color.lerp(used_rim_color, _wither), 2.0)
+	# 하트는 잎 위에 그려서 가려지지 않게 한다.
+	if _shadow_radius > 0.0 and not used:
+		_draw_heart(_shadow_offset)
+
+
+## 이로운 곳 아이콘 ♥(회복). 원 둘 + 삼각형으로 그린다. 그림자 가운데에 놓는다.
+func _draw_heart(at: Vector2) -> void:
+	var c: Color = Color(heal_color, 0.95)
+	draw_circle(at + Vector2(-3.5, -2.5), 3.5, c)
+	draw_circle(at + Vector2(3.5, -2.5), 3.5, c)
+	draw_colored_polygon(PackedVector2Array([at + Vector2(-6.9, -1.2), at + Vector2(6.9, -1.2), at + Vector2(0, 8)]), c)
