@@ -1,0 +1,31 @@
+class_name RunLoadout
+extends RefCounted
+# 판 시작 때 쓸 스킬 풀과 시작 스킬 칸을 정한다(해금·영구 장착·무기 종류 반영). RunManager가 부른다.
+
+
+## 이번 판 레벨업 카드·드랍에 나올 수 있는 스킬(해금된 것, 무기에 맞는 것, 영구 강화 단계 적용).
+static func skill_pool(run: RunData, weapon_type: WeaponData.WeaponType) -> Array[SkillData]:
+	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
+	var all_skills: Array[SkillData] = run.skill_pool.duplicate()
+	all_skills.append_array(SkillUnlock.fusion_results(run.fusions))
+	var pool: Array[SkillData] = []
+	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type):
+		pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), run))
+	return pool
+
+
+## 메인 화면에서 영구 장착한 스킬(룬 포함)로 시작하는 스킬 칸. 장착이 하나도 없으면 시작 스킬.
+static func start_slots(run: RunData, weapon: WeaponData, slot_count: int) -> Array[SkillData]:
+	var type: WeaponData.WeaponType = weapon.weapon_type
+	var slots: Array[SkillData] = []
+	slots.resize(slot_count)
+	var equipped: Array[SkillData] = LoadoutSetup.resolve(LoadoutSetup.fit(SaveManager.get_loadout(), slot_count),
+		LoadoutSetup.all_skills(run), LoadoutSetup.all_runes(run), SaveManager.unlocked_skill_ids(), type)
+	if equipped.all(func(s: SkillData) -> bool: return s == null):
+		equipped = LoadoutSetup.usable(run.start_skills, type)
+		if equipped.all(func(s: SkillData) -> bool: return s == null):
+			equipped = LoadoutSetup.usable(weapon.start_skills, type)
+	for i in mini(equipped.size(), slot_count):
+		if equipped[i] != null:
+			slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), run)
+	return slots

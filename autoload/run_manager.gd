@@ -125,26 +125,10 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_upgrades.clear()
 	_drops.clear()
-	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
-	var all_skills: Array[SkillData] = RUN.skill_pool.duplicate()
-	all_skills.append_array(SkillUnlock.fusion_results(RUN.fusions))
-	_pool = []
-	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type()):
-		_pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), RUN))
+	_pool = RunLoadout.skill_pool(RUN, weapon_type())
 	_rune_pool = RUN.drop_runes.duplicate()
 	_rng.randomize()
-	_slots = []
-	_slots.resize(Player.SKILL_ACTIONS.size())
-	# 메인 화면에서 영구 장착한 스킬(룬 포함)로 시작한다. 장착이 하나도 없으면 시작 스킬.
-	var equipped: Array[SkillData] = LoadoutSetup.resolve(LoadoutSetup.fit(SaveManager.get_loadout(), _slots.size()),
-		LoadoutSetup.all_skills(RUN), LoadoutSetup.all_runes(RUN), SaveManager.unlocked_skill_ids(), weapon_type())
-	if equipped.all(func(s: SkillData) -> bool: return s == null):
-		equipped = LoadoutSetup.usable(RUN.start_skills, weapon_type())
-		if equipped.all(func(s: SkillData) -> bool: return s == null):
-			equipped = LoadoutSetup.usable(weapon().start_skills, weapon_type())
-	for i in mini(equipped.size(), _slots.size()):
-		if equipped[i] != null:
-			_slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), RUN)
+	_slots = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
 	_emit_xp()
@@ -203,8 +187,6 @@ func _on_wave_cleared(wave_index: int) -> void:
 	var run_id: int = _run_id
 	_pending += mode().level_ups_per_wave
 	var picked: bool = await _offer_level_ups(run_id)
-	if run_id != _run_id:
-		return
 	if run_id != _run_id:
 		return
 	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
@@ -278,16 +260,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 	Events.run_ended.emit(victory)
 	var tier_before: int = SaveManager.get_unlocked_tier()
 	var reward: int = _grant_reward(victory)
-	# 무한 모드는 전체 웨이브가 없어서 total_waves 자리에 최고 기록을 넣는다.
-	var total: int = SaveManager.best_endless_wave() if mode().endless else waves().size()
-	var result: Dictionary = {
-		"victory": victory, "wave": _wave_index + 1, "total_waves": total, "end_text": "RESULT_TIME_UP" if time_up else mode().end_text,
-		"kills": _kills, "level": _level, "reward": reward, "currency": SaveManager.get_currency(),
-		"tier": tier_index(), "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
-		"cleared": waves().size() if victory else _wave_index, "result_format": mode().result_format,
-		"time_up": time_up,
-		"extra_line": tr("RESULT_TIME") % [floori(_run_time / 60.0), floori(_run_time) % 60] if victory and mode().run_time_limit > 0.0 else "",
-	}
+	var result: Dictionary = RunSettlement.result(victory, time_up, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode(), _run_time)
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
@@ -299,19 +272,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	var cleared: int = waves().size() if victory else _wave_index
-	var reward: int = RunReward.total(_kills, cleared, victory, RUN, mode(), tier(), run_time_left())
-	if mode().grants_tier:
-		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), victory)
-	if mode().endless:
-		SaveManager.record_endless_wave(cleared)
-	elif mode().grants_tier and victory:
-		SaveManager.unlock_endless()
-	SaveManager.add_currency(reward)
-	SaveManager.add_drops(_drops)
-	if not SaveManager.save():
-		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
-	return reward
+	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index, victory, RUN, mode(), tier(), tier_index(), run_time_left(), _drops)
 
 
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.
