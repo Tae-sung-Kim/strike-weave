@@ -14,6 +14,8 @@ extends Node2D
 @export var rest_angle_deg: float = 70.0
 ## 휘두를 때 칼이 도는 반각(도). 칠 때마다 방향이 바뀐다.
 @export var hand_swing_deg: float = 80.0
+## 센 공격 선딜 젖힘 각도(도).
+@export var windup_back_deg: float = 25.0
 @export var thrust_back: float = 4.0
 @export var thrust_reach: float = 9.0
 ## 내려찍기 들어 올린 각도(도, 머리 위 뒤쪽).
@@ -118,7 +120,7 @@ func play_slash(skill: SkillData) -> void:
 		_thrust(skill.motion_time)
 	else:
 		var arc: float = deg_to_rad(hand_swing_deg) * _side
-		_hand_motion(-arc, arc, skill.motion_time)
+		_hand_motion(-arc, arc, skill.motion_time, skill.windup_time if skill.hit_strength != SkillData.HitStrength.LIGHT else 0.0)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
 	_slash_tween.tween_callback(slash_effect.hide)
 
@@ -262,11 +264,15 @@ func _make_fan(radius: float, half_angle: float, segments: int) -> PackedVector2
 
 
 ## 칼을 from → to 각도로 휘두르고(motion_time × swing_time_ratio), 남은 시간 뒤 평소 자세로.
-func _hand_motion(from: float, to: float, motion_time: float) -> void:
+func _hand_motion(from: float, to: float, motion_time: float, windup: float = 0.0) -> void:
 	_kill(_hand_tween)
 	hand.position = Vector2.ZERO
 	hand.rotation = from
 	_hand_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if windup > 0.0:
+		# 선딜 젖힘: 휘두르는 반대쪽으로 잠깐 더 당겼다가 휘두른다.
+		hand.rotation = from - signf(to - from) * deg_to_rad(windup_back_deg)
+		_hand_tween.tween_property(hand, "rotation", from, windup)
 	_hand_tween.tween_property(hand, "rotation", to, motion_time * swing_time_ratio)
 	_hand_tween.tween_interval(motion_time * (1.0 - swing_time_ratio))
 	_hand_tween.tween_callback(_to_rest)

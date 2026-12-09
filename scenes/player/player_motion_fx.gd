@@ -93,11 +93,11 @@ func run_tick(delta: float, moving: bool) -> void:
 		caster.effect_pool.play(dust_scene, global_position + dust_offset, Vector2.ZERO, Color.WHITE)
 
 
-## 공격·스킬을 쓸 때 몸이 aim 쪽으로 살짝 나갔다 돌아온다.
-func lunge(aim: float) -> void:
+## 공격·스킬을 쓸 때 몸이 aim 쪽으로 살짝 나갔다 돌아온다. distance가 0 이상이면 그 거리(스킬별), 아니면 기본값.
+func lunge(aim: float, distance: float = -1.0) -> void:
 	if _lunge != null and _lunge.is_valid():
 		_lunge.kill()
-	var out: Vector2 = _body_rest + Vector2.from_angle(aim) * lunge_distance
+	var out: Vector2 = _body_rest + Vector2.from_angle(aim) * (lunge_distance if distance < 0.0 else distance)
 	_lunge = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_lunge.tween_property(body, "position", out, lunge_time * 0.4)
 	_lunge.tween_property(body, "position", _body_rest, lunge_time * 0.6).set_ease(Tween.EASE_IN)

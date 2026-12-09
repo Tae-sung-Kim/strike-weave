@@ -176,7 +176,7 @@ func _read_skill_input() -> void:
 			_cooldowns[i] = skills[i].cooldown
 			Events.skill_used.emit(i, skills[i].cooldown)
 			mover.clear()
-			motion_fx.lunge(aim_angle)  # 도약이면 leap_started에서 끊긴다
+			motion_fx.lunge(aim_angle, skills[i].lunge_distance)  # 도약이면 leap_started에서 끊긴다
 			_begin_motion(caster.use(skills[i], aim_angle), skills[i])
 			return
 
@@ -185,7 +185,7 @@ func _read_skill_input() -> void:
 func _read_basic_input() -> void:
 	if Input.is_action_pressed("attack"):
 		mover.clear()
-		motion_fx.lunge(aim_angle)
+		motion_fx.lunge(aim_angle, weapon.basic_attack.lunge_distance)
 		_begin_motion(caster.use(weapon.basic_attack, aim_angle) / _attack_scale, weapon.basic_attack)
 
 

@@ -82,6 +82,10 @@ enum HitStrength { LIGHT, HEAVY, FINISHER }
 @export var hit_strength: HitStrength = HitStrength.LIGHT
 ## 모션이 이 비율(0~1)만큼 지나면 다음 스킬로 넘어갈 수 있다(1 = 끝까지). 베기·회전만 적용하고 도약·돌진·내려찍기·막기는 항상 끝까지.
 @export_range(0.0, 1.0, 0.05) var cancel_point: float = 0.7
+## 센 공격(HEAVY 이상) 베기: 휘두르기 전에 칼을 반대쪽으로 젖히는 시간(초). 연출만 넣고 대미지 타이밍은 늦추지 않는다.
+@export_range(0.0, 0.2, 0.01) var windup_time: float = 0.06
+## 공격할 때 조준 쪽으로 나가는 거리(px). -1 = 몸 모션의 기본값(PlayerMotionFx.lunge_distance).
+@export var lunge_distance: float = -1.0
 
 
 ## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).

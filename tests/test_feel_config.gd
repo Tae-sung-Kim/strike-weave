@@ -44,3 +44,12 @@ func test_sfx_bus_exists_and_finisher_sound_registered() -> void:
 	var lib: SfxLibrary = load("res://data/sfx/library.tres")
 	var ids: Array = lib.sounds.map(func(d: SfxData) -> StringName: return d.id)
 	assert_true(ids.has(&"hit_finisher"))
+
+
+func test_skill_feel_defaults() -> void:
+	var s: SkillData = SkillData.new()
+	assert_almost_eq(s.windup_time, 0.06, 0.0001)
+	assert_lt(s.lunge_distance, 0.0, "기본은 몸 모션 값")
+	assert_almost_eq(s.effective_cancel_point(), 0.7, 0.0001)
+	s.action = SkillData.Action.LEAP
+	assert_almost_eq(s.effective_cancel_point(), 1.0, 0.0001, "도약은 끝까지")
