@@ -10,6 +10,7 @@ id = &"elite_charger"
 display_name = "ENEMY_ELITE_CHARGER"
 max_hp = 90
 move_speed = 45.0
+avoids_hazards = true
 contact_damage = 0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")

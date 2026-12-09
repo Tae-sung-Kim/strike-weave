@@ -33,6 +33,8 @@ var last_skill_time: float = -INF
 ## 풀에서 꺼낼 때마다 오른다. 옛 투사체가 재사용된 적을 "쏜 적"으로 착각하지 않게 비교한다.
 var spawn_id: int = 0
 
+## 웅덩이를 피하는 적이 이동 방향 앞 이 거리(px)를 내다본다.
+const HAZARD_LOOK_AHEAD: float = 20.0
 const SITUATION_WINDUP: StringName = &"windup"
 const SITUATION_BLOCKED: StringName = &"blocked"
 
@@ -108,7 +110,10 @@ func _physics_process(delta: float) -> void:
 	var move: Vector2 = Vector2.ZERO
 	_hitstun_left = maxf(0.0, _hitstun_left - delta)
 	if target != null and not _status.stunned() and _hitstun_left <= 0.0:
-		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0))
+		var to_target: Vector2 = target.global_position - global_position
+		if data.avoids_hazards and hazards != null:
+			to_target = hazards.steer(global_position, to_target, HAZARD_LOOK_AHEAD)
+		move = attacker.update(delta, to_target, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0))
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()

@@ -23,3 +23,22 @@ func set_zones(zone_centers: Array[Vector2], zone_radius: float, zone_slow: floa
 	centers = zone_centers
 	radius = zone_radius
 	slow = zone_slow
+
+
+## dir 방향으로 look 앞이 웅덩이 안이면 웅덩이 가장자리를 따라 도는 방향(접선)으로 바꾼다. 이미 웅덩이 안이거나 앞이 비었으면 dir 그대로.
+func steer(pos: Vector2, dir: Vector2, look: float) -> Vector2:
+	return steer_around(pos, dir, look, centers, radius)
+
+
+static func steer_around(pos: Vector2, dir: Vector2, look: float, zone_centers: Array[Vector2], zone_radius: float) -> Vector2:
+	if dir == Vector2.ZERO:
+		return dir
+	var probe: Vector2 = pos + dir.normalized() * look
+	for c in zone_centers:
+		if pos.distance_to(c) <= zone_radius or probe.distance_to(c) > zone_radius:
+			continue
+		var tangent: Vector2 = (pos - c).orthogonal().normalized()
+		if tangent.dot(dir) < 0.0:
+			tangent = -tangent
+		return tangent * dir.length()
+	return dir

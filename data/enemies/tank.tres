@@ -10,6 +10,7 @@ id = &"tank"
 display_name = "ENEMY_TANK"
 max_hp = 120
 move_speed = 25.0
+avoids_hazards = true
 contact_damage = 0
 xp = 3
 scene = ExtResource("2_scene")

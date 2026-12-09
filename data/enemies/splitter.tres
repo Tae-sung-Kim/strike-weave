@@ -11,6 +11,7 @@ id = &"splitter"
 display_name = "ENEMY_SPLITTER"
 max_hp = 35
 move_speed = 45.0
+avoids_hazards = true
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 death_summon = ExtResource("4_split")

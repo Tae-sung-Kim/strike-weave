@@ -10,6 +10,7 @@ id = &"rusher"
 display_name = "ENEMY_RUSHER"
 max_hp = 18
 move_speed = 85.0
+avoids_hazards = true
 contact_damage = 0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")

@@ -10,6 +10,7 @@ id = &"heavy_shield"
 display_name = "ENEMY_HEAVY_SHIELD"
 max_hp = 90
 move_speed = 26.0
+avoids_hazards = true
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 knockback_resist = 0.3

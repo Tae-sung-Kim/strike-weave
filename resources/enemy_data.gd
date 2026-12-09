@@ -16,6 +16,8 @@ extends Resource
 @export var attack_cycle: Array[EnemyAttack] = []
 ## 넉백을 덜 받는 정도(0 = 그대로, 1 = 안 밀림).
 @export_range(0.0, 1.0) var knockback_resist: float = 0.0
+## true면 쫓아올 때 물웅덩이를 돌아서 간다(근접형만 켠다. 돌진·원거리·보스는 끈다).
+@export var avoids_hazards: bool = false
 
 @export_group("Visual")
 ## Visual 노드 modulate. 회색 박스 도형에도 바로 적용된다.

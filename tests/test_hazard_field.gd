@@ -26,3 +26,17 @@ func test_hazard_data_defaults() -> void:
 	assert_almost_eq(d.slow, 0.4, 0.0001)
 	assert_almost_eq(d.tree_heal_ratio, 0.1, 0.0001)
 	assert_true(d.count_max >= d.count_min)
+
+
+func test_steer_bends_around_puddle_ahead() -> void:
+	var zones: Array[Vector2] = [Vector2(100, 0)]
+	var out: Vector2 = HazardField.steer_around(Vector2(60, 2), Vector2.RIGHT * 50.0, 20.0, zones, 26.0)
+	assert_true(absf(out.x) < 5.0 and out.y > 40.0, "앞이 웅덩이면 접선(옆)으로 꺾는다")
+	assert_almost_eq(out.length(), 50.0, 0.001, "길이는 그대로")
+
+
+func test_steer_keeps_dir_when_clear_or_inside() -> void:
+	var zones: Array[Vector2] = [Vector2(100, 0)]
+	assert_eq(HazardField.steer_around(Vector2(0, 0), Vector2.RIGHT, 20.0, zones, 26.0), Vector2.RIGHT, "앞이 비었다")
+	assert_eq(HazardField.steer_around(Vector2(90, 0), Vector2.RIGHT, 20.0, zones, 26.0), Vector2.RIGHT, "이미 안: 갇히지 않게 그대로")
+	assert_eq(HazardField.steer_around(Vector2(60, 0), Vector2.ZERO, 20.0, zones, 26.0), Vector2.ZERO)

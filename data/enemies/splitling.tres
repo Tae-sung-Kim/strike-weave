@@ -10,6 +10,7 @@ id = &"splitling"
 display_name = "ENEMY_SPLITLING"
 max_hp = 10
 move_speed = 70.0
+avoids_hazards = true
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(0.65, 1, 0.55, 1)

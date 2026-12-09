@@ -10,6 +10,7 @@ id = &"shield_bearer"
 display_name = "ENEMY_SHIELD"
 max_hp = 40
 move_speed = 35.0
+avoids_hazards = true
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 knockback_resist = 0.3

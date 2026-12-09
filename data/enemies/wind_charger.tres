@@ -10,6 +10,7 @@ id = &"wind_charger"
 display_name = "ENEMY_WIND_CHARGER"
 max_hp = 30
 move_speed = 40.0
+avoids_hazards = true
 contact_damage = 0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
