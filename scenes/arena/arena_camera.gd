@@ -8,10 +8,6 @@ extends Camera2D
 @export var combo_shake_per_multiplier: float = 2.0
 @export var combo_shake_time: float = 0.15
 @export var max_shake: float = 4.0
-## 모든 타격의 작은 흔들림(콤보 보너스는 아래 콤보 값이 더 세서 덮는다).
-@export var basic_hit_shake: float = 0.6
-@export var skill_hit_shake: float = 1.2
-@export var hit_shake_time: float = 0.08
 
 @export_group("Hitstop")
 ## 히트스톱 중 게임 속도.
@@ -26,13 +22,15 @@ var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_end: float = 0.0
 var _stop_end: float = 0.0
+var _slow_end: float = 0.0
+var _punch_tween: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.player_hurt.connect(_on_player_hurt)
-	Events.damage_dealt.connect(_on_damage_dealt)
+	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.hit_landed.connect(_on_hit_landed)
 
 
@@ -42,15 +40,26 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	var now: float = _now()
-	if _stop_end > 0.0 and now >= _stop_end:
-		_stop_end = 0.0
-		Engine.time_scale = 1.0
+	_update_time_scale(now)
 	if now < _shake_end and not get_tree().paused:
 		var s: float = _shake_strength * (_shake_end - now) / _shake_time
-		offset = Vector2(randf_range(-s, s), randf_range(-s, s))
+		offset = Vector2(randf_range(-s, s), randf_range(-s, s)).round()
 	elif offset != Vector2.ZERO:
 		offset = Vector2.ZERO
 
+
+## 시간 배율은 여기서만 정한다: 히트스톱 > 처치 슬로모 > 보통. 둘이 겹쳐도 서로 덮어쓰지 않는다.
+func _update_time_scale(now: float) -> void:
+	if _stop_end > 0.0 and now >= _stop_end:
+		_stop_end = 0.0
+	if _slow_end > 0.0 and now >= _slow_end:
+		_slow_end = 0.0
+	if _stop_end > 0.0:
+		Engine.time_scale = hitstop_scale
+	elif _slow_end > 0.0:
+		Engine.time_scale = Feel.config.slowmo_scale
+	else:
+		Engine.time_scale = 1.0
 
 func shake(strength: float, time: float) -> void:
 	if not SaveManager.get_setting("shake"):
@@ -70,7 +79,7 @@ func hitstop(time: float) -> void:
 	if not SaveManager.get_setting("hitstop"):
 		return
 	_stop_end = maxf(_stop_end, _now() + time)
-	Engine.time_scale = hitstop_scale
+	_update_time_scale(_now())
 
 
 func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
@@ -81,13 +90,28 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	hitstop(lerpf(combo_hitstop_min, combo_hitstop_max, t))
 
 
-func _on_damage_dealt(_amount: int, _at: Vector2, _multiplier: float, is_skill: bool) -> void:
-	shake(skill_hit_shake if is_skill else basic_hit_shake, hit_shake_time)
-
-
-## 타격 강도별 히트스톱(FeelConfig). 처치한 타격은 FINISHER.
+## 타격 강도별 히트스톱·흔들림(FeelConfig), 처치(FINISHER)는 카메라 펀치도.
 func _on_hit_landed(strength: int, _killed: bool) -> void:
 	hitstop(Feel.config.hitstop_for(strength))
+	shake(Feel.config.shake_for(strength), Feel.config.shake_hit_time)
+	if strength >= SkillData.HitStrength.FINISHER:
+		_punch()
+
+
+## 웨이브의 마지막 적·보스를 잡았다: 잠깐 느려진다(히트스톱과 같은 시간 배율 관리를 쓴다).
+func _on_wave_cleared(_wave_index: int) -> void:
+	_slow_end = maxf(_slow_end, _now() + Feel.config.slowmo_duration)
+
+
+func _punch() -> void:
+	var c: FeelConfig = Feel.config
+	if c.punch_zoom <= 0.0:
+		return
+	if _punch_tween != null and _punch_tween.is_valid():
+		_punch_tween.kill()
+	zoom = Vector2.ONE * (1.0 + c.punch_zoom)
+	_punch_tween = create_tween().set_ignore_time_scale(true)
+	_punch_tween.tween_property(self, "zoom", Vector2.ONE, c.punch_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _on_player_hurt(_amount: int) -> void:

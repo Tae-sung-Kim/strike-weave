@@ -36,3 +36,32 @@ func hitstop_for(strength: int) -> float:
 @export_group("Input")
 ## 못 쓴 스킬·회피 입력을 이 시간(초) 동안 기억했다가 가능해지면 바로 쓴다.
 @export_range(0.0, 0.4, 0.01) var input_buffer_time: float = 0.12
+@export_group("Screen")
+## 타격 강도별 화면 흔들림(px). LIGHT는 흔들리지 않는다. 설정 창에서 끌 수 있다(shake).
+@export_range(0.0, 6.0, 0.1) var shake_heavy: float = 1.5
+@export_range(0.0, 6.0, 0.1) var shake_finisher: float = 3.0
+@export_range(0.02, 0.4, 0.01) var shake_hit_time: float = 0.1
+## 처치(FINISHER) 때 아주 살짝 확대했다 돌아오는 카메라 펀치: 확대 비율과 시간(초).
+@export_range(0.0, 0.1, 0.005) var punch_zoom: float = 0.03
+@export_range(0.03, 0.4, 0.01) var punch_duration: float = 0.12
+## 웨이브의 마지막 적·보스를 잡으면 느려지는 처치 슬로모: 속도 배율과 시간(실제 초).
+@export_range(0.05, 1.0, 0.05) var slowmo_scale: float = 0.3
+@export_range(0.0, 1.0, 0.05) var slowmo_duration: float = 0.3
+@export_group("Spark")
+## 타격 불꽃 크기 배율과 개수(강도별). LIGHT는 기본(1, 1개).
+@export_range(0.5, 3.0, 0.1) var spark_scale_heavy: float = 1.3
+@export_range(0.5, 3.0, 0.1) var spark_scale_finisher: float = 1.7
+
+
+## 타격 강도별 화면 흔들림(px). LIGHT는 0.
+func shake_for(strength: int) -> float:
+	return [0.0, shake_heavy, shake_finisher][clampi(strength, 0, 2)]
+
+
+## 타격 강도별 불꽃 크기 배율과 개수.
+func spark_scale_for(strength: int) -> float:
+	return [1.0, spark_scale_heavy, spark_scale_finisher][clampi(strength, 0, 2)]
+
+
+func spark_count_for(strength: int) -> int:
+	return clampi(strength, 0, 2) + 1

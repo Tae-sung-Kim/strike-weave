@@ -53,3 +53,12 @@ func test_skill_feel_defaults() -> void:
 	assert_almost_eq(s.effective_cancel_point(), 0.7, 0.0001)
 	s.action = SkillData.Action.LEAP
 	assert_almost_eq(s.effective_cancel_point(), 1.0, 0.0001, "도약은 끝까지")
+
+
+func test_screen_and_spark_by_strength() -> void:
+	var c: FeelConfig = FeelConfig.new()
+	assert_eq(c.shake_for(0), 0.0, "LIGHT는 흔들림 없음")
+	assert_gt(c.shake_for(2), c.shake_for(1))
+	assert_gt(c.spark_scale_for(2), c.spark_scale_for(0))
+	assert_eq(c.spark_count_for(0), 1)
+	assert_eq(c.spark_count_for(2), 3)

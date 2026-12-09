@@ -219,13 +219,13 @@ func remember_skill(tags: Array[StringName], time: float) -> void:
 
 
 ## combo_multiplier > 1이면 불꽃이 콤보 색으로 두 배(배율 글자는 ComboPopups).
-func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0) -> void:
+func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0, strength: int = 0) -> void:
 	if _dead:
 		return
 	_knockback = knockback * (1.0 - data.knockback_resist)
 	if effects != null and hit_effect != null:
 		var combo: bool = combo_multiplier > 1.0
-		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, 1.0, 2 if combo else 1)
+		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, Feel.config.spark_scale_for(strength), maxi(Feel.config.spark_count_for(strength), 2 if combo else 1))
 	_apply_damage(amount)
 	if not _dead:
 		animator.shake(data.visual_scale, knockback if knockback != Vector2.ZERO else Vector2.UP)

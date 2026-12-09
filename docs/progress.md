@@ -1158,3 +1158,12 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 전진 거리: `SkillData.lunge_distance`(-1 = 몸 모션 기본 2.5), `PlayerMotionFx.lunge(aim, distance)`. 평타는 `weapon.basic_attack`의 값. 지진 강타·대지 가르기·띄우기 베기만 6px로(`.tres`).
 - 테스트 1개(265개 통과). `skill_effects.gd`는 313줄(이미 300 초과였음, 분리 보류 목록).
 - [ ] F5: 지진 강타·대지 가르기·띄우기 베기에서 칼이 젖혀졌다 휘둘러지고 몸이 더 나가는지(어색하거나 느려 보이지 않는지), 일반 베기는 그대로인지.
+
+## 2026-12-09 (타격감 5단계: 화면 효과)
+- 흔들림: 기존 "모든 타격 작은 흔들림"(`basic_hit_shake`/`skill_hit_shake`, `_on_damage_dealt`)을 지우고 `Events.hit_landed` 강도별로 통일(`FeelConfig.shake_for`: LIGHT 0, HEAVY 1.5, FINISHER 3.0px, `shake_hit_time`). 오프셋은 `.round()`로 정수 픽셀. 설정 창 shake 끄기는 `shake()` 안에서 그대로 적용.
+- 카메라 펀치: FINISHER 때 zoom 1.03→1 (`punch_zoom`, `punch_duration`), `set_ignore_time_scale` Tween.
+- 처치 슬로모: `Events.wave_cleared`(웨이브 마지막 적·보스) 때 `slowmo_scale` 0.3 × `slowmo_duration` 0.3초(실제 시간).
+- 시간 배율 한 곳: `ArenaCamera._update_time_scale` — 히트스톱 > 슬로모 > 보통. 서로 덮어쓰지 않음.
+- 불꽃: `Enemy.take_damage(..., strength)`로 강도 전달, 크기 배율(1/1.3/1.7)·개수(1/2/3) FeelConfig. 콤보 불꽃은 최소 2개 유지.
+- 테스트 1개 추가. 주의: 일시정지(`get_tree().paused`)·씬 전환 중 슬로모가 남으면 `_exit_tree`에서 1.0으로 복구. 흔들림이 약해진 느낌이면 F1 패널로 조정.
+- [ ] F5: 센 스킬·처치 때 흔들림 차이, 처치 시 살짝 확대, 웨이브 마지막 적 슬로모(히트스톱과 겹쳐 이상하지 않은지), 불꽃 크기 차이, 설정에서 흔들림 끄면 흔들림만 꺼지는지.
