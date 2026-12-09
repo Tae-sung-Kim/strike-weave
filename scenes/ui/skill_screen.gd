@@ -346,6 +346,12 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 ".join(info), true)
 	info_label.add_theme_color_override("font_color", Color(0.7, 0.7, 0.78))
 	box.add_child(info_label)
+	# 단계별 공통 효과: 닿은 단계는 밝게, 아직인 단계는 회색.
+	for perk in SkillUpgrade.perks(skill, run):
+		var perk_text: String = "%s  %s" % [tr("PERK_LEVEL") % perk["level"], tr(perk["key"]) % perk["value"]]
+		var perk_label: Label = _label(perk_text, true)
+		perk_label.add_theme_color_override("font_color", Color(0.5, 1.0, 0.6) if level >= int(perk["level"]) else Color(0.5, 0.5, 0.56))
+		box.add_child(perk_label)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 16)

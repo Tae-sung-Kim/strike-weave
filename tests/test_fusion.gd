@@ -240,3 +240,24 @@ func test_default_rune_recipes_are_rare() -> void:
 	for r in run.rune_fusions:
 		assert_gt(r.count_a, 1, "합성 룬은 재료를 여러 개 쓴다")
 		assert_lt(r.success_rate, 1.0, "실패도 있다")
+
+
+func test_skill_level_perks_apply_by_level() -> void:
+	var run: RunData = RunData.new()
+	var melee: SkillData = _skill(&"m")
+	melee.area = 40.0
+	melee.knockback = 100.0
+	assert_eq(SkillUpgrade.perks(melee, run).size(), 3, "범위·넉백·센 타격")
+	var low: SkillData = SkillUpgrade.leveled(melee, 2, run)
+	assert_almost_eq(low.area, 40.0, 0.001, "3강 전엔 범위 그대로")
+	var mid: SkillData = SkillUpgrade.leveled(melee, 5, run)
+	assert_almost_eq(mid.area, 46.0, 0.001, "3강 범위 +15%")
+	assert_almost_eq(mid.knockback, 130.0, 0.001, "5강 넉백 +30%")
+	var top: SkillData = SkillUpgrade.leveled(melee, 8, run)
+	assert_almost_eq(top.area, 46.0 * 1.1, 0.001)
+	assert_eq(top.hit_strength, SkillData.HitStrength.HEAVY, "8강 센 타격")
+	assert_eq(melee.area, 40.0, "원본은 그대로")
+	var bolt: SkillData = _skill(&"b")
+	bolt.projectile_scene = PackedScene.new()
+	assert_eq(SkillUpgrade.perks(bolt, run).size(), 2, "범위 0이면 범위 효과 없음: 관통·센 타격")
+	assert_eq(SkillUpgrade.leveled(bolt, 5, run).pierce_count, 1, "5강 관통 +1")

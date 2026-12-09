@@ -274,3 +274,9 @@ SKILL_ARROW_RAIN,화살비,Arrow Rain
 HAZARD_SLOW,느려짐,Slow
 HUD_CHAIN,스킬 연속 %d,Skill chain %d
 HUD_CHAIN_BOOST,스킬 연속 %d · 강화 ×%d,Skill chain %d · Boost ×%d
+PERK_AREA,범위 +%d%%,Area +%d%%
+PERK_PIERCE,관통 +%d,Pierce +%d
+PERK_KNOCKBACK,넉백 +%d%%,Knockback +%d%%
+PERK_FINISHER,센 타격,Heavy hit
+PERK_FINISHER_AREA,센 타격 · 범위 +%d%%,Heavy hit · Area +%d%%
+PERK_LEVEL,%d강,Lv %d

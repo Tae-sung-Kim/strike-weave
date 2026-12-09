@@ -49,6 +49,16 @@ extends Resource
 ## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
 @export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0
 
+@export_group("Skill Level Perks")
+## 영구 단계에 닿으면 모든 스킬에 붙는 공통 효과(스킬에 맞는 것만). 범위: 3강 +15%. 5강: 투사체는 관통 +1, 그 밖은 넉백 +30%. 8강: 센 타격 + 범위 +10%.
+@export var perk_area_level: int = 3
+@export var perk_area_bonus: float = 0.15
+@export var perk_reach_level: int = 5
+@export var perk_pierce: int = 1
+@export var perk_knockback_bonus: float = 0.3
+@export var perk_finisher_level: int = 8
+@export var perk_finisher_area: float = 0.1
+
 @export_group("Weapons")
 ## 고를 수 있는 무기(첫 번째 = 기본 무기, 처음부터 가짐).
 @export var weapons: Array[WeaponData] = []

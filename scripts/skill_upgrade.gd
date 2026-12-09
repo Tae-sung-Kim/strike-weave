@@ -20,4 +20,32 @@ static func leveled(skill: SkillData, level: int, run: RunData) -> SkillData:
 	var copy: SkillData = skill.duplicate()
 	copy.damage_multiplier *= 1.0 + run.skill_damage_step * level
 	copy.cooldown *= maxf(0.0, 1.0 - run.skill_cooldown_step * level)
+	for perk in perks(skill, run):
+		if level < int(perk["level"]):
+			continue
+		match perk["key"]:
+			"PERK_AREA":
+				copy.area *= 1.0 + run.perk_area_bonus
+			"PERK_PIERCE":
+				copy.pierce_count += run.perk_pierce
+			"PERK_KNOCKBACK":
+				copy.knockback *= 1.0 + run.perk_knockback_bonus
+			"PERK_FINISHER", "PERK_FINISHER_AREA":
+				if copy.area > 0.0:
+					copy.area *= 1.0 + run.perk_finisher_area
+				copy.hit_strength = maxi(copy.hit_strength, SkillData.HitStrength.HEAVY) as SkillData.HitStrength
 	return copy
+
+
+## 이 스킬에 붙는 단계별 공통 효과 목록(단계 순). 항목 = {level, key(번역 키), value(글자에 넣는 수)}. 스킬에 맞지 않는 효과(범위 0인 스킬의 범위 등)는 뺀다.
+static func perks(skill: SkillData, run: RunData) -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	var has_area: bool = skill.area > 0.0
+	if has_area:
+		list.append({"level": run.perk_area_level, "key": "PERK_AREA", "value": roundi(run.perk_area_bonus * 100.0)})
+	if skill.projectile_scene != null and skill.explode_radius <= 0.0:
+		list.append({"level": run.perk_reach_level, "key": "PERK_PIERCE", "value": run.perk_pierce})
+	elif skill.knockback > 0.0:
+		list.append({"level": run.perk_reach_level, "key": "PERK_KNOCKBACK", "value": roundi(run.perk_knockback_bonus * 100.0)})
+	list.append({"level": run.perk_finisher_level, "key": "PERK_FINISHER_AREA" if has_area else "PERK_FINISHER", "value": roundi(run.perk_finisher_area * 100.0)})
+	return list
