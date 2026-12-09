@@ -82,6 +82,7 @@ func test_upgrade_fail_and_drop_are_saved() -> void:
 	SaveManager.add_currency(10000)
 	var weapon: WeaponData = (load("res://data/weapons/default.tres") as WeaponData).duplicate()
 	weapon.success_rates = PackedFloat32Array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])
+	weapon.drop_from_level = 6
 	for i in 6:
 		assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS)
 	var before: int = SaveManager.get_currency()
