@@ -54,6 +54,7 @@ var _changing_scene: bool = false
 func _ready() -> void:
 	_fade = ScreenFade.new()
 	add_child(_fade)
+	add_child(ZoneBanner.new())
 	Events.arena_ready.connect(_on_arena_ready)
 	Events.enemy_died.connect(_on_enemy_died)
 	Events.loot_picked.connect(_on_loot_picked)
@@ -212,11 +213,21 @@ func _on_wave_cleared(wave_index: int) -> void:
 	if run_id != _run_id:
 		return
 	# 쉬고 난 뒤에 문을 고르게 해서, 고르면 바로 다음 방이 시작된다.
-	await _offer_doors(run_id)
+	var new_room: bool = await _offer_doors(run_id)
 	if run_id != _run_id:
 		return
+	# 지역이 바뀌는 방 전환은 암전으로 맵 교체를 가린다(시간 초과로 넘어갈 때는 그대로 바로).
+	if new_room:
+		get_tree().paused = true
+		await _fade.cover()
+		if run_id != _run_id:
+			return
 	_wave_index += 1
 	_start_wave()
+	if new_room:
+		get_tree().paused = false
+		_fade.reveal()
+		Events.room_entered.emit(_zone)
 
 
 ## 쌓인 레벨업만큼 게임을 멈추고 고르게 한다. 하나라도 골랐으면 true.
@@ -379,25 +390,26 @@ func wave_time_limit(wave: WaveData) -> float:
 
 
 ## 다음 방(보스 방 제외)의 속성 지역을 정한다: 문 선택 모드면 고르게 하고(게임 멈춤), 무작위 모드면 지금과 다른 지역을 뽑는다.
-func _offer_doors(run_id: int) -> void:
+func _offer_doors(run_id: int) -> bool:
 	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty() or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
-		return
+		return false
 	if not mode().door_choice:
 		_set_zone(RoomPick.next_zone(RUN.zones, _zone, _rng))
-		return
+		return true
 	var options: Array[RoomZone] = RoomPick.options(RUN.zones, RUN.door_count, _rng)
 	if options.size() < 2:
 		_set_zone(options[0] if options.size() == 1 else null)
-		return
+		return options.size() == 1
 	_choosing = true
 	get_tree().paused = true
 	Events.door_offered.emit(options)
 	var index: int = await Events.door_chosen
 	if run_id != _run_id:
-		return
+		return false
 	_choosing = false
 	get_tree().paused = false
 	_set_zone(options[clampi(index, 0, options.size() - 1)])
+	return true
 
 
 ## 지금 방의 속성 지역(없으면 null).

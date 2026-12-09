@@ -26,6 +26,8 @@ signal door_offered(zones: Array)
 signal door_chosen(index: int)
 ## 다음 방의 속성 지역이 정해졌다(null = 지역 없음, 기본 맵). 웨이브가 시작되기 전에 보낸다.
 signal zone_changed(zone: RoomZone)
+## 방 전환 암전이 걷히며 새 방이 보일 때(지역 이름 표시용).
+signal room_entered(zone: RoomZone)
 ## 웨이브 사이 회복: 최대 체력 × ratio.
 signal player_heal_granted(ratio: float)
 signal run_ended(victory: bool)

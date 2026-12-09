@@ -4,7 +4,7 @@ extends CanvasLayer
 # 덮는 동안은 클릭을 막는다. 멈춤 중에도 돈다.
 
 @export var cover_time: float = 0.25
-@export var reveal_time: float = 0.3
+@export var reveal_time: float = 0.25
 @export var color: Color = Color(0.02, 0.02, 0.05)
 
 var _rect: ColorRect

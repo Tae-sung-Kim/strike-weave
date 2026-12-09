@@ -1173,3 +1173,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 추가: 대미지가 클수록 숫자가 커짐(`FeelConfig.number_size_step` 10마다 +1pt, `number_size_max_bonus` 6). `DamageNumbers.size_bonus`. 테스트 1개.
 - 참고: "Identifier not found: Feel" 에러는 `tests/test_feel_config.gd`가 autoload `Feel`을 쓰는데 에디터가 autoload 등록 전 상태로 스크립트를 읽었을 때 나는 것으로 추정(헤드리스 `.claude/test.sh`는 통과). 에디터 재시작·프로젝트 다시 불러오기로 해결.
 - [ ] F5: 센 대미지 숫자가 눈에 띄게 큰지, 약한 숫자는 그대로인지, F1 패널 Numbers 값 조정.
+
+## 2026-12-09 (방 연결형 3단계: 방 전환 암전과 지역 이름)
+- 흐름: 레벨업 → 쉬기(0.3→0.15초, `RunData`) → 문 선택/무작위 지역 → **게임 멈춤 + `ScreenFade.cover()`(0.25초) → 다음 웨이브 시작(맵 재배치) → 멈춤 해제 + `reveal()`(0.25초) → `Events.room_entered(zone)`** → `ZoneBanner`(`scenes/ui/zone_banner.gd`, RunManager 자식)가 지역 이름을 1.2초 표시(지역 색, 번역 키 `display_name` 재사용). `_offer_doors`가 지역이 바뀌었는지 bool로 돌려줌.
+- 암전 안 하는 경우: 시간 초과로 넘어간 웨이브(지금처럼 바로), 보스 방 직전(지역 안 바뀜), 타임어택·보스 러시(지역 없음).
+- 한계: 새 테스트는 없음(연출·await 흐름이라 F5로 확인). `run_manager.gd` 427줄, 분리는 큰 구조 변경이라 보류. 4단계(맵 모양)는 아직.
+- [ ] F5: 일반 모드에서 문 고른 뒤 화면이 어두워졌다 밝아지며 새 방이 보이는지, 지역 이름이 위에 떴다 사라지는지, 암전 중 적·플레이어가 안 움직이는지, 무한 모드·보스 직전·시간 초과 넘어가기·판 종료 직전 연타 때 화면이 검게 남지 않는지.
