@@ -54,21 +54,11 @@ var _slam_skill: SkillData
 var _slam_dir: Vector2 = Vector2.RIGHT
 var _slam_left: float = 0.0
 var _block_left: float = 0.0
-## 집중: 마지막으로 맞힌 적과 그 적에게 쌓인 횟수, 마지막으로 맞힌 시각.
-var _focus_enemy: Enemy
-var _focus_spawn_id: int = 0
-var _focus_count: int = 0
-var _focus_time: float = 0.0
-## 집중으로 맞힌 적이 그 타격에 죽었다: 다음 적은 새로 시작하지 않고 쌓인 집중을 이어 받는다(한 번).
-var _focus_carry: bool = false
+## 집중 무기 쌓임.
+var _focus: FocusTracker = FocusTracker.new()
 ## 콤보 연속과 지금 쓴 스킬의 강화 효과(use에서 정함, 맞는 순간 _hit_enemy·_strike가 씀). 낙하처럼 늦게 맞는 것은 _rain_impact가 자기 값으로 잠깐 바꿔 끼운다.
-var _chain: ComboChain = ComboChain.new()
-var _boost_level: int = 0
-var _area_mult: float = 1.0
-var _damage_mult: float = 1.0
-var _boost_heavy: bool = false
-## 같은 스킬이 더 나가는 개수(공통 규칙, 0 = 한 번). 근접은 연타로 _repeat_*가 이어서 친다. 연타 중 맞은 타격은 순서 콤보 계산에서 뺀다(_follow_up).
-var _extra: int = 0
+var _boost: SkillBoost = SkillBoost.new()
+## 같은 스킬이 더 나가는 개수(_boost.extra): 근접은 연타로 _repeat_*가 이어서 친다. 연타 중 맞은 타격은 순서 콤보 계산에서 뺀다(_follow_up).
 var _repeat_skill: SkillData
 var _repeat_left: int = 0
 var _repeat_timer: float = 0.0
@@ -123,7 +113,7 @@ func use(skill: SkillData, aim: float) -> float:
 				_shoot(skill, aim)
 			else:
 				_strike(skill, Vector2.from_angle(aim) * skill.area)
-			effects.play_slash(skill, _area_mult)
+			effects.play_slash(skill, _boost.area_mult)
 			_start_repeat(skill)
 	return skill.motion_time + _repeat_left * REPEAT_INTERVAL
 
@@ -150,7 +140,7 @@ func update(delta: float, aim: float) -> Vector2:
 			_land()
 		else:
 			_strike(_dash_skill, Vector2.from_angle(aim) * _dash_skill.area)
-			effects.play_slash(_dash_skill, _area_mult)
+			effects.play_slash(_dash_skill, _boost.area_mult)
 		return Vector2.ZERO
 	return _dash_dir * (_dash_skill.dash_distance / _dash_skill.dash_time)
 
@@ -184,33 +174,26 @@ func cancel() -> void:
 ## 원거리: 같은 베기 모션에 투사체만 날린다. 맞히면 근접과 같은 _hit_enemy(넉백은 맞은 위치 기준).
 ## 스킬 하나를 쓸 때 콤보 연속을 세고 강화 단계에 따른 범위·대미지·센 타격을 정한다. 평타(태그 없음)는 연속에 영향을 주지 않고 강화도 없다.
 func _begin_boost(skill: SkillData) -> void:
-	_boost_level = 0
-	var tags: Array[StringName] = skill.combo_tags()
-	if combo_table != null and not tags.is_empty():
-		_boost_level = _chain.register(tags, RunManager.game_time(), combo_table, bonus_chain_time)
-		Events.combo_chain_changed.emit(_chain.chain, ComboChain.count_for(_boost_level, combo_table), combo_table.chain_time + bonus_chain_time)
-	_area_mult = ComboChain.scaled(skill.combo_area_scale, _boost_level, combo_table) if _boost_level > 0 else 1.0
-	# 공통 규칙: 개수는 늘고 하나당 대미지는 줄어든다(모든 스킬에 같은 함수).
-	_extra = ComboChain.extras(skill.combo_extra_count, _boost_level, combo_table) if skill.multi_allowed() else 0
-	_damage_mult = ComboChain.damage_for(_boost_level, combo_table) * ComboChain.scaled(skill.combo_damage_scale, _boost_level, combo_table) if _extra > 0 else 1.0
-	_boost_heavy = _boost_level > 0 and skill.combo_heavy
-	if _boost_level > 0:
-		rain.ring(global_position, skill.color(), _boost_level)
-		Events.combo_boosted.emit(_chain.chain, _boost_level)
+	_boost.begin(skill, combo_table, RunManager.game_time(), bonus_chain_time)
+	if combo_table != null and not skill.combo_tags().is_empty():
+		Events.combo_chain_changed.emit(_boost.chain.chain, ComboChain.count_for(_boost.level, combo_table), combo_table.chain_time + bonus_chain_time)
+	if _boost.level > 0:
+		rain.ring(global_position, skill.color(), _boost.level)
+		Events.combo_boosted.emit(_boost.chain.chain, _boost.level)
 
 
 ## RAIN: 커서 쪽에 rain_count(+강화 추가)개를 시간차로 떨어뜨린다. 하나씩 떨어질 때 _rain_impact가 판정한다.
 func _cast_rain(skill: SkillData) -> void:
-	var radius: float = skill.area * _area_mult
-	rain.cast(skill, global_position, aim_point, skill.rain_count + _extra, radius, _rain_impact.bind(skill, radius, _damage_mult, _boost_heavy))
+	var radius: float = skill.area * _boost.area_mult
+	rain.cast(skill, global_position, aim_point, skill.rain_count + _boost.extra, radius, _rain_impact.bind(skill, radius, _boost.damage_mult, _boost.heavy))
 
 
 ## 근접(베기·회전) 연타를 예약한다: 추가 개수만큼 REPEAT_INTERVAL 간격으로 같은 공격이 더 나간다.
 func _start_repeat(skill: SkillData) -> void:
-	if _extra <= 0 or skill.range_type != SkillData.RangeType.MELEE:
+	if _boost.extra <= 0 or skill.range_type != SkillData.RangeType.MELEE:
 		return
 	_repeat_skill = skill
-	_repeat_left = _extra
+	_repeat_left = _boost.extra
 	_repeat_timer = REPEAT_INTERVAL
 
 
@@ -224,19 +207,17 @@ func _fire_repeat(aim: float) -> void:
 		effects.play_spin(_repeat_skill)
 	else:
 		_strike(_repeat_skill, Vector2.from_angle(aim) * _repeat_skill.area)
-		effects.play_slash(_repeat_skill, _area_mult)
+		effects.play_slash(_repeat_skill, _boost.area_mult)
 	_follow_up = false
 
 
 ## 떨어진 자리에서 터진다. 쓴 때의 강화 값을 잠깐 끼워 판정한 뒤 되돌린다.
 func _rain_impact(pos: Vector2, skill: SkillData, radius: float, damage_mult: float, heavy: bool) -> void:
-	var saved: Array = [_area_mult, _damage_mult, _boost_heavy]
-	_damage_mult = damage_mult
-	_boost_heavy = heavy
+	var saved: Array = _boost.snapshot()
+	_boost.damage_mult = damage_mult
+	_boost.heavy = heavy
 	_strike(skill, pos - global_position, radius, pos)
-	_area_mult = saved[0]
-	_damage_mult = saved[1]
-	_boost_heavy = saved[2]
+	_boost.restore(saved)
 	Sfx.play(skill.hit_sfx)
 
 
@@ -246,7 +227,7 @@ func _shoot(skill: SkillData, aim: float) -> void:
 	var lifetime: float = skill.projectile_range / skill.projectile_speed
 	var on_hit: Callable = func(enemy: Enemy, at: Vector2) -> void: _on_projectile_hit(enemy, skill, at)
 	# 콤보 강화: 투사체가 부채꼴로 더 나간다(가운데가 조준 방향).
-	var count: int = 1 + _extra
+	var count: int = 1 + _boost.extra
 	for i in count:
 		var angle: float = aim + (i - (count - 1) / 2.0) * deg_to_rad(FAN_STEP_DEG)
 		projectiles.acquire(skill.projectile_scene).launch_skill(global_position, Vector2.from_angle(angle), skill.projectile_speed, lifetime, skill.pierce_count, skill.color(), on_hit)
@@ -264,7 +245,7 @@ func _on_projectile_hit(enemy: Enemy, skill: SkillData, at: Vector2) -> void:
 ## 원 하나(중심 = 내 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 내 위치).
 func _strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vector2 = Vector2.INF) -> void:
 	_hit_query.collision_mask = hit_mask
-	_hit_shape.radius = (radius if radius > 0.0 else skill.area * _area_mult)
+	_hit_shape.radius = (radius if radius > 0.0 else skill.area * _boost.area_mult)
 	var center: Vector2 = global_position + offset
 	_hit_query.transform = Transform2D(0.0, center)
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
@@ -305,7 +286,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * _damage_mult * weapon.damage_scale * weapon.trait_multiplier(tags, bonus_trait) * _focus_multiplier(enemy, skill), multiplier)
+	var amount: int = DamageCalc.calculate(damage, skill.damage_multiplier * _boost.damage_mult * weapon.damage_scale * weapon.trait_multiplier(tags, bonus_trait) * _focus.multiplier(enemy, skill, weapon, bonus_focus_max, RunManager.game_time()), multiplier)
 	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
 	if terrain != null:
 		amount = maxi(1, roundi(amount * terrain.multiplier_at(global_position, tags)))
@@ -313,11 +294,11 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	var shield: float = enemy.shield_scale(from, tags)
 	if shield < 1.0:
 		amount = maxi(1, roundi(amount * shield))
-	var strength: int = maxi(skill.hit_strength, SkillData.HitStrength.HEAVY) if _boost_heavy else skill.hit_strength
+	var strength: int = maxi(skill.hit_strength, SkillData.HitStrength.HEAVY) if _boost.heavy else skill.hit_strength
 	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
 	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push * Feel.config.knockback_force, multiplier, strength)
-	if weapon.focus_per_hit > 0.0 and enemy == _focus_enemy and enemy.is_dead():
-		_focus_carry = true
+	if weapon.focus_per_hit > 0.0:
+		_focus.carry_if_killed(enemy)
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
 	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else strength, enemy.is_dead())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
@@ -328,40 +309,13 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	Events.enemy_hit_landed.emit()
 	# 반응이 상태를 지운 뒤에 이번 속성 상태를 건다(융해: 빙결을 녹이고 화상).
 	for reaction in reactions:
-		_react(reaction, enemy, amount)
+		ReactionEffects.apply(reaction, enemy, amount, get_world_2d(), hit_mask, effect_pool)
 	for effect in skill.effects:
 		enemy.apply_status(effect, amount)
 	if skill.element != null:
 		for effect in skill.element.effects:
 			enemy.apply_status(effect, amount)
 
-
-## 속성 반응: 상태 지우기, 이름 글자, 이펙트, 주변 적(맞은 적 제외)에게 대미지·상태. 주변 대미지는 콤보·반응을 다시 거치지 않는다(연쇄 방지).
-func _react(reaction: ReactionRule, enemy: Enemy, amount: int) -> void:
-	var at: Vector2 = enemy.global_position
-	if reaction.consume_status:
-		enemy.remove_status(reaction.status_tag)
-	Events.reaction_triggered.emit(tr(reaction.display_name), at, reaction.color)
-	if reaction.effect_scene != null and effect_pool != null:
-		effect_pool.play(reaction.effect_scene, at, Vector2.ZERO, Color.WHITE)
-	if reaction.radius <= 0.0:
-		return
-	_hit_query.collision_mask = hit_mask
-	_hit_shape.radius = reaction.radius
-	_hit_query.transform = Transform2D(0.0, at)
-	var splash: int = roundi(amount * reaction.splash_ratio)
-	for hit in get_world_2d().direct_space_state.intersect_shape(_hit_query, MAX_HITS):
-		var other: Enemy = hit["collider"] as Enemy
-		if other == null or other == enemy or other.is_dead():
-			continue
-		if splash > 0:
-			other.take_damage(splash, Vector2.ZERO)
-			# 평타 값으로 보낸다: 주변 적 수만큼 스킬 흔들림·멈춤이 겹치지 않게.
-			Events.damage_dealt.emit(splash, other.global_position, 1.0, false)
-		if reaction.splash_status != null:
-			other.apply_status(reaction.splash_status, splash)
-		if reaction.target_effect != null and effect_pool != null:
-			effect_pool.play(reaction.target_effect, other.global_position, Vector2.ZERO, Color.WHITE)
 
 
 ## 들어 올린 방향(쓸 때 정함)으로 내려찍는다. 근접과 같은 _strike, 넉백은 내 위치 기준.
@@ -396,21 +350,3 @@ func _play_weapon_hit(at: Vector2, dir: Vector2) -> void:
 	if hit_burst != null:
 		effect_pool.play(hit_burst, at, Vector2.ZERO, hit_color, hit_burst_size)
 
-
-## 집중 무기: 이번 타격의 배율을 돌려주고 쌓인 횟수를 갱신한다(꺼진 무기는 1).
-func _focus_multiplier(enemy: Enemy, skill: SkillData) -> float:
-	if weapon.focus_per_hit <= 0.0:
-		return 1.0
-	var now: float = RunManager.game_time()
-	var same: bool = _focus_carry or (enemy == _focus_enemy and enemy.spawn_id == _focus_spawn_id)
-	_focus_carry = false
-	var count: int = FocusStack.stacks(_focus_count, same, now - _focus_time, weapon.focus_reset_time)
-	_focus_enemy = enemy
-	_focus_spawn_id = enemy.spawn_id
-	# 집중 폭발: 쌓인 집중을 이 타격에 몰아 쓰고 처음부터.
-	var burst: float = 1.0 + count * skill.focus_burst
-	var kept: int = 0 if skill.focus_burst > 0.0 else count + 1
-	_focus_count = kept
-	_focus_time = now
-	Events.focus_changed.emit(kept, FocusStack.multiplier(kept, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max) - 1.0, weapon.focus_reset_time)
-	return burst * FocusStack.multiplier(count, weapon.focus_per_hit, weapon.focus_max + bonus_focus_max)

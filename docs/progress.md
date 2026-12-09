@@ -1262,3 +1262,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 파일: `autoload/events.gd`(`combo_chain_changed`), `skill_caster.gd`(emit 1줄), 새 `scenes/ui/chain_indicator.gd`, `hud.gd`, `strings.csv`(HUD_CHAIN, HUD_CHAIN_BOOST).
 - 확인: verify OK(351), GUT 284 통과. 스킬 사용 시에만 뜨는 표시라 스크린샷은 생략.
 - F5 확인: 스킬 3번 이어 쓰면 숫자·금색 강화 표시가 뜨는지, 시간이 지나면 사라지는지, 다른 HUD와 겹치지 않는지.
+
+## skill_caster.gd 분리 (동작 변경 없음)
+- 415줄 → 352줄. 새 파일 3개: `skill_boost.gd`(콤보 강화 값·연속), `focus_tracker.gd`(집중 쌓임), `reaction_effects.gd`(속성 반응 효과, static).
+- 연타(`_repeat_*`)는 상태가 적고 update에 엮여 있어 그대로 뒀다. 300줄 미만은 아직 아니다(`_hit_enemy` 56줄이 가장 큼).
+- 확인: verify OK(354), GUT 284 통과, 아레나 로드 오류 없음.
+- F5 확인: 콤보 강화(3번 이어 쓰기: 개수 증가·연타·비), 집중 무기(지팡이) 쌓임·폭발, 속성 반응(예: 얼음→불 융해) 주변 피해가 전과 같은지.
