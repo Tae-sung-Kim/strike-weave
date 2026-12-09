@@ -80,6 +80,8 @@ enum Motion { SWING, THRUST }
 ## 타격 강도: 히트스톱 길이를 정한다(FeelConfig hitstop_light/heavy/finisher). 적을 처치한 타격은 스킬과 상관없이 FINISHER.
 enum HitStrength { LIGHT, HEAVY, FINISHER }
 @export var hit_strength: HitStrength = HitStrength.LIGHT
+## 모션이 이 비율(0~1)만큼 지나면 다음 스킬로 넘어갈 수 있다(1 = 끝까지). 베기·회전만 적용하고 도약·돌진·내려찍기·막기는 항상 끝까지.
+@export_range(0.0, 1.0, 0.05) var cancel_point: float = 0.7
 
 
 ## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).
@@ -118,6 +120,11 @@ func tag_text(separator: String) -> String:
 	for tag in combo_tags():
 		names.append(tag_name(tag))
 	return separator.join(names)
+
+
+## 실제로 쓰는 캔슬 지점: 이동·판정이 이어지는 동작은 끝까지(1).
+func effective_cancel_point() -> float:
+	return cancel_point if action == Action.STRIKE or action == Action.SPIN else 1.0
 
 
 ## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true).

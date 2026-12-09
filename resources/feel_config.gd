@@ -33,3 +33,6 @@ func hitstop_for(strength: int) -> float:
 @export_group("Sound")
 ## 효과음 버스(SFX) 음량(0~1.5, 1 = 그대로). 설정 창의 전체 음량과 별개.
 @export_range(0.0, 1.5, 0.05) var sfx_volume: float = 1.0
+@export_group("Input")
+## 못 쓴 스킬·회피 입력을 이 시간(초) 동안 기억했다가 가능해지면 바로 쓴다.
+@export_range(0.0, 0.4, 0.01) var input_buffer_time: float = 0.12

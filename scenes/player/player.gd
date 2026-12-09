@@ -51,6 +51,10 @@ var _attack_scale: float = 1.0
 var _is_moving: bool = false
 var _visual_tween: Tween
 var _motion_left: float = 0.0
+## 지금 모션 전체 길이와 그 스킬의 캔슬 지점(ActionCancel). 못 쓴 입력은 _buffer가 잠깐 기억한다.
+var _motion_total: float = 0.0
+var _cancel_point: float = 1.0
+var _buffer: InputBuffer = InputBuffer.new()
 var _cooldowns: Array[float] = []
 var _dodge_left: float = 0.0
 var _dodge_cooldown_left: float = 0.0
@@ -118,6 +122,7 @@ func _physics_process(delta: float) -> void:
 	weapon_pivot.rotation = aim_angle
 	eyes.position = Vector2.from_angle(aim_angle) * eye_look
 	_tick_timers(delta)
+	_record_inputs()
 	# 돌진 베기 중에는 미끄러지기만 한다(회피로 끊을 수 있다).
 	var dash: Vector2 = caster.update(delta, aim_angle)
 
@@ -133,7 +138,7 @@ func _physics_process(delta: float) -> void:
 
 	# 회피는 모션 중에도 나간다(모션 취소). 커서 방향, 구른 뒤에는 목적지를 지운다.
 	# 접촉 판정은 자식 Hurtbox가 이 뒤에 한다.
-	if Input.is_action_just_pressed("dodge") and _dodge_cooldown_left <= 0.0:
+	if _dodge_cooldown_left <= 0.0 and _buffer.consume(&"dodge", _now(), Feel.config.input_buffer_time):
 		mover.clear()
 		_start_dodge()
 		return
@@ -142,8 +147,11 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	# 스킬은 모션이 캔슬 지점을 지나면, 평타는 모션이 끝나야 나간다.
+	if ActionCancel.can_act(_motion_left, _motion_total, _cancel_point):
+		_read_skill_input()
 	if _motion_left <= 0.0:
-		_read_attack_input()
+		_read_basic_input()
 	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
 	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
 	velocity = direction * move_speed * _move_scale + _knockback
@@ -159,21 +167,48 @@ func _physics_process(delta: float) -> void:
 			_stop_walk_bob()
 
 
-## 스킬이 평타보다 먼저다. 쓰면 목적지를 지우고 제자리에서 친다.
-func _read_attack_input() -> void:
+## 스킬이 평타보다 먼저다. 쓰면 목적지를 지우고 제자리에서 친다. 누른 입력은 input_buffer_time 동안 기억한다.
+func _read_skill_input() -> void:
+	var now: float = _now()
+	var window: float = Feel.config.input_buffer_time
 	for i in mini(skills.size(), SKILL_ACTIONS.size()):
-		if Input.is_action_just_pressed(SKILL_ACTIONS[i]) and skills[i] != null and _cooldowns[i] <= 0.0:
+		if skills[i] != null and _cooldowns[i] <= 0.0 and _buffer.consume(SKILL_ACTIONS[i], now, window):
 			_cooldowns[i] = skills[i].cooldown
 			Events.skill_used.emit(i, skills[i].cooldown)
 			mover.clear()
 			motion_fx.lunge(aim_angle)  # 도약이면 leap_started에서 끊긴다
-			_motion_left = caster.use(skills[i], aim_angle)
+			_begin_motion(caster.use(skills[i], aim_angle), skills[i])
 			return
-	# 평타는 누르고 있으면 모션이 끝날 때마다 다시 친다(엄지 연타 피로를 줄인다).
+
+
+## 평타는 누르고 있으면 모션이 끝날 때마다 다시 친다(엄지 연타 피로를 줄인다).
+func _read_basic_input() -> void:
 	if Input.is_action_pressed("attack"):
 		mover.clear()
 		motion_fx.lunge(aim_angle)
-		_motion_left = caster.use(weapon.basic_attack, aim_angle) / _attack_scale
+		_begin_motion(caster.use(weapon.basic_attack, aim_angle) / _attack_scale, weapon.basic_attack)
+
+
+## 이번 모션의 길이와 캔슬 지점을 기억한다.
+func _begin_motion(time: float, skill: SkillData) -> void:
+	_motion_left = time
+	_motion_total = time
+	_cancel_point = skill.effective_cancel_point()
+
+
+## 이번 프레임에 누른 스킬·회피 입력을 버퍼에 적는다.
+func _record_inputs() -> void:
+	var now: float = _now()
+	for action in SKILL_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			_buffer.press(action, now)
+	if Input.is_action_just_pressed("dodge"):
+		_buffer.press(&"dodge", now)
+
+
+## 실제 시간(초). 히트스톱으로 게임이 느려져도 버퍼 창은 그대로 흐른다.
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 func _tick_timers(delta: float) -> void:
