@@ -15,6 +15,12 @@ extends Node2D
 @export var ghost_interval: float = 0.045
 @export var ghost_fade: float = 0.25
 @export var ghost_color: Color = Color(0.55, 0.8, 1.0, 0.55)
+## 회피 방향 표시(몸 앞쪽 꺾쇠 화살표): 개수, 간격(px), 크기(px), 사라지는 시간(초), 색.
+@export var arrow_count: int = 3
+@export var arrow_gap: float = 7.0
+@export var arrow_size: float = 4.0
+@export var arrow_fade: float = 0.3
+@export var arrow_color: Color = Color(1.0, 1.0, 1.0, 0.9)
 
 @export_group("Run Dust")
 @export var dust_scene: PackedScene
@@ -31,6 +37,9 @@ var _ghosts: Array[Node2D] = []
 var _ghost_tweens: Array[Tween] = []
 var _next_ghost: int = 0
 var _ghost_left: float = 0.0
+var _arrow_dir: Vector2 = Vector2.ZERO
+var _arrow_alpha: float = 0.0
+var _arrow_tween: Tween
 var _dust_left: float = 0.0
 var _lunge: Tween
 var _body_rest: Vector2
@@ -55,9 +64,31 @@ func _ready() -> void:
 		_ghost_tweens.append(null)
 
 
-## 회피 시작: 바로 첫 잔상.
-func start_dodge() -> void:
+## 회피 시작: 바로 첫 잔상, 가는 방향(dir)으로 꺾쇠 화살표가 잠깐 떠서 어느 쪽으로 가는지 보여 준다(뒷걸음 등).
+func start_dodge(dir: Vector2 = Vector2.ZERO) -> void:
 	_ghost_left = 0.0
+	_arrow_dir = dir
+	if _arrow_tween != null and _arrow_tween.is_valid():
+		_arrow_tween.kill()
+	_arrow_alpha = 1.0 if dir != Vector2.ZERO else 0.0
+	_arrow_tween = create_tween()
+	_arrow_tween.tween_method(_set_arrow_alpha, 1.0, 0.0, arrow_fade)
+	queue_redraw()
+
+
+func _set_arrow_alpha(value: float) -> void:
+	_arrow_alpha = value
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _arrow_alpha <= 0.0 or _arrow_dir == Vector2.ZERO:
+		return
+	var side: Vector2 = _arrow_dir.orthogonal()
+	for k in arrow_count:
+		var tip: Vector2 = _arrow_dir * (12.0 + k * arrow_gap)
+		var a: float = _arrow_alpha * (1.0 - 0.25 * k)
+		draw_polyline(PackedVector2Array([tip - _arrow_dir * arrow_size + side * arrow_size, tip, tip - _arrow_dir * arrow_size - side * arrow_size]), Color(arrow_color, arrow_color.a * a), 1.5)
 
 
 ## 회피 중 매 프레임.

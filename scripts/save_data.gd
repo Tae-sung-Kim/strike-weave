@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION: int = 14
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "fullscreen": false, "volume": 0.8, "language": ""}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
@@ -45,7 +45,7 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
 	var raw_settings: Variant = out.get("settings", {})
 	if raw_settings is Dictionary:
-		for key in ["shake", "hitstop", "fullscreen"]:
+		for key in ["shake", "hitstop", "kill_fx", "fullscreen"]:
 			if raw_settings.get(key) is bool:
 				settings[key] = raw_settings[key]
 		var volume: Variant = raw_settings.get("volume")

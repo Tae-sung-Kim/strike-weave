@@ -1,12 +1,13 @@
 class_name SettingsMenu
 extends CanvasLayer
-# 책임: 설정 창(흔들림·히트스톱·전체 화면·음량·언어). 바꾸면 바로 적용(SaveManager.set_setting), 닫을 때 한 번 저장한다.
+# 책임: 설정 창(흔들림·확대, 히트스톱, 처치 연출, 전체 화면, 음량, 언어). 바꾸면 바로 적용(SaveManager.set_setting), 닫을 때 한 번 저장한다.
 # 메인 화면과 일시정지 메뉴가 자식으로 두고 open()으로 연다. 멈춘 동안에도 동작한다. Esc = 닫기.
 
 signal closed
 
 @onready var shake_check: CheckButton = $Root/Panel/Shake
 @onready var hitstop_check: CheckButton = $Root/Panel/Hitstop
+@onready var kill_fx_check: CheckButton = $Root/Panel/KillFx
 @onready var fullscreen_check: CheckButton = $Root/Panel/Fullscreen
 @onready var volume_slider: HSlider = $Root/Panel/Volume/Slider
 @onready var language_option: OptionButton = $Root/Panel/Language/Option
@@ -21,6 +22,7 @@ func _ready() -> void:
 	hide()
 	shake_check.toggled.connect(_on_toggled.bind("shake"))
 	hitstop_check.toggled.connect(_on_toggled.bind("hitstop"))
+	kill_fx_check.toggled.connect(_on_toggled.bind("kill_fx"))
 	fullscreen_check.toggled.connect(_on_toggled.bind("fullscreen"))
 	volume_slider.value_changed.connect(_on_volume_changed)
 	# 항목 글자는 번역 키(LANG_AUTO 등), 순서는 GameSettings.LANGUAGES와 같다.
@@ -34,6 +36,7 @@ func open() -> void:
 	# 값을 넣는 동안 바뀜 알림이 다시 저장 경로를 타지 않게 set_*_no_signal.
 	shake_check.set_pressed_no_signal(SaveManager.get_setting("shake"))
 	hitstop_check.set_pressed_no_signal(SaveManager.get_setting("hitstop"))
+	kill_fx_check.set_pressed_no_signal(SaveManager.get_setting("kill_fx"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))

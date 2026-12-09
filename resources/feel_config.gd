@@ -41,8 +41,8 @@ func hitstop_for(strength: int) -> float:
 @export_range(0.0, 6.0, 0.1) var shake_heavy: float = 1.5
 @export_range(0.0, 6.0, 0.1) var shake_finisher: float = 3.0
 @export_range(0.02, 0.4, 0.01) var shake_hit_time: float = 0.1
-## 처치(FINISHER) 때 아주 살짝 확대했다 돌아오는 카메라 펀치: 확대 비율과 시간(초).
-@export_range(0.0, 0.1, 0.005) var punch_zoom: float = 0.03
+## 처치(FINISHER)·콤보 강화 때 살짝 확대했다 돌아오는 카메라 펀치: 확대 비율과 시간(초). 0 = 꺼짐(기본: 멀미 때문에 끄고 KillBursts 연출로 대신함).
+@export_range(0.0, 0.1, 0.005) var punch_zoom: float = 0.0
 @export_range(0.03, 0.4, 0.01) var punch_duration: float = 0.12
 ## 웨이브의 마지막 적·보스를 잡으면 느려지는 처치 슬로모: 속도 배율과 시간(실제 초).
 @export_range(0.05, 1.0, 0.05) var slowmo_scale: float = 0.3

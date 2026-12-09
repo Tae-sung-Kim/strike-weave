@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": 14, "endless_unlocked": true, "best_endless_wave": 9, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "fullscreen": true, "volume": 0.5, "language": "en"}}
+	var d: Dictionary = {"version": 14, "endless_unlocked": true, "best_endless_wave": 9, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "fullscreen": true, "volume": 0.5, "language": "en"}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 

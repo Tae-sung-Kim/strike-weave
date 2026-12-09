@@ -26,17 +26,17 @@ color = Color(0, 0, 0, 0.75)
 [node name="Back" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_left = 218.0
-offset_top = 80.0
+offset_top = 68.0
 offset_right = 422.0
-offset_bottom = 304.0
+offset_bottom = 332.0
 color = Color(0.1, 0.1, 0.13, 1)
 
 [node name="Panel" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 230.0
-offset_top = 90.0
+offset_top = 78.0
 offset_right = 410.0
-offset_bottom = 290.0
+offset_bottom = 322.0
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Root/Panel"]
@@ -57,6 +57,11 @@ text = "SET_SHAKE"
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "SET_HITSTOP"
+
+[node name="KillFx" type="CheckButton" parent="Root/Panel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "SET_KILL_FX"
 
 [node name="Fullscreen" type="CheckButton" parent="Root/Panel"]
 layout_mode = 2

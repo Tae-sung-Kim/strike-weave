@@ -66,6 +66,8 @@ func _ready() -> void:
 	add_child(room_walls)
 	move_child(room_walls, $Floor.get_index() + 1)
 	_boss_rng.randomize()
+	var kill_bursts: KillBursts = KillBursts.new()
+	add_child(kill_bursts)
 	pool.shadows = _shadows
 	_hazards = MapHazards.new()
 	_hazards.player = player

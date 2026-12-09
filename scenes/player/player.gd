@@ -228,9 +228,9 @@ func _tick_timers(delta: float) -> void:
 
 ## 커서 방향으로 구른다. 진행 중인 모션과 베기 이펙트는 끊는다.
 func _start_dodge() -> void:
-	motion_fx.start_dodge()
-	_end_leap()
 	_dodge_dir = DodgeRule.direction(weapon.dodge_kind, aim_angle)
+	motion_fx.start_dodge(_dodge_dir)
+	_end_leap()
 	_dodge_left = dodge_time
 	set_collision_mask_value(ENEMY_LAYER, false)
 	set_collision_layer_value(PLAYER_LAYER, false)

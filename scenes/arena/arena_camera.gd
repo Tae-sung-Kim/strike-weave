@@ -93,7 +93,9 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 
 ## 타격 강도별 히트스톱·흔들림(FeelConfig), 처치(FINISHER)는 카메라 펀치도.
 func _on_hit_landed(strength: int, _killed: bool) -> void:
-	hitstop(Feel.config.hitstop_for(strength))
+	# 처치 연출 설정이 꺼져 있으면 처치 타격도 센 타격과 같은 짧은 멈춤만 쓴다.
+	var stop_strength: int = strength if SaveManager.get_setting("kill_fx") else mini(strength, SkillData.HitStrength.HEAVY)
+	hitstop(Feel.config.hitstop_for(stop_strength))
 	shake(Feel.config.shake_for(strength), Feel.config.shake_hit_time)
 	if strength >= SkillData.HitStrength.FINISHER:
 		_punch()
@@ -101,6 +103,8 @@ func _on_hit_landed(strength: int, _killed: bool) -> void:
 
 ## 웨이브의 마지막 적·보스를 잡았다: 잠깐 느려진다(히트스톱과 같은 시간 배율 관리를 쓴다).
 func _on_wave_cleared(_wave_index: int) -> void:
+	if not SaveManager.get_setting("kill_fx"):
+		return
 	_slow_end = maxf(_slow_end, _now() + Feel.config.slowmo_duration)
 
 
@@ -113,7 +117,8 @@ func _on_combo_boosted(_chain: int, level: int) -> void:
 
 func _punch() -> void:
 	var c: FeelConfig = Feel.config
-	if c.punch_zoom <= 0.0:
+	# 화면 확대도 흔들림 설정을 따른다(끄면 화면이 움직이지 않게).
+	if c.punch_zoom <= 0.0 or not SaveManager.get_setting("shake"):
 		return
 	if _punch_tween != null and _punch_tween.is_valid():
 		_punch_tween.kill()

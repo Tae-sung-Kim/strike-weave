@@ -16,7 +16,7 @@ PAUSE_TITLE,일시정지,Paused
 PAUSE_RESUME,계속하기,Resume
 RETRY,다시 하기,Retry
 TO_MENU,메인으로,Main Menu
-SET_SHAKE,화면 흔들림,Screen Shake
+SET_SHAKE,화면 흔들림·확대,Screen shake & zoom
 SET_HITSTOP,히트스톱(잠깐 멈춤),Hitstop (brief freeze)
 SET_FULLSCREEN,전체 화면,Fullscreen
 SET_VOLUME,음량,Volume
@@ -281,12 +281,13 @@ PERK_FINISHER,센 타격,Heavy hit
 PERK_FINISHER_AREA,센 타격 · 범위 +%d%%,Heavy hit · Area +%d%%
 PERK_LEVEL,%d강,Lv %d
 WEAPON_STAT_DODGE,회피,Dodge
-DODGE_ROLL,구르기,Roll
-DODGE_BACKSTEP,뒷걸음,Backstep
-DODGE_BLINK,순간이동,Blink
+DODGE_ROLL,구르기(조준 방향),Roll (toward aim)
+DODGE_BACKSTEP,뒷걸음(조준 반대),Backstep (away from aim)
+DODGE_BLINK,순간이동(조준 방향),Blink (toward aim)
 SKILL_ICE_LANCE,얼음 창,Ice Lance
 SKILL_ARCANE_BURST,마력 폭발,Arcane Burst
 SKILL_POISON_ARROW,독 화살,Poison Arrow
 SKILL_VOLLEY,일제 사격,Volley
 SKILL_CHAIN_LIGHTNING,번개 사슬,Chain Lightning
 SKILL_RETREAT_SHOT,후퇴 사격,Retreat Shot
+SET_KILL_FX,처치 연출(슬로모·긴 멈춤),Kill effects (slow-mo / long freeze)
