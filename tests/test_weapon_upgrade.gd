@@ -80,6 +80,15 @@ func test_enemy_power_matches_weapon_ratio() -> void:
 
 func test_default_weapon_data() -> void:
 	var d: WeaponData = load("res://data/weapons/default.tres")
-	assert_eq(d.max_level, 10)
+	assert_eq(d.max_level, 15)
 	assert_eq(d.upgrade_costs.size(), d.max_level, "단계마다 비용")
 	assert_eq(d.success_rates.size(), d.max_level, "단계마다 성공률")
+
+
+func test_all_weapons_tables_match_max_level() -> void:
+	for id in ["default", "bow", "staff"]:
+		var w: WeaponData = load("res://data/weapons/%s.tres" % id)
+		assert_eq(w.upgrade_costs.size(), w.max_level, "%s 비용 수" % id)
+		assert_eq(w.success_rates.size(), w.max_level, "%s 성공률 수" % id)
+		assert_eq(w.bonus_levels.size(), w.bonus_kinds.size(), "%s 보너스 종류 수" % id)
+		assert_eq(w.bonus_levels.size(), w.bonus_values.size(), "%s 보너스 값 수" % id)

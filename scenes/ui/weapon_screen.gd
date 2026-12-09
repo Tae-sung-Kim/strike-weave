@@ -70,6 +70,9 @@ var _viewed: WeaponData
 func _ready() -> void:
 	hide()
 	_build_detail()
+	# 닫기는 강화·장착 버튼 줄 오른쪽에 둬서 세로 공간을 아낀다(단계 보너스 목록이 길어져도 덜 가려지게).
+	close_button.reparent($Root/Panel/Buttons)
+	close_button.custom_minimum_size = Vector2(80, 26)
 	var header: Node = $Root/Panel/Header
 	header.hide()
 	var banner: WeaponBanner = WeaponBanner.new()
@@ -207,7 +210,20 @@ func _build_detail() -> void:
 	body.add_child(HSeparator.new())
 	_desc_label = _small_label(Color(0.7, 0.7, 0.78))
 	body.add_child(_desc_label)
-	detail_grid.reparent(body)
+	# 능력치·다음 강화는 스크롤 칸에 둔다: 단계 보너스가 늘어도 아래 버튼과 닫기가 화면 밖으로 밀리지 않게, 이름·단계 점·설명은 위에 고정.
+	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size.y = 60.0
+	body.add_child(scroll)
+	var list: VBoxContainer = VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	scroll.add_child(list)
+	detail_grid.reparent(list)
+	detail_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_next_box = VBoxContainer.new()
 	_next_box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_next_box.add_theme_constant_override("separation", 2)
@@ -220,7 +236,7 @@ func _build_detail() -> void:
 	_next_grid.add_theme_constant_override("h_separation", 16)
 	_next_grid.add_theme_constant_override("v_separation", 2)
 	_next_box.add_child(_next_grid)
-	body.add_child(_next_box)
+	body.add_child(_next_box)  # 강화 비용·성공률은 늘 보이게 스크롤 밖 고정
 
 
 func _selected_weapon() -> WeaponData:

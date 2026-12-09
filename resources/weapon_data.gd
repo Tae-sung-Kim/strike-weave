@@ -41,7 +41,7 @@ enum WeaponType { DEFAULT, STAFF, BOW }
 
 @export_group("Upgrade")
 ## 판 밖 영구 강화(실패·하락 있음). 지금 단계는 세이브(SaveManager)에 있다. 대미지 = base_damage + 단계 × damage_per_level.
-@export var max_level: int = 10
+@export var max_level: int = 15
 @export var damage_per_level: int = 2
 ## upgrade_costs[n] = n단계 → n+1단계 비용.
 @export var upgrade_costs: PackedInt32Array = PackedInt32Array()

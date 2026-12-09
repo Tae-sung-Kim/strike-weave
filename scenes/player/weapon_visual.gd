@@ -17,6 +17,12 @@ extends Node
 @export var sparks_from: int = 8
 ## 금색, 불꽃 두 배, 빛 숨쉬기, 빠른 빛 띠, 타격 폭발.
 @export var max_look_from: int = 10
+## 12단계: 궤적이 굵어지고 불꽃이 1.5배. 15단계(전설): 불꽃 3배, 뒤 빛이 더 크고 빛 띠가 더 빠르다.
+@export var big_from: int = 12
+@export var legend_from: int = 15
+@export var big_trail_scale: float = 1.5
+@export var legend_glow_scale: float = 1.3
+@export var legend_sweep_multiplier: float = 1.5
 
 @export_group("Look")
 @export var level_1_color: Color = Color(1.0, 0.6, 0.2)
@@ -60,6 +66,8 @@ var _pulse_tween: Tween
 ## 단계에 맞게 효과를 켠다. 베기 궤적은 SkillEffects가 점을 넣으므로 그 선을 돌려준다(trail_from 미만이면 null).
 func apply(level: int) -> Line2D:
 	var max_look: bool = level >= max_look_from
+	var big: bool = level >= big_from
+	var legend: bool = level >= legend_from
 	_additive = CanvasItemMaterial.new()
 	_additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var color: Color = blade.color
@@ -72,10 +80,10 @@ func apply(level: int) -> Line2D:
 	if level >= glow_from:
 		material.set_shader_parameter("glow_amount", 1.0)
 		material.set_shader_parameter("glow_color", glow_color)
-		material.set_shader_parameter("sweep_speed", sweep_speed * (max_sweep_multiplier if max_look else 1.0))
+		material.set_shader_parameter("sweep_speed", sweep_speed * (max_sweep_multiplier if max_look else 1.0) * (legend_sweep_multiplier if legend else 1.0))
 		_back_glow = Polygon2D.new()
 		_back_glow.polygon = blade.polygon
-		_back_glow.scale = back_glow_scale
+		_back_glow.scale = back_glow_scale * (legend_glow_scale if legend else 1.0)
 		_back_glow.color = Color(color.lightened(back_glow_lighten), back_glow_alpha)
 		_back_glow.show_behind_parent = true
 		_back_glow.material = _additive
@@ -83,7 +91,7 @@ func apply(level: int) -> Line2D:
 	var trail: Line2D = null
 	if level >= trail_from:
 		trail = Line2D.new()
-		trail.width = trail_width
+		trail.width = trail_width * (big_trail_scale if big else 1.0)
 		var gradient: Gradient = Gradient.new()
 		gradient.set_color(0, Color(color, 0.0))
 		gradient.set_color(1, Color(color, 1.0))
@@ -97,7 +105,7 @@ func apply(level: int) -> Line2D:
 	if level >= sparks_from:
 		var sparks: CPUParticles2D = CPUParticles2D.new()
 		sparks.position = tip
-		sparks.amount = spark_amount * (2 if max_look else 1)
+		sparks.amount = roundi(spark_amount * (2 if max_look else 1) * (1.5 if big else 1.0) * (2.0 if legend else 1.0))
 		sparks.lifetime = spark_lifetime
 		sparks.spread = 180.0
 		sparks.gravity = Vector2.ZERO

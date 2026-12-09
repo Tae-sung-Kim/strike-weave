@@ -40,7 +40,7 @@ extends Resource
 
 @export_group("Permanent Skill Upgrade")
 ## 스킬 영구 강화 최대 단계.
-@export var skill_max_level: int = 5
+@export var skill_max_level: int = 8
 ## 영구 단계 하나: 대미지 배율 × (1 + 이 값), 쿨타임 × (1 - 이 값).
 @export var skill_damage_step: float = 0.1
 @export var skill_cooldown_step: float = 0.05
