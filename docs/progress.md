@@ -1119,3 +1119,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - [ ] F5: 전투 중 획득 재화가 처치마다 늘고 튀는지, 웨이브 클리어 때 +10이 반영되는지, 집중 표시와 겹치지 않는지.
 - 수정(같은 날): 사용자 의견 — 집중 표시를 HIT·COMBO 쪽으로. `FocusIndicator`를 오른쪽 위 COMBO 아래(x 460~632, y 56, 오른쪽 정렬)로 옮기고, 획득 재화는 왼쪽 위 체력 패널 바로 아래(y 40)로 올림. 스크린샷 확인(12 HIT / 3 COMBO / 집중 ×3 +14%가 오른쪽 위에 쌓임).
 - [ ] F5: 집중 표시가 COMBO 아래에 겹치지 않게 보이는지, 재화 표시 위치.
+
+## 2026-12-09 (타격감 0단계: 조정 값 모음 + 디버그 패널)
+- 사용자가 타격감 6단계 계획(0 조정 값/패널, 1 히트스톱, 2 적 반응, 3 사운드, 4 조작 반응성, 5 화면 효과, 6 대미지 숫자·콤보)을 줌. 한 단계씩, 단계마다 플레이 후 커밋. 폰트는 바꾸지 않음(6단계 폰트 항목 제외). 이미 있는 것: 히트스톱·흔들림(`arena_camera.gd`)·번쩍임·넉백·`Sfx`·대미지 숫자·콤보/HIT 카운터·스파크. 없는 것: 히트스톱 3강도(`hit_strength`), 입력 버퍼·캔슬·선딜·전진, 카메라 펀치, 처치 슬로모·time_scale 통합, 높이 시스템(2단계 쳐올리기는 건너뜀). 기존을 새로 만들지 않고 확장.
+- 0단계: `FeelConfig`(`resources/feel_config.gd`, `@export_range`로 범위) + `data/feel/default_feel.tres`, `Feel` autoload(`autoload/feel.gd`, `Feel.config`, 디버그 빌드에서만 패널 생성). 패널 `DebugFeelPanel`(`scenes/ui/debug_feel_panel.tscn`): F1(`debug_toggle` 액션 추가)로 켜고 끔, float @export마다 슬라이더+값 자동(값을 추가해도 패널 수정 불필요), 저장 버튼이 `default_feel.tres`에 씀.
+- 연결한 기존 값: 적 번쩍임 시간(`hit_flash_duration`, 0.1→0.06 기획서 기본값), 적 넉백 감속(`knockback_decay` 900)과 넉백 배율(`knockback_force`, `SkillCaster`), 플레이어 피격 흔들림(`shake_strength`·`shake_duration`, `ArenaCamera`). `hitstop_light/heavy/finisher`는 1단계에서 연결(지금은 패널에만 보임). 테스트 3개(256개 통과), 패널 스크린샷 확인.
+- [ ] F5: F1로 패널이 열리고 닫히는지, 슬라이더로 hit_flash_duration·knockback_decay·knockback_force를 바꾸면 적 반응이 바로 달라지는지, 저장 버튼이 "저장됨"을 보이는지.

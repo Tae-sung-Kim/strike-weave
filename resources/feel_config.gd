@@ -1,0 +1,21 @@
+class_name FeelConfig
+extends Resource
+# 타격감 값 모음. 디버그 패널(F1)이 @export 숫자를 자동으로 슬라이더로 만든다. 값을 추가하면 패널은 고치지 않아도 된다.
+# 연결 상태: hit_flash_duration·knockback_*·shake_*는 지금 쓰임, hitstop_*는 1단계에서 연결.
+
+@export_group("Hitstop")
+## 히트스톱(초): 일반 타 / 강한 스킬 / 콤보 마지막·처치. (1단계에서 연결)
+@export_range(0.0, 0.3, 0.005) var hitstop_light: float = 0.05
+@export_range(0.0, 0.3, 0.005) var hitstop_heavy: float = 0.08
+@export_range(0.0, 0.3, 0.005) var hitstop_finisher: float = 0.12
+@export_group("Shake")
+## 플레이어가 맞을 때 화면 흔들림 세기(px)와 시간(초).
+@export_range(0.0, 10.0, 0.1) var shake_strength: float = 3.0
+@export_range(0.0, 1.0, 0.01) var shake_duration: float = 0.15
+@export_group("Knockback")
+## 적 넉백 배율(스킬 넉백 × 이 값)과 감속(px/s²).
+@export_range(0.0, 3.0, 0.05) var knockback_force: float = 1.0
+@export_range(100.0, 3000.0, 10.0) var knockback_decay: float = 900.0
+@export_group("Flash")
+## 적이 맞을 때 하얀 번쩍임 시간(초).
+@export_range(0.0, 0.5, 0.005) var hit_flash_duration: float = 0.06

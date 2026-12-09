@@ -7,8 +7,6 @@ extends Camera2D
 ## 콤보 흔들림 세기 = (배율 - 1) × 이 값(px), max_shake로 자른다.
 @export var combo_shake_per_multiplier: float = 2.0
 @export var combo_shake_time: float = 0.15
-@export var hurt_shake: float = 3.0
-@export var hurt_shake_time: float = 0.2
 @export var max_shake: float = 4.0
 ## 모든 타격의 작은 흔들림(콤보 보너스는 아래 콤보 값이 더 세서 덮는다).
 @export var basic_hit_shake: float = 0.6
@@ -91,7 +89,7 @@ func _on_damage_dealt(_amount: int, _at: Vector2, _multiplier: float, is_skill: 
 
 
 func _on_player_hurt(_amount: int) -> void:
-	shake(hurt_shake, hurt_shake_time)
+	shake(Feel.config.shake_strength, Feel.config.shake_duration)
 	hitstop(hurt_hitstop)
 
 

@@ -8,7 +8,6 @@ extends Node
 @export var body: CanvasItem
 
 @export_group("Hit Feedback")
-@export var flash_time: float = 0.1
 @export var shake_strength: float = 2.0
 @export var shake_time: float = 0.12
 ## 맞는 순간 몸 크기(가로, 세로 배율, 기준 visual_scale). squash_time 동안 튕기며 돌아온다.
@@ -42,7 +41,7 @@ func flash() -> void:
 	_kill(_flash_tween)
 	_set_flash(1.0)
 	_flash_tween = create_tween()
-	_flash_tween.tween_method(_set_flash, 1.0, 0.0, flash_time)
+	_flash_tween.tween_method(_set_flash, 1.0, 0.0, Feel.config.hit_flash_duration)
 
 
 ## 떨림(position)과 찌그러짐(scale)을 한 Tween에서 동시에.

@@ -12,7 +12,6 @@ signal summon_requested(attack: EnemyAttack, at: Vector2)
 
 @export_group("Hit Feedback")
 ## 넉백 속도가 줄어드는 정도(px/s²).
-@export var knockback_decay: float = 900.0
 
 @export_group("Effects")
 ## 맞을 때 불꽃(맞은 방향), 죽을 때 폭발(적 색). Enemy 씬에서 연결한다.
@@ -105,7 +104,7 @@ func _physics_process(delta: float) -> void:
 	if target != null and not _status.stunned():
 		move = attacker.update(delta, target.global_position - global_position, data.move_speed * attacker.speed_scale)
 	velocity = move + _knockback
-	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
+	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()
 	if target != null:
 		_shield.face(target.global_position - global_position, delta)

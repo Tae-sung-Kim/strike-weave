@@ -219,7 +219,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	if shield < 1.0:
 		amount = maxi(1, roundi(amount * shield))
 	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
-	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push, multiplier)
+	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push * Feel.config.knockback_force, multiplier)
 	if weapon.focus_per_hit > 0.0 and enemy == _focus_enemy and enemy.is_dead():
 		_focus_carry = true
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
