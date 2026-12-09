@@ -17,3 +17,5 @@ extends Resource
 @export var rune_weight: int = 2
 ## 웨이브의 다른 속성 적이 이 지역 속성 적으로 바뀔 확률(그 웨이브에 지역 속성 적이 있을 때만).
 @export_range(0.0, 1.0) var enemy_swap_chance: float = 0.5
+## 방 모양: 갈 수 있는 부분의 볼록 다각형(640×360 좌표, 시계 방향 아님). 비우면 기본 직사각형. 보스 방은 항상 직사각형.
+@export var shape_points: PackedVector2Array = PackedVector2Array()

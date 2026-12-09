@@ -13,3 +13,4 @@ tint = Color(1.08, 1.08, 0.88, 1)
 element = &"lightning"
 rune_weight = 2
 enemy_swap_chance = 0.5
+shape_points = PackedVector2Array(24, 80, 616, 80, 616, 280, 24, 280)

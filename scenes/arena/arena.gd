@@ -45,6 +45,13 @@ var _terrain: TerrainField = TerrainField.new()
 ## 지금 방의 속성 지역(null = 기본 맵). RunManager가 zone_changed로 알린다.
 var _zone: RoomZone
 
+## 이번 방의 모양(3점 미만 = 기본 직사각형)과 전체 크기.
+var _shape: PackedVector2Array = PackedVector2Array()
+var room_walls: RoomWalls
+const ROOM_BOUNDS: Rect2 = Rect2(0, 0, 640, 360)
+## 장애물·지형·스폰이 벽에서 떨어져야 하는 거리(px).
+const SHAPE_MARGIN: float = 22.0
+
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
@@ -53,6 +60,10 @@ var _zone: RoomZone
 
 
 func _ready() -> void:
+	# 방 모양 벽: 바닥 바로 위(지형·장애물·캐릭터 아래)에 둔다. 씬 파일은 건드리지 않고 코드로 붙인다.
+	room_walls = RoomWalls.new()
+	add_child(room_walls)
+	move_child(room_walls, $Floor.get_index() + 1)
 	_boss_rng.randomize()
 	pool.shadows = _shadows
 	player.health.shadows = _shadows
@@ -94,7 +105,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_wave_index = wave_index
-	_rebuild_map()
+	_rebuild_map(wave)
 	# 무한 모드는 깊어질수록 적이 강해진다(체력은 풀, 받는 대미지는 플레이어 쪽).
 	var depth: float = RunManager.depth_power(wave_index)
 	pool.power = player.enemy_power * depth
@@ -186,6 +197,8 @@ func _pick_spawn_point() -> Vector2:
 
 
 func _random_edge_point() -> Vector2:
+	if RoomShape.has_shape(_shape):
+		return RoomShape.edge_point(_shape, SHAPE_MARGIN, _boss_rng)
 	var r: Rect2 = spawn_area
 	match randi() % 4:
 		0:
@@ -206,10 +219,13 @@ func _on_loot_dropped(item: Resource, at: Vector2) -> void:
 
 
 ## 웨이브가 시작될 때 장애물·나무·지형을 지우고 새로 뽑는다(웨이브 사이 쉬는 시간에 바뀐다). 판정 객체는 하나를 계속 써서(남은 적이 쥐고 있어도) 내용만 갈아 끼운다.
-func _rebuild_map() -> void:
+func _rebuild_map(wave: WaveData) -> void:
 	for n in _map_nodes:
 		n.queue_free()
 	_map_nodes.clear()
+	# 방 모양: 지역에 모양이 있고 보스 방이 아니면 모양 밖을 벽으로 막는다.
+	_shape = _zone.shape_points if _zone != null and not wave.is_boss_wave else PackedVector2Array()
+	room_walls.set_shape(ROOM_BOUNDS, _shape)
 	_place_terrain()
 	_place_obstacles()
 
@@ -224,9 +240,9 @@ func _place_obstacles() -> void:
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.randomize()
 		var taken: Array[Vector2] = [player.global_position]
-		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng)
+		pillar_positions = ObstaclePlacer.place(obstacles.pillar_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
 		taken.append_array(pillar_positions)
-		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng)
+		tree_positions = ObstaclePlacer.place(obstacles.tree_count, obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
 	if pillar_scene != null:
 		for pos in pillar_positions:
 			var pillar: Pillar = pillar_scene.instantiate() as Pillar
@@ -254,7 +270,7 @@ func _place_terrain() -> void:
 	rng.randomize()
 	var none: Array[Vector2] = []
 	var count: int = rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
-	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng)
+	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng, 30, _inside)
 	var kinds: Array[TerrainData] = []
 	var first: int = rng.randi() % terrains.size()
 	for i in centers.size():
@@ -268,6 +284,10 @@ func _place_terrain() -> void:
 		patch.position = centers[i]
 		patch.setup(kind, terrain_radius)
 	_terrain.set_zones(centers, kinds, terrain_radius)
+
+
+func _inside(p: Vector2) -> bool:
+	return RoomShape.contains(_shape, p, SHAPE_MARGIN)
 
 
 func _on_zone_changed(zone: RoomZone) -> void:

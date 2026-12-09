@@ -13,3 +13,4 @@ tint = Color(0.88, 0.95, 1.12, 1)
 element = &"water"
 rune_weight = 2
 enemy_swap_chance = 0.5
+shape_points = PackedVector2Array(120, 24, 520, 24, 590, 60, 616, 120, 616, 240, 590, 300, 520, 336, 120, 336, 50, 300, 24, 240, 24, 120, 50, 60)

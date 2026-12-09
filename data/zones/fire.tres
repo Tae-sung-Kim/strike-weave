@@ -13,3 +13,4 @@ tint = Color(1.12, 0.92, 0.88, 1)
 element = &"fire"
 rune_weight = 2
 enemy_swap_chance = 0.5
+shape_points = PackedVector2Array(94, 24, 546, 24, 616, 94, 616, 266, 546, 336, 94, 336, 24, 266, 24, 94)
