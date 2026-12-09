@@ -235,8 +235,8 @@ func _rebuild_map(wave: WaveData) -> void:
 	# 방 모양: 지역에 모양이 있고 보스 방이 아니면 모양 밖을 벽으로 막는다.
 	_shape = _zone.shape_points if _zone != null and not wave.is_boss_wave else PackedVector2Array()
 	room_walls.set_shape(ROOM_BOUNDS, _shape)
-	_place_terrain()
 	_place_obstacles()
+	_place_terrain()
 	player.caster.rain.clear()
 	var taken: Array[Vector2] = [player.global_position]
 	for n in _map_nodes:
@@ -285,9 +285,12 @@ func _place_terrain() -> void:
 		return
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
-	var none: Array[Vector2] = []
+	# 지형은 장애물·나무 뒤에 놓아 겹치지 않게 한다(지형 위 글자가 가려지지 않게).
+	var taken: Array[Vector2] = [player.global_position]
+	for n in _map_nodes:
+		taken.append((n as Node2D).position)
 	var count: int = rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
-	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area, obstacles.center, 0.0, terrain_min_gap, none, rng, 30, _inside)
+	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area.grow_individual(-(terrain_radius - 24.0), 0.0, -(terrain_radius - 24.0), 0.0), obstacles.center, 0.0, terrain_min_gap, taken, rng, 30, _inside)
 	var kinds: Array[TerrainData] = []
 	var first: int = rng.randi() % terrains.size()
 	for i in centers.size():
