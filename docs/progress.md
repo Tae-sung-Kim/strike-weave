@@ -1125,3 +1125,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 0단계: `FeelConfig`(`resources/feel_config.gd`, `@export_range`로 범위) + `data/feel/default_feel.tres`, `Feel` autoload(`autoload/feel.gd`, `Feel.config`, 디버그 빌드에서만 패널 생성). 패널 `DebugFeelPanel`(`scenes/ui/debug_feel_panel.tscn`): F1(`debug_toggle` 액션 추가)로 켜고 끔, float @export마다 슬라이더+값 자동(값을 추가해도 패널 수정 불필요), 저장 버튼이 `default_feel.tres`에 씀.
 - 연결한 기존 값: 적 번쩍임 시간(`hit_flash_duration`, 0.1→0.06 기획서 기본값), 적 넉백 감속(`knockback_decay` 900)과 넉백 배율(`knockback_force`, `SkillCaster`), 플레이어 피격 흔들림(`shake_strength`·`shake_duration`, `ArenaCamera`). `hitstop_light/heavy/finisher`는 1단계에서 연결(지금은 패널에만 보임). 테스트 3개(256개 통과), 패널 스크린샷 확인.
 - [ ] F5: F1로 패널이 열리고 닫히는지, 슬라이더로 hit_flash_duration·knockback_decay·knockback_force를 바꾸면 적 반응이 바로 달라지는지, 저장 버튼이 "저장됨"을 보이는지.
+
+## 2026-12-09 (타격감 1단계: 히트스톱 3강도)
+- `SkillData.HitStrength`(LIGHT·HEAVY·FINISHER)와 `hit_strength` 필드. 센 스킬(내려찍기·지진 강타·대지 가르기·띄우기·집중 폭발·폭발 화살)은 HEAVY, 나머지 LIGHT. 적을 처치한 타격은 스킬과 상관없이 FINISHER. `Events.hit_landed(strength, killed)`를 `SkillCaster._hit_enemy`가 근접·원거리 같은 경로로 냄(투사체도 `_hit_enemy`를 거침).
+- `ArenaCamera`가 받아 `Feel.config.hitstop_for(strength)`(`FeelConfig`, 테스트)로 히트스톱. 옛 `basic_hit_hitstop`(0.012)·`skill_hit_hitstop`(0.03) 삭제. 겹침은 기존 `hitstop()` 그대로 남은 시간과 새 값 중 긴 쪽(누적 안 함). 콤보 히트스톱(`combo_hitstop_*`)과 피격 히트스톱은 그대로. 258개 통과.
+- 주의: 기획서 기본값(0.05/0.08/0.12)이 옛 값(0.012/0.03)보다 훨씬 길어 평타 연타가 묵직하게(느리게) 느껴질 수 있음. F1 패널에서 hitstop_light부터 줄여 가며 맞출 것. 스플래시(폭발 주변 적) 타격은 강도 신호를 내지 않음(주 타격만).
+- [ ] F5: 평타·센 스킬·처치할 때 멈춤 길이가 다르게 느껴지는지, F1 패널에서 hitstop_* 슬라이더를 바꾸면 바로 달라지는지, 설정 창 히트스톱 끄기가 먹는지.

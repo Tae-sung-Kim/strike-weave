@@ -18,6 +18,7 @@ damage_multiplier = 1.0
 area = 8.0
 motion_time = 0.22
 knockback = 80.0
+hit_strength = 1
 cooldown = 4.0
 unlock_cost = 300
 options = Array[ExtResource("89_optscript")]([ExtResource("91_a"), ExtResource("92_b")])

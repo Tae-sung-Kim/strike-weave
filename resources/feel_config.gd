@@ -1,10 +1,10 @@
 class_name FeelConfig
 extends Resource
 # 타격감 값 모음. 디버그 패널(F1)이 @export 숫자를 자동으로 슬라이더로 만든다. 값을 추가하면 패널은 고치지 않아도 된다.
-# 연결 상태: hit_flash_duration·knockback_*·shake_*는 지금 쓰임, hitstop_*는 1단계에서 연결.
+# 연결 상태: hit_flash_duration·knockback_*·shake_*·hitstop_*는 지금 쓰임.
 
 @export_group("Hitstop")
-## 히트스톱(초): 일반 타 / 강한 스킬 / 콤보 마지막·처치. (1단계에서 연결)
+## 히트스톱(초): 일반 타(LIGHT) / 강한 스킬(HEAVY) / 처치한 타(FINISHER). SkillData.hit_strength로 스킬마다 정함.
 @export_range(0.0, 0.3, 0.005) var hitstop_light: float = 0.05
 @export_range(0.0, 0.3, 0.005) var hitstop_heavy: float = 0.08
 @export_range(0.0, 0.3, 0.005) var hitstop_finisher: float = 0.12
@@ -19,3 +19,8 @@ extends Resource
 @export_group("Flash")
 ## 적이 맞을 때 하얀 번쩍임 시간(초).
 @export_range(0.0, 0.5, 0.005) var hit_flash_duration: float = 0.06
+
+
+## 타격 강도(SkillData.HitStrength 0~2)의 히트스톱 시간(초). 범위를 벗어나면 가까운 쪽.
+func hitstop_for(strength: int) -> float:
+	return [hitstop_light, hitstop_heavy, hitstop_finisher][clampi(strength, 0, 2)]

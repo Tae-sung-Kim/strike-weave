@@ -22,3 +22,17 @@ func test_panel_makes_one_row_per_float() -> void:
 		if p["type"] == TYPE_FLOAT and (p["usage"] & PROPERTY_USAGE_EDITOR):
 			floats += 1
 	assert_eq(panel._rows.get_child_count(), floats)
+
+
+func test_hitstop_for_each_strength() -> void:
+	var c: FeelConfig = load("res://data/feel/default_feel.tres")
+	assert_almost_eq(c.hitstop_for(SkillData.HitStrength.LIGHT), c.hitstop_light, 0.0001)
+	assert_almost_eq(c.hitstop_for(SkillData.HitStrength.HEAVY), c.hitstop_heavy, 0.0001)
+	assert_almost_eq(c.hitstop_for(SkillData.HitStrength.FINISHER), c.hitstop_finisher, 0.0001)
+	assert_almost_eq(c.hitstop_for(99), c.hitstop_finisher, 0.0001, "범위 밖은 가장 센 값")
+
+
+func test_heavy_skills_have_heavy_strength() -> void:
+	for id in ["slam", "quake_smash", "earth_splitter", "launch_slash", "focus_burst", "explosive_arrow"]:
+		var s: SkillData = load("res://data/skills/%s.tres" % id)
+		assert_eq(s.hit_strength, SkillData.HitStrength.HEAVY, id)

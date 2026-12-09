@@ -77,6 +77,9 @@ enum Motion { SWING, THRUST }
 @export var cast_sfx: StringName = &"swing"
 ## 맞혔을 때 소리. 막기 스킬은 막아 냈을 때.
 @export var hit_sfx: StringName = &"hit"
+## 타격 강도: 히트스톱 길이를 정한다(FeelConfig hitstop_light/heavy/finisher). 적을 처치한 타격은 스킬과 상관없이 FINISHER.
+enum HitStrength { LIGHT, HEAVY, FINISHER }
+@export var hit_strength: HitStrength = HitStrength.LIGHT
 
 
 ## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).

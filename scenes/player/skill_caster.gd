@@ -223,6 +223,7 @@ func _hit_enemy(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> 
 	if weapon.focus_per_hit > 0.0 and enemy == _focus_enemy and enemy.is_dead():
 		_focus_carry = true
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
+	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else skill.hit_strength, enemy.is_dead())
 	_play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.
 	if skill.element != null and skill.element.hit_effect != null and effect_pool != null:

@@ -16,6 +16,7 @@ area = 24.0
 effects = Array[ExtResource("8_effscript")]([ExtResource("9_effect")])
 motion_time = 0.35
 knockback = 40.0
+hit_strength = 1
 cooldown = 5.0
 unlock_cost = 100
 effect_color = Color(0.75, 0.95, 0.6, 0.8)

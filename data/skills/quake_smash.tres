@@ -17,6 +17,7 @@ area = 56.0
 effects = Array[ExtResource("2_effscript")]([ExtResource("3_air")])
 motion_time = 0.4
 knockback = 260.0
+hit_strength = 1
 cooldown = 7.0
 unlock_cost = 1500
 effect_color = Color(1, 0.7, 0.4, 0.75)

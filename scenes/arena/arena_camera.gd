@@ -21,9 +21,6 @@ extends Camera2D
 @export var combo_hitstop_max: float = 0.08
 @export var combo_hitstop_full_multiplier: float = 3.0
 @export var hurt_hitstop: float = 0.06
-## 모든 타격의 짧은 히트스톱(초). 평타는 아주 짧게, 스킬은 조금 길게.
-@export var basic_hit_hitstop: float = 0.012
-@export var skill_hit_hitstop: float = 0.03
 
 var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
@@ -36,6 +33,7 @@ func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.player_hurt.connect(_on_player_hurt)
 	Events.damage_dealt.connect(_on_damage_dealt)
+	Events.hit_landed.connect(_on_hit_landed)
 
 
 func _exit_tree() -> void:
@@ -85,7 +83,11 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 
 func _on_damage_dealt(_amount: int, _at: Vector2, _multiplier: float, is_skill: bool) -> void:
 	shake(skill_hit_shake if is_skill else basic_hit_shake, hit_shake_time)
-	hitstop(skill_hit_hitstop if is_skill else basic_hit_hitstop)
+
+
+## 타격 강도별 히트스톱(FeelConfig). 처치한 타격은 FINISHER.
+func _on_hit_landed(strength: int, _killed: bool) -> void:
+	hitstop(Feel.config.hitstop_for(strength))
 
 
 func _on_player_hurt(_amount: int) -> void:
