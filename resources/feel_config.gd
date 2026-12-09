@@ -30,3 +30,6 @@ func hitstop_for(strength: int) -> float:
 ## 찌그러짐: 맞는 방향으로 이만큼 납작해지고(0.3 = 30%) 이 시간 동안 튕기며 돌아온다.
 @export_range(0.0, 0.6, 0.01) var squash_amount: float = 0.3
 @export_range(0.05, 0.6, 0.01) var squash_duration: float = 0.18
+@export_group("Sound")
+## 효과음 버스(SFX) 음량(0~1.5, 1 = 그대로). 설정 창의 전체 음량과 별개.
+@export_range(0.0, 1.5, 0.05) var sfx_volume: float = 1.0

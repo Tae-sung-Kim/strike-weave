@@ -6,6 +6,8 @@ extends Node
 const LIBRARY: SfxLibrary = preload("res://data/sfx/library.tres")
 ## 동시에 날 수 있는 소리 수.
 const VOICES: int = 8
+## 효과음 버스(default_bus_layout.tres). 볼륨은 FeelConfig.sfx_volume이 조절한다.
+const BUS: StringName = &"SFX"
 ## 콤보 소리: 배율 1 초과분만큼 피치를 올린다(×2 → 1 + 이 값).
 const COMBO_PITCH_PER_MULTIPLIER: float = 0.5
 
@@ -28,10 +30,15 @@ func _ready() -> void:
 		_data[data.id] = data
 	for i in VOICES:
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.bus = BUS
 		add_child(player)
 		_players.append(player)
 	Events.player_hurt.connect(func(_amount: int) -> void: play(&"player_hurt"))
 	Events.combo_landed.connect(_on_combo_landed)
+	# 처치한 타격(FINISHER)은 타격음 위에 저음을 겹친다.
+	Events.hit_landed.connect(func(strength: int, _killed: bool) -> void:
+		if strength == SkillData.HitStrength.FINISHER:
+			play(&"hit_finisher"))
 	Events.dodge_used.connect(func(_cooldown: float) -> void: play(&"dodge"))
 	Events.level_up_offered.connect(func(_c: Array, _t: PackedStringArray, _s: Array) -> void: play(&"level_up"))
 	Events.wave_started.connect(func(_i: int, _total: int, _wave: WaveData) -> void: play(&"wave_start"))

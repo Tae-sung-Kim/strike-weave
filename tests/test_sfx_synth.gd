@@ -113,15 +113,23 @@ func test_data_sfx_ids_exist() -> void:
 
 
 ## 파일을 연결한 소리는 파일이 모두 불러와지고 짧다(효과음).
+## 파일 없이 SfxSynth로 만드는 소리(외부 에셋 없이 만든 것).
+const SYNTH_ONLY: Array[StringName] = [&"hit_finisher"]
+
+
 func test_library_files_load() -> void:
 	var lib: SfxLibrary = load("res://data/sfx/library.tres")
 	var with_files: int = 0
+	var synth_only: int = 0
 	for d in lib.sounds:
 		if d.streams.is_empty():
+			# 파일 없이 코드로 만든 소리는 목록에 이름을 적어 둔 것만 허용한다(실수로 파일을 빼먹은 것과 구분).
+			assert_true(SYNTH_ONLY.has(d.id), "%s: 파일 없음" % d.id)
+			synth_only += 1
 			continue
 		with_files += 1
 		for stream in d.streams:
 			assert_not_null(stream, "%s: 파일" % d.id)
 			if stream != null:
 				assert_between(stream.get_length(), 0.01, 3.0, "%s: 길이" % d.id)
-	assert_eq(with_files, lib.sounds.size(), "모든 소리에 파일 연결")
+	assert_eq(with_files + synth_only, lib.sounds.size(), "모든 소리가 파일 또는 허용된 합성음")
