@@ -40,6 +40,9 @@ var hit_mask: int = 2
 var aim_point: Vector2 = Vector2.ZERO
 ## 낙하·빛 고리 표시(_ready에서 만든다).
 var rain: SkillRain
+## 번개 사슬 표시·대상 고르기(_ready에서 만든다)와 후퇴 사격 미끄러짐.
+var chain: SkillChain
+var _recoil: SkillRecoil = SkillRecoil.new()
 ## 장애물 물리 레이어. 타격 중심에서 적까지 이 레이어가 가로막으면 맞지 않는다.
 const OBSTACLE_MASK: int = 32
 
@@ -70,6 +73,8 @@ func _ready() -> void:
 	_sight_query.collision_mask = OBSTACLE_MASK
 	rain = SkillRain.new()
 	add_child(rain)
+	chain = SkillChain.new()
+	add_child(chain)
 
 
 ## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
@@ -111,6 +116,7 @@ func use(skill: SkillData, aim: float) -> float:
 		_:
 			if skill.range_type == SkillData.RangeType.RANGED:
 				_shoot(skill, aim)
+				_recoil.start(aim, skill.recoil_distance, skill.recoil_time)
 			else:
 				_strike(skill, Vector2.from_angle(aim) * skill.area)
 			effects.play_slash(skill, _boost.area_mult)
@@ -132,6 +138,8 @@ func update(delta: float, aim: float) -> Vector2:
 		_slam_left -= delta
 		if _slam_left <= 0.0:
 			_do_slam()
+	if _recoil.active():
+		return _recoil.tick(delta)
 	if _dash_left <= 0.0:
 		return Vector2.ZERO
 	_dash_left -= delta
@@ -146,7 +154,7 @@ func update(delta: float, aim: float) -> Vector2:
 
 
 func is_dashing() -> bool:
-	return _dash_left > 0.0
+	return _dash_left > 0.0 or _recoil.active()
 
 
 ## 막는 중이고 from(월드 위치)이 커서 쪽 반원 안이면 막는다. aim = 지금 조준 각도.
@@ -166,6 +174,7 @@ func try_block(from: Vector2, aim: float) -> bool:
 func cancel() -> void:
 	_repeat_left = 0
 	_dash_left = 0.0
+	_recoil.cancel()
 	_slam_left = 0.0
 	_end_block()
 	effects.cancel()
@@ -237,9 +246,23 @@ func _shoot(skill: SkillData, aim: float) -> void:
 func _on_projectile_hit(enemy: Enemy, skill: SkillData, at: Vector2) -> void:
 	if skill.explode_radius <= 0.0:
 		_hit_enemy(enemy, skill, at)
+		if skill.chain_count > 0:
+			_chain_hits(enemy, skill)
 		return
 	_strike(skill, at - global_position, skill.explode_radius, at)
 	effects.play_explosion(skill.color(), at, skill.explode_radius)
+
+
+
+## 번개 사슬: 맞은 적 근처 적에게 튄다. 튄 타격은 순서 콤보에 끼지 않고(_follow_up), 튈 때마다 대미지가 줄어든다.
+func _chain_hits(origin: Enemy, skill: SkillData) -> void:
+	var saved: Array = _boost.snapshot()
+	_follow_up = true
+	chain.spread(origin, skill, hit_mask, func(target: Enemy, hop: int) -> void:
+		_boost.damage_mult = saved[0] * pow(skill.chain_falloff, hop)
+		_hit_enemy(target, skill))
+	_follow_up = false
+	_boost.restore(saved)
 
 
 ## 원 하나(중심 = 내 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 내 위치).

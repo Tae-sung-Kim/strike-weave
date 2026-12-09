@@ -1328,3 +1328,11 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 확인: 방패 회전 속도 제한(`EnemyData.shield_turn_speed`, `Shield.turn`)과 깨는 태그(`smash`·`breaker`)는 이미 구현돼 있었다(위 "추후 작업 목록"의 방패 파훼법 항목은 낡은 메모). 새 코드는 없다.
 - 조정: 방패병 240 → 120도/초, 중장 방패병 150 → 90도/초. 회피로 등 뒤로 돌아가면 방패가 늦게 따라와 약점이 생긴다. 깨는 태그 스킬(내려찍기 등)로 방패를 깨는 방법도 그대로.
 - F5 확인: 방패병 뒤로 돌아가 때리면 대미지가 제대로 들어가는지(회전이 너무 느리거나 빠르지 않은지), 방패 호가 눈에 잘 보이는지.
+
+## 번개 사슬(지팡이)·후퇴 사격(활)
+- 번개 사슬(`chain_lightning`, 해금 230): 투사체가 맞으면 맞은 적 주변 90px 안 가까운 적 3마리에게 번개로 튄다. 튈 때마다 대미지 ×0.8(`chain_falloff`), 튄 타격은 순서 콤보에 끼지 않는다(`_follow_up`). 새 `SkillChain`(대상 선택 + `_draw` 번개 선), 순수 함수 `ChainPick.nearest`.
+- 후퇴 사격(`retreat_shot`, 해금 200): 쏘면서 조준 반대로 60px를 0.15초 동안 물러난다. 새 `SkillRecoil`(미끄러짐 상태), `SkillCaster.update/is_dashing/cancel`이 경유. 회피로 끊을 수 있다.
+- 새 `SkillData` 필드: `chain_count`·`chain_range`·`chain_falloff`·`recoil_distance`·`recoil_time`. 번역 키 `SKILL_CHAIN_LIGHTNING`·`SKILL_RETREAT_SHOT`. 지팡이 7개, 활 8개.
+- `skill_caster.gd`는 352 → 374줄(새 로직은 `SkillChain`·`SkillRecoil`로 뺌).
+- 테스트 4개 추가(`test_chain_pick.gd`; 사슬 대상 순서는 실제 적 씬으로 확인), 활 스킬 수 7→8. 확인: verify OK(368), GUT 295 통과.
+- F5 확인: 번개 사슬이 적 사이를 튀고 번개 선이 보이는지·튈수록 약해지는지, 후퇴 사격이 쏘면서 뒤로 물러나는지(벽에서 멈추는지), 장착·해금 창에 보이는지.

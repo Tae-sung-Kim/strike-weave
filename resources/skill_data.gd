@@ -74,6 +74,13 @@ enum Motion { SWING, THRUST }
 @export var pierce_count: int = 0
 ## 한 번에 나가는 투사체 수(부채꼴, 콤보 강화 추가분은 별도로 더한다).
 @export var multi_shot: int = 1
+## 번개 사슬: 맞은 적에게서 chain_range(px) 안의 다른 적에게 최대 chain_count번 튄다(0 = 안 튐). 튈 때마다 대미지가 chain_falloff배(1보다 작게).
+@export var chain_count: int = 0
+@export var chain_range: float = 90.0
+@export_range(0.0, 1.0) var chain_falloff: float = 0.8
+## 후퇴 사격: 쏠 때 조준 반대로 이 거리(px)를 recoil_time(초) 동안 물러난다(0 = 제자리).
+@export var recoil_distance: float = 0.0
+@export var recoil_time: float = 0.15
 
 @export_group("Sound")
 ## 쓸 때 소리(Sfx id). 내려찍기는 내려칠 때. 비우면 소리 없음.
