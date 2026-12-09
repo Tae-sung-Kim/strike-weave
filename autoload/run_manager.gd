@@ -152,7 +152,13 @@ func _on_arena_ready() -> void:
 	_start_wave()
 
 
+## 지금까지 쌓인 판 보상(승리 보너스 제외).
+func pending_reward() -> int:
+	return RunReward.total(_kills, _wave_index, false, RUN, mode(), tier(), 0.0)
+
+
 func _start_wave() -> void:
+	Events.reward_changed.emit(pending_reward())
 	Events.wave_started.emit(_wave_index, 0 if mode().endless else waves().size(), wave_at(_wave_index))
 
 
@@ -160,6 +166,7 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	if _ended:
 		return
 	_kills += 1
+	Events.reward_changed.emit(pending_reward())
 	var result: Array[int] = LevelUp.add_xp(_level, _xp, data.xp, RUN)
 	_level = result[0]
 	_xp = result[1]

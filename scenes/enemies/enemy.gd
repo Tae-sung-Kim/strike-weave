@@ -108,7 +108,7 @@ func _physics_process(delta: float) -> void:
 	_knockback = _knockback.move_toward(Vector2.ZERO, knockback_decay * delta)
 	move_and_slide()
 	if target != null:
-		_shield.face(target.global_position - global_position)
+		_shield.face(target.global_position - global_position, delta)
 	if not _status.stunned():  # 공중 상태의 띄운 몸을 걷기 흔들림이 덮어쓰지 않게
 		animator.walk_bob(delta, move)
 

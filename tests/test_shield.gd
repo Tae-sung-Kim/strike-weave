@@ -15,6 +15,14 @@ func test_no_shield() -> void:
 
 
 func test_breaks() -> void:
-	assert_true(Shield.breaks([&"smash"] as Array[StringName], &"smash"))
-	assert_false(Shield.breaks([&"slash"] as Array[StringName], &"smash"))
-	assert_false(Shield.breaks([&"smash"] as Array[StringName], &""))
+	var break_tags: Array[StringName] = [&"smash", &"breaker"]
+	assert_true(Shield.breaks([&"smash"] as Array[StringName], break_tags))
+	assert_true(Shield.breaks([&"shot", &"breaker"] as Array[StringName], break_tags))
+	assert_false(Shield.breaks([&"slash"] as Array[StringName], break_tags))
+	assert_false(Shield.breaks([&"smash"] as Array[StringName], [] as Array[StringName]))
+
+
+func test_turn_is_limited_by_speed() -> void:
+	assert_almost_eq(Shield.turn(0.0, PI / 2.0, 90.0, 0.5), PI / 4.0, 0.0001, "90도/초 × 0.5초 = 45도")
+	assert_almost_eq(Shield.turn(0.0, 0.1, 90.0, 1.0), 0.1, 0.0001, "목표에 닿으면 멈춤")
+	assert_almost_eq(Shield.turn(0.0, 1.0, 0.0, 0.016), 1.0, 0.0001, "0 = 즉시")

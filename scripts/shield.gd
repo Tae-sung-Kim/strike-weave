@@ -11,5 +11,15 @@ static func blocks(facing: Vector2, to_attacker: Vector2, arc_deg: float) -> boo
 
 
 ## 이 타격이 방패를 깨는가(깨는 태그가 있으면).
-static func breaks(tags: Array[StringName], break_tag: StringName) -> bool:
-	return break_tag != &"" and tags.has(break_tag)
+static func breaks(tags: Array[StringName], break_tags: Array[StringName]) -> bool:
+	for t in break_tags:
+		if t != &"" and tags.has(t):
+			return true
+	return false
+
+
+## 방패가 바라보는 방향(라디안)을 목표 쪽으로 max_speed_deg(도/초)까지만 돌린다. 0 이하 = 즉시 돌아본다.
+static func turn(current: float, target: float, max_speed_deg: float, delta: float) -> float:
+	if max_speed_deg <= 0.0:
+		return target
+	return rotate_toward(current, target, deg_to_rad(max_speed_deg) * delta)

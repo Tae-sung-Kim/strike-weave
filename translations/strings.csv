@@ -265,3 +265,5 @@ WEAPON_BONUS_TRAIT,고유 특성 +%s%%p,Trait +%s%%p
 WEAPON_BONUS_FOCUS,집중 최대 +%s%%p,Max focus +%s%%p
 SKILL_ARCANE_BARRIER,마법 방벽,Arcane Barrier
 SKILL_FOCUS_BURST,집중 폭발,Focus Burst
+TAG_BREAKER,방패깨기,Shield Break
+HUD_REWARD,획득 재화 %s,Gold earned %s

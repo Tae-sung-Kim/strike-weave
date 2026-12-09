@@ -14,7 +14,8 @@ extends Node2D
 
 var _arc_deg: float = 0.0
 var _damage_scale: float = 1.0
-var _break_tag: StringName = &""
+var _break_tags: Array[StringName] = []
+var _turn_speed: float = 0.0
 var _broken: bool = false
 var _tween: Tween
 
@@ -24,7 +25,8 @@ func setup(data: EnemyData) -> void:
 		_tween.kill()
 	_arc_deg = data.shield_arc_deg
 	_damage_scale = data.shield_damage_scale
-	_break_tag = data.shield_break_tag
+	_break_tags = data.shield_break_tags
+	_turn_speed = data.shield_turn_speed
 	_broken = false
 	rotation = 0.0
 	scale = Vector2.ONE * data.visual_scale
@@ -33,17 +35,17 @@ func setup(data: EnemyData) -> void:
 	queue_redraw()
 
 
-## 바라보는 방향(타깃 쪽). 매 물리 프레임 Enemy가 부른다.
-func face(dir: Vector2) -> void:
+## 바라보는 방향(타깃 쪽)으로 turn_speed까지만 돈다. 매 물리 프레임 Enemy가 부른다.
+func face(dir: Vector2, delta: float) -> void:
 	if visible and not _broken and dir != Vector2.ZERO:
-		rotation = dir.angle()
+		rotation = Shield.turn(rotation, dir.angle(), _turn_speed, delta)
 
 
 ## 이 타격의 대미지 배율. 깨는 태그면 깨고 1, 앞에서 맞으면 damage_scale.
 func damage_scale(to_attacker: Vector2, tags: Array[StringName]) -> float:
 	if _arc_deg <= 0.0 or _broken:
 		return 1.0
-	if Shield.breaks(tags, _break_tag):
+	if Shield.breaks(tags, _break_tags):
 		_break()
 		return 1.0
 	return _damage_scale if Shield.blocks(Vector2.from_angle(rotation), to_attacker, _arc_deg) else 1.0

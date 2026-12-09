@@ -45,8 +45,10 @@ extends Resource
 ## 앞쪽 방패 범위(도). 0 = 방패 없음. 앞에서 맞으면 대미지 × shield_damage_scale.
 @export var shield_arc_deg: float = 0.0
 @export_range(0.0, 1.0) var shield_damage_scale: float = 0.2
-## 이 태그 스킬에 맞으면 방패가 깨진다(그 판 동안, 풀에서 다시 꺼내면 복구).
-@export var shield_break_tag: StringName = &"smash"
+## 방패가 몸을 따라 도는 속도(도/초). 느릴수록 회피로 뒤를 잡기 쉽다. 0 = 즉시 돌아본다.
+@export var shield_turn_speed: float = 0.0
+## 이 태그 스킬 중 하나에 맞으면 방패가 깨진다(그 판 동안, 풀에서 다시 꺼내면 복구).
+@export var shield_break_tags: Array[StringName] = [&"smash", &"breaker"]
 @export_group("")
 ## 죽을 때 소리(Sfx id).
 @export var death_sfx: StringName = &"enemy_die"
