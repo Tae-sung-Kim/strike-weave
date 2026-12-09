@@ -11,6 +11,8 @@ extends StaticBody2D
 @export var used_leaf_color: Color = Color(0.42, 0.4, 0.34)
 @export var used_rim_color: Color = Color(0.28, 0.26, 0.22)
 @export var wither_time: float = 0.6
+## 아직 안 쓴 회복 그림자 테두리 색.
+@export var heal_color: Color = Color(0.45, 1.0, 0.5)
 
 ## 그림자 회복을 이미 썼는가.
 var used: bool = false
@@ -58,6 +60,9 @@ func _set_wither(value: float) -> void:
 func _draw() -> void:
 	if _shadow_radius > 0.0:
 		draw_circle(_shadow_offset, _shadow_radius, shadow_color)
+		# 이로운 곳 표시: 아직 안 쓴 나무 그림자는 초록 테두리(쓰면 시들며 사라진다).
+		if not used:
+			draw_arc(_shadow_offset, _shadow_radius, 0.0, TAU, 24, Color(heal_color, 0.8), 1.5)
 	var leaf: float = _radius + leaf_extra
 	draw_circle(Vector2.ZERO, _radius * 0.45, trunk_color)
 	draw_circle(Vector2(0, -2), leaf, leaf_color.lerp(used_leaf_color, _wither))

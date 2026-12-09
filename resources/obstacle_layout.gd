@@ -21,7 +21,7 @@ extends Resource
 @export var pillar_count: int = 4
 @export var pillar_count_max: int = 6
 @export var tree_count: int = 2
-@export var tree_count_max: int = 3
+@export var tree_count_max: int = 2
 ## 놓을 수 있는 영역(아레나 좌표). 위·아래는 HUD에 안 가리게 띄운다.
 @export var area: Rect2 = Rect2(50, 60, 540, 210)
 ## 이 중심에서 이만큼(px) 안은 비운다(플레이어 시작 자리).
