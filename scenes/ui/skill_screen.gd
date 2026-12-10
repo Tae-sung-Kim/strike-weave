@@ -170,7 +170,6 @@ func _clear_rows(list: VBoxContainer) -> void:
 func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
-	row.add_child(_swatch(skill.color()))
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
@@ -347,7 +346,6 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var head: HBoxContainer = HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
-	head.add_child(_swatch(skill.color()))
 	var title: Label = _label(skill.title(), true)
 	title.add_theme_color_override("font_color", header_color)
 	head.add_child(title)

@@ -160,14 +160,9 @@ func _find_rune(id: String) -> ElementData:
 	return null
 
 
-## 스킬 줄: 색 네모 + 이름·태그 + 버튼. 이미 장착한 스킬은 어두운 글자로 칸 번호를 붙인다.
+## 스킬 줄: 이름·태그 + 버튼. 이미 장착한 스킬은 어두운 글자로 칸 번호를 붙인다.
 func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
-	var swatch: ColorRect = ColorRect.new()
-	swatch.custom_minimum_size = swatch_size
-	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	swatch.color = skill.color()
-	row.add_child(swatch)
 	var button: Button = Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.y = row_height
