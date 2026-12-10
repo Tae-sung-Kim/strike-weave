@@ -11,6 +11,8 @@ static func text(skill: SkillData, rune: ElementData = null) -> String:
 	var lines: PackedStringArray = [skill.title()]
 	var tags: String = skill.tag_text(" · ")
 	lines.append("%s · %s" % [kind, tags] if tags != "" else kind)
+	if skill.is_exclusive():
+		lines.append(TranslationServer.translate("DETAIL_EXCLUSIVE"))
 	var stats: PackedStringArray = []
 	if skill.damage_multiplier > 0.0:
 		stats.append("%s ×%.2f" % [TranslationServer.translate("DETAIL_DAMAGE"), skill.damage_multiplier])

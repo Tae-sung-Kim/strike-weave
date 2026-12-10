@@ -135,7 +135,7 @@ func _find_skill(skills: Array[SkillData], id: String) -> SkillData:
 
 func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 	var skill: SkillData = _find_skill(skills, _entries[i]["skill"])
-	var name_text: String = tr(empty_text) if skill == null else tr(skill.display_name)
+	var name_text: String = tr(empty_text) if skill == null else skill.name_text()
 	var button: Button = Button.new()
 	button.custom_minimum_size = slot_size
 	button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), name_text]
@@ -177,12 +177,12 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	button.add_theme_font_size_override("font_size", font_size)
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
-	button.text = prefix + skill_format % [tr(skill.display_name), skill.tag_text(" ")]
+	button.text = prefix + (skill.name_text() if skill.is_exclusive() else skill_format % [skill.name_text(), skill.tag_text(" ")])
 	button.tooltip_text = SkillInfo.text(skill, null)
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
 	if _would_lose_rune(skill):
 		button.disabled = true
-		button.text = prefix + tr(skill.display_name) + " · " + tr(rune_first_text)
+		button.text = prefix + skill.name_text() + " · " + tr(rune_first_text)
 	if at == _selected:
 		_apply_style(button, _box_style(select_bg, select_border, 2))
 	elif at >= 0:

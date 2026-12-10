@@ -90,7 +90,7 @@ func _draw_icon() -> void:
 func _fill_switch(current: WeaponData) -> void:
 	_owned.clear()
 	var ids: Array = SaveManager.unlocked_weapon_ids()
-	for w in RunManager.RUN.weapons:
+	for w in WeaponSelect.grouped(RunManager.RUN.weapons):
 		if WeaponSelect.is_unlocked(w, ids):
 			_owned.append(w)
 	_switch.clear()

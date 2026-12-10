@@ -317,3 +317,5 @@ SKILL_ARCANE_ARROW_RAIN,마도 화살비,Arcane Arrow Rain
 SKILL_PHANTOM_BLADES,환영검,Phantom Blades
 SKILL_ARCANE_RICOCHET,마도 연사,Arcane Ricochet
 SKILL_PHANTOM_VORTEX,환영검 소용돌이,Phantom Vortex
+DETAIL_EXCLUSIVE,◆ 합성 무기 전용 스킬,◆ Fused-weapon exclusive skill
+TAB_SKILLS_EXCLUSIVE,◆ 전용 스킬,◆ Exclusive

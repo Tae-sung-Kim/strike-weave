@@ -2,6 +2,9 @@ class_name SkillData
 extends Resource
 # 스킬 정의. 근접/원거리 모두 같은 대미지 계산을 거친다.
 
+## 합성 무기 전용 스킬 이름 앞 표시.
+const EXCLUSIVE_MARK: String = "◆"
+
 enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
 ## SLAM = hit_delay 동안 들어 올린 뒤 앞쪽 hit_offset 지점에 반지름 area 원으로 내려찍기.
@@ -123,9 +126,21 @@ func with_element(e: ElementData) -> SkillData:
 	return copy
 
 
+## 합성 무기 전용 스킬이면 true(weapon_types에 합성 무기 종류가 있음).
+func is_exclusive() -> bool:
+	for t in weapon_types:
+		if WeaponData.FUSED_PARENTS.has(t):
+			return true
+	return false
+
+
+## 스킬 이름(번역). 합성 전용 스킬은 앞에 EXCLUSIVE_MARK를 붙여 눈에 띄게 한다.
+func name_text(marked: bool = true) -> String:
+	return (EXCLUSIVE_MARK if marked and is_exclusive() else "") + tr(display_name)
+
 ## 보이는 이름(번역): 룬 이름 + 스킬 이름(불 베기, Fire Slash). 룬이 없으면 스킬 이름. display_name은 번역 키.
-func title() -> String:
-	return "%s %s" % [tr(element.display_name), tr(display_name)] if element != null else tr(display_name)
+func title(marked: bool = true) -> String:
+	return "%s %s" % [tr(element.display_name), name_text(marked)] if element != null else name_text(marked)
 
 
 ## 태그(내부 ID, 예: slash)의 보이는 이름. 번역 키는 TAG_ + 대문자(TAG_SLASH).

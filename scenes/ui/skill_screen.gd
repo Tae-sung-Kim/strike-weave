@@ -12,7 +12,7 @@ signal closed
 ## 지금 쓰는 무기 이름 줄(목록은 그 무기로 쓸 수 있는 스킬만).
 @export var wrong_weapon_text: String = "FUSE_WRONG_WEAPON"
 ## 조합 슬롯 크기와 빈 칸·결과 모름(???) 테두리 색. 조합할 수 있을 때 안내 줄(번역 키).
-@export var slot_size: Vector2 = Vector2(76, 26)
+@export var slot_size: Vector2 = Vector2(66, 26)
 @export var slot_empty_color: Color = Color(0.4, 0.4, 0.45)
 @export var slot_unknown_color: Color = Color(0.85, 0.7, 0.3)
 @export var fuse_hint: String = "FUSE_READY"
@@ -26,8 +26,8 @@ signal closed
 @export var stat_cost: String = "SKILL_STAT_COST"
 @export var stat_rate: String = "SKILL_STAT_RATE"
 @export var discovered_format: String = "FUSE_DISCOVERED"
-@export var discovered_chip_size: Vector2 = Vector2(120, 34)
-@export var tab_keys: Array[String] = ["TAB_SKILLS_BASIC", "TAB_SKILLS_FUSED"]
+@export var discovered_chip_size: Vector2 = Vector2(112, 34)
+@export var tab_keys: Array[String] = ["TAB_SKILLS_BASIC", "TAB_SKILLS_FUSED", "TAB_SKILLS_EXCLUSIVE"]
 ## %d = 비용.
 @export var unlock_format: String = "MENU_UNLOCK"
 @export var fuse_format: String = "FUSE_COST"
@@ -133,8 +133,14 @@ func _refresh() -> void:
 	_banner.refresh()
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	_clear_rows(skill_list)
-	for skill in LoadoutSetup.usable(_listed_skills(ids), RunManager.weapon_type()):
-		if LoadoutSetup.is_fusion_result(run, skill) != (_tabs.current_tab == 1):
+	var usable: Array[SkillData] = LoadoutSetup.usable(_listed_skills(ids), RunManager.weapon_type())
+	# 합성 무기 전용 스킬은 세 번째 탭("◆ 전용 스킬")에만 모은다(합성 무기가 아니면 그 탭은 숨김).
+	var has_exclusive: bool = usable.any(func(s: SkillData) -> bool: return s.is_exclusive())
+	_tabs.set_tab_hidden(2, not has_exclusive)
+	if not has_exclusive and _tabs.current_tab == 2:
+		_tabs.select(0)
+	for skill in usable:
+		if _tab_of(skill) != _tabs.current_tab:
 			continue
 		skill_list.add_child(_make_skill_row(skill, currency, ids))
 	if skill_list.get_child_count() == 0:
@@ -146,6 +152,12 @@ func _refresh() -> void:
 		recipe_list.add_child(msg)
 	recipe_list.add_child(_make_upgrade_view(currency) if _right_tabs.current_tab == 0 else _make_fuse_view(currency, ids))
 
+
+## 스킬이 속한 탭: 0 기본, 1 조합 결과, 2 합성 무기 전용.
+func _tab_of(skill: SkillData) -> int:
+	if skill.is_exclusive():
+		return 2
+	return 1 if LoadoutSetup.is_fusion_result(run, skill) else 0
 
 ## 목록의 줄을 모두 지운다(헤더는 목록 밖에 있다).
 func _clear_rows(list: VBoxContainer) -> void:
@@ -162,7 +174,7 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
-	var text: String = skill_format % [skill.title(), skill.tag_text(" ")]
+	var text: String = skill.title(false) if skill.is_exclusive() else skill_format % [skill.title(), skill.tag_text(" ")]
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_card(skill, text))
 		var status: Label = _fixed_label(sub if sub != "" else tr(shards_format) % [level, shards], 90.0)

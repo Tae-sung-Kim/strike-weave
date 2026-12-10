@@ -22,10 +22,10 @@ signal closed
 @export var name_color: Color = Color(1, 0.86, 0.5)
 @export var dim_color: Color = Color(0.6, 0.62, 0.7)
 @export var label_width: float = 100.0
-@export var value_wrap_width: float = 130.0
+@export var value_wrap_width: float = 150.0
 @export var bonus_label_width: float = 34.0
 ## 단계 보너스 상자의 폭(가장 긴 보너스 글자가 들어가는 크기).
-@export var bonus_box_width: float = 200.0
+@export var bonus_box_width: float = 170.0
 ## 상세 칸 항목 이름(번역 키)과 안 산 무기·최대 단계 글자.
 @export var stat_level: String = "WEAPON_STAT_LEVEL"
 @export var stat_damage: String = "WEAPON_STAT_DAMAGE"
@@ -316,28 +316,40 @@ func _rebuild_cards(unlocked: Array) -> void:
 		cards.remove_child(child)
 		child.queue_free()
 	var current: WeaponData = _selected_weapon()
-	for w in run.weapons:
-		var button: Button = Button.new()
-		button.custom_minimum_size = card_size
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var label: String = tr(w.display_name)
-		if not WeaponSelect.is_unlocked(w, unlocked):
-			label = tr(locked_card) % label
-			button.modulate = dim_color
-		elif w == current:
-			label = tr(equipped_card) % label
-		button.text = label
-		button.clip_text = true
-		if w == _viewed:
-			var style: StyleBoxFlat = StyleBoxFlat.new()
-			style.bg_color = viewed_bg
-			style.border_color = name_color
-			style.set_border_width_all(2)
-			style.set_content_margin_all(4)
-			for state in ["normal", "hover", "pressed", "focus"]:
-				button.add_theme_stylebox_override(state, style)
-		button.pressed.connect(_on_card_pressed.bind(w))
-		cards.add_child(button)
+	# 한 열 = 한 계열(위 기본, 아래 합성)이 되도록 계열 순서를 열 단위로 채운다.
+	var ordered: Array[WeaponData] = WeaponSelect.grouped(run.weapons)
+	var rows: int = 2
+	var cols: int = ceili(ordered.size() / float(rows))
+	cards.columns = cols
+	for r in rows:
+		for c in cols:
+			var index: int = c * rows + r
+			if index < ordered.size():
+				_add_card(ordered[index], unlocked, current)
+
+
+func _add_card(w: WeaponData, unlocked: Array, current: WeaponData) -> void:
+	var button: Button = Button.new()
+	button.custom_minimum_size = card_size
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var label: String = tr(w.display_name)
+	if not WeaponSelect.is_unlocked(w, unlocked):
+		label = tr(locked_card) % label
+		button.modulate = dim_color
+	elif w == current:
+		label = tr(equipped_card) % label
+	button.text = label
+	button.clip_text = true
+	if w == _viewed:
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.bg_color = viewed_bg
+		style.border_color = name_color
+		style.set_border_width_all(2)
+		style.set_content_margin_all(4)
+		for state in ["normal", "hover", "pressed", "focus"]:
+			button.add_theme_stylebox_override(state, style)
+	button.pressed.connect(_on_card_pressed.bind(w))
+	cards.add_child(button)
 
 
 func _on_card_pressed(w: WeaponData) -> void:

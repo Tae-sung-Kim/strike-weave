@@ -64,3 +64,22 @@ func test_exclusive_skills_in_pool_and_dual_tagged() -> void:
 				assert_true(s.tags.has(&"magic"), "%s 마법 태그" % s.id)
 	for t in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
 		assert_eq(counts.get(t, 0), 3, "합성 전용 스킬 3개")
+
+
+func test_exclusive_skill_marked() -> void:
+	var own: SkillData = SkillData.new()
+	own.display_name = "X"
+	own.weapon_types = [WeaponData.WeaponType.SNIPER]
+	assert_true(own.is_exclusive())
+	assert_true(own.title().begins_with(SkillData.EXCLUSIVE_MARK))
+	var plain: SkillData = SkillData.new()
+	plain.weapon_types = [WeaponData.WeaponType.BOW]
+	assert_false(plain.is_exclusive())
+	assert_false(plain.title().begins_with(SkillData.EXCLUSIVE_MARK))
+
+
+func test_grouped_order_puts_fused_after_family() -> void:
+	var ids: Array = []
+	for w in WeaponSelect.grouped(_run.weapons):
+		ids.append(String(w.id))
+	assert_eq(ids, ["default", "battle_mage", "staff", "scepter", "bow", "sniper"])

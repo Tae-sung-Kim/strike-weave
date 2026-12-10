@@ -24,3 +24,16 @@ static func pick(weapons: Array[WeaponData], selected_id: String, unlocked_ids: 
 		if w != null and String(w.id) == selected_id and is_unlocked(w, unlocked_ids):
 			return w
 	return weapons[0] if not weapons.is_empty() else null
+
+
+## 계열별로 묶은 순서: 기본 무기 뒤에 그 계열 합성 무기(검, 마검, 지팡이, 마도 홀, 활, 저격 석궁). 목록 순서는 weapons 그대로 유지한다.
+static func grouped(weapons: Array[WeaponData]) -> Array[WeaponData]:
+	var out: Array[WeaponData] = []
+	for base in weapons:
+		if WeaponData.FUSED_PARENTS.has(base.weapon_type):
+			continue
+		out.append(base)
+		for w in weapons:
+			if WeaponData.FUSED_PARENTS.get(w.weapon_type, [null])[0] == base.weapon_type:
+				out.append(w)
+	return out
