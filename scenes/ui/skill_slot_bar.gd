@@ -24,6 +24,9 @@ extends HBoxContainer
 @export var bag_punch_time: float = 0.15
 ## 칸 밑 스킬 이름(마우스를 올리면 태그·정보 툴팁).
 @export var name_color: Color = Color(0.9, 0.9, 0.95)
+## 이름 한 줄이 들어갈 폭 = 칸 폭 + (칸 사이 간격 - 이 값). 넘으면 글자를 줄인다.
+@export var name_margin: float = 2.0
+@export var min_name_font: int = 6
 
 var _shades: Array[ColorRect] = []
 var _time_labels: Array[Label] = []
@@ -131,9 +134,19 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 		var font_size: int = title.get_theme_font_size("font_size")
 		# 룬(속성)이 박힌 스킬은 속성 이름을 윗줄, 스킬 이름을 아랫줄에 두어 두 줄로 정리한다(예: 불 / 폭발 화살). 그 밖에 칸보다 길면 띄어쓰기에서 줄을 바꾼다.
 		if skill.element != null:
-			title.text = "%s\n%s" % [skill.element.name_text(), skill.name_text()]
+			var skill_name: String = skill.name_text()
+			if font.get_string_size(skill_name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x + maxf(get_theme_constant("separation") - name_margin, 0.0):
+				skill_name = skill_name.replace(" ", "\n")
+			title.text = "%s\n%s" % [skill.element.name_text(), skill_name]
 		elif font.get_string_size(skill.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
 			title.text = skill.title().replace(" ", "\n")
+		# 옆 칸 이름과 겹치지 않게 가장 긴 줄이 칸 폭 + 간격 안에 들어올 때까지 글자를 줄인다.
+		var max_w: float = slot_size.x + maxf(get_theme_constant("separation") - name_margin, 0.0)
+		var fit_size: int = font_size
+		while fit_size > min_name_font and _widest_line(font, title.text, fit_size) > max_w:
+			fit_size -= 1
+		if fit_size != font_size:
+			title.add_theme_font_size_override("font_size", fit_size)
 		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다.
 		title.size = Vector2(slot_size.x * 3.0, 0.0)
 		title.position = Vector2(-slot_size.x, slot_size.y + 2.0)
@@ -177,3 +190,10 @@ func set_bag_count(count: int) -> void:
 		_bag_label.scale = Vector2.ONE * bag_punch_scale
 		_bag_tween = create_tween()
 		_bag_tween.tween_property(_bag_label, "scale", Vector2.ONE, bag_punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _widest_line(font: Font, text: String, size: int) -> float:
+	var widest: float = 0.0
+	for line in text.split("\n"):
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	return widest

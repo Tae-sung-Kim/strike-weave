@@ -307,7 +307,12 @@ func _section(parent: Control, title_key: String, content: Control, scrollable: 
 		var scroll: ScrollContainer = ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		scroll.add_child(content)
+		# 스크롤바와 내용이 붙지 않게 오른쪽 여백.
+		var pad: MarginContainer = MarginContainer.new()
+		pad.add_theme_constant_override("margin_right", 12)
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pad.add_child(content)
+		scroll.add_child(pad)
 		col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		col.add_child(scroll)

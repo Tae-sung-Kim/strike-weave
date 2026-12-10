@@ -41,7 +41,7 @@ var _message_recipe: RuneRecipe
 var _message_color: Color = Color.WHITE
 
 @onready var currency_label: Label = $Root/Panel/Currency
-@onready var recipe_list: VBoxContainer = $Root/Panel/Scroll/Recipes
+@onready var recipe_list: VBoxContainer = $Root/Panel/Scroll/Margin/Recipes
 @onready var scroll: ScrollContainer = $Root/Panel/Scroll
 @onready var close_button: Button = $Root/Panel/Close
 

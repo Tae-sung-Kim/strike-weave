@@ -40,10 +40,10 @@ var _banner: WeaponBanner = WeaponBanner.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var slot_row: HBoxContainer = $Root/Panel/Slots
-@onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/List
+@onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/Margin/List
 ## 스크롤되지 않게 위에 고정하는 "룬 빼기" 버튼 자리.
 @onready var rune_pin: VBoxContainer = $Root/Panel/Columns/Runes/Pin
-@onready var rune_list: VBoxContainer = $Root/Panel/Columns/Runes/Scroll/List
+@onready var rune_list: VBoxContainer = $Root/Panel/Columns/Runes/Scroll/Margin/List
 @onready var close_button: Button = $Root/Panel/Close
 
 
@@ -328,7 +328,7 @@ func _build_footer() -> void:
 
 ## 목록(Scroll 안의 List) 위에 탭 줄을 끼운다. 탭을 바꾸면 다시 그린다.
 func _add_tabs(tabs: ListTabs, list: Control, keys: Array[String]) -> void:
-	var scroll: Node = list.get_parent()
+	var scroll: Node = list.get_parent().get_parent()
 	tabs.setup(keys, font_size)
 	scroll.get_parent().add_child(tabs)
 	scroll.get_parent().move_child(tabs, scroll.get_index())

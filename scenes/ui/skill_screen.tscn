@@ -70,7 +70,7 @@ horizontal_scroll_mode = 0
 [node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Skills/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_right = 10
+theme_override_constants/margin_right = 16
 
 [node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Skills/Scroll/Margin"]
 layout_mode = 2
@@ -96,7 +96,7 @@ horizontal_scroll_mode = 0
 [node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Recipes/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_right = 10
+theme_override_constants/margin_right = 16
 
 [node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Recipes/Scroll/Margin"]
 layout_mode = 2

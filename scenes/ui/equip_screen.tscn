@@ -72,7 +72,12 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Skills/Scroll"]
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Skills/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 14
+
+[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Skills/Scroll/Margin"]
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -95,7 +100,12 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Runes/Scroll"]
+[node name="Margin" type="MarginContainer" parent="Root/Panel/Columns/Runes/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 14
+
+[node name="List" type="VBoxContainer" parent="Root/Panel/Columns/Runes/Scroll/Margin"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 4
