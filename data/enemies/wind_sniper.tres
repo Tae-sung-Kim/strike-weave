@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/wind_sniper_shot.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"wind_sniper"
+display_name = "ENEMY_WIND_SNIPER"
+max_hp = 16
+move_speed = 55.0
+contact_damage = 0
+xp = 2
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+tint = Color(0.6, 1, 0.75, 1)
+element = &"wind"

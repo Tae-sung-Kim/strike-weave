@@ -294,6 +294,8 @@ SET_KILL_FX,처치 연출(슬로모),Kill effects (slow-mo)
 ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer
 ENEMY_LIGHTNING_BLINKER,번개 점멸자,Storm Blinker
 ENEMY_EARTH_CRUSHER,대지 파쇄자,Earth Crusher
+ENEMY_WATER_RINGER,물결 방출자,Tide Caller
+ENEMY_WIND_SNIPER,돌풍 사수,Gale Sniper
 WEAPON_BATTLE_MAGE,마검,Spellblade
 WEAPON_BATTLE_MAGE_DESC,마력을 두른 장검. 검 스킬을 쓰고 순간이동으로 파고든다.,A spell-forged blade. Uses sword skills and blinks into the fray.
 WEAPON_BATTLE_MAGE_TRAIT,마검 숙련,Spellblade Mastery

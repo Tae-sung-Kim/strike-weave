@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyAttack" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="1_attack"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/enemy_bullet.tscn" id="2_bullet"]
+
+[resource]
+script = ExtResource("1_attack")
+kind = 3
+trigger_range = 120.0
+windup_time = 1.0
+damage = 6
+recover_time = 2.2
+projectile_scene = ExtResource("2_bullet")
+projectile_speed = 90.0
+projectile_lifetime = 3.0
+ring_count = 8

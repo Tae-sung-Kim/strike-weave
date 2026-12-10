@@ -5,6 +5,8 @@ const CASES: Array = [
 	["res://data/enemies/fire_shooter.tres", &"fire", EnemyAttack.Kind.SHOOT],
 	["res://data/enemies/lightning_blinker.tres", &"lightning", EnemyAttack.Kind.BLINK],
 	["res://data/enemies/earth_crusher.tres", &"earth", EnemyAttack.Kind.SLAM],
+	["res://data/enemies/water_ringer.tres", &"water", EnemyAttack.Kind.RING],
+	["res://data/enemies/wind_sniper.tres", &"wind", EnemyAttack.Kind.SHOOT],
 ]
 
 
@@ -22,5 +24,5 @@ func test_waves_use_new_monsters() -> void:
 		var ids: Array = []
 		for e in wave.entries:
 			ids.append(e.enemy.id)
-		for id in [&"fire_shooter", &"lightning_blinker", &"earth_crusher"]:
+		for id in [&"fire_shooter", &"lightning_blinker", &"earth_crusher", &"water_ringer", &"wind_sniper"]:
 			assert_true(ids.has(id), "%s %s" % [path, id])
