@@ -295,16 +295,16 @@ ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer
 ENEMY_LIGHTNING_BLINKER,번개 점멸자,Storm Blinker
 ENEMY_EARTH_CRUSHER,대지 파쇄자,Earth Crusher
 WEAPON_BATTLE_MAGE,마검,Spellblade
-WEAPON_BATTLE_MAGE_DESC,검과 마법을 함께 쓰는 하이브리드 무기. 두 무기의 스킬을 모두 쓴다.,A hybrid weapon that wields both blade and magic skills.
+WEAPON_BATTLE_MAGE_DESC,마력을 두른 장검. 검 스킬을 쓰고 순간이동으로 파고든다.,A spell-forged blade. Uses sword skills and blinks into the fray.
 WEAPON_BATTLE_MAGE_TRAIT,마검 숙련,Spellblade Mastery
 WEAPON_SNIPER,저격 석궁,Sniper Crossbow
-WEAPON_SNIPER_DESC,느리지만 멀리서 강하게 쏘는 원거리 무기. 활과 검 스킬을 쓴다.,A slow and heavy ranged weapon using bow and sword skills.
+WEAPON_SNIPER_DESC,느리지만 멀리서 강하게 쏘는 원거리 무기. 활 스킬을 쓴다.,A slow and heavy ranged weapon. Uses bow skills.
 WEAPON_SNIPER_TRAIT,저격 숙련,Sniper Mastery
 WEAPON_FUSE,합성 %s,Fuse %s
 WEAPON_FUSE_NEED,재료: %s + %s (둘 다 %d강 이상),Needs: %s + %s (both +%d or higher)
 SKILL_BATTLE_MAGE_ATTACK,마검 평타,Spellblade Strike
 SKILL_SNIPER_ATTACK,저격 화살,Sniper Bolt
 WEAPON_SCEPTER,마도 홀,Arcane Scepter
-WEAPON_SCEPTER_DESC,지팡이의 마력에 활의 기술을 실은 홀. 지팡이와 활 스킬을 쓴다.,A scepter that channels bow techniques through magic. Uses staff and bow skills.
+WEAPON_SCEPTER_DESC,검과 활의 기술을 마력으로 다듬은 홀. 지팡이 스킬을 쓴다.,A scepter refined from sword and bow arts. Uses staff skills.
 WEAPON_SCEPTER_TRAIT,집중,Focus
 SKILL_SCEPTER_ATTACK,마도 탄,Arcane Bolt

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://data/skills/battle_mage_attack.tres" id="2_basic"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="3_skillscript"]
-[ext_resource type="Resource" path="res://data/skills/magic_bolt.tres" id="4_start"]
+[ext_resource type="Resource" path="res://data/skills/slash.tres" id="4_start"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -23,7 +23,7 @@ damage_scale = 1.15
 description = "WEAPON_BATTLE_MAGE_DESC"
 trait_name = "WEAPON_BATTLE_MAGE_TRAIT"
 trait_description = "WEAPON_TRAIT_DESC"
-trait_tags = Array[StringName]([&"slash", &"magic"])
+trait_tags = Array[StringName]([&"slash"])
 trait_bonus = 0.12
 blade_polygon = PackedVector2Array(9, -2.2, 24, -3, 36, 0, 24, 3, 9, 2.2)
 blade_color = Color(0.6, 0.7, 1, 1)

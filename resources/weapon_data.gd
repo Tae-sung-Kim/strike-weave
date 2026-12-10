@@ -3,8 +3,8 @@ extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
 enum WeaponType { DEFAULT, STAFF, BOW, BATTLE_MAGE, SNIPER, SCEPTER }
-## 합성 무기가 스킬을 쓸 수 있는 부모 종류(스킬의 weapon_types와 비교). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
-const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT, WeaponType.STAFF], WeaponType.SNIPER: [WeaponType.BOW, WeaponType.DEFAULT], WeaponType.SCEPTER: [WeaponType.STAFF, WeaponType.BOW]}
+## 합성 무기가 스킬을 쓸 수 있는 종류(자기 계열 하나: 마검=검, 석궁=활, 홀=지팡이)(스킬의 weapon_types와 비교). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
+const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT], WeaponType.SNIPER: [WeaponType.BOW], WeaponType.SCEPTER: [WeaponType.STAFF]}
 ## 회피 종류: 구르기(조준 방향), 뒷걸음(조준 반대로 물러남), 순간이동(아주 빠르게 조준 방향으로 이동, 벽에서 멈춤).
 enum DodgeKind { ROLL, BACKSTEP, BLINK }
 

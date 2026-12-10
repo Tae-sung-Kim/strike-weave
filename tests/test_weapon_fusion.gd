@@ -25,24 +25,23 @@ func test_recipes_follow_one_level_rule() -> void:
 		assert_eq(WeaponFusion.find_for(_run.weapon_recipes, r.result), r)
 
 
-func test_fused_weapon_uses_parent_skills() -> void:
-	var sword_skill: SkillData = SkillData.new()
-	sword_skill.weapon_types = [WeaponData.WeaponType.DEFAULT]
-	var bow_skill: SkillData = SkillData.new()
-	bow_skill.weapon_types = [WeaponData.WeaponType.BOW]
-	assert_true(sword_skill.usable_with(WeaponData.WeaponType.BATTLE_MAGE))
-	assert_false(bow_skill.usable_with(WeaponData.WeaponType.BATTLE_MAGE))
-	assert_true(bow_skill.usable_with(WeaponData.WeaponType.SNIPER))
-	assert_true(sword_skill.usable_with(WeaponData.WeaponType.SNIPER))
+func test_fused_weapon_uses_only_own_family_skills() -> void:
+	var T: Dictionary = {
+		WeaponData.WeaponType.BATTLE_MAGE: WeaponData.WeaponType.DEFAULT,
+		WeaponData.WeaponType.SNIPER: WeaponData.WeaponType.BOW,
+		WeaponData.WeaponType.SCEPTER: WeaponData.WeaponType.STAFF,
+	}
+	for fused in T:
+		for family in [WeaponData.WeaponType.DEFAULT, WeaponData.WeaponType.BOW, WeaponData.WeaponType.STAFF]:
+			var skill: SkillData = SkillData.new()
+			skill.weapon_types = [family]
+			assert_eq(skill.usable_with(fused), family == T[fused], "%s / %s" % [fused, family])
 
 
-func test_scepter_uses_staff_and_bow_skills() -> void:
-	var sword_skill: SkillData = SkillData.new()
-	sword_skill.weapon_types = [WeaponData.WeaponType.DEFAULT]
-	var staff_skill: SkillData = SkillData.new()
-	staff_skill.weapon_types = [WeaponData.WeaponType.STAFF]
-	assert_false(sword_skill.usable_with(WeaponData.WeaponType.SCEPTER))
-	assert_true(staff_skill.usable_with(WeaponData.WeaponType.SCEPTER))
+func test_fused_start_skills_are_usable() -> void:
+	for w in _run.weapons:
+		for s in w.start_skills:
+			assert_true(s.usable_with(w.weapon_type), "%s 시작 스킬" % w.id)
 
 
 func test_each_weapon_has_shape_and_matching_accent_colors() -> void:

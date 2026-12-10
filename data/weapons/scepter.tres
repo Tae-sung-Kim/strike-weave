@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://data/skills/scepter_attack.tres" id="2_basic"]
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="3_skillscript"]
-[ext_resource type="Resource" path="res://data/skills/throwing_dagger.tres" id="4_start"]
+[ext_resource type="Resource" path="res://data/skills/magic_bolt.tres" id="4_start"]
 
 [resource]
 script = ExtResource("1_weapon")
