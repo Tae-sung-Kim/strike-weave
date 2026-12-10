@@ -25,7 +25,7 @@ func test_recipes_follow_one_level_rule() -> void:
 		assert_eq(WeaponFusion.find_for(_run.weapon_recipes, r.result), r)
 
 
-func test_fused_weapon_uses_only_own_family_skills() -> void:
+func test_fused_weapon_uses_own_family_and_exclusive_skills() -> void:
 	var T: Dictionary = {
 		WeaponData.WeaponType.BATTLE_MAGE: WeaponData.WeaponType.DEFAULT,
 		WeaponData.WeaponType.SNIPER: WeaponData.WeaponType.BOW,
@@ -36,6 +36,11 @@ func test_fused_weapon_uses_only_own_family_skills() -> void:
 			var skill: SkillData = SkillData.new()
 			skill.weapon_types = [family]
 			assert_eq(skill.usable_with(fused), family == T[fused], "%s / %s" % [fused, family])
+		# 합성 전용 스킬은 그 합성 무기만 쓴다(부모 계열 무기는 못 씀).
+		var own: SkillData = SkillData.new()
+		own.weapon_types = [fused]
+		assert_true(own.usable_with(fused))
+		assert_false(own.usable_with(T[fused]))
 
 
 func test_fused_start_skills_are_usable() -> void:
@@ -48,3 +53,14 @@ func test_each_weapon_has_shape_and_matching_accent_colors() -> void:
 	for w in _run.weapons:
 		assert_gt(w.blade_polygon.size(), 4, "%s 칼날 모양" % w.id)
 		assert_eq(w.accent_colors.size(), w.accent_polygons.size(), "%s 장식 색 개수" % w.id)
+
+
+func test_exclusive_skills_in_pool_and_dual_tagged() -> void:
+	var counts: Dictionary = {}
+	for s in _run.skill_pool:
+		for t in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
+			if s.weapon_types.has(t):
+				counts[t] = counts.get(t, 0) + 1
+				assert_true(s.tags.has(&"magic"), "%s 마법 태그" % s.id)
+	for t in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
+		assert_eq(counts.get(t, 0), 3, "합성 전용 스킬 3개")

@@ -77,6 +77,6 @@ func trait_multiplier(tags: Array[StringName], extra: float = 0.0) -> float:
 	return 1.0
 
 
-## 이 종류의 스킬 호환 종류들(합성 무기는 부모 종류 전부, 나머지는 자기 자신).
+## 이 종류가 쓸 수 있는 스킬 종류들: 자기 종류(합성 전용 스킬) + 계열 종류.
 static func skill_types(type: WeaponType) -> Array:
-	return FUSED_PARENTS.get(type, [type])
+	return [type] + FUSED_PARENTS.get(type, [])

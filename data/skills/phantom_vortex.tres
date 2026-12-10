@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_vfufl"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_area_up"]
+[ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
+
+[ext_resource type="Resource" path="res://data/skills/options/shock_hit.tres" id="71_shock_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+weapon_types = Array[int]([5])
+id = &"phantom_vortex"
+display_name = "SKILL_PHANTOM_VORTEX"
+action = 2
+tags = Array[StringName]([&"slash", &"magic", &"area"])
+area = 44.0
+motion_time = 0.45
+knockback = 180.0
+cooldown = 6.5
+unlock_cost = 260
+effect_color = Color(0.55, 1, 0.85, 0.6)
+cast_sfx = &"spin"
+hit_sfx = &"sword_hit"
+damage_multiplier = 1.2

@@ -308,3 +308,12 @@ WEAPON_SCEPTER,마도 홀,Arcane Scepter
 WEAPON_SCEPTER_DESC,검과 활의 기술을 마력으로 다듬은 홀. 지팡이 스킬을 쓴다.,A scepter refined from sword and bow arts. Uses staff skills.
 WEAPON_SCEPTER_TRAIT,집중,Focus
 SKILL_SCEPTER_ATTACK,마도 탄,Arcane Bolt
+SKILL_SPELLBLADE_SLASH,마력 베기,Spell Slash
+SKILL_SPELL_WAVE,마력 검기,Spell Wave
+SKILL_VOID_DASH,공허 돌진,Void Dash
+SKILL_ARCANE_PIERCE_SHOT,마력 관통탄,Arcane Piercer
+SKILL_ARCANE_SCATTER,마력 산탄,Arcane Scatter
+SKILL_ARCANE_ARROW_RAIN,마도 화살비,Arcane Arrow Rain
+SKILL_PHANTOM_BLADES,환영검,Phantom Blades
+SKILL_ARCANE_RICOCHET,마도 연사,Arcane Ricochet
+SKILL_PHANTOM_VORTEX,환영검 소용돌이,Phantom Vortex

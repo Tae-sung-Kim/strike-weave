@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_w08yu"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="91_knockback_up"]
+[ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
+
+[ext_resource type="Resource" path="res://data/skills/options/ignite.tres" id="71_ignite"]
+
+[resource]
+script = ExtResource("1_skill")
+weapon_types = Array[int]([3])
+id = &"void_dash"
+display_name = "SKILL_VOID_DASH"
+action = 1
+tags = Array[StringName]([&"slash", &"magic", &"dash"])
+damage_multiplier = 1.5
+area = 24.0
+motion_time = 0.25
+knockback = 160.0
+cooldown = 5.0
+unlock_cost = 200
+effect_color = Color(0.65, 0.5, 1, 0.9)
+dash_distance = 110.0
+dash_time = 0.12
+cast_sfx = &"dash"
+hit_sfx = &"sword_hit"
