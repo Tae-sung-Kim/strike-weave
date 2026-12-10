@@ -42,6 +42,8 @@ extends Node2D
 @export var edge_width: float = 2.0
 @export var edge_color: Color = Color(1, 1, 1, 0.95)
 @export var halo_width: float = 7.0
+## 합성 무기 전용 스킬의 베기: 빛 띠·가장자리 선을 이 배수로 굵게(눈에 띄는 고유 모양).
+@export var exclusive_line_scale: float = 1.8
 @export_range(0.0, 1.0) var halo_alpha: float = 0.35
 ## 재질(불꽃 등) 부채꼴은 판정보다 이만큼 크게 그린다(불길이 판정 밖으로 치솟게). 판정은 그대로.
 @export var material_draw_scale: float = 1.4
@@ -231,6 +233,9 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	_halo.points = polygon.slice(1)
 	_halo.default_color = Color(rim, halo_alpha)
 	_edge.points = _halo.points
+	var line_scale: float = exclusive_line_scale if skill.is_exclusive() else 1.0
+	_halo.width = halo_width * line_scale
+	_edge.width = edge_width * line_scale
 	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0)
 	if skill.element != null and skill.element.swing_particles != null:
 		_play_swing_particles(skill.element.swing_particles, _halo.points)

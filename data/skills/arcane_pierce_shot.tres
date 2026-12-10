@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/light_arrow.tscn" id="2_proj"]
 [ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/pierce_up.tres" id="91_a"]
 [ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_b"]

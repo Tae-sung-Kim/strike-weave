@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_kvc7f"]
 [ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="PackedScene" path="res://scenes/projectiles/sword_wave.tscn" id="2_proj"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/arcane_wave.tscn" id="2_proj"]
 [ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/pierce_up.tres" id="91_pierce_up"]
 [ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="92_area_up"]

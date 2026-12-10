@@ -95,3 +95,10 @@ func test_list_text_skips_tag_equal_to_name_and_marks() -> void:
 	assert_false((load("res://data/weapons/default.tres") as WeaponData).name_text().begins_with(SkillData.FUSED_MARK))
 	assert_true((load("res://data/elements/ice.tres") as ElementData).name_text().begins_with(SkillData.FUSED_MARK))
 	assert_false((load("res://data/elements/fire.tres") as ElementData).name_text().begins_with(SkillData.FUSED_MARK))
+
+
+func test_exclusive_skills_have_own_projectile_shapes() -> void:
+	var common: Array[String] = ["res://scenes/projectiles/sword_wave.tscn", "res://scenes/projectiles/dagger.tscn", "res://scenes/projectiles/magic_bolt.tscn"]
+	for id in ["spell_wave", "arcane_pierce_shot", "arcane_scatter", "phantom_blades", "arcane_ricochet"]:
+		var s: SkillData = load("res://data/skills/%s.tres" % id)
+		assert_false(common.has(s.projectile_scene.resource_path), "%s는 전용 투사체 씬" % id)

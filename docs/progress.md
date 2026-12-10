@@ -1494,3 +1494,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 ## 물·바람 속성 새 몬스터 2종
 - 물결 방출자(`water_ringer`, 8방향 링 탄, 느리고 HP 30, 파란색), 돌풍 사수(`wind_sniper`, 빠르고 HP 16, 빠른 단발 저격탄 220속도·예고선 40, 연두색). 기존 씬 `enemy_shooter` 재사용, 데이터(.tres)만 추가. 4·5웨이브에 각 2마리씩. 번역 키 `ENEMY_WATER_RINGER`·`ENEMY_WIND_SNIPER`. 테스트 `test_element_monsters.gd`에 추가. verify OK(409), GUT 311. 이로써 불·번개·땅·물·바람 5속성 새 몬스터 완성(속성 몬스터 세트).
 - F5 확인: 4~5웨이브에서 두 종이 나오는지, 링 탄 속도·간격과 저격탄 속도·예고선이 공정한지, 웨이브 난이도가 지나치지 않은지.
+
+## 합성 무기 전용 이펙트(모양 차이)
+- 전용 투사체 씬 3개(코드 없이 Polygon2D, 기존 `Projectile` 스크립트 재사용): `arcane_wave.tscn`(푸른 검기: 겹초승달 + 빛, `spell_wave`), `light_arrow.tscn`(저격 석궁: 길고 가는 빛줄기 화살, `arcane_pierce_shot`·`arcane_scatter`), `phantom_blade.tscn`(마도 홀: 검 모양 + 잔상, `phantom_blades`·`arcane_ricochet`). 전용 스킬 `.tres`의 투사체 씬만 교체. 화살비는 이미 화살 모양.
+- 전용 근접 스킬(마검 베기·공허 돌진 폭발·환영검 소용돌이)의 베기는 빛 띠·가장자리 선이 1.8배 굵음(`skill_effects.gd` `exclusive_line_scale`). 모양 자체는 부채꼴 그대로(계획의 "필드 추가" 대신 `is_exclusive()` 사용, 새 필드 없음).
+- 테스트 `test_exclusive_skills_have_own_projectile_shapes`. 렌더(부모 투사체와 나란히)로 확인. verify OK(412), GUT 312. 한계: 근접 3종은 굵기만 다르고 모양은 같음(원하면 다음에 전용 부채꼴 모양).
+- 이어 할 일 메모: 1f 캐릭터·몬스터 외형 변경은 로드맵에 있음(progress 맨 위 3번 항목), 아직 순번 전.
