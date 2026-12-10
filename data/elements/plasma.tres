@@ -14,3 +14,4 @@ tag = &"plasma"
 color = Color(1, 0.45, 0.9, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_burn"), ExtResource("5_shock")])
 hit_effect = ExtResource("6_hit")
+fused = true

@@ -309,7 +309,7 @@ WEAPON_SCEPTER_DESC,검과 활의 기술을 마력으로 다듬은 홀. 지팡�
 WEAPON_SCEPTER_TRAIT,집중,Focus
 SKILL_SCEPTER_ATTACK,마도 탄,Arcane Bolt
 SKILL_SPELLBLADE_SLASH,마력 베기,Spell Slash
-SKILL_SPELL_WAVE,마력 검기,Spell Wave
+SKILL_SPELL_WAVE,푸른 검기,Azure Wave
 SKILL_VOID_DASH,공허 돌진,Void Dash
 SKILL_ARCANE_PIERCE_SHOT,마력 관통탄,Arcane Piercer
 SKILL_ARCANE_SCATTER,마력 산탄,Arcane Scatter
@@ -319,3 +319,10 @@ SKILL_ARCANE_RICOCHET,마도 연사,Arcane Ricochet
 SKILL_PHANTOM_VORTEX,환영검 소용돌이,Phantom Vortex
 DETAIL_EXCLUSIVE,◆ 합성 무기 전용 스킬,◆ Fused-weapon exclusive skill
 TAB_SKILLS_EXCLUSIVE,전용 스킬,Exclusive
+DETAIL_FUSED,★ 조합으로 만든 스킬,★ Fused skill
+SKILL_RAPID_FIRE,연속 사격,Rapid Fire
+SKILL_STORM_ARROWS,폭우 사격,Storm of Arrows
+SKILL_SHATTER_ARROW,파쇄 화살,Shatter Arrow
+SKILL_MANA_SURGE,마력 폭주,Mana Surge
+SKILL_MANA_STORM,마력 폭풍,Mana Storm
+SKILL_MANA_WARD,마력 가호,Mana Ward

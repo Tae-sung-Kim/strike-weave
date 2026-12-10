@@ -83,3 +83,15 @@ func test_grouped_order_puts_fused_after_family() -> void:
 	for w in WeaponSelect.grouped(_run.weapons):
 		ids.append(String(w.id))
 	assert_eq(ids, ["default", "battle_mage", "staff", "scepter", "bow", "sniper"])
+
+
+func test_list_text_skips_tag_equal_to_name_and_marks() -> void:
+	var s: SkillData = load("res://data/skills/slash.tres")
+	assert_eq(s.list_text(), s.title(), "이름과 같은 태그는 안 붙음")
+	var fused: SkillData = load("res://data/skills/arcane_wave.tres")
+	assert_true(fused.title().begins_with(SkillData.FUSED_MARK))
+	assert_false(fused.title(false).begins_with(SkillData.FUSED_MARK))
+	assert_true((load("res://data/weapons/battle_mage.tres") as WeaponData).name_text().begins_with(SkillData.FUSED_MARK))
+	assert_false((load("res://data/weapons/default.tres") as WeaponData).name_text().begins_with(SkillData.FUSED_MARK))
+	assert_true((load("res://data/elements/ice.tres") as ElementData).name_text().begins_with(SkillData.FUSED_MARK))
+	assert_false((load("res://data/elements/fire.tres") as ElementData).name_text().begins_with(SkillData.FUSED_MARK))

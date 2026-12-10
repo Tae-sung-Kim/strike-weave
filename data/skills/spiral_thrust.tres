@@ -20,3 +20,4 @@ unlock_cost = 800
 effect_color = Color(0.55, 0.85, 1, 0.65)
 cast_sfx = &"spin"
 hit_sfx = &"sword_hit"
+fused = true

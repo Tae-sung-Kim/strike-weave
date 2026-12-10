@@ -159,7 +159,7 @@ func test_bow_has_own_skills() -> void:
 			assert_eq(s.range_type, SkillData.RangeType.RANGED, "활 전용은 원거리")
 			assert_false(s.usable_with(WeaponData.WeaponType.DEFAULT), "검에서는 안 보임")
 			assert_true(s.unlock_cost >= 0)
-	assert_eq(bow_only, 8)
+	assert_eq(bow_only, 11)
 
 
 func test_drop_unusable_refunds_hidden_runes() -> void:

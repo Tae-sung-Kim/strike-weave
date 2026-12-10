@@ -4,6 +4,8 @@ extends Resource
 
 ## 합성 무기 전용 스킬 이름 앞 표시.
 const EXCLUSIVE_MARK: String = "◆"
+## 조합·합성으로 만든 스킬·룬·무기 이름 앞 표시.
+const FUSED_MARK: String = "★"
 
 enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
@@ -21,6 +23,8 @@ enum Motion { SWING, THRUST }
 @export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
 @export var action: Action = Action.STRIKE
+## true면 조합(스킬 + 스킬)으로 만든 스킬(이름 앞에 ★).
+@export var fused: bool = false
 @export var motion: Motion = Motion.SWING
 ## 콤보 규칙용 이름표. 여러 개 가능(베기 + 범위). 속성 태그(불 등)는 element가 더한다. 평타는 비워 둔다.
 @export var tags: Array[StringName] = []
@@ -136,11 +140,14 @@ func is_exclusive() -> bool:
 
 ## 스킬 이름(번역). 합성 전용 스킬은 앞에 EXCLUSIVE_MARK를 붙여 눈에 띄게 한다.
 func name_text(marked: bool = true) -> String:
-	return (EXCLUSIVE_MARK if marked and is_exclusive() else "") + tr(display_name)
+	var mark: String = ""
+	if marked:
+		mark = EXCLUSIVE_MARK if is_exclusive() else (FUSED_MARK if fused else "")
+	return mark + tr(display_name)
 
 ## 보이는 이름(번역): 룬 이름 + 스킬 이름(불 베기, Fire Slash). 룬이 없으면 스킬 이름. display_name은 번역 키.
 func title(marked: bool = true) -> String:
-	return "%s %s" % [tr(element.display_name), name_text(marked)] if element != null else name_text(marked)
+	return "%s %s" % [element.name_text(), name_text(marked)] if element != null else name_text(marked)
 
 
 ## 태그(내부 ID, 예: slash)의 보이는 이름. 번역 키는 TAG_ + 대문자(TAG_SLASH).
@@ -190,3 +197,16 @@ func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
 @export var combo_damage_scale: float = 1.0
 ## true면 강화된 타격은 센 타격(히트스톱·흔들림·불꽃이 커짐)으로 친다.
 @export var combo_heavy: bool = true
+
+
+## 목록 한 줄: "이름 · 태그"(이름과 같은 태그는 뺀다). 합성 무기 전용 스킬은 자리가 모자라 이름만.
+func list_text(marked: bool = true) -> String:
+	var shown: String = title(marked)
+	if is_exclusive():
+		return shown
+	var names: PackedStringArray = []
+	for tag in combo_tags():
+		var tag_label: String = tag_name(tag)
+		if tag_label != tr(display_name):
+			names.append(tag_label)
+	return shown if names.is_empty() else "%s · %s" % [shown, " ".join(names)]

@@ -78,6 +78,12 @@
 [ext_resource type="Resource" path="res://data/skills/volley.tres" id="106_volley"]
 [ext_resource type="Resource" path="res://data/skills/chain_lightning.tres" id="107_chain"]
 [ext_resource type="Resource" path="res://data/skills/retreat_shot.tres" id="108_retreat"]
+[ext_resource type="Resource" path="res://data/skills/rapid_fire.tres" id="140_rapid_fire"]
+[ext_resource type="Resource" path="res://data/skills/storm_arrows.tres" id="141_storm_arrows"]
+[ext_resource type="Resource" path="res://data/skills/shatter_arrow.tres" id="142_shatter_arrow"]
+[ext_resource type="Resource" path="res://data/skills/mana_surge.tres" id="143_mana_surge"]
+[ext_resource type="Resource" path="res://data/skills/mana_storm.tres" id="144_mana_storm"]
+[ext_resource type="Resource" path="res://data/skills/mana_ward.tres" id="145_mana_ward"]
 [ext_resource type="Resource" path="res://data/skills/spellblade_slash.tres" id="120_spellblade_slash"]
 [ext_resource type="Resource" path="res://data/skills/spell_wave.tres" id="121_spell_wave"]
 [ext_resource type="Resource" path="res://data/skills/void_dash.tres" id="122_void_dash"]
@@ -130,13 +136,49 @@ tag_a = &"block"
 tag_b = &"thrust"
 result = ExtResource("62_counter")
 
+[sub_resource type="Resource" id="fu8"]
+script = ExtResource("40_fusion")
+tag_a = &"shot"
+tag_b = &"shot"
+result = ExtResource("140_rapid_fire")
+
+[sub_resource type="Resource" id="fu9"]
+script = ExtResource("40_fusion")
+tag_a = &"shot"
+tag_b = &"area"
+result = ExtResource("141_storm_arrows")
+
+[sub_resource type="Resource" id="fu10"]
+script = ExtResource("40_fusion")
+tag_a = &"shot"
+tag_b = &"breaker"
+result = ExtResource("142_shatter_arrow")
+
+[sub_resource type="Resource" id="fu11"]
+script = ExtResource("40_fusion")
+tag_a = &"magic"
+tag_b = &"magic"
+result = ExtResource("143_mana_surge")
+
+[sub_resource type="Resource" id="fu12"]
+script = ExtResource("40_fusion")
+tag_a = &"magic"
+tag_b = &"area"
+result = ExtResource("144_mana_storm")
+
+[sub_resource type="Resource" id="fu13"]
+script = ExtResource("40_fusion")
+tag_a = &"magic"
+tag_b = &"block"
+result = ExtResource("145_mana_ward")
+
 [resource]
 script = ExtResource("1_run")
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
-fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7")])
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma")])
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
 weapon_unlock_costs = null

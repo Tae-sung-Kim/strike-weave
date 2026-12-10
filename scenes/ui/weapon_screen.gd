@@ -168,7 +168,7 @@ func _refresh() -> void:
 
 ## 상세 칸: 위에 무기 이름·강화 칸(■□), 가운데 능력치 줄, 아래 "다음 강화"(비용·성공률).
 func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> void:
-	_name_label.text = tr(weapon.display_name)
+	_name_label.text = weapon.name_text()
 	_status_label.text = tr(not_owned_text) if not owned else (tr(stat_max) % level if cost < 0 else "+%d" % level)
 	_status_label.add_theme_color_override("font_color", name_color if owned else dim_color)
 	while _pips.get_child_count() < weapon.max_level:
@@ -194,7 +194,7 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_desc_label.text = tr(weapon.description)
 	var fuse_recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
 	if fuse_recipe != null and not owned:
-		_add_row(detail_grid, "", tr(fuse_need) % [tr(fuse_recipe.a.display_name), tr(fuse_recipe.b.display_name), fuse_recipe.min_level], short_color)
+		_add_row(detail_grid, "", tr(fuse_need) % [fuse_recipe.a.name_text(), fuse_recipe.b.name_text(), fuse_recipe.min_level], short_color)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
@@ -344,7 +344,7 @@ func _add_card(w: WeaponData, unlocked: Array, current: WeaponData) -> void:
 	var button: Button = Button.new()
 	button.custom_minimum_size = card_size
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var label: String = tr(w.display_name)
+	var label: String = w.name_text()
 	if not WeaponSelect.is_unlocked(w, unlocked):
 		label = tr(locked_card) % label
 		button.modulate = dim_color

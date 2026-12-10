@@ -173,7 +173,7 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var level: int = SaveManager.get_skill_level(skill)
 	var sub: String = tr(shards_format) % [level, shards] if shards > 0 or level > 0 else ""
-	var text: String = skill.title(false) if skill.is_exclusive() else skill_format % [skill.title(), skill.tag_text(" ")]
+	var text: String = skill.list_text(false)
 	if SkillUnlock.is_unlocked(skill, ids):
 		row.add_child(_make_card(skill, text))
 		var status: Label = _fixed_label(sub if sub != "" else tr(shards_format) % [level, shards], 90.0)
@@ -279,12 +279,12 @@ func _make_fuse_view(currency: int, ids: Array) -> VBoxContainer:
 	var result_text: String = "?"
 	var result_color: Color = slot_empty_color
 	if recipe != null and not wrong_weapon:
-		result_text = recipe.result.title() if made else "???"
+		result_text = recipe.result.title(false) if made else "???"
 		result_color = recipe.result.color() if made else slot_unknown_color
 	var slots: HBoxContainer = HBoxContainer.new()
-	slots.add_child(_make_slot(a.title() if a != null else "?", a.color() if a != null else slot_empty_color))
+	slots.add_child(_make_slot(a.title(false) if a != null else "?", a.color() if a != null else slot_empty_color))
 	slots.add_child(_label("+", false))
-	slots.add_child(_make_slot(b.title() if b != null else "?", b.color() if b != null else slot_empty_color))
+	slots.add_child(_make_slot(b.title(false) if b != null else "?", b.color() if b != null else slot_empty_color))
 	slots.add_child(_label("→", false))
 	slots.add_child(_make_slot(result_text, result_color))
 	box.add_child(slots)
@@ -346,7 +346,7 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	var shards: int = SaveManager.stash_count("shards", skill.id)
 	var head: HBoxContainer = HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
-	var title: Label = _label(skill.title(), true)
+	var title: Label = _label(skill.title(false), true)
 	title.add_theme_color_override("font_color", header_color)
 	head.add_child(title)
 	box.add_child(head)
@@ -462,7 +462,7 @@ func _make_discovered(ids: Array) -> VBoxContainer:
 		if SkillUnlock.is_unlocked(recipe.result, ids):
 			made += 1
 			# 만들면 규칙(재료 태그 둘)을 보여 준다.
-			chips.add_child(_make_slot("%s\n%s + %s" % [recipe.result.title(), SkillData.tag_name(recipe.tag_a), SkillData.tag_name(recipe.tag_b)], recipe.result.color(), discovered_chip_size))
+			chips.add_child(_make_slot("%s\n%s + %s" % [recipe.result.title(false), SkillData.tag_name(recipe.tag_a), SkillData.tag_name(recipe.tag_b)], recipe.result.color(), discovered_chip_size))
 		else:
 			# 아직 못 만들면 재료 태그 하나만 힌트로 보여 준다.
 			chips.add_child(_make_slot("???\n%s + ?" % SkillData.tag_name(recipe.tag_a), slot_empty_color, discovered_chip_size))

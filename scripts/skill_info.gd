@@ -13,6 +13,8 @@ static func text(skill: SkillData, rune: ElementData = null) -> String:
 	lines.append("%s · %s" % [kind, tags] if tags != "" else kind)
 	if skill.is_exclusive():
 		lines.append(TranslationServer.translate("DETAIL_EXCLUSIVE"))
+	elif skill.fused:
+		lines.append(TranslationServer.translate("DETAIL_FUSED"))
 	var stats: PackedStringArray = []
 	if skill.damage_multiplier > 0.0:
 		stats.append("%s ×%.2f" % [TranslationServer.translate("DETAIL_DAMAGE"), skill.damage_multiplier])
@@ -21,5 +23,5 @@ static func text(skill: SkillData, rune: ElementData = null) -> String:
 		stats.append("%s %d" % [TranslationServer.translate("DETAIL_AREA"), roundi(skill.area)])
 	lines.append(" · ".join(stats))
 	if rune != null:
-		lines.append("%s %s" % [TranslationServer.translate("DETAIL_RUNE"), TranslationServer.translate(rune.display_name)])
+		lines.append("%s %s" % [TranslationServer.translate("DETAIL_RUNE"), rune.name_text()])
 	return "\n".join(lines)

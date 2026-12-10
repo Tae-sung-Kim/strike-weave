@@ -14,3 +14,4 @@ tag = &"permafrost"
 color = Color(0.6, 0.8, 0.85, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_deep_chill"), ExtResource("5_crack")])
 hit_effect = ExtResource("9_hit")
+fused = true

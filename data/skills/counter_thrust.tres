@@ -20,3 +20,4 @@ unlock_cost = 1200
 effect_color = Color(0.8, 0.9, 1, 0.85)
 cast_sfx = &"stab"
 hit_sfx = &"stab_hit"
+fused = true

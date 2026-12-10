@@ -14,3 +14,4 @@ color = Color(0.8, 0.7, 1, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_shock")])
 hit_effect = ExtResource("9_hit")
 knockback_add = 160.0
+fused = true

@@ -23,3 +23,4 @@ hit_delay = 0.2
 hit_offset = 30.0
 cast_sfx = &"slam"
 hit_sfx = &"hit"
+fused = true

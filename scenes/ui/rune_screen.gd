@@ -100,7 +100,7 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 		row.add_child(_label("+", false))
 		row.add_child(_make_material(recipe.b, have_b, need_b))
 	row.add_child(_label("→", false))
-	var result_text: String = tr(recipe.result.display_name) + " (%d)" % stash.get(String(recipe.result.id), 0)
+	var result_text: String = recipe.result.name_text() + " (%d)" % stash.get(String(recipe.result.id), 0)
 	if recipe.success_rate < 1.0:
 		result_text += tr(rate_format) % roundi(recipe.success_rate * 100.0)  # 한 줄로(줄 높이를 줄여 더 많이 보이게)
 	var result_chip: PanelContainer = _make_box(result_text, recipe.result.color, result_chip_size, result_border, true)
@@ -126,7 +126,7 @@ func _make_row(recipe: RuneRecipe, currency: int, stash: Dictionary) -> PanelCon
 
 ## 재료 칩: "이름 가진 개수/필요". 모자라면 글자가 빨강.
 func _make_material(rune: ElementData, have: int, need: int) -> PanelContainer:
-	var chip: PanelContainer = _make_box("%s %d/%d" % [tr(rune.display_name), have, need], rune.color, material_chip_size, 1)
+	var chip: PanelContainer = _make_box("%s %d/%d" % [rune.name_text(), have, need], rune.color, material_chip_size, 1)
 	if have < need:
 		(chip.get_child(0) as Label).add_theme_color_override("font_color", fail_color)
 	return chip
@@ -153,7 +153,7 @@ func _on_fuse_pressed(recipe: RuneRecipe) -> void:
 	_message_recipe = recipe
 	match SaveManager.try_fuse_runes(recipe):
 		Fusion.Result.SUCCESS:
-			_message = tr(ok_text) % tr(recipe.result.display_name)
+			_message = tr(ok_text) % recipe.result.name_text()
 			_message_color = ok_color
 		Fusion.Result.FAIL:
 			_message = tr(fail_text)

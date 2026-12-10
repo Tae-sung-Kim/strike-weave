@@ -7,6 +7,8 @@ extends Resource
 @export var display_name: String
 ## 콤보·상성 규칙용 이름표(예: 불). 스킬 태그에 더해진다.
 @export var tag: StringName
+## true면 합성으로 만든 룬(이름 앞에 ★).
+@export var fused: bool = false
 ## 베기·투사체·폭발 색. 스킬 effect_color 대신 쓴다.
 @export var color: Color = Color(1, 1, 1, 0.8)
 ## 맞힐 때 더 거는 상태 효과(화상·빙결·감전 등).
@@ -17,3 +19,8 @@ extends Resource
 @export var hit_effect: PackedScene
 ## 맞힌 적을 더 밀어내는 힘(px/s, 스킬 knockback에 더한다). 바람 룬이 쓴다.
 @export var knockback_add: float = 0.0
+
+
+## 보이는 이름(번역). 합성 룬은 앞에 ★.
+func name_text() -> String:
+	return (SkillData.FUSED_MARK if fused else "") + tr(display_name)

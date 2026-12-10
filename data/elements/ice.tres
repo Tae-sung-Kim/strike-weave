@@ -14,3 +14,4 @@ color = Color(0.7, 0.95, 1, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_chill")])
 hit_effect = ExtResource("6_hit")
 
+fused = true

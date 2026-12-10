@@ -66,7 +66,7 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 
 func test_default_run_fusions() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.fusions.size(), 7)
+	assert_eq(run.fusions.size(), 13)
 	for r in run.fusions:
 		assert_not_null(r.result)
 		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")

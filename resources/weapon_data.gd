@@ -80,3 +80,8 @@ func trait_multiplier(tags: Array[StringName], extra: float = 0.0) -> float:
 ## 이 종류가 쓸 수 있는 스킬 종류들: 자기 종류(합성 전용 스킬) + 계열 종류.
 static func skill_types(type: WeaponType) -> Array:
 	return [type] + FUSED_PARENTS.get(type, [])
+
+
+## 보이는 이름(번역). 합성 무기는 앞에 ★.
+func name_text() -> String:
+	return (SkillData.FUSED_MARK if FUSED_PARENTS.has(weapon_type) else "") + tr(display_name)

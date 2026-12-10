@@ -56,7 +56,7 @@ func take_label(label: Label) -> void:
 func refresh() -> void:
 	var weapon: WeaponData = RunManager.weapon()
 	_title.text = tr(title_key)
-	_name.text = tr(basis_format) % tr(weapon.display_name)
+	_name.text = tr(basis_format) % weapon.name_text()
 	_color = weapon.blade_color
 	_name.add_theme_color_override("font_color", _color)
 	_polygon = weapon.blade_polygon if not weapon.blade_polygon.is_empty() else fallback_polygon
@@ -100,7 +100,7 @@ func _fill_switch(current: WeaponData) -> void:
 			_owned.append(w)
 	_switch.clear()
 	for w in _owned:
-		_switch.add_item(tr(w.display_name))
+		_switch.add_item(w.name_text())
 	_switch.select(maxi(0, _owned.find(current)))
 	_switch.disabled = _owned.size() < 2
 	_switch.tooltip_text = tr(switch_key)
