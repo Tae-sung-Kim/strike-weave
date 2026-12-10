@@ -1470,3 +1470,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 조합 설명이 검뿐이던 이유: 기존 조합 규칙 7개의 결과가 모두 검 전용이었음(미구현). 활·지팡이용 조합 6개 추가(`run_default.tres` `fu8~fu13`, 결과 스킬 `fused = true`·★): 활 = 사격+사격 `rapid_fire`(연속 사격 5발), 사격+범위 `storm_arrows`(폭우 사격), 사격+파쇄 `shatter_arrow`(파쇄 화살); 지팡이 = 마법+마법 `mana_surge`(마력 폭주), 마법+범위 `mana_storm`(마력 폭풍), 마법+방어 `mana_ward`(마력 가호). 합성 무기는 계열 스킬을 쓰므로 마검은 검 조합, 석궁은 활 조합, 홀은 지팡이 조합을 그대로 사용(합성 무기 전용 조합은 만들지 않음). 번역 6개.
 - 이동 규칙: 활에는 돌진 태그 스킬이 없어 "이탈 사격(사격+돌진)" 대신 사격+파쇄를 씀. 낙하 스킬은 1초대 규칙 테스트(`test_rain_skills_fall_within_a_second`)에 맞춰 `mana_storm`을 3개·간격 0.1로.
 - 수치는 초안. verify OK(404), GUT 310.
+
+## button_feel 오류 수정 + 합성 테스트 값 되돌림
+- 오류 `button_feel.gd:47 ... 'meta' values with the key 'hover_tween'`: `get_meta(키, null)`이 키가 없을 때(처음 누를 때) 오류를 냄(Godot 4.7에서 기본값 null을 "기본값 없음"으로 보는 것으로 추정, 테스트로 재현·해결 확인). `has_meta`로 먼저 확인하도록 `ButtonFeel._tween`·`LevelUpScreen`의 같은 패턴을 고침. 테스트 `tests/test_button_feel.gd`(옛 코드에서 실패, 새 코드에서 통과 확인). 게임 동작에는 영향이 없던 로그 오류.
+- 합성 레시피 값을 원래대로: 재료 무기 둘 다 15강, 재화 10000(`weapon_*_recipe.tres`). 앞의 "합성 테스트용 임시 값" 항목은 해결됨. 세이브(재화 200000, 무기 초기화)는 이 PC 값 그대로(백업 `save.json.bak_*`).

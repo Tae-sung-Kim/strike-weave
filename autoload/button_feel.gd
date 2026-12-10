@@ -44,9 +44,11 @@ func _release(button: BaseButton) -> void:
 
 
 func _tween(button: BaseButton, to: Vector2, time: float, trans: Tween.TransitionType) -> void:
-	var old: Tween = button.get_meta(TWEEN_META, null)
-	if old != null and old.is_valid():
-		old.kill()
+	# get_meta(키, null)은 4.7에서 키가 없을 때 오류를 내므로 has_meta로 먼저 확인한다.
+	if button.has_meta(TWEEN_META):
+		var old: Tween = button.get_meta(TWEEN_META)
+		if old != null and old.is_valid():
+			old.kill()
 	var tween: Tween = button.create_tween().set_trans(trans).set_ease(Tween.EASE_OUT)
 	tween.tween_property(button, "scale", to, time)
 	button.set_meta(TWEEN_META, tween)

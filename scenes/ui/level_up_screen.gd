@@ -158,9 +158,10 @@ func _hover(button: Button, to: float) -> void:
 	if not button.is_inside_tree():
 		return
 	button.set_meta(&"rest_scale", to)  # ButtonFeel이 눌렀다 뗄 때 이 크기로 돌아온다
-	var old: Tween = button.get_meta(&"hover_tween", null)
-	if old != null and old.is_valid():
-		old.kill()
+	if button.has_meta(&"hover_tween"):
+		var old: Tween = button.get_meta(&"hover_tween")
+		if old != null and old.is_valid():
+			old.kill()
 	var tween: Tween = button.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(button, "scale", Vector2.ONE * to, hover_time)
 	button.set_meta(&"hover_tween", tween)
