@@ -17,7 +17,7 @@ signal closed
 @export var equipped_text: String = "WEAPON_EQUIPPED"
 @export var locked_card: String = "WEAPON_CARD_LOCKED"
 @export var equipped_card: String = "WEAPON_CARD_EQUIPPED"
-@export var card_size: Vector2 = Vector2(0, 26)
+@export var card_size: Vector2 = Vector2(0, 22)
 @export var viewed_bg: Color = Color(0.25, 0.3, 0.5)
 @export var name_color: Color = Color(1, 0.86, 0.5)
 @export var dim_color: Color = Color(0.6, 0.62, 0.7)
@@ -79,7 +79,7 @@ var _currency: int = 0
 
 @onready var currency_label: Label = $Root/Panel/Header/Currency
 @onready var upgrade_button: Button = $Root/Panel/Buttons/Upgrade
-@onready var cards: HBoxContainer = $Root/Panel/Cards
+@onready var cards: GridContainer = $Root/Panel/Cards
 @onready var detail_grid: GridContainer = $Root/Panel/Detail/Grid
 @onready var equip_button: Button = $Root/Panel/Buttons/Equip
 @onready var upgrade_result: Label = $Root/Panel/Result
@@ -310,7 +310,7 @@ func _selected_weapon() -> WeaponData:
 	return WeaponSelect.pick(run.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 
 
-## 무기 카드: 같은 폭 카드 3장(쓰는 무기는 ✓, 안 산 무기는 잠김 글자). 보고 있는 카드는 금색 굵은 테두리.
+## 무기 카드: 3열 격자(윗줄 기본 무기, 아랫줄 합성 무기가 자기 계열 아래), 같은 폭 카드(쓰는 무기는 ✓, 안 산 무기는 잠김 글자). 보고 있는 카드는 금색 굵은 테두리.
 func _rebuild_cards(unlocked: Array) -> void:
 	for child in cards.get_children():
 		cards.remove_child(child)
