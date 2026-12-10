@@ -33,16 +33,16 @@ func test_fused_weapon_uses_parent_skills() -> void:
 	assert_true(sword_skill.usable_with(WeaponData.WeaponType.BATTLE_MAGE))
 	assert_false(bow_skill.usable_with(WeaponData.WeaponType.BATTLE_MAGE))
 	assert_true(bow_skill.usable_with(WeaponData.WeaponType.SNIPER))
-	assert_false(sword_skill.usable_with(WeaponData.WeaponType.SNIPER))
+	assert_true(sword_skill.usable_with(WeaponData.WeaponType.SNIPER))
 
 
-func test_scepter_uses_sword_and_bow_skills() -> void:
+func test_scepter_uses_staff_and_bow_skills() -> void:
 	var sword_skill: SkillData = SkillData.new()
 	sword_skill.weapon_types = [WeaponData.WeaponType.DEFAULT]
 	var staff_skill: SkillData = SkillData.new()
 	staff_skill.weapon_types = [WeaponData.WeaponType.STAFF]
-	assert_true(sword_skill.usable_with(WeaponData.WeaponType.SCEPTER))
-	assert_false(staff_skill.usable_with(WeaponData.WeaponType.SCEPTER))
+	assert_false(sword_skill.usable_with(WeaponData.WeaponType.SCEPTER))
+	assert_true(staff_skill.usable_with(WeaponData.WeaponType.SCEPTER))
 
 
 func test_each_weapon_has_shape_and_matching_accent_colors() -> void:

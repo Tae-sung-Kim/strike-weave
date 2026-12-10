@@ -10,5 +10,5 @@ script = ExtResource("1_recipe")
 a = ExtResource("2_a")
 b = ExtResource("3_b")
 result = ExtResource("4_r")
-min_level = 15
-cost = 10000
+min_level = 1
+cost = 100

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://resources/weapon_recipe.gd" id="1_recipe"]
 [ext_resource type="Resource" path="res://data/weapons/bow.tres" id="2_a"]
-[ext_resource type="Resource" path="res://data/weapons/staff.tres" id="3_b"]
+[ext_resource type="Resource" path="res://data/weapons/default.tres" id="3_b"]
 [ext_resource type="Resource" path="res://data/weapons/sniper.tres" id="4_r"]
 
 [resource]
@@ -10,5 +10,5 @@ script = ExtResource("1_recipe")
 a = ExtResource("2_a")
 b = ExtResource("3_b")
 result = ExtResource("4_r")
-min_level = 15
-cost = 10000
+min_level = 1
+cost = 100
