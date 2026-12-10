@@ -15,6 +15,10 @@
 [ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
 [ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="44_rusher"]
 
+[ext_resource type="Resource" path="res://data/enemies/fire_shooter.tres" id="60_fs"]
+[ext_resource type="Resource" path="res://data/enemies/lightning_blinker.tres" id="61_lb"]
+[ext_resource type="Resource" path="res://data/enemies/earth_crusher.tres" id="62_ec"]
+
 [sub_resource type="Resource" id="e1"]
 script = ExtResource("2_entry")
 enemy = ExtResource("3_none")
@@ -70,9 +74,24 @@ script = ExtResource("2_entry")
 enemy = ExtResource("44_rusher")
 count = 4
 
+[sub_resource type="Resource" id="60_e"]
+script = ExtResource("2_entry")
+enemy = ExtResource("60_fs")
+count = 2
+
+[sub_resource type="Resource" id="61_e"]
+script = ExtResource("2_entry")
+enemy = ExtResource("61_lb")
+count = 2
+
+[sub_resource type="Resource" id="62_e"]
+script = ExtResource("2_entry")
+enemy = ExtResource("62_ec")
+count = 1
+
 [resource]
 script = ExtResource("1_wave")
-entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("20_shield_e"), SubResource("22_blinker_e"), SubResource("30_wind_e"), SubResource("31_earth_e"), SubResource("44_e")])
+entries = Array[ExtResource("2_entry")]([SubResource("e1"), SubResource("e2"), SubResource("e3"), SubResource("e4"), SubResource("e5"), SubResource("e6"), SubResource("20_shield_e"), SubResource("22_blinker_e"), SubResource("30_wind_e"), SubResource("31_earth_e"), SubResource("44_e"), SubResource("60_e"), SubResource("61_e"), SubResource("62_e")])
 spawn_interval = 0.7
 max_alive = 14
 time_limit = 120.0

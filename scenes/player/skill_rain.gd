@@ -7,6 +7,7 @@ extends Node2D
 @export var impact_flash_time: float = 0.25
 @export var fall_height: float = 70.0
 @export var rock_radius: float = 4.0
+@export var arrow_length: float = 14.0
 @export var ring_time: float = 0.3
 @export var ring_start: float = 10.0
 @export var ring_end: float = 34.0
@@ -28,7 +29,7 @@ func cast(skill: SkillData, from: Vector2, target: Vector2, count: int, radius: 
 	var center: Vector2 = _clamp(from + (target - from).limit_length(skill.rain_range))
 	for i in count:
 		var pos: Vector2 = center if i == 0 else _scatter(center, skill.rain_scatter)
-		drop(pos, radius, skill.rain_delay + i * skill.rain_interval, skill.color(), on_impact)
+		drop(pos, radius, skill.rain_delay + i * skill.rain_interval, skill.color(), on_impact, skill.rain_arrow)
 
 
 func _clamp(p: Vector2) -> Vector2:
@@ -44,8 +45,8 @@ func _scatter(center: Vector2, spread: float) -> Vector2:
 
 
 ## 낙하 하나를 예약한다. delay초 뒤 on_impact(pos)를 부르고 충격 표시를 낸다.
-func drop(pos: Vector2, radius: float, delay: float, color: Color, on_impact: Callable) -> void:
-	_marks.append({"pos": pos, "radius": radius, "delay": delay, "left": delay, "color": color, "hit": false, "age": 0.0, "on_impact": on_impact})
+func drop(pos: Vector2, radius: float, delay: float, color: Color, on_impact: Callable, arrow: bool = false) -> void:
+	_marks.append({"pos": pos, "radius": radius, "delay": delay, "left": delay, "color": color, "arrow": arrow, "hit": false, "age": 0.0, "on_impact": on_impact})
 	set_physics_process(true)
 
 
@@ -79,6 +80,16 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if _marks.is_empty() and _rings.is_empty():
 		set_physics_process(false)
+
+
+## 아래로 향한 화살: 촉이 tip, 위로 깃. 
+func _draw_arrow(tip: Vector2, color: Color) -> void:
+	var c: Color = color.lightened(0.45)
+	draw_line(tip, tip + Vector2(0.0, -arrow_length), c, 1.5)
+	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-2.5, -4.0), tip + Vector2(2.5, -4.0)]), c)
+	var tail: Vector2 = tip + Vector2(0.0, -arrow_length)
+	draw_line(tail, tail + Vector2(-2.0, -3.0), Color(color, 0.8), 1.0)
+	draw_line(tail, tail + Vector2(2.0, -3.0), Color(color, 0.8), 1.0)
 
 
 func _draw() -> void:

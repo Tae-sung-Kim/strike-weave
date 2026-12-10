@@ -157,6 +157,8 @@ func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
 @export var rain_delay: float = 0.6
 @export var rain_interval: float = 0.12
 @export var rain_range: float = 240.0
+## true면 돌 대신 화살이 내려온다(화살비). false면 돌(운석).
+@export var rain_arrow: bool = false
 @export_group("Combo Boost")
 ## 콤보 강화 때 같은 스킬이 여러 번 나갈 수 있는가(근접은 연타, 원거리는 부채꼴, 낙하는 개수). 막기·도약·돌진·내려찍기는 항상 한 번.
 @export var combo_multi: bool = true

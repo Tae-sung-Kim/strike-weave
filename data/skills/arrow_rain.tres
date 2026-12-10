@@ -25,6 +25,7 @@ rain_scatter = 72.0
 rain_delay = 0.5
 rain_interval = 0.09
 rain_range = 260.0
+rain_arrow = true
 combo_extra_count = 3
 combo_area_scale = 1.15
 combo_damage_scale = 0.8

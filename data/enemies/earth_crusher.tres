@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_tank.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/earth_crusher_slam.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"earth_crusher"
+display_name = "ENEMY_EARTH_CRUSHER"
+max_hp = 90
+move_speed = 28.0
+avoids_hazards = true
+contact_damage = 0
+xp = 3
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+knockback_resist = 0.6
+tint = Color(0.7, 0.55, 0.25, 1)
+visual_scale = 1.5
+element = &"earth"
+death_sfx = &"tank_die"
