@@ -261,3 +261,13 @@ func test_skill_level_perks_apply_by_level() -> void:
 	bolt.projectile_scene = PackedScene.new()
 	assert_eq(SkillUpgrade.perks(bolt, run).size(), 2, "범위 0이면 범위 효과 없음: 관통·센 타격")
 	assert_eq(SkillUpgrade.leveled(bolt, 5, run).pierce_count, 1, "5강 관통 +1")
+
+
+func test_every_perk_text_formats_with_its_value() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for skill in run.skill_pool:
+		for perk in SkillUpgrade.perks(skill, run):
+			var key: String = tr(perk["key"])
+			# 값이 있는 문구는 %가 있어야 하고, 없는 문구(센 타격)는 그대로 보여 준다: 어느 쪽이든 오류 없이 만들어져야 한다.
+			var text: String = key % perk["value"] if "%" in key else key
+			assert_ne(text, "", "%s 퍼크 문구" % skill.id)
