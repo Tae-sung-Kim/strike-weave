@@ -7,7 +7,7 @@ extends Node2D
 @export var impact_flash_time: float = 0.25
 @export var fall_height: float = 70.0
 @export var rock_radius: float = 4.0
-@export var arrow_length: float = 14.0
+@export var arrow_length: float = 26.0
 @export var ring_time: float = 0.3
 @export var ring_start: float = 10.0
 @export var ring_end: float = 34.0
@@ -85,11 +85,11 @@ func _physics_process(delta: float) -> void:
 ## 아래로 향한 화살: 촉이 tip, 위로 깃. 
 func _draw_arrow(tip: Vector2, color: Color) -> void:
 	var c: Color = color.lightened(0.45)
-	draw_line(tip, tip + Vector2(0.0, -arrow_length), c, 1.5)
-	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-2.5, -4.0), tip + Vector2(2.5, -4.0)]), c)
+	draw_line(tip, tip + Vector2(0.0, -arrow_length), c, 2.0)
+	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-4.0, -8.0), tip + Vector2(4.0, -8.0)]), c)
 	var tail: Vector2 = tip + Vector2(0.0, -arrow_length)
-	draw_line(tail, tail + Vector2(-2.0, -3.0), Color(color, 0.8), 1.0)
-	draw_line(tail, tail + Vector2(2.0, -3.0), Color(color, 0.8), 1.0)
+	draw_line(tail, tail + Vector2(-3.0, -5.0), Color(color, 0.8), 1.5)
+	draw_line(tail, tail + Vector2(3.0, -5.0), Color(color, 0.8), 1.5)
 
 
 func _draw() -> void:
@@ -102,11 +102,17 @@ func _draw() -> void:
 			draw_circle(pos, radius * (0.35 + 0.65 * p), Color(color, 0.12 + 0.28 * p))
 			draw_arc(pos, radius, 0.0, TAU, 28, Color(color, 0.35 + 0.5 * p), 1.5)
 			var rock: Vector2 = pos + Vector2(0.0, -(1.0 - p) * fall_height)
-			draw_circle(rock, rock_radius + 2.0 * p, color.lightened(0.3))
-			draw_line(rock, rock + Vector2(0.0, -10.0 * (1.0 - p)), Color(color, 0.6), 2.0)
+			if mark["arrow"]:
+				_draw_arrow(rock, color)
+			else:
+				draw_circle(rock, rock_radius + 2.0 * p, color.lightened(0.3))
+				draw_line(rock, rock + Vector2(0.0, -10.0 * (1.0 - p)), Color(color, 0.6), 2.0)
 		else:
 			var t: float = clampf(mark["age"] / impact_flash_time, 0.0, 1.0)
-			draw_circle(pos, radius * (0.7 + 0.5 * t), Color(color.lightened(0.4), (1.0 - t) * 0.7))
+			if mark["arrow"]:
+				_draw_arrow(pos, Color(color, 1.0 - t))
+			else:
+				draw_circle(pos, radius * (0.7 + 0.5 * t), Color(color.lightened(0.4), (1.0 - t) * 0.7))
 			draw_arc(pos, radius * (0.9 + 0.7 * t), 0.0, TAU, 28, Color(1, 1, 1, (1.0 - t) * 0.9), 2.0)
 	for r in _rings:
 		if r["age"] < 0.0:

@@ -1380,5 +1380,5 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 남은 일 목록 1번(무기 합성·조합 범위)은 "기획 결정 끝, 구현 대기"로 바뀜.
 
 ## 화살비 낙하 표시를 화살로
-- 화살비가 돌처럼 떨어지던 표시를 화살로 교체: `SkillData.rain_arrow`(기본 false, 운석은 돌 유지), `arrow_rain.tres`만 true. `SkillRain._draw_arrow`(아래로 향한 촉·깃), 길이 `arrow_length` 14. verify OK(377), GUT 299. 움직임은 화면 확인 못 함.
+- 화살비가 돌처럼 떨어지던 표시를 화살로 교체: `SkillData.rain_arrow`(기본 false, 운석은 돌 유지), `arrow_rain.tres`만 true. `SkillRain._draw_arrow`(아래로 향한 촉·깃), 길이 `arrow_length` 26(처음엔 치환이 돌 그리는 부분에 안 들어가 돌 그대로였음, 고침). verify OK(377), GUT 299. 움직임은 화면 확인 못 함.
 - F5 확인: 화살비가 화살 모양으로 떨어지는지, 크기가 적당한지(작거나 크면 `arrow_length`), 운석은 그대로 돌인지.
