@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Resource" path="res://data/skills/sniper_attack.tres" id="2_basic"]
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="3_skillscript"]
+[ext_resource type="Resource" path="res://data/skills/throwing_dagger.tres" id="4_start"]
+
+[resource]
+script = ExtResource("1_weapon")
+id = &"sniper"
+display_name = "WEAPON_SNIPER"
+weapon_type = 4
+base_damage = 11
+unlock_cost = 10000
+move_speed_scale = 0.9
+dodge_kind = 1
+dodge_speed = 300.0
+dodge_time = 0.2
+dodge_cooldown = 1.4
+dodge_invuln_time = 0.15
+attack_speed_scale = 0.8
+damage_scale = 1.5
+description = "WEAPON_SNIPER_DESC"
+trait_name = "WEAPON_SNIPER_TRAIT"
+trait_description = "WEAPON_TRAIT_DESC"
+trait_tags = Array[StringName]([&"shot", &"magic"])
+trait_bonus = 0.15
+blade_polygon = PackedVector2Array(12, -13, 15, -13, 15, -1.5, 30, -1.5, 30, 1.5, 15, 1.5, 15, 13, 12, 13, 12, 1.5, 2, 1.5, 2, -1.5, 12, -1.5)
+blade_color = Color(0.85, 0.7, 0.4, 1)
+basic_attack = ExtResource("2_basic")
+max_level = 15
+damage_per_level = 2
+upgrade_costs = PackedInt32Array(50, 100, 150, 250, 400, 650, 1000, 1500, 2200, 3200, 4500, 6500, 9000, 12000, 16000)
+success_rates = PackedFloat32Array(1, 1, 1, 0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25)
+drop_from_level = 99
+bonus_levels = PackedInt32Array(3, 5, 10, 12, 15)
+bonus_kinds = Array[StringName]([&"move", &"trait", &"attack_speed", &"move", &"trait"])
+bonus_values = PackedFloat32Array(0.05, 0.05, 0.1, 0.05, 0.05)
+start_skills = Array[ExtResource("3_skillscript")]([ExtResource("4_start")])

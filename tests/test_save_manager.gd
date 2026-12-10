@@ -106,3 +106,16 @@ func test_loadout_is_per_weapon() -> void:
 	assert_eq(SaveManager.get_loadout()[0]["skill"], "a", "검 칸은 그대로")
 	SaveManager.data["selected_weapon"] = "bow"
 	assert_eq(SaveManager.get_loadout()[0]["skill"], "b")
+
+
+func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var r: WeaponRecipe = run.weapon_recipes[0]
+	SaveManager.data["currency"] = r.cost + 10
+	SaveManager.data["unlocked_weapons"] = ["staff"]
+	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
+	assert_true(SaveManager.try_fuse_weapon(r))
+	assert_eq(SaveManager.get_currency(), 10)
+	assert_true(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
+	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level, "재료 무기 강화는 그대로")
+	assert_false(SaveManager.try_fuse_weapon(r), "이미 가졌으면 다시 안 됨")

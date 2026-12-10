@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"battle_mage_attack"
+display_name = "SKILL_BATTLE_MAGE_ATTACK"
+range_type = 0
+damage_multiplier = 1.05
+area = 24.0
+effect_color = Color(0.6, 0.7, 1, 1)
+motion_time = 0.3
+knockback = 150.0
+cast_sfx = &"swing"
+hit_sfx = &"hit"

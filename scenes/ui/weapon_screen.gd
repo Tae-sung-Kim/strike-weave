@@ -11,6 +11,8 @@ signal closed
 ## 실패하면 한 단계 떨어지는 단계일 때 붙는 글자.
 @export var drop_warning: String = "MENU_UPGRADE_DROP"
 @export var buy_format: String = "WEAPON_BUY"
+@export var fuse_format: String = "WEAPON_FUSE"
+@export var fuse_need: String = "WEAPON_FUSE_NEED"
 @export var equip_text: String = "WEAPON_EQUIP"
 @export var equipped_text: String = "WEAPON_EQUIPPED"
 @export var locked_card: String = "WEAPON_CARD_LOCKED"
@@ -143,8 +145,13 @@ func _refresh() -> void:
 	upgrade_button.disabled = not owned or not WeaponUpgrade.can_upgrade(currency, weapon, level)
 	var selected: bool = owned and String(weapon.id) == String(_selected_weapon().id)
 	if not owned:
-		equip_button.text = tr(buy_format) % NumberFormat.group(WeaponSelect.price(weapon, unlocked, run.weapon_unlock_costs))
-		equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked, run.weapon_unlock_costs)
+		var recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
+		if recipe != null:
+			equip_button.text = tr(fuse_format) % NumberFormat.group(recipe.cost)
+			equip_button.disabled = not WeaponFusion.can_fuse(currency, recipe, unlocked, SaveManager.get_weapon_level(recipe.a), SaveManager.get_weapon_level(recipe.b))
+		else:
+			equip_button.text = tr(buy_format) % NumberFormat.group(WeaponSelect.price(weapon, unlocked, run.weapon_unlock_costs))
+			equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked, run.weapon_unlock_costs)
 	else:
 		equip_button.text = tr(equipped_text) if selected else tr(equip_text)
 		equip_button.disabled = selected
@@ -176,6 +183,9 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_add_row(detail_grid, stat_scales, "×%.2f · ×%.2f · ×%.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale], Color.WHITE)
 	_add_row(detail_grid, stat_dodge, "%s · %s" % [tr(DodgeRule.name_key(weapon.dodge_kind)), tr(dodge_format) % weapon.dodge_cooldown], Color.WHITE)
 	_desc_label.text = tr(weapon.description)
+	var fuse_recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
+	if fuse_recipe != null and not owned:
+		_add_row(detail_grid, "", tr(fuse_need) % [tr(fuse_recipe.a.display_name), tr(fuse_recipe.b.display_name), fuse_recipe.min_level], short_color)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
@@ -346,6 +356,9 @@ func _on_upgrade_pressed() -> void:
 func _on_equip_pressed() -> void:
 	if WeaponSelect.is_unlocked(_viewed, SaveManager.unlocked_weapon_ids()):
 		SaveManager.set_selected_weapon(_viewed)
+	elif WeaponFusion.find_for(run.weapon_recipes, _viewed) != null:
+		if SaveManager.try_fuse_weapon(WeaponFusion.find_for(run.weapon_recipes, _viewed)):
+			SaveManager.set_selected_weapon(_viewed)
 	elif SaveManager.try_unlock_weapon(_viewed, run.weapon_unlock_costs):
 		SaveManager.set_selected_weapon(_viewed)
 	_refresh()

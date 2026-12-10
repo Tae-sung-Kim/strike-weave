@@ -64,6 +64,8 @@ extends Resource
 @export var weapons: Array[WeaponData] = []
 ## 무기 해금 값: n번째로 사는 무기의 값(무기 종류와 상관없음, 검은 처음부터 가짐). 길이를 넘으면 마지막 값.
 @export var weapon_unlock_costs: PackedInt32Array = PackedInt32Array([500, 1000])
+## 무기 합성 레시피(결과 무기는 weapons에도 있어야 카드로 보인다).
+@export var weapon_recipes: Array[WeaponRecipe] = []
 
 @export_group("Difficulty")
 ## 도전 단계 목록(순서 = 단계 번호, 0이 기본).

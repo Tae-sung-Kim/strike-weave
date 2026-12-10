@@ -294,3 +294,13 @@ SET_KILL_FX,처치 연출(슬로모·긴 멈춤),Kill effects (slow-mo / long fr
 ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer
 ENEMY_LIGHTNING_BLINKER,번개 점멸자,Storm Blinker
 ENEMY_EARTH_CRUSHER,대지 파쇄자,Earth Crusher
+WEAPON_BATTLE_MAGE,마검,Spellblade
+WEAPON_BATTLE_MAGE_DESC,검과 마법을 함께 쓰는 하이브리드 무기. 두 무기의 스킬을 모두 쓴다.,A hybrid weapon that wields both blade and magic skills.
+WEAPON_BATTLE_MAGE_TRAIT,마검 숙련,Spellblade Mastery
+WEAPON_SNIPER,저격 석궁,Sniper Crossbow
+WEAPON_SNIPER_DESC,느리지만 멀리서 강하게 쏘는 원거리 무기. 활과 마법 스킬을 쓴다.,A slow and heavy ranged weapon using bow and magic skills.
+WEAPON_SNIPER_TRAIT,저격 숙련,Sniper Mastery
+WEAPON_FUSE,합성 %s,Fuse %s
+WEAPON_FUSE_NEED,재료: %s + %s (둘 다 %d강 이상),Needs: %s + %s (both +%d or higher)
+SKILL_BATTLE_MAGE_ATTACK,마검 평타,Spellblade Strike
+SKILL_SNIPER_ATTACK,저격 화살,Sniper Bolt

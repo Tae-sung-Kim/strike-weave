@@ -148,7 +148,12 @@ func effective_cancel_point() -> float:
 
 ## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true).
 func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
-	return weapon_types.is_empty() or weapon_types.has(weapon_type)
+	if weapon_types.is_empty():
+		return true
+	for t in WeaponData.skill_types(weapon_type):
+		if weapon_types.has(t):
+			return true
+	return false
 
 @export_group("Rain")
 ## RAIN 행동: 커서 쪽(rain_range 안)에 시간차로 떨어지는 공격. 기본 개수, 흩어지는 반지름(px), 떨어지는 데 걸리는 시간과 하나씩의 간격(초). 폭발 반지름은 area.

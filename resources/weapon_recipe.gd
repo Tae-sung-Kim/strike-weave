@@ -1,0 +1,10 @@
+class_name WeaponRecipe
+extends Resource
+# 무기 합성 레시피: 재료 무기 a·b(소모되지 않음) + 재화 → 결과 무기 해금. 결과 무기는 재료로 쓸 수 없다(1단계만).
+
+@export var a: WeaponData
+@export var b: WeaponData
+@export var result: WeaponData
+## 재료 무기 둘 다 이 강화 단계 이상이어야 한다.
+@export var min_level: int = 5
+@export var cost: int = 3000

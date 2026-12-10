@@ -1382,3 +1382,17 @@ n## 2026-12-08 (세이브 초기화 요청)
 ## 화살비 낙하 표시를 화살로
 - 화살비가 돌처럼 떨어지던 표시를 화살로 교체: `SkillData.rain_arrow`(기본 false, 운석은 돌 유지), `arrow_rain.tres`만 true. `SkillRain._draw_arrow`(아래로 향한 촉·깃), 길이 `arrow_length` 26(처음엔 치환이 돌 그리는 부분에 안 들어가 돌 그대로였음, 고침). verify OK(377), GUT 299. 움직임은 화면 확인 못 함.
 - F5 확인: 화살비가 화살 모양으로 떨어지는지, 크기가 적당한지(작거나 크면 `arrow_length`), 운석은 그대로 돌인지.
+
+## 무기 합성 1단계 구현
+- 기획(GDD "무기 합성·조합 범위") 그대로: 두 재료 무기는 남고 재화만 소모, 결과 무기는 해금(`unlocked_weapons`에 추가라 세이브 version 그대로), 합성 무기는 0강·같은 15강 표, 결과를 재료로 쓰는 레시피는 `WeaponFusion.result_is_ingredient`로 점검(테스트).
+- 새 파일: `resources/weapon_recipe.gd`, `scripts/weapon_fusion.gd`, `data/weapons/{battle_mage,sniper}.tres`, `data/weapon_{battle_mage,sniper}_recipe.tres`, `tests/test_weapon_fusion.gd`. 바뀐 곳: `WeaponData`(종류 BATTLE_MAGE·SNIPER, `FUSED_PARENTS`, `skill_types`), `SkillData.usable_with`(합성 무기는 부모 종류 스킬을 다 씀), `SaveManager.try_fuse_weapon`, `RunData.weapon_recipes`, `run_default.tres`, 무기 창(안 가진 합성 무기: 재료·조건 줄 + "합성 3000" 버튼), 번역 8개.
+- 레시피: 마검(검+지팡이, 순간이동 회피, 대미지 ×1.15), 저격 석궁(활+지팡이, 뒷걸음 회피, 대미지 ×1.5·공속 ×0.8). 둘 다 재료 5강 이상 + 3000. 수치는 초안.
+- 알려진 한계: 합성 구매가 `unlocked_weapons` 개수에 들어가 다음 일반 무기 구매 값이 오를 수 있음(지금 일반 무기는 둘 다 사 놓는 게 보통). 룬 규칙 1단계화는 아직(별도 작업). 합성 무기 외형은 색만 다름. 검+활 레시피는 아직 없음.
+- 확인: verify OK(384), GUT 303 통과, 무기 창 스크린샷(카드 5장 들어감). 합성 버튼·실전 플레이는 화면 확인 못 함.
+- F5 확인: 검·지팡이 5강 + 재화 3000으로 마검 합성되는지, 조건 미달 때 버튼이 꺼지고 재료 줄이 보이는지, 합성 뒤 장착·판 시작이 되는지, 마검은 검+지팡이 스킬 둘 다 나오고 저격 석궁은 활+지팡이 스킬이 나오는지, 회피·능력치 느낌.
+
+## 무기 합성 조정(사용자 피드백)
+- 합성 조건을 **재료 무기 둘 다 최대 강화(15강)** + 재화 10000으로 올림(`weapon_*_recipe.tres`의 `min_level`·`cost`, 결과 무기 `unlock_cost`도 10000).
+- 외형 차이 원인: 마검은 `blade_polygon`이 비어 있어 색이 적용되지 않았고(`player.gd`는 모양이 있을 때만 색을 씀), 석궁은 활과 같은 모양이었다. 마검 = 길고 가드가 있는 칼날(푸른색), 저격 석궁 = 십자형 석궁 모양(금색)으로 교체. 평타도 따로: `battle_mage_attack`(푸른 이펙트·범위 24·배율 1.05), `sniper_attack`(금색, 빠른 화살 700, 사거리 360, 관통 2). 번역 키 2개.
+- 레시피 점검: 활+지팡이는 이미 저격 석궁. 없는 조합은 검+활뿐이며 지금은 만들지 않음(근접·원거리 스킬은 한 무기에 이미 섞어 쓸 수 있고, 무기 하나마다 데이터·이펙트가 필요해서). 필요해지면 `WeaponRecipe` 하나와 무기 `.tres` 하나로 추가.
+- 확인: verify OK(386), GUT 303. 손에 든 모양·평타 이펙트는 화면 확인 못 함.

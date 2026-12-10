@@ -233,6 +233,19 @@ func record_endless_wave(cleared: int) -> int:
 	return data["best_endless_wave"]
 
 
+## 무기 합성: 재화만 내고 결과 무기를 해금해 바로 저장한다(재료 무기는 그대로). 조건 미달이거나 저장 실패(되돌림)면 false.
+func try_fuse_weapon(recipe: WeaponRecipe) -> bool:
+	if not WeaponFusion.can_fuse(get_currency(), recipe, unlocked_weapon_ids(), get_weapon_level(recipe.a), get_weapon_level(recipe.b)):
+		return false
+	var before: Dictionary = data.duplicate(true)
+	data["currency"] -= recipe.cost
+	data["unlocked_weapons"].append(String(recipe.result.id))
+	if not save():
+		data = before
+		return false
+	return true
+
+
 func unlocked_weapon_ids() -> Array:
 	return data["unlocked_weapons"].duplicate()
 

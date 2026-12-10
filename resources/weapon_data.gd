@@ -2,7 +2,9 @@ class_name WeaponData
 extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
-enum WeaponType { DEFAULT, STAFF, BOW }
+enum WeaponType { DEFAULT, STAFF, BOW, BATTLE_MAGE, SNIPER }
+## 합성 무기가 스킬을 쓸 수 있는 부모 종류(스킬의 weapon_types와 비교). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
+const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT, WeaponType.STAFF], WeaponType.SNIPER: [WeaponType.BOW, WeaponType.STAFF]}
 ## 회피 종류: 구르기(조준 방향), 뒷걸음(조준 반대로 물러남), 순간이동(아주 빠르게 조준 방향으로 이동, 벽에서 멈춤).
 enum DodgeKind { ROLL, BACKSTEP, BLINK }
 
@@ -70,3 +72,8 @@ func trait_multiplier(tags: Array[StringName], extra: float = 0.0) -> float:
 		if trait_tags.has(tag):
 			return 1.0 + trait_bonus + extra
 	return 1.0
+
+
+## 이 종류의 스킬 호환 종류들(합성 무기는 부모 종류 전부, 나머지는 자기 자신).
+static func skill_types(type: WeaponType) -> Array:
+	return FUSED_PARENTS.get(type, [type])
