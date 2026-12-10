@@ -17,7 +17,7 @@ PAUSE_RESUME,계속하기,Resume
 RETRY,다시 하기,Retry
 TO_MENU,메인으로,Main Menu
 SET_SHAKE,화면 흔들림·확대,Screen shake & zoom
-SET_HITSTOP,히트스톱(잠깐 멈춤),Hitstop (brief freeze)
+SET_HITSTOP,히트스톱(잠깐 멈춤),Hitstop (freeze)
 SET_FULLSCREEN,전체 화면,Fullscreen
 SET_VOLUME,음량,Volume
 SET_LANGUAGE,언어,Language
@@ -255,8 +255,8 @@ WEAPON_BOW_TRAIT,사격 숙련,Shot Mastery
 WEAPON_STAFF_DESC,느리지만 한 방이 센 마법 무기.,A slow but hard-hitting magic weapon.
 WEAPON_STAFF_TRAIT,집중,Focus
 WEAPON_TRAIT_DESC,%s 스킬 대미지 +%d%%,%s skill damage +%d%%
-WEAPON_STAT_SCALES,공격력·공속·이속,Damage · Atk spd · Move
-WEAPON_FOCUS_DESC,같은 적을 이어 맞힐수록 대미지 +%d%% (최대 +%d%%),Hitting the same enemy in a row: damage +%d%% each (max +%d%%)
+WEAPON_STAT_SCALES,공격력·공속·이속,Atk · Spd · Move
+WEAPON_FOCUS_DESC,같은 적을 이어 맞힐수록 대미지 +%d%% (최대 +%d%%),Same target in a row: +%d%% each (max +%d%%)
 HUD_FOCUS,집중 ×%d  +%d%%,Focus ×%d  +%d%%
 WEAPON_BONUS_CHAIN,콤보 제한 시간 +%s초,Combo window +%ss
 WEAPON_BONUS_MOVE,이동 속도 +%s%%,Move speed +%s%%
@@ -290,7 +290,7 @@ SKILL_POISON_ARROW,독 화살,Poison Arrow
 SKILL_VOLLEY,일제 사격,Volley
 SKILL_CHAIN_LIGHTNING,번개 사슬,Chain Lightning
 SKILL_RETREAT_SHOT,후퇴 사격,Retreat Shot
-SET_KILL_FX,처치 연출(슬로모·긴 멈춤),Kill effects (slow-mo / long freeze)
+SET_KILL_FX,처치 연출(슬로모),Kill effects (slow-mo)
 ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer
 ENEMY_LIGHTNING_BLINKER,번개 점멸자,Storm Blinker
 ENEMY_EARTH_CRUSHER,대지 파쇄자,Earth Crusher
@@ -318,4 +318,4 @@ SKILL_PHANTOM_BLADES,환영검,Phantom Blades
 SKILL_ARCANE_RICOCHET,마도 연사,Arcane Ricochet
 SKILL_PHANTOM_VORTEX,환영검 소용돌이,Phantom Vortex
 DETAIL_EXCLUSIVE,◆ 합성 무기 전용 스킬,◆ Fused-weapon exclusive skill
-TAB_SKILLS_EXCLUSIVE,◆ 전용 스킬,◆ Exclusive
+TAB_SKILLS_EXCLUSIVE,전용 스킬,Exclusive

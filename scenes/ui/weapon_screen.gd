@@ -76,6 +76,8 @@ var _next_grid: GridContainer
 ## 지금 보고 있는 무기(카드로 고른 것).
 var _viewed: WeaponData
 var _currency: int = 0
+## 상자 제목 글자들(언어가 바뀌면 다시 번역).
+var _titles: Array[Label] = []
 
 @onready var currency_label: Label = $Root/Panel/Header/Currency
 @onready var upgrade_button: Button = $Root/Panel/Buttons/Upgrade
@@ -124,6 +126,13 @@ func close() -> void:
 	hide()
 	closed.emit()
 
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		for title in _titles:
+			title.text = tr(String(title.get_meta("key")))
+		if visible:
+			_refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("pause"):
@@ -248,26 +257,18 @@ func _build_detail() -> void:
 	body.add_child(HSeparator.new())
 	_desc_label = _small_label(Color(0.7, 0.7, 0.78))
 	body.add_child(_desc_label)
-	# 능력치·다음 강화는 스크롤 칸에 둔다: 단계 보너스가 늘어도 아래 버튼과 닫기가 화면 밖으로 밀리지 않게, 이름·단계 점·설명은 위에 고정.
+	# 능력치와 단계 보너스는 상자마다 따로 스크롤한다(넘치는 상자만 스크롤바가 생김). 이름·단계 점·설명과 다음 강화는 고정.
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = 60.0
-	body.add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
 	# 구역을 상자로 나눈다(다른 창과 같은 SectionBox 모양): 능력치 / 단계 보너스 / 다음 강화.
-	detail_grid.reparent(list)
 	detail_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# 능력치(왼쪽)와 단계 보너스(오른쪽)를 나란히 두어 세로 공간을 아낀다.
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	list.add_child(row)
-	var stats_box: PanelContainer = _section(row, section_stats, detail_grid)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.custom_minimum_size.y = 60.0
+	body.add_child(row)
+	var stats_box: PanelContainer = _section(row, section_stats, detail_grid, true)
 	stats_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_grid.add_theme_constant_override("h_separation", 8)
 	_bonus_grid = GridContainer.new()
@@ -276,7 +277,7 @@ func _build_detail() -> void:
 	_bonus_grid.add_theme_constant_override("v_separation", 1)
 	_bonus_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# 보너스 상자는 글자 길이만큼만 차지하고(옆으로 넘치지 않게), 남는 폭은 능력치 상자가 쓴다.
-	var bonus_box: PanelContainer = _section(row, section_bonus, _bonus_grid)
+	var bonus_box: PanelContainer = _section(row, section_bonus, _bonus_grid, true)
 	bonus_box.size_flags_horizontal = Control.SIZE_SHRINK_END
 	bonus_box.custom_minimum_size.x = bonus_box_width
 	_next_grid = GridContainer.new()
@@ -287,7 +288,7 @@ func _build_detail() -> void:
 
 
 ## 제목 줄 + 내용을 테두리 상자에 담아 parent에 붙인다(SectionBox 모양, 여백은 작게).
-func _section(parent: Control, title_key: String, content: Control) -> PanelContainer:
+func _section(parent: Control, title_key: String, content: Control, scrollable: bool = false) -> PanelContainer:
 	var box: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = SectionBox.box_style(Color(0.1, 0.11, 0.16, 0.9))
 	style.set_content_margin_all(6)
@@ -296,11 +297,22 @@ func _section(parent: Control, title_key: String, content: Control) -> PanelCont
 	col.add_theme_constant_override("separation", 2)
 	var title: Label = Label.new()
 	title.text = tr(title_key)
+	title.set_meta("key", title_key)
+	_titles.append(title)
 	title.add_theme_color_override("font_color", name_color)
 	col.add_child(title)
 	if content.get_parent() != null:
 		content.get_parent().remove_child(content)
-	col.add_child(content)
+	if scrollable:
+		var scroll: ScrollContainer = ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.add_child(content)
+		col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(scroll)
+	else:
+		col.add_child(content)
 	box.add_child(col)
 	parent.add_child(box)
 	return box

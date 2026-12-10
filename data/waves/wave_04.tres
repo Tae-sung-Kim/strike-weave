@@ -14,7 +14,6 @@
 [ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="30_wind"]
 [ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
 [ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="44_rusher"]
-
 [ext_resource type="Resource" path="res://data/enemies/fire_shooter.tres" id="60_fs"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_blinker.tres" id="61_lb"]
 [ext_resource type="Resource" path="res://data/enemies/earth_crusher.tres" id="62_ec"]
@@ -87,7 +86,6 @@ count = 2
 [sub_resource type="Resource" id="62_e"]
 script = ExtResource("2_entry")
 enemy = ExtResource("62_ec")
-count = 1
 
 [resource]
 script = ExtResource("1_wave")

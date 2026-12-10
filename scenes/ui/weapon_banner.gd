@@ -68,6 +68,11 @@ func refresh() -> void:
 	_title.size_flags_horizontal = Control.SIZE_FILL if show_basis else Control.SIZE_EXPAND_FILL
 
 
+## 언어가 바뀌면 제목·이름을 다시 번역한다.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree() and not title_key.is_empty():
+		refresh()
+
 func _draw_icon() -> void:
 	if _polygon.size() < 3:
 		return

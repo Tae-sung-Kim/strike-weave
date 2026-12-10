@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="WeaponRecipe" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WeaponRecipe" format=3 uid="uid://dxnilkge8evy7"]
 
-[ext_resource type="Script" path="res://resources/weapon_recipe.gd" id="1_recipe"]
-[ext_resource type="Resource" path="res://data/weapons/bow.tres" id="2_a"]
-[ext_resource type="Resource" path="res://data/weapons/default.tres" id="3_b"]
-[ext_resource type="Resource" path="res://data/weapons/sniper.tres" id="4_r"]
+[ext_resource type="Script" uid="uid://dccbtj5koah5v" path="res://resources/weapon_recipe.gd" id="1_recipe"]
+[ext_resource type="Resource" uid="uid://cnq1kj4fyqgyc" path="res://data/weapons/bow.tres" id="2_a"]
+[ext_resource type="Resource" uid="uid://c2jvfc6j1lfgo" path="res://data/weapons/default.tres" id="3_b"]
+[ext_resource type="Resource" uid="uid://bgm3dyub44dk4" path="res://data/weapons/sniper.tres" id="4_r"]
 
 [resource]
 script = ExtResource("1_recipe")

@@ -4,8 +4,11 @@ extends TabBar
 
 signal changed(index: int)
 
+var _keys: Array[String] = []
+
 
 func setup(title_keys: Array[String], font_size: int) -> void:
+	_keys = title_keys.duplicate()
 	for key in title_keys:
 		add_tab(tr(key))
 	add_theme_font_size_override("font_size", font_size)
@@ -16,6 +19,12 @@ func setup(title_keys: Array[String], font_size: int) -> void:
 	add_theme_color_override("font_unselected_color", Color(0.6, 0.6, 0.68))
 	tab_changed.connect(func(i: int) -> void: changed.emit(i))
 
+
+## 언어가 바뀌면 탭 글자를 다시 번역한다.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		for i in _keys.size():
+			set_tab_title(i, tr(_keys[i]))
 
 ## 첫 탭으로 되돌린다(창을 새로 열 때). 신호는 보내지 않는다.
 func reset() -> void:

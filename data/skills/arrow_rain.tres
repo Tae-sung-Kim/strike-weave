@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="SkillData" format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://bnw7g77flaqpp"]
 
-[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_ja6cg"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="2_utkrq"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -13,7 +15,6 @@ motion = 1
 tags = Array[StringName]([&"shot", &"area"])
 damage_multiplier = 0.9
 area = 22.0
-motion_time = 0.3
 knockback = 60.0
 cooldown = 6.0
 unlock_cost = 220

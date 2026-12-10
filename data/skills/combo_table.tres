@@ -171,3 +171,5 @@ script = ExtResource("1_table")
 rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2"), SubResource("crk1"), SubResource("shot1"), SubResource("shot2")])
 affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8")])
 reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource("re_spread"), SubResource("re_melt")])
+boost_counts = null
+boost_damage = null

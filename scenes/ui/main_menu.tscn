@@ -114,9 +114,9 @@ torch_positions = PackedVector2Array(70, 70, 570, 70, 20, 200, 620, 200, 230, 34
 material = SubResource("ShaderMaterial_vig")
 layout_mode = 0
 offset_left = -1.0
-offset_top = 6.0
+offset_top = 2.0
 offset_right = 639.0
-offset_bottom = 366.0
+offset_bottom = 362.0
 mouse_filter = 2
 
 [node name="Embers" type="CPUParticles2D" parent="." unique_id=1453592960]
