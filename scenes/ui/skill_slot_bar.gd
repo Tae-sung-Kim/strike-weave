@@ -22,9 +22,8 @@ extends HBoxContainer
 @export var bag_name: String = "BAG"
 @export var bag_punch_scale: float = 1.5
 @export var bag_punch_time: float = 0.15
-## 칸 밑 스킬 이름, 칸 안 아래쪽 태그 첫 글자(콤보 순서를 보기 쉽게).
+## 칸 밑 스킬 이름(마우스를 올리면 태그·정보 툴팁).
 @export var name_color: Color = Color(0.9, 0.9, 0.95)
-@export var max_tags_shown: int = 2
 
 var _shades: Array[ColorRect] = []
 var _time_labels: Array[Label] = []
@@ -123,21 +122,17 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 	slot.add_child(time)
 
 	if skill != null:
-		var tag_text: String = ""
-		for tag in skill.combo_tags().slice(0, max_tags_shown):
-			tag_text += SkillData.tag_name(tag).left(1)
-		var tags: Label = _make_label(tag_text, &"LabelSmall")
-		tags.size = slot_size - Vector2(2, 1)
-		tags.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		tags.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		slot.add_child(tags)
+		# 태그 머리글자(사범 등)는 뜻을 알기 어려워 칸에서 뺐다. 태그와 정보는 일시정지 메뉴의 스킬 목록에서 본다.
 		# 칸 너비를 넘으면 띄어쓰기에서 줄을 바꾼다(예: 투척 / 단검). 자동 줄바꿈은 한글 글자 사이에서도 끊는다.
 		var title: Label = _make_label(skill.title(), &"LabelSmall")
 		title.add_theme_color_override("font_color", name_color)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var font: Font = title.get_theme_font("font")
 		var font_size: int = title.get_theme_font_size("font_size")
-		if font.get_string_size(skill.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
+		# 룬(속성)이 박힌 스킬은 속성 이름을 윗줄, 스킬 이름을 아랫줄에 두어 두 줄로 정리한다(예: 불 / 폭발 화살). 그 밖에 칸보다 길면 띄어쓰기에서 줄을 바꾼다.
+		if skill.element != null:
+			title.text = "%s\n%s" % [skill.element.name_text(), skill.name_text()]
+		elif font.get_string_size(skill.title(), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > slot_size.x:
 			title.text = skill.title().replace(" ", "\n")
 		# 넓은 상자에 가운데 정렬해 글자가 칸 가운데에 오게 한다.
 		title.size = Vector2(slot_size.x * 3.0, 0.0)

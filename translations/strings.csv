@@ -326,3 +326,5 @@ SKILL_SHATTER_ARROW,파쇄 화살,Shatter Arrow
 SKILL_MANA_SURGE,마력 폭주,Mana Surge
 SKILL_MANA_STORM,마력 폭풍,Mana Storm
 SKILL_MANA_WARD,마력 가호,Mana Ward
+PAUSE_SKILLS,장착 스킬,Equipped skills
+PAUSE_EMPTY_SLOT,비어 있음,Empty

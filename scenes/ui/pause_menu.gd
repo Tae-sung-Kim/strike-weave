@@ -5,6 +5,12 @@ extends CanvasLayer
 @export var pop_from_scale: float = 0.9
 
 var _pop_tween: Tween
+## 지금 장착한 스킬(칸 순서, 빈 칸은 null). 일시정지 때 목록으로 보여 준다.
+var _skills: Array[SkillData] = []
+var _skill_box: VBoxContainer
+
+## 스킬 칸 키 글자(Player.SKILL_ACTIONS 순서).
+const KEY_LETTERS: Array[String] = ["Q", "W", "E", "R", "F"]
 
 @onready var root: Control = $Root
 @onready var resume_button: Button = $Root/Buttons/Resume
@@ -15,10 +21,12 @@ var _pop_tween: Tween
 
 
 func _ready() -> void:
-	_add_title_rule(Vector2(250, 131), 140.0)
+	_add_title_rule(Vector2(150, 131), 140.0)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.pause_changed.connect(_on_pause_changed)
+	Events.skill_slots_changed.connect(func(skills: Array[SkillData]) -> void: _skills = skills)
+	_build_skill_list()
 	resume_button.pressed.connect(Events.pause_requested.emit)
 	retry_button.pressed.connect(Events.run_abandoned.emit.bind(true))
 	menu_button.pressed.connect(Events.run_abandoned.emit.bind(false))
@@ -38,6 +46,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_pause_changed(paused: bool) -> void:
 	visible = paused
 	if paused:
+		_refresh_skill_list()
 		_pop_in()
 		resume_button.grab_focus()
 
@@ -60,3 +69,40 @@ func _add_title_rule(at: Vector2, width: float) -> void:
 	rule.position = at
 	rule.size.x = width
 	$Root.add_child(rule)
+
+
+## 일시정지 메뉴 오른쪽의 "장착 스킬" 목록 뼈대(어두운 막이 마우스를 막아 툴팁을 못 쓰므로 정보를 직접 보여 준다).
+func _build_skill_list() -> void:
+	var box: PanelContainer = PanelContainer.new()
+	box.position = Vector2(310.0, 88.0)
+	box.custom_minimum_size = Vector2(190.0, 190.0)
+	var style: StyleBoxFlat = SectionBox.box_style(Color(0.1, 0.11, 0.16, 0.9))
+	style.set_content_margin_all(8)
+	box.add_theme_stylebox_override("panel", style)
+	_skill_box = VBoxContainer.new()
+	_skill_box.add_theme_constant_override("separation", 3)
+	box.add_child(_skill_box)
+	$Root.add_child(box)
+
+
+## 칸마다 "키 이름" 줄과 흐린 "태그 · 쿨타임" 줄.
+func _refresh_skill_list() -> void:
+	for child in _skill_box.get_children():
+		_skill_box.remove_child(child)
+		child.queue_free()
+	var head: Label = Label.new()
+	head.text = tr("PAUSE_SKILLS")
+	head.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
+	_skill_box.add_child(head)
+	for i in KEY_LETTERS.size():
+		var skill: SkillData = _skills[i] if i < _skills.size() else null
+		var name_label: Label = Label.new()
+		name_label.text = "%s  %s" % [KEY_LETTERS[i], skill.title() if skill != null else tr("PAUSE_EMPTY_SLOT")]
+		name_label.add_theme_font_size_override("font_size", 11)
+		_skill_box.add_child(name_label)
+		if skill != null:
+			var info: Label = Label.new()
+			info.text = "%s · %s" % [skill.tag_text(" · "), tr("DETAIL_SECONDS") % skill.cooldown]
+			info.add_theme_font_size_override("font_size", 9)
+			info.add_theme_color_override("font_color", Color(0.6, 0.62, 0.7))
+			_skill_box.add_child(info)
