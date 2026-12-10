@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WeaponRecipe" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/weapon_recipe.gd" id="1_recipe"]
+[ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_a"]
+[ext_resource type="Resource" path="res://data/weapons/bow.tres" id="3_b"]
+[ext_resource type="Resource" path="res://data/weapons/scepter.tres" id="4_r"]
+
+[resource]
+script = ExtResource("1_recipe")
+a = ExtResource("2_a")
+b = ExtResource("3_b")
+result = ExtResource("4_r")
+min_level = 15
+cost = 10000

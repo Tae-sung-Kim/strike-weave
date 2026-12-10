@@ -2,9 +2,9 @@ class_name WeaponData
 extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
-enum WeaponType { DEFAULT, STAFF, BOW, BATTLE_MAGE, SNIPER }
+enum WeaponType { DEFAULT, STAFF, BOW, BATTLE_MAGE, SNIPER, SCEPTER }
 ## 합성 무기가 스킬을 쓸 수 있는 부모 종류(스킬의 weapon_types와 비교). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
-const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT, WeaponType.STAFF], WeaponType.SNIPER: [WeaponType.BOW, WeaponType.STAFF]}
+const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT, WeaponType.STAFF], WeaponType.SNIPER: [WeaponType.BOW, WeaponType.STAFF], WeaponType.SCEPTER: [WeaponType.DEFAULT, WeaponType.BOW]}
 ## 회피 종류: 구르기(조준 방향), 뒷걸음(조준 반대로 물러남), 순간이동(아주 빠르게 조준 방향으로 이동, 벽에서 멈춤).
 enum DodgeKind { ROLL, BACKSTEP, BLINK }
 
@@ -46,6 +46,9 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 ## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
 @export var blade_color: Color = Color(0.75, 0.75, 0.8)
+## 장식(손잡이·가드·활시위·보석 등): 칼날 위에 겹쳐 그리는 도형들과 각각의 색(accent_colors[i]가 accent_polygons[i]). 칼날(blade_polygon)만 강화 단계 색·빛을 받는다.
+@export var accent_polygons: Array[PackedVector2Array] = []
+@export var accent_colors: PackedColorArray = PackedColorArray()
 
 ## 저장된 스킬 장착이 없는 무기(막 산 무기)가 판을 시작할 때 쓰는 스킬. 판 안에서만 쓰고 저장하지 않는다.
 @export var start_skills: Array[SkillData] = []

@@ -35,7 +35,7 @@ func test_migrate_tiers() -> void:
 
 func test_weapon_select_and_scales() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.weapons.size(), 5)
+	assert_eq(run.weapons.size(), 6)
 	var sword: WeaponData = run.weapons[0]
 	var staff: WeaponData = run.weapons[1]
 	assert_eq(WeaponSelect.pick(run.weapons, "staff", []), sword, "안 샀으면 기본 무기")

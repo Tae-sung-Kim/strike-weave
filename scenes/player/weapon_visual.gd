@@ -122,3 +122,21 @@ func apply(level: int) -> Line2D:
 			_pulse_tween.tween_property(_back_glow, "modulate:a", pulse_min_alpha / back_glow_alpha, pulse_time)
 			_pulse_tween.tween_property(_back_glow, "modulate:a", 1.0, pulse_time)
 	return trail
+
+
+## 무기 모양을 적용한다: 칼날 도형(없으면 씬 기본 칼 유지)과 장식 도형들. 칼날과 같은 부모 아래에 이름 "Accent*"로 붙고, 다시 부르면 이전 장식을 지운다.
+func apply_shape(weapon: WeaponData) -> void:
+	var hand: Node = blade.get_parent()
+	for child in hand.get_children():
+		if String(child.name).begins_with("Accent"):
+			hand.remove_child(child)
+			child.queue_free()
+	if not weapon.blade_polygon.is_empty():
+		blade.polygon = weapon.blade_polygon
+		blade.color = weapon.blade_color
+	for i in weapon.accent_polygons.size():
+		var accent: Polygon2D = Polygon2D.new()
+		accent.name = "Accent%d" % i
+		accent.polygon = weapon.accent_polygons[i]
+		accent.color = weapon.accent_colors[i] if i < weapon.accent_colors.size() else Color.WHITE
+		hand.add_child(accent)

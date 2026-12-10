@@ -53,6 +53,8 @@
 [ext_resource type="Script" path="res://resources/weapon_recipe.gd" id="72_rs"]
 [ext_resource type="Resource" path="res://data/weapon_battle_mage_recipe.tres" id="73_r1"]
 [ext_resource type="Resource" path="res://data/weapon_sniper_recipe.tres" id="74_r2"]
+[ext_resource type="Resource" path="res://data/weapons/scepter.tres" id="75_sc"]
+[ext_resource type="Resource" path="res://data/weapon_scepter_recipe.tres" id="76_r3"]
 [ext_resource type="Resource" path="res://data/skills/gale_slash.tres" id="60_gale"]
 [ext_resource type="Resource" uid="uid://cll2nv5o1or5g" path="res://data/skills/quake_smash.tres" id="61_quake"]
 [ext_resource type="Resource" path="res://data/skills/counter_thrust.tres" id="62_counter"]
@@ -127,7 +129,7 @@ skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource(
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma")])
-weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("71_sn")])
-weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2")])
+weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("71_sn"), ExtResource("75_sc")])
+weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2"), ExtResource("76_r3")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])
 zones = Array[ExtResource("97_zscript")]([ExtResource("98_zfire"), ExtResource("99_zwater"), ExtResource("100_zlight")])

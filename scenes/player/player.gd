@@ -102,9 +102,7 @@ func _ready() -> void:
 	dodge_invuln_time = weapon.dodge_invuln_time
 	enemy_power = WeaponUpgrade.enemy_power(weapon, level) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power
-	if not weapon.blade_polygon.is_empty():
-		weapon_visual.blade.polygon = weapon.blade_polygon
-		weapon_visual.blade.color = weapon.blade_color
+	weapon_visual.apply_shape(weapon)
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark
 	caster.hit_burst = weapon_visual.hit_burst
