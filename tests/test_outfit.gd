@@ -60,3 +60,43 @@ func test_apply_changes_and_restores() -> void:
 	for child in body.get_children():
 		if child is Polygon2D and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail"]:
 			assert_false(child.visible, "지팡이 옷은 장식 없음")
+
+
+func test_level_tiers_steps() -> void:
+	assert_eq(LevelTiers.step(0), 0)
+	assert_eq(LevelTiers.step(1), 0)
+	assert_eq(LevelTiers.step(2), 1)
+	assert_eq(LevelTiers.step(5), 2)
+	assert_eq(LevelTiers.step(14), 6)
+	assert_eq(LevelTiers.step(15), 7)
+
+
+func test_level_tiers_match_weapon_visual_steps() -> void:
+	var v: WeaponVisual = WeaponVisual.new()
+	var expected: Array[int] = [v.color_from, v.glow_from, v.trail_from, v.sparks_from, v.max_look_from, v.big_from, v.legend_from]
+	assert_eq(LevelTiers.STEPS, expected)
+	v.free()
+
+
+func test_outfit_tiers_show_more_with_level() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var tiers: OutfitTiers = player.get_node("OutfitTiers")
+	var outfit: OutfitData = _weapon("staff").outfit
+	tiers.apply(0, outfit)
+	assert_false(tiers._hem.visible)
+	tiers.apply(2, outfit)
+	assert_true(tiers._hem.visible)
+	assert_false(tiers._gem.visible)
+	tiers.apply(6, outfit)
+	assert_true(tiers._gem.visible and tiers._lining.visible)
+	assert_false(tiers._halo.visible)
+	tiers.apply(15, outfit)
+	assert_true(tiers._halo.visible and tiers._rim.visible and tiers._motes.emitting)
+	tiers.apply(0, outfit)
+	assert_false(tiers._halo.visible or tiers._motes.emitting, "0강이면 모두 꺼진다")
+
+
+func test_glow_color_follows_last_outfit_with_color() -> void:
+	assert_eq(_weapon("scepter").outfit.glow(), Color(0.4, 1, 0.85, 1))
+	assert_eq(_weapon("staff").outfit.glow(), Color(0.6, 0.8, 1, 1))

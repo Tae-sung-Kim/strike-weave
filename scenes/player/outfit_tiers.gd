@@ -1,0 +1,174 @@
+class_name OutfitTiers
+extends Node
+# 책임: 무기 강화 단계(LevelTiers)에 따라 캐릭터에 장식을 더한다. 새 그림 없이 Line2D·Polygon2D·CPUParticles2D·Tween만 쓴다.
+# 1단계 = 망토 밑단 빛줄, 2 = 모자 끝 보석, 3 = 안감 빛(숨쉬기), 4 = 몸 주변 기운 입자, 5 = 몸 테두리 빛과 큰 보석, 6 = 기운 늘어남, 7(15강) = 뒤 후광.
+# 모양은 입은 옷(PlayerOutfit)에서 읽으므로 옷을 입힌 뒤에 apply를 부른다.
+
+## 몸(Visual/Body)과 그 부모(Visual). Player 씬에서 연결한다.
+@export var body: Polygon2D
+@export var visual: Node2D
+
+@export_group("Look")
+@export var hem_min_y: float = 4.0
+@export var hem_width: float = 1.4
+@export var rim_width: float = 1.6
+@export var rim_alpha: float = 0.55
+@export var gem_size: float = 1.5
+@export var gem_big_scale: float = 1.6
+@export var lining_alpha: float = 0.3
+@export var motes_amount: int = 8
+@export var motes_more_amount: int = 16
+@export var mote_lifetime: float = 1.1
+@export var halo_radius: float = 15.0
+@export var halo_width: float = 1.6
+@export var halo_fill_alpha: float = 0.1
+@export var pulse_time: float = 0.8
+@export var pulse_min: float = 0.55
+
+var _hem: Line2D
+var _gem: Polygon2D
+var _lining: Polygon2D
+var _rim: Line2D
+var _motes: CPUParticles2D
+var _halo: Line2D
+var _halo_fill: Polygon2D
+var _pulse: Tween
+
+
+func _ready() -> void:
+	var add: CanvasItemMaterial = CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	# 옷 도형 앞에 그려 몸 번쩍임(parent 재질)과 같이 움직이게 한다.
+	_hem = _make_line(body, false)
+	_hem.width = hem_width
+	_gem = Polygon2D.new()
+	_gem.use_parent_material = true
+	body.add_child(_gem)
+	_lining = Polygon2D.new()
+	_lining.material = add
+	body.add_child(_lining)
+	# 몸 테두리 빛은 몸 뒤에 깔려 바깥 빛처럼 보인다.
+	_rim = _make_line(body, true)
+	_rim.closed = true
+	_rim.width = rim_width
+	_rim.show_behind_parent = true
+	_motes = CPUParticles2D.new()
+	_motes.material = add
+	_motes.local_coords = false
+	_motes.lifetime = mote_lifetime
+	_motes.direction = Vector2(0, -1)
+	_motes.spread = 25.0
+	_motes.gravity = Vector2.ZERO
+	_motes.initial_velocity_min = 6.0
+	_motes.initial_velocity_max = 14.0
+	_motes.scale_amount_min = 0.8
+	_motes.scale_amount_max = 1.6
+	_motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_motes.emission_rect_extents = Vector2(7, 6)
+	_motes.emitting = false
+	visual.add_child(_motes)
+	_halo = Line2D.new()
+	_halo.width = halo_width
+	_halo.closed = true
+	_halo.material = add
+	_halo_fill = Polygon2D.new()
+	_halo_fill.material = add
+	var ring: PackedVector2Array = PackedVector2Array()
+	for i in 32:
+		ring.append(Vector2.from_angle(TAU * i / 32.0) * halo_radius)
+	_halo.points = ring
+	_halo_fill.polygon = ring
+	# 후광은 몸 뒤(그림자 다음)에 둔다.
+	visual.add_child(_halo_fill)
+	visual.add_child(_halo)
+	visual.move_child(_halo_fill, 1)
+	visual.move_child(_halo, 2)
+	_hide_all()
+
+
+func _make_line(parent: Node, behind: bool) -> Line2D:
+	var line: Line2D = Line2D.new()
+	line.use_parent_material = not behind
+	parent.add_child(line)
+	return line
+
+
+## 입은 옷(outfit)의 모양과 강화 레벨(level)에 맞춰 장식을 켜고 끈다. 0단계면 모두 끈다.
+func apply(level: int, outfit: OutfitData) -> void:
+	_hide_all()
+	var steps: int = LevelTiers.step(level)
+	if steps <= 0:
+		return
+	var glow: Color = outfit.glow() if outfit != null else Color.WHITE
+	var bright: Color = glow.lightened(0.35)
+	_hem.points = _hem_points()
+	_hem.default_color = bright
+	_hem.visible = true
+	if steps >= 2:
+		var tip: Vector2 = _hat_tip()
+		_gem.position = tip
+		_gem.polygon = _diamond(gem_size)
+		_gem.color = bright
+		_gem.scale = Vector2.ONE * (gem_big_scale if steps >= 5 else 1.0)
+		_gem.visible = true
+	if steps >= 3:
+		_lining.polygon = (body.get_node("Cloak") as Polygon2D).polygon
+		_lining.color = Color(glow, lining_alpha)
+		_lining.visible = true
+	if steps >= 4:
+		_motes.color = bright
+		_motes.amount = motes_more_amount if steps >= 6 else motes_amount
+		_motes.emitting = true
+	if steps >= 5:
+		_rim.points = body.polygon
+		_rim.default_color = Color(glow, rim_alpha)
+		_rim.visible = true
+	if steps >= 7:
+		_halo.default_color = Color(glow, 0.8)
+		_halo_fill.color = Color(glow, halo_fill_alpha)
+		_halo.visible = true
+		_halo_fill.visible = true
+	if steps >= 3:
+		_start_pulse()
+
+
+func _hide_all() -> void:
+	if _pulse != null and _pulse.is_valid():
+		_pulse.kill()
+	for node: CanvasItem in [_hem, _gem, _lining, _rim, _halo, _halo_fill]:
+		node.visible = false
+		node.modulate.a = 1.0
+	_motes.emitting = false
+
+
+## 보석·안감 빛·후광이 천천히 밝아졌다 어두워진다.
+func _start_pulse() -> void:
+	_pulse = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	for node: CanvasItem in [_gem, _lining, _halo, _halo_fill]:
+		_pulse.parallel().tween_property(node, "modulate:a", pulse_min, pulse_time).from(1.0)
+	_pulse.chain()
+	for node: CanvasItem in [_gem, _lining, _halo, _halo_fill]:
+		_pulse.parallel().tween_property(node, "modulate:a", 1.0, pulse_time)
+
+
+## 몸 윤곽 아래쪽(밑단) 점을 왼쪽에서 오른쪽으로.
+func _hem_points() -> PackedVector2Array:
+	var low: Array[Vector2] = []
+	for p in body.polygon:
+		if p.y >= hem_min_y:
+			low.append(p)
+	low.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	return PackedVector2Array(low)
+
+
+## 모자 도형에서 가장 높은 점.
+func _hat_tip() -> Vector2:
+	var tip: Vector2 = Vector2.ZERO
+	for p in (body.get_node("HoodTip") as Polygon2D).polygon:
+		if p.y < tip.y:
+			tip = p
+	return tip
+
+
+func _diamond(size: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(0, -size), Vector2(size, 0), Vector2(0, size), Vector2(-size, 0)])

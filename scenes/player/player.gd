@@ -77,6 +77,7 @@ var _pivot_y: float = 0.0
 @onready var caster: SkillCaster = $SkillCaster
 @onready var weapon_visual: WeaponVisual = $WeaponVisual
 @onready var outfit: PlayerOutfit = $PlayerOutfit
+@onready var outfit_tiers: OutfitTiers = $OutfitTiers
 @onready var health: PlayerHealth = $Hurtbox
 @onready var mover: MouseMover = $MouseMover
 @onready var motion_fx: PlayerMotionFx = $MotionFx
@@ -105,6 +106,7 @@ func _ready() -> void:
 	health.enemy_power = enemy_power
 	weapon_visual.apply_shape(weapon)
 	outfit.apply(weapon.outfit)
+	outfit_tiers.apply(level, weapon.outfit)
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark
 	caster.hit_burst = weapon_visual.hit_burst

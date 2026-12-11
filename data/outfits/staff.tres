@@ -3,3 +3,4 @@
 [ext_resource type="Script" path="res://resources/outfit_data.gd" id="1_outfit"]
 [resource]
 script = ExtResource("1_outfit")
+glow_color = Color(0.6, 0.8, 1, 1)

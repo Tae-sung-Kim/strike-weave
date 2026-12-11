@@ -1,7 +1,8 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/player_outfit.gd" id="95_outfit"]
+[ext_resource type="Script" path="res://scenes/player/outfit_tiers.gd" id="96_tiers"]
 [ext_resource type="Resource" path="res://data/weapons/default.tres" id="2_weapon"]
 [ext_resource type="Resource" path="res://data/skills/combo_table.tres" id="7_table"]
 [ext_resource type="Shader" path="res://shaders/hit_flash.gdshader" id="8_flash"]
@@ -188,3 +189,8 @@ dust_scene = ExtResource("18_dust")
 [node name="PlayerOutfit" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("95_outfit")
 body = NodePath("../Visual/Body")
+
+[node name="OutfitTiers" type="Node" parent="." node_paths=PackedStringArray("body", "visual")]
+script = ExtResource("96_tiers")
+body = NodePath("../Visual/Body")
+visual = NodePath("../Visual")

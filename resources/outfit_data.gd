@@ -13,6 +13,8 @@ extends Resource
 @export var brim_color: Color = Color(0, 0, 0, 0)
 @export var hat_color: Color = Color(0, 0, 0, 0)
 @export var scarf_color: Color = Color(0, 0, 0, 0)
+## 강화 장식(빛줄, 보석, 기운, 후광)의 색. 합성 무기는 포인트 색.
+@export var glow_color: Color = Color(0, 0, 0, 0)
 
 @export_group("Shapes")
 ## 몸(망토) 윤곽. 바깥 테두리도 같이 바뀐다.
@@ -25,6 +27,15 @@ extends Resource
 ## 덧붙이는 장식(어깨 보호대, 화살통, 포인트 장식 등). 도형과 색은 같은 순서로 짝을 이룬다. 얼굴 위에는 겹치지 않게 그린다.
 @export var extra_polygons: Array[PackedVector2Array] = []
 @export var extra_colors: PackedColorArray = PackedColorArray()
+
+
+## 강화 장식 색: 입는 순서의 뒤쪽(가장 나중에 입은 옷)에서 값이 있는 것. 없으면 흰색.
+func glow() -> Color:
+	var list: Array[OutfitData] = chain()
+	for i in range(list.size() - 1, -1, -1):
+		if list[i].glow_color.a > 0.0:
+			return list[i].glow_color
+	return Color.WHITE
 
 
 ## base부터 이 옷까지 입는 순서(먼저 입는 것이 앞). 순환 참조는 끊는다.
