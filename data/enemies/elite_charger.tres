@@ -21,3 +21,5 @@ visual_scale = 1.5
 is_elite = true
 drop_chance = 1.0
 element = &""
+accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-8, -3, -13, -4, -9, 1), PackedVector2Array(8, -3, 13, -4, 9, 1), PackedVector2Array(-4, -6, -7, -12, -2, -8), PackedVector2Array(4, -6, 7, -12, 2, -8)])
+accent_colors = PackedColorArray(0.7, 0.6, 0.55, 1, 0.7, 0.6, 0.55, 1, 1, 0.8, 0.5, 1, 1, 0.8, 0.5, 1)

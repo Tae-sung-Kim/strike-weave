@@ -48,3 +48,9 @@ func test_element_monsters_have_accents() -> void:
 	for id in ["fire_charger", "water_charger", "lightning_charger", "earth_charger", "wind_charger", "fire_shooter", "water_ringer", "lightning_blinker", "wind_sniper", "earth_crusher"]:
 		var data: EnemyData = load("res://data/enemies/%s.tres" % id)
 		assert_gt(data.accent_polygons.size(), 0, id)
+
+
+func test_bosses_and_elite_have_accents() -> void:
+	for id in ["boss", "boss_chain", "elite_charger"]:
+		var data: EnemyData = load("res://data/enemies/%s.tres" % id)
+		assert_gt(data.accent_polygons.size(), 0, id)
