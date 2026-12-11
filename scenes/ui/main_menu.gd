@@ -26,9 +26,15 @@ extends Control
 @onready var mode_prev: Button = $Buttons/ModePrev
 @onready var mode_next: Button = $Buttons/ModeNext
 @onready var mode_label: Label = $Buttons/ModeLabel
+@onready var look_prev: Button = $Buttons/LookPrev
+@onready var look_next: Button = $Buttons/LookNext
+@onready var look_label: Label = $Buttons/LookLabel
+@onready var stage: MenuStage = $Stage
 
 var _mode_focus: Button
 var _tier_focus: Button
+var _look_focus: Button
+var _stage_ready: bool = false
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -44,6 +50,7 @@ func _ready() -> void:
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
+	_look_focus = _make_row_focus(look_label, _change_look)
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
@@ -53,6 +60,10 @@ func _ready() -> void:
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))
+	look_prev.pressed.connect(_change_look.bind(-1))
+	look_next.pressed.connect(_change_look.bind(1))
+	look_prev.focus_mode = Control.FOCUS_NONE
+	look_next.focus_mode = Control.FOCUS_NONE
 	mode_prev.focus_mode = Control.FOCUS_NONE
 	mode_next.focus_mode = Control.FOCUS_NONE
 	tier_prev.focus_mode = Control.FOCUS_NONE
@@ -76,6 +87,11 @@ func _refresh() -> void:
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
 	_refresh_tier()
 	_refresh_mode()
+	_refresh_look()
+	# 무기·외형이 바뀌었을 수 있어 무대의 캐릭터를 다시 세운다(처음 한 번은 무대가 이미 세웠다).
+	if _stage_ready:
+		stage.rebuild()
+	_stage_ready = true
 
 
 func _float_title() -> void:
@@ -119,7 +135,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_look_focus], [weapon_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
 		if not live.is_empty():
 			rows.append(live)
@@ -150,3 +166,22 @@ func _make_row_focus(label: Label, step: Callable) -> Button:
 			button.accept_event())
 	label.get_parent().add_child(button)
 	return button
+
+
+## 외형은 목록 끝에서 반대편으로 이어진다(2종이라 어느 쪽으로 눌러도 바뀜). 고르면 바로 저장한다.
+func _change_look(step: int) -> void:
+	var looks: Array[LookData] = tier_run.looks
+	var next: LookData = LookSelect.shifted(looks, SaveManager.get_selected_look_id(), step)
+	if next == null:
+		return
+	SaveManager.set_selected_look(next)
+	_refresh_look()
+	stage.rebuild()
+
+
+func _refresh_look() -> void:
+	var look: LookData = LookSelect.pick(tier_run.looks, SaveManager.get_selected_look_id())
+	look_label.text = tr(look.display_name) if look != null else ""
+	var enabled: bool = tier_run.looks.size() > 1
+	look_prev.disabled = not enabled
+	look_next.disabled = not enabled

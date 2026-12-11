@@ -119,3 +119,11 @@ func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 	assert_true(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
 	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level, "재료 무기 강화는 그대로")
 	assert_false(SaveManager.try_fuse_weapon(r), "이미 가졌으면 다시 안 됨")
+
+
+func test_set_selected_look_saves_and_reloads() -> void:
+	var look: LookData = load("res://data/looks/female.tres")
+	assert_eq(SaveManager.get_selected_look_id(), "")
+	assert_true(SaveManager.set_selected_look(look))
+	SaveManager.load_save()
+	assert_eq(SaveManager.get_selected_look_id(), "female")

@@ -330,3 +330,6 @@ SKILL_MANA_STORM,마력 폭풍,Mana Storm
 SKILL_MANA_WARD,마력 가호,Mana Ward
 PAUSE_SKILLS,장착 스킬,Equipped skills
 PAUSE_EMPTY_SLOT,비어 있음,Empty
+MENU_LOOK_TITLE,외형,Look
+LOOK_MALE,남성,Male
+LOOK_FEMALE,여성,Female

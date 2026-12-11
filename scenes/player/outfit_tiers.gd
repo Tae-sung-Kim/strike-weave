@@ -35,7 +35,10 @@ var _halo_fill: Polygon2D
 var _pulse: Tween
 
 
-func _ready() -> void:
+## 씬 밖(메뉴 무대의 복제 전)에서도 쓸 수 있게 처음 apply 때 만든다.
+func _build() -> void:
+	if _hem != null:
+		return
 	var add: CanvasItemMaterial = CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	# 옷 도형 앞에 그려 몸 번쩍임(parent 재질)과 같이 움직이게 한다.
@@ -95,6 +98,7 @@ func _make_line(parent: Node, behind: bool) -> Line2D:
 
 ## 입은 옷(outfit)의 모양과 강화 레벨(level)에 맞춰 장식을 켜고 끈다. 0단계면 모두 끈다.
 func apply(level: int, outfit: OutfitData) -> void:
+	_build()
 	_hide_all()
 	var steps: int = LevelTiers.step(level)
 	if steps <= 0:
@@ -128,7 +132,7 @@ func apply(level: int, outfit: OutfitData) -> void:
 		_halo_fill.color = Color(glow, halo_fill_alpha)
 		_halo.visible = true
 		_halo_fill.visible = true
-	if steps >= 3:
+	if steps >= 3 and is_inside_tree():
 		_start_pulse()
 
 

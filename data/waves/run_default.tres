@@ -93,6 +93,9 @@
 [ext_resource type="Resource" path="res://data/skills/phantom_blades.tres" id="126_phantom_blades"]
 [ext_resource type="Resource" path="res://data/skills/arcane_ricochet.tres" id="127_arcane_ricochet"]
 [ext_resource type="Resource" path="res://data/skills/phantom_vortex.tres" id="128_phantom_vortex"]
+[ext_resource type="Script" path="res://resources/look_data.gd" id="96_lscript"]
+[ext_resource type="Resource" path="res://data/looks/male.tres" id="97_lmale"]
+[ext_resource type="Resource" path="res://data/looks/female.tres" id="98_lfemale"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -174,6 +177,7 @@ result = ExtResource("145_mana_ward")
 
 [resource]
 script = ExtResource("1_run")
+looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex")])

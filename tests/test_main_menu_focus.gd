@@ -24,7 +24,8 @@ func test_down_moves_start_to_mode_row_then_tier_row() -> void:
 	var mode_row: Button = menu._mode_focus
 	assert_eq(menu.start_button.get_node(menu.start_button.focus_neighbor_bottom), mode_row)
 	assert_eq(mode_row.get_node(mode_row.focus_neighbor_bottom), menu._tier_focus)
-	assert_eq(menu._tier_focus.get_node(menu._tier_focus.focus_neighbor_bottom), menu.weapon_button)
+	assert_eq(menu._tier_focus.get_node(menu._tier_focus.focus_neighbor_bottom), menu._look_focus)
+	assert_eq(menu._look_focus.get_node(menu._look_focus.focus_neighbor_bottom), menu.weapon_button)
 
 
 func test_left_right_on_mode_row_changes_mode() -> void:

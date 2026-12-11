@@ -11,7 +11,10 @@ var _extras: Array[Polygon2D] = []
 var _face: Node
 
 
-func _ready() -> void:
+## 씬 밖(메뉴 무대의 복제 전)에서도 쓸 수 있게 처음 apply 때 만든다.
+func _ensure_ready() -> void:
+	if _face != null:
+		return
 	for node_name in [&"Cloak", &"HoodRim", &"HoodTip", &"Scarf", &"ScarfTail"]:
 		_remember(body.get_node(String(node_name)) as Polygon2D)
 	_remember(body)
@@ -23,13 +26,19 @@ func _remember(node: Polygon2D) -> void:
 	_defaults[node] = {"polygon": node.polygon, "color": node.color}
 
 
-## outfit(null이면 기본 옷)을 입는다. 장식 노드는 모자란 만큼만 만들어 다시 쓴다.
-func apply(outfit: OutfitData) -> void:
+## outfit(null이면 기본 옷)과 외형 look(머리카락·리본, null이면 없음)을 입는다. 장식 노드는 모자란 만큼만 만들어 다시 쓴다.
+func apply(outfit: OutfitData, look: LookData = null) -> void:
+	_ensure_ready()
 	for node: Polygon2D in _defaults:
 		node.polygon = _defaults[node]["polygon"]
 		node.color = _defaults[node]["color"]
 	var extra_polys: Array[PackedVector2Array] = []
 	var extra_cols: PackedColorArray = PackedColorArray()
+	# 외형(머리카락 등)을 맨 아래에 깔고 그 위에 옷 장식을 올린다.
+	if look != null:
+		for i in look.extra_polygons.size():
+			extra_polys.append(look.extra_polygons[i])
+			extra_cols.append(look.extra_colors[i] if i < look.extra_colors.size() else Color.WHITE)
 	if outfit != null:
 		for part in outfit.chain():
 			_wear(part)

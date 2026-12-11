@@ -105,7 +105,7 @@ func _ready() -> void:
 	enemy_power = WeaponUpgrade.enemy_power(weapon, level) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power
 	weapon_visual.apply_shape(weapon)
-	outfit.apply(weapon.outfit)
+	outfit.apply(weapon.outfit, RunManager.look())
 	outfit_tiers.apply(level, weapon.outfit)
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark

@@ -62,6 +62,8 @@ extends Resource
 @export_group("Weapons")
 ## 고를 수 있는 무기(첫 번째 = 기본 무기, 처음부터 가짐).
 @export var weapons: Array[WeaponData] = []
+## 캐릭터 외형 선택지(능력 차이 없음, 첫 항목이 기본).
+@export var looks: Array[LookData] = []
 ## 무기 해금 값: n번째로 사는 무기의 값(무기 종류와 상관없음, 검은 처음부터 가짐). 길이를 넘으면 마지막 값.
 @export var weapon_unlock_costs: PackedInt32Array = PackedInt32Array([500, 1000])
 ## 무기 합성 레시피(결과 무기는 weapons에도 있어야 카드로 보인다).

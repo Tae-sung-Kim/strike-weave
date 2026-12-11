@@ -312,6 +312,11 @@ func weapon() -> WeaponData:
 	return WeaponSelect.pick(RUN.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 
 
+## 지금 쓰는 외형(세이브에서 고른 외형, 없으면 첫 외형).
+func look() -> LookData:
+	return LookSelect.pick(RUN.looks, SaveManager.get_selected_look_id())
+
+
 func weapon_type() -> WeaponData.WeaponType:
 	return weapon().weapon_type
 

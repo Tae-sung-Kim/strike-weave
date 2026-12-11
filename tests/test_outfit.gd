@@ -100,3 +100,43 @@ func test_outfit_tiers_show_more_with_level() -> void:
 func test_glow_color_follows_last_outfit_with_color() -> void:
 	assert_eq(_weapon("scepter").outfit.glow(), Color(0.4, 1, 0.85, 1))
 	assert_eq(_weapon("staff").outfit.glow(), Color(0.6, 0.8, 1, 1))
+
+
+func test_look_select_pick_and_shift() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	assert_eq(run.looks.size(), 2)
+	assert_eq(LookSelect.pick(run.looks, "").id, &"male", "비면 첫 외형")
+	assert_eq(LookSelect.pick(run.looks, "female").id, &"female")
+	assert_eq(LookSelect.pick(run.looks, "없는것").id, &"male")
+	assert_eq(LookSelect.shifted(run.looks, "male", 1).id, &"female")
+	assert_eq(LookSelect.shifted(run.looks, "male", -1).id, &"female", "양 끝은 이어진다")
+	assert_eq(LookSelect.shifted(run.looks, "female", 1).id, &"male")
+
+
+func test_looks_have_matching_colors_and_name_keys() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for look in run.looks:
+		assert_eq(look.extra_colors.size(), look.extra_polygons.size(), String(look.id))
+		assert_true(look.display_name.begins_with("LOOK_"))
+
+
+func test_apply_look_adds_hair_under_outfit_extras() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var body: Polygon2D = player.get_node("Visual/Body")
+	outfit.apply(_weapon("staff").outfit, run.looks[0])
+	var male_shown: int = _shown_extras(body)
+	outfit.apply(_weapon("staff").outfit, run.looks[1])
+	assert_gt(_shown_extras(body), male_shown, "여성형은 머리카락·리본이 더 많다")
+	outfit.apply(_weapon("staff").outfit, null)
+	assert_eq(_shown_extras(body), 0)
+
+
+func _shown_extras(body: Polygon2D) -> int:
+	var count: int = 0
+	for child in body.get_children():
+		if child is Polygon2D and child.visible and child.name.begins_with("@Polygon2D"):
+			count += 1
+	return count

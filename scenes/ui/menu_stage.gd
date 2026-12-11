@@ -1,3 +1,4 @@
+class_name MenuStage
 extends Node2D
 # 메인 메뉴 배경 무대: 캐릭터·적 씬의 겉모습(Visual, 무기)만 복사해 세워 둔다. 몸통 로직(입력·AI·물리)은 쓰지 않는다.
 # 복사한 Visual 안의 깜빡임·흔들림 스크립트는 그대로 움직이고, 숨쉬기는 여기서 준다.
@@ -15,8 +16,21 @@ extends Node2D
 
 
 func _ready() -> void:
+	build()
+
+
+## 무대를 처음부터 다시 세운다(외형·무기를 바꾼 뒤 메인 메뉴가 부른다).
+func rebuild() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	build()
+
+
+func build() -> void:
 	for i in figures.size():
 		var source: Node = figures[i].instantiate()
+		_dress(source)
 		var figure: Node2D = Node2D.new()
 		figure.position = positions[i] if i < positions.size() else Vector2.ZERO
 		figure.scale = Vector2.ONE * figure_scale
@@ -39,3 +53,15 @@ func _breathe(visual: Node2D, delay: float) -> void:
 	tween.tween_interval(delay)
 	tween.tween_property(visual, "scale", Vector2(1.0 + breathe_amount, 1.0 - breathe_amount), breathe_time)
 	tween.tween_property(visual, "scale", Vector2.ONE, breathe_time)
+
+
+## 플레이어 씬이면 지금 쓰는 무기의 옷·강화 장식·고른 외형을 입힌다(Visual을 복사하기 전에).
+func _dress(source: Node) -> void:
+	var outfit: PlayerOutfit = source.get_node_or_null("PlayerOutfit") as PlayerOutfit
+	if outfit == null:
+		return
+	var weapon: WeaponData = RunManager.weapon()
+	outfit.apply(weapon.outfit if weapon != null else null, RunManager.look())
+	var tiers: OutfitTiers = source.get_node_or_null("OutfitTiers") as OutfitTiers
+	if tiers != null and weapon != null:
+		tiers.apply(SaveManager.get_weapon_level(weapon), weapon.outfit)
