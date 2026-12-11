@@ -1554,3 +1554,11 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 성별 구분이 리본뿐이라는 의견 → `LookData`에 얼굴 앞 도형(`front_polygons`·`front_colors`) 추가, `PlayerOutfit._show_fronts`가 몸 자식 맨 뒤(눈 위)에 얹음. 남성 = 굵은 눈썹 + 짧은 앞머리, 여성 = 앞머리 + 속눈썹 + 볼터치 + 입술(+ 긴 머리·리본). 6조합 렌더로 확인.
 - 메인 메뉴 무대 캐릭터가 지금 쓰는 무기를 듦: `MenuStage._arm`이 `WeaponVisual.apply_shape`·`apply(level)`로 모양·강화 색·빛을 적용(칼날 재질은 씬 공유라 복사해서 씀, `WeaponVisual.apply`의 펄스 Tween은 씬 안일 때만). 무기·외형을 바꾸고 창을 닫으면 무대가 다시 세워짐. 메뉴 렌더로 확인(마도 홀 모양).
 - 테스트 `test_looks_have_front_shapes_that_differ` 추가, 세이브 테스트는 기본 데이터로 시작하도록 고침(실제 세이브 값에 영향받던 것). verify OK(428), GUT 327.
+
+## 계획(승인 대기): 몬스터 외형 변경(2026-12-11)
+- 사용자 결정: 분위기 = **위협적인 괴물**, 범위 = **일반 몬스터 + 속성 몬스터**(보스·엘리트는 다음), 강함 단계 표현 없음(종류별 실루엣만).
+- 현황: 일반·속성 적 20여 종이 씬 3개(`enemy_charger` 둥근 뿔 괴물: rusher·shield_bearer·splitter·splitling·heavy_shield·속성 charger 5종, `enemy_shooter` 마름모 눈: shooter·blinker·속성 3종, `enemy_tank` 상자: tank·earth_crusher)를 색·크기만 바꿔 씀. 그래서 **씬 3개를 위협적으로 다시 그리고, 종류·속성 차이는 데이터의 장식 도형(`EnemyData.accent_polygons/accent_colors`)으로** 더한다(플레이어 옷 장식과 같은 방식, 새 그림·셰이더 없이 도형).
+- 구조: ① `scenes/enemies/enemy_charger/shooter/tank.tscn`의 Body 아래 도형 교체(노드 이름 Body·Outline·Eyes·Shade 유지, 애니메이터·피격 번쩍임 호환): charger = 등에 가시판·긴 송곳니·가늘고 화난 눈의 짐승, shooter = 가시 고리 두른 눈알(세로 동공), tank = 어깨 가시·무거운 턱의 갑옷 거인. ② `EnemyData`에 `accent_polygons`·`accent_colors` 필드, `Enemy.reset`이 Body 아래 장식 노드를 풀처럼 재사용해 입히고 풀 반환 때 숨김(CLAUDE.md 풀링 규칙). ③ 종류별 장식 데이터: rusher 뿔 가시, shield_bearer 앞 방패판, heavy_shield 큰 방패+가시, splitter 혹(부풀음), splitling 작은 혹, blinker 눈 주위 번개 무늬 등; 속성별 장식: 불 = 머리·등 불꽃 갈기, 물 = 물결 지느러미·방울, 번개 = 지그재그 뿔, 땅 = 바위 덩어리, 바람 = 휘감는 깃·소용돌이.
+- 변경 파일 예상(10~25개, 새 시스템 아님이나 5개 이상): 씬 3, `enemy_data.gd`, `enemy.gd`, 적 `.tres` 약 20(장식 값), 테스트 1, 문서.
+- 검증: 렌더로 종류별 20여 종을 한 화면에 나열해 확인(크기 2배), 피격 번쩍임·사망·풀 재사용 회귀는 GUT + 스모크 장면, 손맛·시인성(적 탄과 헷갈림)은 F5.
+- 위험: 적이 수백 마리일 때 도형 수 증가(장식은 종류당 2~4개로 제한), 가시 돌기 때문에 충돌 모양과 어긋나 보이는 문제(충돌은 그대로, 윤곽은 작게 튀어나옴), 위협적 실루엣이 적 탄 색과 겹침(탄은 따로 색 확인).
