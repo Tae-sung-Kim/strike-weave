@@ -44,6 +44,13 @@ extends Node2D
 @export var halo_width: float = 7.0
 ## 합성 무기 전용 스킬의 베기: 빛 띠·가장자리 선을 이 배수로 굵게(눈에 띄는 고유 모양).
 @export var exclusive_line_scale: float = 1.8
+## 합성 무기 전용 베기 모양: 부채꼴 꼭짓점을 호 쪽으로 당겨(0 = 일반 부채꼴, 1 = 호 한가운데) 초승달처럼 만들고, 각도를 더 넓힌다.
+@export_range(0.0, 0.9, 0.05) var exclusive_apex: float = 0.7
+@export var exclusive_half_angle_deg: float = 48.0
+## 합성 무기 전용 회전 베기: 바깥 호가 이 개수의 뾰족한 날로 물결치고(깊이 0~1), 날 사이는 안쪽으로 파인다.
+@export var exclusive_spin_blades: int = 4
+@export_range(0.0, 0.8, 0.05) var exclusive_spin_depth: float = 0.45
+@export var exclusive_spin_segments: int = 64
 @export_range(0.0, 1.0) var halo_alpha: float = 0.35
 ## 재질(불꽃 등) 부채꼴은 판정보다 이만큼 크게 그린다(불길이 판정 밖으로 치솟게). 판정은 그대로.
 @export var material_draw_scale: float = 1.4
@@ -116,7 +123,8 @@ func _ready() -> void:
 func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 	_side = -_side
 	var swing: float = deg_to_rad(swing_angle_deg) * _side
-	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(slash_half_angle_deg), slash_segments), -swing)
+	var excl: bool = skill.is_exclusive()
+	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(exclusive_half_angle_deg if excl else slash_half_angle_deg), slash_segments, exclusive_apex if excl else 0.0), -swing)
 	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
 	if skill.motion == SkillData.Motion.THRUST:
 		_thrust(skill.motion_time)
@@ -129,7 +137,7 @@ func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 
 ## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
 func play_spin(skill: SkillData) -> void:
-	_start_effect(skill, _make_fan(skill.area, PI, spin_segments), 0.0)
+	_start_effect(skill, _make_blades(skill.area, exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() else _make_fan(skill.area, PI, spin_segments), 0.0)
 	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
 	_hand_motion(0.0, TAU, skill.motion_time)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
@@ -260,8 +268,9 @@ func _play_swing_particles(scene: PackedScene, arc: PackedVector2Array) -> void:
 	p.restart()
 
 
-func _make_fan(radius: float, half_angle: float, segments: int) -> PackedVector2Array:
-	var points: PackedVector2Array = [Vector2.ZERO]
+## apex: 첫 점(가운데)을 호 쪽으로 radius × apex만큼 당긴다(초승달 모양).
+func _make_fan(radius: float, half_angle: float, segments: int, apex: float = 0.0) -> PackedVector2Array:
+	var points: PackedVector2Array = [Vector2(radius * apex, 0.0)]
 	for i in segments + 1:
 		var a: float = lerpf(-half_angle, half_angle, float(i) / segments)
 		points.append(Vector2.from_angle(a) * radius)
@@ -316,3 +325,13 @@ func _rest() -> void:
 func _kill(tween: Tween) -> void:
 	if tween != null and tween.is_valid():
 		tween.kill()
+
+
+## 바퀴 모양 날: 가운데 점 + 바깥 호가 blades개의 뾰족한 날로 물결친다(날 끝 = radius, 날 사이 = radius × (1 - depth)).
+func _make_blades(radius: float, blades: int, depth: float, segments: int) -> PackedVector2Array:
+	var points: PackedVector2Array = [Vector2.ZERO]
+	for i in segments + 1:
+		var a: float = TAU * float(i) / segments
+		var tip: float = pow(0.5 + 0.5 * cos(a * blades), 2.0)
+		points.append(Vector2.from_angle(a) * radius * (1.0 - depth * (1.0 - tip)))
+	return points

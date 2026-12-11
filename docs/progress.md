@@ -1509,3 +1509,12 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 전용 근접 스킬(마검 베기·공허 돌진 폭발·환영검 소용돌이)의 베기는 빛 띠·가장자리 선이 1.8배 굵음(`skill_effects.gd` `exclusive_line_scale`). 모양 자체는 부채꼴 그대로(계획의 "필드 추가" 대신 `is_exclusive()` 사용, 새 필드 없음).
 - 테스트 `test_exclusive_skills_have_own_projectile_shapes`. 렌더(부모 투사체와 나란히)로 확인. verify OK(412), GUT 312. 한계: 근접 3종은 굵기만 다르고 모양은 같음(원하면 다음에 전용 부채꼴 모양).
 - 이어 할 일 메모: 1f 캐릭터·몬스터 외형 변경은 로드맵에 있음(progress 맨 위 3번 항목), 아직 순번 전.
+
+## 300줄 파일 분리: skill_caster만 (나머지는 보류)
+- `skill_caster.gd` 375 → 292줄. 적 한 마리 맞힘 처리(`_hit_enemy`: 콤보·상황·상성 배율, 대미지, 지형·방패 보정, 넉백, 신호, 이펙트, 상태 효과)와 범위 판정(`_strike`: 원 안 적 찾기 + 장애물 시야 검사)을 새 `scenes/player/skill_hit.gd`(`SkillHit`, RefCounted, 캐스터를 받아 값을 읽음)로 옮김. 동작은 그대로. 캐스터의 `_boost`·`_focus`·`_follow_up`·`_play_weapon_hit`는 SkillHit이 읽으므로 `boost`·`focus`·`follow_up`·`play_weapon_hit`로 이름을 공개로 바꿈(캐스터 밖에서 쓰던 곳 없음 확인).
+- 검증: verify OK(413), GUT 312, 그리고 임시 스모크 장면(아레나에 탱크 4마리를 두고 스킬 7종을 써 봄)을 분리 전·후 둘 다 돌려 스크립트 오류 없이 비슷한 피해(남은 HP 37~42, 난수 범위)가 나옴을 확인(임시 파일 삭제함). 캐스터를 직접 부르는 테스트는 없음(커버리지 한계).
+- 보류(이유): `run_manager.gd`(390)는 autoload라 공유 상태(`_wave_index`, `_run_id`, `_rng`, 대기 `await`)가 많아 나누려면 구조를 다시 짜야 하고, `skill_screen.gd`(483)·`weapon_screen.gd`(443)는 보기 만드는 함수들이 화면의 `@export` 값·도우미를 다 같이 써서 억지로 나누면 위험 대비 이득이 작음. 새 기능을 붙일 때 그 부분과 같이 나누는 걸 권장. 300줄 넘는 파일: skill_screen 483, weapon_screen 443, run_manager 390, equip_screen 365, player 335, skill_effects 318, arena 317, save_manager 310.
+
+## 전용 근접 스킬 모양
+- 합성 무기 전용 근접 스킬의 베기 모양을 일반과 다르게(`skill_effects.gd`, `is_exclusive()`로 구분, 새 씬·필드 없음): 마검 베기 = 초승달(부채꼴 꼭짓점을 호 쪽으로 70% 당기고 각도 48°, `exclusive_apex`·`exclusive_half_angle_deg`), 환영검 소용돌이 = 4개 날의 바퀴 모양(`exclusive_spin_blades`·`exclusive_spin_depth`). 공허 돌진은 폭발 원 그대로(돌진 베기는 부채꼴 효과가 아니라 일반 폭발을 씀). 빛 띠 굵기 1.8배는 유지. 렌더로 일반 베기와 나란히 비교. verify OK(413), GUT 312.
+- 한계: `skill_effects.gd`가 337줄(300 넘음). 룬 재질(불꽃 셰이더)이 박힌 전용 스킬의 셰이더 모양은 확인 못 함.

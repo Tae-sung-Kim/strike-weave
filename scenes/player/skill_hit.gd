@@ -1,0 +1,94 @@
+class_name SkillHit
+extends RefCounted
+# 책임: 적 하나에 스킬이 맞았을 때의 처리(콤보·상황·상성 배율, 대미지 계산, 지형·방패 보정, 넉백, 신호, 이펙트, 상태 효과). 근접·원거리 공용.
+# SkillCaster가 만들어 쓴다. 판정에 쓰는 값(무기·대미지·콤보표·강화·집중 등)은 caster에서 읽는다.
+
+var caster: SkillCaster
+
+# shortcut: 한 번에 32마리까지만 맞는다. 웨이브에서 적이 빽빽해지면 늘리거나 @export로 올린다.
+const MAX_HITS: int = 32
+## 장애물 물리 레이어. 타격 중심에서 적까지 이 레이어가 가로막으면 맞지 않는다.
+const OBSTACLE_MASK: int = 32
+
+var _shape: CircleShape2D = CircleShape2D.new()
+var _query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+var _sight: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.new()
+
+func _init(owner: SkillCaster) -> void:
+	caster = owner
+	_query.shape = _shape
+	_sight.collision_mask = OBSTACLE_MASK
+
+## 적 하나에 스킬을 맞힌다(근접·원거리 공용). from = 넉백 기준점(기본: 내 위치). 배율 = 순서(그 적의 마지막 스킬) × 상황(그 적의 지금 상태) × 속성 상성. 평타는 콤보와 무관.
+func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
+	# 같은 프레임에 이미 죽은 적(충돌은 다음 프레임에 꺼짐)은 콤보 연출·HIT 수를 다시 내지 않는다.
+	if enemy.is_dead():
+		return
+	if enemy.roll_miss():
+		Events.attack_missed.emit(enemy.global_position)
+		return
+	if from == Vector2.INF:
+		from = caster.global_position
+	var multiplier: float = 1.0
+	var tags: Array[StringName] = skill.combo_tags()
+	var reactions: Array[ReactionRule] = []
+	if not tags.is_empty() and not caster.follow_up:
+		var now: float = RunManager.game_time()
+		var situation_tags: Array[StringName] = enemy.situation_tags(now, caster.combo_table.chain_time)
+		reactions = Reactions.find(situation_tags, tags, caster.combo_table.reactions)
+		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, caster.combo_table, caster.bonus_chain_time)
+		var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, caster.combo_table) * Reactions.multiplier(reactions)
+		var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, caster.combo_table)
+		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, caster.combo_table)
+		if not is_equal_approx(multiplier, 1.0):
+			Events.combo_landed.emit(multiplier, enemy.global_position)
+		enemy.remember_skill(tags, now)
+	# 끊기는 배율 계산(예고중) 뒤에 한다.
+	if skill.interrupts:
+		enemy.interrupt_attack()
+	var amount: int = DamageCalc.calculate(caster.damage, skill.damage_multiplier * caster.boost.damage_mult * caster.weapon.damage_scale * caster.weapon.trait_multiplier(tags, caster.bonus_trait) * caster.focus.multiplier(enemy, skill, caster.weapon, caster.bonus_focus_max, RunManager.game_time()), multiplier)
+	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
+	if caster.terrain != null:
+		amount = maxi(1, roundi(amount * caster.terrain.multiplier_at(caster.global_position, tags)))
+	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
+	var shield: float = enemy.shield_scale(from, tags)
+	if shield < 1.0:
+		amount = maxi(1, roundi(amount * shield))
+	var strength: int = maxi(skill.hit_strength, SkillData.HitStrength.HEAVY) if caster.boost.heavy else skill.hit_strength
+	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
+	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push * Feel.config.knockback_force, multiplier, strength)
+	if caster.weapon.focus_per_hit > 0.0:
+		caster.focus.carry_if_killed(enemy)
+	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
+	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else strength, enemy.is_dead())
+	caster.play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
+	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.
+	if skill.element != null and skill.element.hit_effect != null and caster.effect_pool != null:
+		caster.effect_pool.play(skill.element.hit_effect, enemy.global_position, Vector2.ZERO, Color.WHITE)
+	Sfx.play(skill.hit_sfx)
+	Events.enemy_hit_landed.emit()
+	# 반응이 상태를 지운 뒤에 이번 속성 상태를 건다(융해: 빙결을 녹이고 화상).
+	for reaction in reactions:
+		ReactionEffects.apply(reaction, enemy, amount, caster.get_world_2d(), caster.hit_mask, caster.effect_pool)
+	for effect in skill.effects:
+		enemy.apply_status(effect, amount)
+	if skill.element != null:
+		for effect in skill.element.effects:
+			enemy.apply_status(effect, amount)
+
+## 원 하나(중심 = 캐스터 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 캐스터 위치).
+func strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vector2 = Vector2.INF) -> void:
+	_query.collision_mask = caster.hit_mask
+	_shape.radius = (radius if radius > 0.0 else skill.area * caster.boost.area_mult)
+	var center: Vector2 = caster.global_position + offset
+	_query.transform = Transform2D(0.0, center)
+	var space: PhysicsDirectSpaceState2D = caster.get_world_2d().direct_space_state
+	for found in space.intersect_shape(_query, MAX_HITS):
+		var enemy: Enemy = found["collider"] as Enemy
+		if enemy == null:
+			continue
+		_sight.from = center
+		_sight.to = enemy.global_position
+		if space.intersect_ray(_sight).is_empty():
+			hit(enemy, skill, from)
+
