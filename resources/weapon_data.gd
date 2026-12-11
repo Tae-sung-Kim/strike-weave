@@ -49,6 +49,8 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 ## 장식(손잡이·가드·활시위·보석 등): 칼날 위에 겹쳐 그리는 도형들과 각각의 색(accent_colors[i]가 accent_polygons[i]). 칼날(blade_polygon)만 강화 단계 색·빛을 받는다.
 @export var accent_polygons: Array[PackedVector2Array] = []
 @export var accent_colors: PackedColorArray = PackedColorArray()
+## 장착했을 때 캐릭터가 입는 옷(계열별 3벌, 합성 무기는 계열 옷 + 포인트 장식). 비우면 기본 옷.
+@export var outfit: OutfitData
 
 ## 저장된 스킬 장착이 없는 무기(막 산 무기)가 판을 시작할 때 쓰는 스킬. 판 안에서만 쓰고 저장하지 않는다.
 @export var start_skills: Array[SkillData] = []

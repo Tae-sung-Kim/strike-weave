@@ -1530,3 +1530,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 메인 메뉴 선택 UI(godot-ui 기준): 기존 메뉴 테마·`ButtonFeel` 사용, 무기 버튼 옆에 "◀ 외형 ▶" 순환 버튼 한 줄 + 미리보기(`menu_stage`의 캐릭터가 바로 바뀜). 키보드·패드 `focus_neighbor` 연결, 번역 키(`LOOK_*`) 추가, 라벨 글자 잘림은 영어까지 렌더로 확인.
 - 변경 파일 예상(합계 10개 안팎, 새 시스템이라 승인 필요): 새 `resources/outfit_data.gd`·`resources/look_data.gd`·`scripts/level_tiers.gd`·`scenes/player/player_outfit.gd`·`data/outfits/*.tres`·`data/looks/*.tres`·`tests/test_outfit.gd`, 수정 `weapon_data.gd`·`player.tscn`·`player.gd`·`save_manager.gd`·`main_menu.gd/.tscn`·`strings.csv`·테스트.
 - 위험·한계: 도형 수가 늘어 성능은 풀링 대상이 아니라 괜찮지만 그림자·고스트(`player_motion_fx` 잔상이 Body를 복제) 호환 확인 필요. 6벌 × 15단계 × 2외형 조합의 모든 화면은 못 보므로 대표 조합 렌더 + F5. 합성 무기 포인트 장식이 계열 옷과 겹쳐 지저분해질 수 있어 렌더로 조정.
+
+## 외형 A단계: 무기별 옷(2026-12-11, F5 대기)
+- 새: `resources/outfit_data.gd`(`OutfitData`: base, 색 5, 도형 4, 장식 도형·색; 비운 값은 "안 바꿈", `chain()`), `scenes/player/player_outfit.gd`(`PlayerOutfit`: 처음 모습을 기억하고 `apply(outfit)`마다 되돌린 뒤 덮어씀, 장식 노드는 얼굴 밑에 풀처럼 재사용), `data/outfits/` 6벌: 지팡이 = 기본 마법사(변경 없음), 검 = 붉은 튜닉·강철 어깨 보호대·머리띠·깃털·허리띠, 활 = 초록 후드·화살통·깃, 합성은 자기 계열 옷 + 포인트(마검 푸른 가슴 문양·깃털·목 띠, 저격 석궁 금색 목 고정쇠·후드 장식·목 띠, 마도 홀 청록 모자 띠·안감·목 띠). `WeaponData.outfit` 필드 + 무기 .tres 6개 연결, `player.tscn`에 `PlayerOutfit` 노드, `player.gd`가 무기 적용 때 `outfit.apply(weapon.outfit)`.
+- 6벌을 한 화면에 렌더해 확인. 테스트 `tests/test_outfit.gd`(5개: 모든 무기에 옷, 합성은 계열 base, 순환 끊기, 장식 색 짝, 적용·복원·장식 수). verify OK(422), GUT 317.
+- 한계: 회피 잔상(`player_motion_fx`)·무기 도약·피격 번쩍임에서 새 옷 도형이 같이 복제·번쩍이는지는 F5 확인(코드 변경 없음, 장식 노드는 Body 자식이라 같이 움직일 것으로 추측). 메인 메뉴 무대의 캐릭터에는 아직 안 입혀짐(C단계에서 같이).
+- 다음: B 강화 단계 장식(`level_tiers.gd`·장식·기운·후광) → C 외형 선택(`LookData` 2종·세이브 v15·메뉴 UI).

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OutfitData" format=3]
+
+[ext_resource type="Script" path="res://resources/outfit_data.gd" id="1_outfit"]
+
+[resource]
+script = ExtResource("1_outfit")
+robe_color = Color(0.22, 0.45, 0.28, 1)
+lining_color = Color(0.12, 0.28, 0.18, 1)
+brim_color = Color(0.3, 0.58, 0.36, 1)
+hat_color = Color(0.22, 0.45, 0.28, 1)
+scarf_color = Color(0.55, 0.38, 0.2, 1)
+body_polygon = PackedVector2Array(-4, -3, -2.4, -4.4, 2.4, -4.4, 4, -3, 5.5, 1.5, 6.8, 6, 7.4, 8.4, 4, 9, 0, 8, -4, 9, -7.4, 8.4, -6.8, 6, -5.5, 1.5)
+brim_polygon = PackedVector2Array(-6.5, -1, -6, -3.5, -3.5, -6, 0, -6.8, 3.5, -6, 6, -3.5, 6.5, -1, 4.5, -1.6, 3.8, -3.6, 0, -4.8, -3.8, -3.6, -4.5, -1.6)
+hat_polygon = PackedVector2Array(-3.5, -6, 3.5, -6, 6, -10, 0, -7.6)
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(5.2, -3.5, 7, -4.2, 9.5, 1.5, 7.7, 2.2), PackedVector2Array(6.8, -4.6, 8, -6.2, 8.8, -5.6, 7.6, -4.2)])
+extra_colors = PackedColorArray(0.5, 0.33, 0.18, 1, 0.9, 0.9, 0.8, 1)

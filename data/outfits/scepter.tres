@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="OutfitData" format=3]
+
+[ext_resource type="Script" path="res://resources/outfit_data.gd" id="1_outfit"]
+[ext_resource type="Resource" path="res://data/outfits/staff.tres" id="2_base"]
+
+[resource]
+script = ExtResource("1_outfit")
+base = ExtResource("2_base")
+lining_color = Color(0.1, 0.35, 0.4, 1)
+scarf_color = Color(0.4, 0.95, 0.8, 1)
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-4, -6, 4, -6, 3, -7.4, -2.9, -7.4)])
+extra_colors = PackedColorArray(0.4, 0.95, 0.8, 1)

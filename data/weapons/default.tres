@@ -4,8 +4,11 @@
 [ext_resource type="Resource" path="res://data/skills/basic_attack.tres" id="2_basic"]
 [ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="3_60n7s"]
 
+[ext_resource type="Resource" path="res://data/outfits/sword.tres" id="90_outfit"]
+
 [resource]
 script = ExtResource("1_weapon")
+outfit = ExtResource("90_outfit")
 id = &"default"
 display_name = "WEAPON_DEFAULT"
 base_damage = 10

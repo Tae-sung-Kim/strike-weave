@@ -1,0 +1,62 @@
+extends GutTest
+# 무기별 옷: 모든 무기에 옷이 있고, 합성 무기는 자기 계열 옷을 base로 입는다. 적용하면 색이 바뀌고 다른 옷으로 바꾸면 되돌아온다.
+
+const WEAPONS: Array[String] = ["default", "staff", "bow", "battle_mage", "scepter", "sniper"]
+
+
+func _weapon(id: String) -> WeaponData:
+	return load("res://data/weapons/%s.tres" % id)
+
+
+func test_every_weapon_has_outfit() -> void:
+	for id in WEAPONS:
+		assert_not_null(_weapon(id).outfit, id)
+
+
+func test_fused_outfits_wear_family_outfit_first() -> void:
+	var pairs: Dictionary = {"battle_mage": "default", "scepter": "staff", "sniper": "bow"}
+	for fused in pairs:
+		var chain: Array[OutfitData] = _weapon(fused).outfit.chain()
+		assert_eq(chain.size(), 2, fused)
+		assert_eq(chain[0], _weapon(pairs[fused]).outfit, fused)
+
+
+func test_chain_stops_on_cycle() -> void:
+	var a: OutfitData = OutfitData.new()
+	var b: OutfitData = OutfitData.new()
+	a.base = b
+	b.base = a
+	assert_eq(a.chain().size(), 2)
+
+
+func test_extras_have_matching_colors() -> void:
+	for id in WEAPONS:
+		var o: OutfitData = _weapon(id).outfit
+		for part in o.chain():
+			assert_eq(part.extra_colors.size(), part.extra_polygons.size(), id)
+
+
+func test_apply_changes_and_restores() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
+	var body: Polygon2D = player.get_node("Visual/Body")
+	outfit.apply(_weapon("staff").outfit)
+	var staff_color: Color = body.color
+	var staff_poly: PackedVector2Array = body.polygon
+	outfit.apply(_weapon("default").outfit)
+	assert_ne(body.color, staff_color, "검 옷은 색이 다르다")
+	assert_ne(body.polygon, staff_poly, "검 옷은 윤곽이 다르다")
+	outfit.apply(_weapon("staff").outfit)
+	assert_eq(body.color, staff_color, "지팡이 옷으로 되돌아온다")
+	assert_eq(body.polygon, staff_poly)
+	outfit.apply(_weapon("sniper").outfit)
+	var shown: int = 0
+	for child in body.get_children():
+		if child is Polygon2D and child.visible and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail"]:
+			shown += 1
+	assert_eq(shown, 4, "활 장식 2 + 석궁 포인트 2")
+	outfit.apply(_weapon("staff").outfit)
+	for child in body.get_children():
+		if child is Polygon2D and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail"]:
+			assert_false(child.visible, "지팡이 옷은 장식 없음")

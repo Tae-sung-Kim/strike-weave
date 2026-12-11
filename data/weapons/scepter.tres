@@ -5,8 +5,11 @@
 [ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="3_skillscript"]
 [ext_resource type="Resource" uid="uid://cvb5o30ef8cbk" path="res://data/skills/magic_bolt.tres" id="4_start"]
 
+[ext_resource type="Resource" path="res://data/outfits/scepter.tres" id="90_outfit"]
+
 [resource]
 script = ExtResource("1_weapon")
+outfit = ExtResource("90_outfit")
 id = &"scepter"
 display_name = "WEAPON_SCEPTER"
 weapon_type = 5
