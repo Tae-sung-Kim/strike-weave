@@ -8,6 +8,7 @@ extends Node
 
 var _defaults: Dictionary = {}
 var _extras: Array[Polygon2D] = []
+var _fronts: Array[Polygon2D] = []
 var _face: Node
 
 
@@ -46,6 +47,7 @@ func apply(outfit: OutfitData, look: LookData = null) -> void:
 				extra_polys.append(part.extra_polygons[i])
 				extra_cols.append(part.extra_colors[i] if i < part.extra_colors.size() else Color.WHITE)
 	_show_extras(extra_polys, extra_cols)
+	_show_fronts(look)
 
 
 func _wear(part: OutfitData) -> void:
@@ -79,3 +81,19 @@ func _show_extras(polys: Array[PackedVector2Array], colors: PackedColorArray) ->
 		if i < polys.size():
 			_extras[i].polygon = polys[i]
 			_extras[i].color = colors[i]
+
+
+## 얼굴 앞 도형(앞머리·속눈썹 등)은 몸 자식의 맨 뒤(눈 위)에 둔다.
+func _show_fronts(look: LookData) -> void:
+	var count: int = look.front_polygons.size() if look != null else 0
+	while _fronts.size() < count:
+		var front: Polygon2D = Polygon2D.new()
+		front.use_parent_material = true
+		body.add_child(front)
+		_fronts.append(front)
+	for i in _fronts.size():
+		_fronts[i].visible = i < count
+		if i < count:
+			body.move_child(_fronts[i], body.get_child_count() - 1)
+			_fronts[i].polygon = look.front_polygons[i]
+			_fronts[i].color = look.front_colors[i] if i < look.front_colors.size() else Color.WHITE

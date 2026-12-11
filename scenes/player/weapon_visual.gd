@@ -117,7 +117,7 @@ func apply(level: int) -> Line2D:
 		hit_color = color
 	if max_look:
 		hit_burst = hit_burst_scene
-		if _back_glow != null:
+		if _back_glow != null and is_inside_tree():
 			_pulse_tween = create_tween().set_loops()
 			_pulse_tween.tween_property(_back_glow, "modulate:a", pulse_min_alpha / back_glow_alpha, pulse_time)
 			_pulse_tween.tween_property(_back_glow, "modulate:a", 1.0, pulse_time)

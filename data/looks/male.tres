@@ -8,3 +8,5 @@ id = &"male"
 display_name = "LOOK_MALE"
 extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-5.8, -2, -3.6, -3.2, -3.6, 0, -5.2, 1.6, -6.4, 0.8), PackedVector2Array(5.8, -2, 6.4, 0.8, 5.2, 1.6, 3.6, 0, 3.6, -3.2)])
 extra_colors = PackedColorArray(0.3, 0.2, 0.14, 1, 0.3, 0.2, 0.14, 1)
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-2.8, -2.7, -0.8, -2.7, -0.8, -2.1, -2.8, -2.1), PackedVector2Array(0.8, -2.7, 2.8, -2.7, 2.8, -2.1, 0.8, -2.1), PackedVector2Array(-3.3, -3.3, 3.3, -3.3, 3, -2.6, 1.6, -3, 0.2, -2.4, -1.4, -3, -2.9, -2.6)])
+front_colors = PackedColorArray(0.22, 0.15, 0.1, 1, 0.22, 0.15, 0.1, 1, 0.3, 0.2, 0.14, 1)

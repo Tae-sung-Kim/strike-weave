@@ -123,6 +123,7 @@ func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 
 func test_set_selected_look_saves_and_reloads() -> void:
 	var look: LookData = load("res://data/looks/female.tres")
+	SaveManager.data = SaveData.defaults()
 	assert_eq(SaveManager.get_selected_look_id(), "")
 	assert_true(SaveManager.set_selected_look(look))
 	SaveManager.load_save()

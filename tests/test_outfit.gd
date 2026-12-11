@@ -140,3 +140,11 @@ func _shown_extras(body: Polygon2D) -> int:
 		if child is Polygon2D and child.visible and child.name.begins_with("@Polygon2D"):
 			count += 1
 	return count
+
+
+func test_looks_have_front_shapes_that_differ() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for look in run.looks:
+		assert_eq(look.front_colors.size(), look.front_polygons.size(), String(look.id))
+		assert_gt(look.front_polygons.size(), 0, "%s는 얼굴 앞 도형(앞머리·눈썹 등)이 있다" % look.id)
+	assert_ne(run.looks[0].front_polygons.size(), run.looks[1].front_polygons.size())

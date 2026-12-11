@@ -31,6 +31,7 @@ func build() -> void:
 	for i in figures.size():
 		var source: Node = figures[i].instantiate()
 		_dress(source)
+		_arm(source)
 		var figure: Node2D = Node2D.new()
 		figure.position = positions[i] if i < positions.size() else Vector2.ZERO
 		figure.scale = Vector2.ONE * figure_scale
@@ -65,3 +66,14 @@ func _dress(source: Node) -> void:
 	var tiers: OutfitTiers = source.get_node_or_null("OutfitTiers") as OutfitTiers
 	if tiers != null and weapon != null:
 		tiers.apply(SaveManager.get_weapon_level(weapon), weapon.outfit)
+
+
+## 무대 캐릭터가 지금 쓰는 무기를 들게 한다(모양·강화 색·빛). 칼날 재질은 씬 안 다른 캐릭터와 공유되므로 복사해서 쓴다.
+func _arm(source: Node) -> void:
+	var visual: WeaponVisual = source.get_node_or_null("WeaponVisual") as WeaponVisual
+	var weapon: WeaponData = RunManager.weapon()
+	if visual == null or weapon == null:
+		return
+	visual.blade.material = visual.blade.material.duplicate()
+	visual.apply_shape(weapon)
+	visual.apply(SaveManager.get_weapon_level(weapon))
