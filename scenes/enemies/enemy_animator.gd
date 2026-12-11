@@ -20,6 +20,8 @@ extends Node
 var _visual_tween: Tween
 var _flash_tween: Tween
 var _bob_t: float = 0.0
+## 데이터 장식(EnemyData.accent_*) 노드 풀. 풀로 돌아가거나 다시 쓸 때 숨기거나 새 값을 넣는다.
+var _accents: Array[Polygon2D] = []
 
 
 func reset(visual_scale: float, tint: Color) -> void:
@@ -78,3 +80,21 @@ func _set_flash(value: float) -> void:
 func _kill(tween: Tween) -> void:
 	if tween != null and tween.is_valid():
 		tween.kill()
+
+
+## 데이터 장식을 입힌다(없으면 모두 숨김). 노드는 모자란 만큼만 만들어 다시 쓰고, 눈(Eyes) 아래에 두어 눈이 가려지지 않게 한다.
+func set_accents(polygons: Array[PackedVector2Array], colors: PackedColorArray) -> void:
+	var host: Node2D = body as Node2D
+	var eyes: Node = host.get_node_or_null("Eyes")
+	while _accents.size() < polygons.size():
+		var accent: Polygon2D = Polygon2D.new()
+		accent.use_parent_material = true
+		host.add_child(accent)
+		_accents.append(accent)
+	for i in _accents.size():
+		_accents[i].visible = i < polygons.size()
+		if i < polygons.size():
+			if eyes != null:
+				host.move_child(_accents[i], eyes.get_index())
+			_accents[i].polygon = polygons[i]
+			_accents[i].color = colors[i] if i < colors.size() else Color.WHITE

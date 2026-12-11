@@ -13,3 +13,5 @@ move_speed = 30.0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(0.75, 0.5, 1, 1)
+accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-2, 9, 0, 14, 2, 9), PackedVector2Array(-6, 6, -9, 11, -4, 8), PackedVector2Array(6, 6, 9, 11, 4, 8)])
+accent_colors = PackedColorArray(0.8, 0.7, 1, 1, 0.7, 0.6, 0.95, 1, 0.7, 0.6, 0.95, 1)

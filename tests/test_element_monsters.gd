@@ -26,3 +26,25 @@ func test_waves_use_new_monsters() -> void:
 			ids.append(e.enemy.id)
 		for id in [&"fire_shooter", &"lightning_blinker", &"earth_crusher", &"water_ringer", &"wind_sniper"]:
 			assert_true(ids.has(id), "%s %s" % [path, id])
+
+
+func test_accent_data_is_consistent_and_small() -> void:
+	var dir: DirAccess = DirAccess.open("res://data/enemies")
+	var with_accents: int = 0
+	for f in dir.get_files():
+		if not f.ends_with(".tres"):
+			continue
+		var data: EnemyData = load("res://data/enemies/" + f) as EnemyData
+		if data == null:
+			continue
+		assert_eq(data.accent_colors.size(), data.accent_polygons.size(), f)
+		assert_lte(data.accent_polygons.size(), 4, "%s 장식은 4개 이하(수백 마리 성능)" % f)
+		if data.accent_polygons.size() > 0:
+			with_accents += 1
+	assert_gte(with_accents, 15, "종류·속성 몬스터 대부분에 장식")
+
+
+func test_element_monsters_have_accents() -> void:
+	for id in ["fire_charger", "water_charger", "lightning_charger", "earth_charger", "wind_charger", "fire_shooter", "water_ringer", "lightning_blinker", "wind_sniper", "earth_crusher"]:
+		var data: EnemyData = load("res://data/enemies/%s.tres" % id)
+		assert_gt(data.accent_polygons.size(), 0, id)

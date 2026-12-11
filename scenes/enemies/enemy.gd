@@ -92,6 +92,7 @@ func reset() -> void:
 	_phase_speed = 1.0
 	_status.clear()
 	animator.reset(data.visual_scale, data.tint)
+	animator.set_accents(data.accent_polygons, data.accent_colors)
 	_shield.setup(data)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale

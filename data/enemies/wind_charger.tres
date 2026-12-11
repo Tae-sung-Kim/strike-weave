@@ -16,3 +16,5 @@ scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(0.45, 0.9, 0.6, 1)
 element = &"wind"
+accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-8, 0, -12, -3, -13, 1, -9, 3), PackedVector2Array(8, 0, 12, -3, 13, 1, 9, 3)])
+accent_colors = PackedColorArray(0.88, 1, 0.92, 1, 0.88, 1, 0.92, 1)

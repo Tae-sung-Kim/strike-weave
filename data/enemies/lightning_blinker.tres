@@ -15,3 +15,5 @@ scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(1, 0.9, 0.3, 1)
 element = &"lightning"
+accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-6, -5, -8, -8, -7, -8.4, -9.5, -12.5, -9, -9, -10.5, -9.5, -7.5, -5), PackedVector2Array(6, -5, 8, -8, 7, -8.4, 9.5, -12.5, 9, -9, 10.5, -9.5, 7.5, -5)])
+accent_colors = PackedColorArray(1, 1, 0.7, 1, 1, 1, 0.7, 1)
