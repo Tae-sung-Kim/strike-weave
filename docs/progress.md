@@ -1840,3 +1840,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 ## 스킬 해금 가격 누적 증가, 패드용 설명 막대(2026-12-14, F5 대기)
 - 사용자 의견: 해금 비용을 스킬 개수에 따라 올리기. 직전의 일괄 ×2는 되돌리고(`git checkout data/skills`, 테스트 범위도 원복), 해금 가격 = 기본 비용 × (1 + `RunData.skill_unlock_step`(0.1) × 이미 해금한 스킬 수), 10 단위 반올림(`SkillUnlock.price`). 해금·조합 판정/차감/표시(`SaveManager.try_unlock_skill/try_fuse`, 스킬 창)가 같은 가격을 씀. 테스트 +1(GUT 385).
 - 스킬 설명은 마우스 툴팁뿐이라 패드·키보드 포커스에선 안 나왔음 → `TipBar`(`scenes/ui/tip_bar.gd`): 창 아래(닫기 위)에 설명 막대, 포커스·마우스 오버 시 그 스킬 설명을 한 줄로 이어 보여 줌. 스킬 창(해금 버튼·스킬 버튼)과 장착 창(스킬 버튼)에 적용. 무기·룬 창의 설명은 따로 안 함.
+
+## 옵션 칸 2개(4강·8강), 스킬 기본 해금 비용 ×1.5(2026-12-14, F5 대기)
+- `RunData.option_unlock_level`(4) → `option_unlock_levels`([4, 8]). 칸마다 옵션 하나, 같은 옵션을 두 칸에 못 씀. 세이브는 0번 칸 = 스킬 id, 둘째 칸 = "id#1"(버전 변경 없음, 기존 세이브 그대로 호환). `SkillUpgrade.leveled(..., option_ids: Array)`, `SaveManager.get_skill_option(s, slot)/get_skill_options/set_skill_option(s, id, slot)`, `SkillOptionRow`가 칸 목록을 만듦. 테스트 +1(GUT 386).
+- 스킬 기본 해금 비용 ×1.5(120~2250 → 원래 80~1500의 1.5배, 10 단위). 누적 증가(+10%/해금 1개)는 그대로. 해금 가격 범위 테스트 250~400으로 수정(의도한 가격 변경).
+- 사용자가 본 `TipBar` 파싱 오류는 새 `class_name` 캐시 문제(에디터 재시작 + `godot --headless --import`)로 코드 오류 아님.
+- 설명 막대를 카드로 꾸밈(`TipBar` = PanelContainer: 금색 제목 + 설명 두 줄, 왼쪽 강조 띠, 비면 안내 `TIP_HINT`).

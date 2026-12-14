@@ -26,4 +26,4 @@ projectile_range = 220.0
 cast_sfx = &"wave_shot"
 hit_sfx = &"sword_hit"
 multi_shot = 5
-unlock_cost = 220
+unlock_cost = 330

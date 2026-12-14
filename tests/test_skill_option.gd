@@ -36,9 +36,9 @@ func _skill() -> SkillData:
 func test_option_applies_only_when_unlocked() -> void:
 	var run: RunData = RunData.new()
 	var s: SkillData = _skill()
-	var locked: SkillData = SkillUpgrade.leveled(s, run.option_unlock_level - 1, run, &"far")
+	var locked: SkillData = SkillUpgrade.leveled(s, run.option_unlock_levels[0] - 1, run, [&"far"])
 	assert_eq(locked.pierce_count, 0, "열리기 전엔 적용 안 됨")
-	var open: SkillData = SkillUpgrade.leveled(s, run.option_unlock_level, run, &"far")
+	var open: SkillData = SkillUpgrade.leveled(s, run.option_unlock_levels[0], run, [&"far"])
 	assert_eq(open.pierce_count, 2)
 	assert_eq(s.pierce_count, 0, "원본은 그대로")
 
@@ -47,7 +47,7 @@ func test_no_option_or_unknown_id_changes_nothing() -> void:
 	var run: RunData = RunData.new()
 	var s: SkillData = _skill()
 	assert_eq(SkillUpgrade.leveled(s, 8, run).pierce_count, 0)
-	assert_eq(SkillUpgrade.leveled(s, 8, run, &"nope").pierce_count, 0)
+	assert_eq(SkillUpgrade.leveled(s, 8, run, [&"nope"]).pierce_count, 0)
 
 
 func test_set_and_get_skill_option() -> void:
@@ -70,12 +70,14 @@ func test_migrate_v20_adds_and_sanitizes_skill_options() -> void:
 func test_row_locked_and_open() -> void:
 	var run: RunData = RunData.new()
 	var s: SkillData = _skill()
-	var locked: Control = SkillOptionRow.build(s, run.option_unlock_level - 1, run, func() -> void: pass)
+	var locked: Control = SkillOptionRow.build(s, run.option_unlock_levels[0] - 1, run, func() -> void: pass)
 	assert_not_null(locked)
-	assert_eq(locked.get_child_count(), 2, "제목 + 잠금 글자")
+	assert_eq(locked.get_child_count(), 2, "옵션 칸 2개(4강·8강)")
+	assert_eq(locked.get_child(0).get_child_count(), 2, "제목 + 잠금 글자")
 	locked.free()
-	var open: Control = SkillOptionRow.build(s, run.option_unlock_level, run, func() -> void: pass)
-	var pick: OptionButton = open.get_child(1) as OptionButton
+	var open: Control = SkillOptionRow.build(s, run.option_unlock_levels[0], run, func() -> void: pass)
+	var pick: OptionButton = open.get_child(0).get_child(1) as OptionButton
+	assert_eq(open.get_child(1).get_child_count(), 2, "8강 칸은 아직 잠김(제목 + 잠금 글자)")
 	assert_eq(pick.item_count, 3, "없음 + 옵션 2개")
 	pick.item_selected.emit(2)
 	assert_eq(SaveManager.get_skill_option(s), &"far")
@@ -97,3 +99,17 @@ func test_fused_skill_is_usable_only_with_fusion_weapons() -> void:
 	common.fused = true
 	assert_false(common.usable_with(WeaponData.WeaponType.STAFF), "공통 조합 스킬도 일반 무기는 못 씀")
 	assert_true(common.usable_with(WeaponData.WeaponType.SNIPER))
+
+
+func test_two_option_slots_apply_separately() -> void:
+	var run: RunData = RunData.new()
+	var s: SkillData = _skill()
+	assert_eq(run.option_unlock_levels.size(), 2)
+	var one: SkillData = SkillUpgrade.leveled(s, run.option_unlock_levels[0], run, [&"far", &"wide"])
+	var both: SkillData = SkillUpgrade.leveled(s, run.option_unlock_levels[1], run, [&"far", &"wide"])
+	var same: SkillData = SkillUpgrade.leveled(s, run.option_unlock_levels[1], run, [&"far", &"far"])
+	assert_gt(both.area, one.area, "둘째 칸은 8강부터 적용")
+	assert_eq(same.pierce_count, SkillUpgrade.leveled(s, run.option_unlock_levels[1], run, [&"far"]).pierce_count, "같은 옵션은 한 번만")
+	assert_true(SaveManager.set_skill_option(s, &"wide", 1))
+	assert_eq(SaveManager.get_skill_option(s, 1), &"wide")
+	assert_eq(SaveManager.get_skill_option(s, 0), &"", "첫 칸은 그대로")

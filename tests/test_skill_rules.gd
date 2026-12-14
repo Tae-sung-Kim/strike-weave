@@ -60,7 +60,7 @@ func test_new_weapon_skills_data() -> void:
 	assert_eq((load("res://data/skills/poison_arrow.tres") as SkillData).effects.size(), 1, "출혈")
 	for id in ["ice_lance", "arcane_burst", "poison_arrow", "volley"]:
 		var s: SkillData = load("res://data/skills/%s.tres" % id)
-		assert_true(s.unlock_cost >= 150 and s.unlock_cost <= 250, "%s 해금 가격 범위" % id)
+		assert_true(s.unlock_cost >= 250 and s.unlock_cost <= 400, "%s 해금 가격 범위" % id)
 
 
 func test_unlock_price_rises_with_unlocked_count() -> void:

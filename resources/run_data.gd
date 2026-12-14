@@ -33,8 +33,8 @@ extends Resource
 @export var skill_max_level: int = 8
 ## 스킬 해금 가격이 이미 해금한 스킬 수마다 기본 비용의 이 비율만큼 오른다(0.1 = 한 개당 +10%, 0 = 고정).
 @export var skill_unlock_step: float = 0.1
-## 스킬 영구 강화가 이 단계 이상이면 옵션 칸이 열린다(스킬 창에서 옵션 하나를 고른다).
-@export var option_unlock_level: int = 4
+## 스킬 영구 강화가 이 단계 이상이면 옵션 칸이 하나씩 열린다(칸마다 옵션 하나, 같은 옵션을 두 칸에 못 쓴다).
+@export var option_unlock_levels: PackedInt32Array = PackedInt32Array([4, 8])
 ## 스킬 영구 강화 성공 확률: rates[n] = n단계 → n+1단계. 모자라면 1(항상 성공). 실패하면 재화·조각만 잃는다.
 @export var skill_upgrade_rates: PackedFloat32Array = PackedFloat32Array([1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5])
 ## 연속 실패 보정(천장): 같은 대상에서 실패할 때마다 다음 성공 확률에 더하는 값과 그 최대치(무기·스킬 강화 공통).

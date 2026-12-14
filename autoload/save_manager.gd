@@ -179,19 +179,31 @@ func get_skill_level(skill: SkillData) -> int:
 	return data["skill_levels"].get(String(skill.id), 0)
 
 
-## 스킬 옵션 칸: 고른 옵션 id(없으면 빈 글자). 옵션은 영구 강화가 RunData.option_unlock_level 이상일 때만 적용된다.
-func get_skill_option(skill: SkillData) -> StringName:
-	return StringName(data["skill_options"].get(String(skill.id), ""))
+## 스킬 옵션 칸 slot(0부터)의 옵션 id(없으면 빈 글자). 0번 칸은 스킬 id, 그 뒤 칸은 "id#칸 번호"로 저장한다(세이브 버전 변경 없음). 칸은 영구 강화가 RunData.option_unlock_levels[slot] 이상일 때만 적용된다.
+func get_skill_option(skill: SkillData, slot: int = 0) -> StringName:
+	return StringName(data["skill_options"].get(_option_key(skill, slot), ""))
+
+
+## 모든 칸의 옵션 id(slots개).
+func get_skill_options(skill: SkillData, slots: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for i in slots:
+		out.append(get_skill_option(skill, i))
+	return out
+
+
+func _option_key(skill: SkillData, slot: int) -> String:
+	return String(skill.id) if slot == 0 else "%s#%d" % [skill.id, slot]
 
 
 ## 옵션을 고른다(빈 id = 해제). 그 스킬이 가진 옵션이 아니면 false. 저장은 부르는 쪽.
-func set_skill_option(skill: SkillData, option_id: StringName) -> bool:
+func set_skill_option(skill: SkillData, option_id: StringName, slot: int = 0) -> bool:
 	if option_id == &"":
-		data["skill_options"].erase(String(skill.id))
+		data["skill_options"].erase(_option_key(skill, slot))
 		return true
 	for o in skill.options:
 		if o != null and o.id == option_id:
-			data["skill_options"][String(skill.id)] = String(option_id)
+			data["skill_options"][_option_key(skill, slot)] = String(option_id)
 			return true
 	return false
 

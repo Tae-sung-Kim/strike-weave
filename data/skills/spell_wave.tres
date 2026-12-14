@@ -26,4 +26,4 @@ projectile_range = 300.0
 cast_sfx = &"wave_shot"
 hit_sfx = &"sword_hit"
 pierce_count = 3
-unlock_cost = 180
+unlock_cost = 270
