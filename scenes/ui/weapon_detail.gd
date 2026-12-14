@@ -171,7 +171,7 @@ func _build() -> void:
 	style.set_content_margin_all(8)
 	add_theme_stylebox_override("panel", style)
 	var body: VBoxContainer = VBoxContainer.new()
-	body.add_theme_constant_override("separation", 4)
+	body.add_theme_constant_override("separation", 2)
 	add_child(body)
 	var head: HBoxContainer = HBoxContainer.new()
 	_name_label = Label.new()
@@ -231,14 +231,15 @@ func _build() -> void:
 	_next_box = _section(body, next_title, next_row, false, true)
 
 
-## 제목 줄 + 내용을 테두리 상자에 담아 parent에 붙인다(SectionBox 모양, 여백은 작게).
-func _section(parent: Control, title_key: String, content: Control, scrollable: bool = false) -> PanelContainer:
+## 제목 줄 + 내용을 테두리 상자에 담아 parent에 붙인다(SectionBox 모양, 여백은 작게). inline_title이면 제목 옆에 내용을 놓는다.
+func _section(parent: Control, title_key: String, content: Control, scrollable: bool = false, inline_title: bool = false) -> PanelContainer:
 	var box: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = SectionBox.box_style(Color(0.1, 0.11, 0.16, 0.9))
 	style.set_content_margin_all(6)
 	box.add_theme_stylebox_override("panel", style)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
+	# inline_title = 제목과 내용을 한 줄에 놓는다("다음 강화" 상자).
+	var col: BoxContainer = HBoxContainer.new() if inline_title else VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14 if inline_title else 2)
 	var title: Label = Label.new()
 	title.text = tr(title_key)
 	title.set_meta("key", title_key)
