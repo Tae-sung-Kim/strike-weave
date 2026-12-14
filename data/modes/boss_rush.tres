@@ -84,5 +84,4 @@ waves = Array[ExtResource("2_wave")]([SubResource("wave_base"), SubResource("wav
 heal_ratio = 0.5
 reward_scale = 1.5
 grants_tier = false
-level_ups_per_wave = 1
 result_format = "RESULT_BOSS_BODY"

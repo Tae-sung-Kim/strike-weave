@@ -1,5 +1,5 @@
-# 책임: 한 판의 흐름 결정(다음 웨이브, 선택 화면, 보스, 종료)과 판 안 상태(레벨, 경험치, 스킬 칸).
-# Arena는 시그널로만 알리고 이 노드가 다음 단계를 정한다. 계산은 LevelUp(순수 함수)이 한다.
+# 책임: 한 판의 흐름 결정(다음 웨이브, 선택 화면, 보스, 종료)과 판 안 상태(스킬 칸).
+# Arena는 시그널로만 알리고 이 노드가 다음 단계를 정한다.
 extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
@@ -25,28 +25,20 @@ var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
 ## 메뉴에 있을 때도 true(판이 없을 때 시간이 흐르거나 끝나지 않게). 아레나가 준비되면 false.
 var _ended: bool = true
-## 레벨업 선택 중(일시정지 메뉴를 열지 않는다).
+## 문 선택 중(일시정지 메뉴를 열지 않는다).
 var _choosing: bool = false
 var _menu_paused: bool = false
-## 게임 시간(초). 멈춘 동안(일시정지·레벨업) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
+## 게임 시간(초). 멈춘 동안(일시정지·문 선택) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
 var _game_time: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
 
-var _level: int = 1
-var _xp: int = 0
-## 쌓아 둔 레벨업 수. 웨이브를 클리어하면 이만큼 고른다.
-var _pending: int = 0
 var _kills: int = 0
-## 판 안 스킬 칸(복사본, null = 빈 칸). 강화는 이 복사본을 고친다.
+## 판 안 스킬 칸(복사본, null = 빈 칸).
 var _slots: Array[SkillData] = []
-## 스킬 id → 강화 횟수.
-var _upgrades: Dictionary = {}
-## 이번 판 레벨업 카드에 나올 수 있는 스킬(판 시작 때 해금 상태로 정함).
+## 이번 판 드랍으로 나올 수 있는 스킬(판 시작 때 해금 상태로 정함).
 var _pool: Array[SkillData] = []
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-## 레벨업에 새 스킬을 내지 않을 때 넘기는 빈 후보.
-const NO_SKILLS: Array[SkillData] = []
 ## 이번 판에 줍은 아이템 전부(장착해도 남는다). 판이 끝나면 보관함으로 간다.
 var _drops: Array[Resource] = []
 ## 드랍될 룬: 기본 룬 + 합성으로 해금한 룬.
@@ -80,7 +72,7 @@ func game_time() -> float:
 	return _game_time
 
 
-## 판 진행 중에만(레벨업 선택·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
+## 판 진행 중에만(문 선택·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
 func _on_pause_requested() -> void:
 	if _ended or _choosing or _changing_scene or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
 		return
@@ -113,11 +105,7 @@ func _on_arena_ready() -> void:
 	_wave_index = _start_index
 	_tier_at_start = SaveManager.get_unlocked_tier()
 	_stage_bonus = 0
-	_level = 1
-	_xp = 0
-	_pending = 0
 	_kills = 0
-	_upgrades.clear()
 	_drops.clear()
 	_pool = RunLoadout.skill_pool(RUN, weapon_type())
 	_rune_pool = RUN.drop_runes.duplicate()
@@ -125,7 +113,6 @@ func _on_arena_ready() -> void:
 	_slots = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
-	_emit_xp()
 	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
 	_set_zone(_random_zone())
 	_start_wave()
@@ -146,12 +133,7 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 		return
 	_kills += 1
 	Events.reward_changed.emit(pending_reward())
-	var result: Array[int] = LevelUp.add_xp(_level, _xp, data.xp, RUN)
-	_level = result[0]
-	_xp = result[1]
-	_pending += result[2]
 	_roll_loot(data, at)
-	_emit_xp()
 
 
 ## 드랍 판정. 스킬은 조각, 룬·장신구는 보관함으로 가므로(판이 끝날 때) 이미 가진 것도 나온다.
@@ -171,10 +153,6 @@ func _on_loot_picked(item: Resource) -> void:
 		Events.bag_changed.emit(_drops)
 
 
-func _emit_xp() -> void:
-	Events.xp_changed.emit(_level, _xp, LevelUp.xp_to_next(_level, RUN))
-
-
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
@@ -183,13 +161,9 @@ func _on_wave_cleared(wave_index: int) -> void:
 		_end_run(true)
 		return
 	var run_id: int = _run_id
-	_pending += mode().level_ups_per_wave
-	var picked: bool = await _offer_level_ups(run_id)
-	if run_id != _run_id:
-		return
 	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
-	await get_tree().create_timer(RUN.pick_break_time if picked else RUN.wave_break_time, false).timeout
+	await get_tree().create_timer(RUN.wave_break_time, false).timeout
 	if run_id != _run_id:
 		return
 	# 쉬고 난 뒤에 문을 고르게 해서, 고르면 바로 다음 방이 시작된다.
@@ -210,34 +184,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 		Events.room_entered.emit(_zone)
 
 
-## 쌓인 레벨업만큼 게임을 멈추고 고르게 한다. 하나라도 골랐으면 true.
-func _offer_level_ups(run_id: int) -> bool:
-	var picked: bool = false
-	while _pending > 0:
-		var choices: Array[LevelUp.Choice] = LevelUp.make_choices(_slots, _upgrades, RUN, _rng, _pool if RUN.level_up_new_skills else NO_SKILLS)
-		if choices.is_empty():
-			_pending = 0
-			break
-		_choosing = true
-		get_tree().paused = true
-		var texts: PackedStringArray = []
-		for c in choices:
-			texts.append(LevelUp.describe(c, RUN))
-		Events.level_up_offered.emit(choices, texts, _slots)
-		var picked_args: Array = await Events.level_up_chosen
-		if run_id != _run_id:
-			return picked
-		_choosing = false
-		LevelUp.apply(choices[clampi(picked_args[0], 0, choices.size() - 1)], _slots, _upgrades, RUN, picked_args[1])
-		_pending -= 1
-		picked = true
-		Events.skill_slots_changed.emit(_slots)
-	get_tree().paused = false
-	return picked
-
-
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
-## 레벨업은 쌓아 두고 다음 클리어 때 고른다.
 func _on_wave_timed_out(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index or is_last_wave(_wave_index):
 		return
@@ -258,7 +205,7 @@ func _end_run(victory: bool) -> void:
 	Events.run_ended.emit(victory)
 	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
-	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode())
+	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())

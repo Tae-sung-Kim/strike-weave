@@ -11,9 +11,7 @@ extends Resource
 @export var reward_scale: float = 1.0
 ## false면 이 모드로는 도전 단계가 열리지 않는다(일반 모드 진행 보호).
 @export var grants_tier: bool = true
-## 웨이브를 클리어할 때마다 레벨업 선택을 이만큼 준다(보스가 경험치를 안 줘서).
-@export var level_ups_per_wave: int = 0
-## 결과 화면 본문 번역 키(인자: 클리어한 웨이브, 전체 웨이브, 레벨, 보상, 보유 재화). 비면 기본 본문.
+## 결과 화면 본문 번역 키(인자: 클리어한 웨이브, 전체 웨이브, 보상, 보유 재화). 비면 기본 본문.
 @export var result_format: String = ""
 ## true면 방을 클리어할 때마다 문 선택(다음 방의 속성 지역 고르기)을 연다. 고르면 쉬워져서 지금은 모든 모드에서 끔.
 @export var door_choice: bool = false

@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 
 ## 칸 수는 Player.SKILL_ACTIONS 기준 + 마지막 회피 칸. 빈 칸은 흐리게 그린다.
 func build(skills: Array[SkillData]) -> void:
-	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(레벨업 선택 뒤).
+	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(문 선택 뒤).
 	var old_left: Array[float] = _cooldown_left.duplicate()
 	var old_total: Array[float] = _cooldown_total.duplicate()
 	if _bag_tween != null and _bag_tween.is_valid():

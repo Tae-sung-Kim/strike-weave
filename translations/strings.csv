@@ -29,15 +29,10 @@ CANCEL,취소,Cancel
 BAG,획득,Loot
 RESULT_VICTORY,승리!,Victory!
 RESULT_DEFEAT,패배,Defeat
-RESULT_BODY,"웨이브 %d / %d\n처치 %d\n레벨 %d\n\n재화 +%s (보유 %s)","Wave %d / %d\nKills %d\nLevel %d\n\nGold +%s (Total %s)"
+RESULT_BODY,"웨이브 %d / %d\n처치 %d\n\n재화 +%s (보유 %s)","Wave %d / %d\nKills %d\n\nGold +%s (Total %s)"
 HUD_WAVE,웨이브 %d/%d,Wave %d/%d
 HUD_WAVE_CLEAR,웨이브 %d 클리어!,Wave %d cleared!
 SLOT_DODGE,회피,Dodge
-LEVELUP_PICK,레벨 업! 하나를 고르세요,Level up! Choose one
-LEVELUP_SLOT,%s: 어느 칸과 바꿀까요?,%s: Replace which slot?
-LEVELUP_NEW,"새 스킬\n%s","New Skill\n%s"
-LEVELUP_DAMAGE,"%s 강화\n대미지 +%d%%","%s Up\nDamage +%d%%"
-LEVELUP_COOLDOWN,"%s 강화\n쿨타임 -%d%%","%s Up\nCooldown -%d%%"
 PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
 COMBO_BONUS,효과적!,Effective!
@@ -121,7 +116,6 @@ EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
 EQUIP_NO_RUNE,룬 빼기 (룬이 사라져요),Remove rune (it is lost)
 EQUIP_RUNE_ROW,%s ×%d,%s ×%d
-LEVELUP_OPTION,"%s 옵션: %s\n%s","%s Option: %s\n%s"
 OPTION_AREA_UP,범위 확대,Wider Area
 OPTION_AREA_UP_DESC,공격 범위가 넓어진다,Hits a wider area
 OPTION_KNOCKBACK_UP,강한 밀치기,Heavy Knockback
@@ -213,7 +207,7 @@ SKILL_PIERCE_ARROW,관통 화살,Piercing Arrow
 SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
 SKILL_BINDING_ARROW,속박 화살,Binding Arrow
 MODE_BOSS_RUSH,보스 러시,Boss Rush
-RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%s (보유 %s)","Bosses %d / %d defeated\nLevel %d\n\nGold +%s (Total %s)"
+RESULT_BOSS_BODY,"보스 %d / %d 격파\n\n재화 +%s (보유 %s)","Bosses %d / %d defeated\n\nGold +%s (Total %s)"
 MENU_MODE_TITLE,모드,Mode
 MENU_TIER_TITLE,난이도,Tier
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
@@ -353,7 +347,7 @@ MENU_STAGE_TITLE,단계,Stage
 STAGE_LABEL,%d단계 / 최대 %d단계,Stage %d / max %d
 HUD_STAGE,단계 %d,Stage %d
 HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
-RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n레벨 %d\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\nLevel %d\n\nGold +%s (Total %s)"
+RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\n\nGold +%s (Total %s)"
 MENU_BEST_STAGE,최고 클리어 %d단계,Best cleared: stage %d
 LOOK_PONYTAIL,포니테일,Ponytail
 LOOK_BOB,단발,Bob

@@ -38,9 +38,8 @@ func after_each() -> void:
 		w.time_limit = _saved[i][0]
 		w.spawn_interval = _saved[i][1]
 		w.max_alive = _saved[i][2]
-	# 클리어 뒤 레벨업 선택 대기(멈춤)를 풀고, 이 판의 대기가 다음 테스트에 끼어들지 않게 한다.
+	# 클리어 뒤 대기(멈춤)를 풀고, 이 판의 대기가 다음 테스트에 끼어들지 않게 한다.
 	RunManager._run_id += 1
-	Events.level_up_chosen.emit(0, -1)
 	get_tree().paused = false
 
 

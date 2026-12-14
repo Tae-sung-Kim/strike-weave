@@ -7,8 +7,6 @@ extends Resource
 @export var max_hp: int = 1
 @export var move_speed: float = 0.0
 @export var contact_damage: int = 0
-## 잡으면 바로 들어오는 경험치.
-@export var xp: int = 1
 @export var scene: PackedScene
 ## 예고 후 공격. 없으면 쫓아오기만 한다.
 @export var attack: EnemyAttack

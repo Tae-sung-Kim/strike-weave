@@ -3,7 +3,7 @@ extends RefCounted
 # 판 시작 때 쓸 스킬 풀과 시작 스킬 칸을 정한다(해금·영구 장착·무기 종류 반영). RunManager가 부른다.
 
 
-## 이번 판 레벨업 카드·드랍에 나올 수 있는 스킬(해금된 것, 무기에 맞는 것, 영구 강화 단계 적용).
+## 이번 판 드랍에 나올 수 있는 스킬(해금된 것, 무기에 맞는 것, 영구 강화 단계 적용).
 static func skill_pool(run: RunData, weapon_type: WeaponData.WeaponType) -> Array[SkillData]:
 	# 조합으로 해금한 스킬도 드랍 풀에 들어간다.
 	var all_skills: Array[SkillData] = run.skill_pool.duplicate()

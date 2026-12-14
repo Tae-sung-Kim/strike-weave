@@ -10,7 +10,6 @@ id = &"lightning_blinker"
 display_name = "ENEMY_LIGHTNING_BLINKER"
 max_hp = 26
 move_speed = 34.0
-xp = 2
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(1, 0.9, 0.3, 1)

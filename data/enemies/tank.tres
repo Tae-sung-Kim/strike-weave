@@ -12,7 +12,6 @@ max_hp = 120
 move_speed = 25.0
 avoids_hazards = true
 contact_damage = 0
-xp = 3
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 knockback_resist = 0.7

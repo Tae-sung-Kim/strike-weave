@@ -22,7 +22,7 @@ const SFX_META: StringName = &"sfx_connected"
 
 
 func _ready() -> void:
-	# 레벨업 선택·결과 화면(멈춤 중)에도 소리가 나야 한다.
+	# 문 선택·결과 화면(멈춤 중)에도 소리가 나야 한다.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for data in LIBRARY.sounds:
 		if data.streams.is_empty():
@@ -42,7 +42,6 @@ func _ready() -> void:
 		if strength == SkillData.HitStrength.FINISHER:
 			play(&"hit_finisher"))
 	Events.dodge_used.connect(func(_cooldown: float) -> void: play(&"dodge"))
-	Events.level_up_offered.connect(func(_c: Array, _t: PackedStringArray, _s: Array) -> void: play(&"level_up"))
 	Events.wave_started.connect(func(_i: int, _total: int, _wave: WaveData) -> void: play(&"wave_start"))
 	get_tree().node_added.connect(_on_node_added)
 	Events.run_ended.connect(func(victory: bool) -> void: play(&"victory" if victory else &"defeat"))

@@ -15,7 +15,6 @@ contact_damage = 0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(1, 0.6, 0.25, 1)
-xp = 4
 knockback_resist = 0.5
 visual_scale = 1.5
 is_elite = true

@@ -21,7 +21,6 @@ func test_boss_rush_is_all_boss_waves_and_protects_tier() -> void:
 		assert_true(w.is_boss_wave)
 		assert_eq(w.entries.size(), 1)
 	assert_false(RunManager.mode().grants_tier)
-	assert_gt(RunManager.mode().level_ups_per_wave, 0)
 	assert_false(RunManager.mode().open_ended())
 
 

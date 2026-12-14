@@ -17,12 +17,12 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 
 
 ## 결과 화면 값. tier_before = 정산 전 해금 단계(해금 여부 비교용).
-static func result(victory: bool, wave_index: int, total_waves: int, kills: int, level: int, reward: int, tier_index: int, tier_before: int, mode: GameMode) -> Dictionary:
+static func result(victory: bool, wave_index: int, total_waves: int, kills: int, reward: int, tier_index: int, tier_before: int, mode: GameMode) -> Dictionary:
 	var cleared: int = total_waves if victory else wave_index
 	return {
 		"victory": victory, "wave": wave_index + 1, "total_waves": total_waves,
 		"end_text": mode.end_text,
-		"kills": kills, "level": level, "reward": reward, "currency": SaveManager.get_currency(),
+		"kills": kills, "reward": reward, "currency": SaveManager.get_currency(),
 		"tier": tier_index, "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
 		"cleared": cleared, "result_format": mode.result_format,
 	}

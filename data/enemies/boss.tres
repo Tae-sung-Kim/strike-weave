@@ -16,7 +16,6 @@ display_name = "ENEMY_BOSS"
 max_hp = 800
 move_speed = 30.0
 contact_damage = 0
-xp = 0
 scene = ExtResource("2_scene")
 attack_cycle = Array[ExtResource("3_attack_script")]([ExtResource("4_dash"), ExtResource("5_ring"), ExtResource("6_summon")])
 knockback_resist = 0.95

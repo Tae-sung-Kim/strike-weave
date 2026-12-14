@@ -1,5 +1,5 @@
 extends CanvasLayer
-# 책임: 전투 HUD 표시만 한다(체력·경험치·웨이브·보스 바, HIT/COMBO). 값은 Events 시그널로 받는다.
+# 책임: 전투 HUD 표시만 한다(체력·웨이브·보스 바, HIT/COMBO). 값은 Events 시그널로 받는다.
 # 스킬 칸과 쿨타임 그리기는 SkillSlotBar(SkillBar 노드)가 한다.
 
 ## HIT 수 끊기는 시간(chain_time)을 가져온다.
@@ -53,8 +53,6 @@ var _flash_tween: Tween
 @onready var wave_label: Label = $WavePanel/WaveLabel
 
 ## 판 제한 시간 글자: 남은 초가 이 값(초) 이하면 빨간색.
-@onready var xp_bar: ProgressBar = $StatusPanel/XpBar
-@onready var level_label: Label = $StatusPanel/LevelLabel
 @onready var boss_bar: ProgressBar = $BossBar
 @onready var boss_label: Label = $BossBar/BossLabel
 @onready var combo_label: Label = $ComboLabel
@@ -76,7 +74,6 @@ func _ready() -> void:
 	add_child(reward)
 	Events.player_health_changed.connect(_on_player_health_changed)
 	Events.wave_started.connect(_on_wave_started)
-	Events.xp_changed.connect(_on_xp_changed)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 	Events.bag_changed.connect(func(items: Array) -> void: skill_bar.set_bag_count(items.size()))
@@ -119,12 +116,6 @@ func _on_player_health_changed(current: int, max_hp: int) -> void:
 
 func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	skill_bar.build(skills)
-
-
-func _on_xp_changed(level: int, xp: int, xp_to_next: int) -> void:
-	xp_bar.max_value = xp_to_next
-	xp_bar.value = xp
-	level_label.text = "Lv %d" % level
 
 
 func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:

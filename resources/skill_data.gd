@@ -40,7 +40,7 @@ enum Motion { SWING, THRUST }
 @export var cooldown: float = 0.0
 ## 예고 중인 적을 맞히면 그 적의 공격을 끊는다.
 @export var interrupts: bool = false
-## 판 밖 해금 비용(재화). 0 = 처음부터 레벨업 카드에 나온다.
+## 판 밖 해금 비용(재화). 0 = 처음부터 드랍에 나온다.
 @export var unlock_cost: int = 0
 ## 판 안 레벨업 카드로 고를 수 있는 옵션(SkillOption). 한 판에 스킬당 한 번씩.
 @export var options: Array[SkillOption] = []
@@ -155,7 +155,7 @@ static func tag_name(tag: StringName) -> String:
 	return TranslationServer.translate("TAG_" + String(tag).to_upper())
 
 
-## 콤보 태그들을 보이는 이름으로 이어 붙인다(레벨업 카드, 메인 화면 목록).
+## 콤보 태그들을 보이는 이름으로 이어 붙인다(메인 화면 목록).
 func tag_text(separator: String) -> String:
 	var names: PackedStringArray = []
 	for tag in combo_tags():

@@ -3,7 +3,7 @@ extends Node
 
 ## 보스 체력이 바뀌었다(나올 때 포함). hp 0 = 보스 바를 숨긴다.
 signal boss_health_changed(hp: int, max_hp: int, boss_name: String)
-## 적이 죽었다(at = 죽은 자리). RunManager가 경험치·드랍을, Arena가 클리어 판정을 한다.
+## 적이 죽었다(at = 죽은 자리). RunManager가 드랍을, Arena가 클리어 판정을 한다.
 signal enemy_died(data: EnemyData, at: Vector2)
 ## RunManager가 드랍을 정했다(item = SkillData 또는 ElementData). Arena가 at에 바닥 아이템을 놓는다.
 signal loot_dropped(item: Resource, at: Vector2)
@@ -15,12 +15,6 @@ signal wave_started(wave_index: int, total: int, wave: WaveData)
 signal wave_cleared(wave_index: int)
 ## Arena가 웨이브 시간 제한이 끝났다고 알린다(적이 남아 있음). 다음 웨이브를 부를지는 RunManager가 정한다.
 signal wave_timed_out(wave_index: int)
-## 경험치·레벨이 바뀌었다(HUD 표시용).
-signal xp_changed(level: int, xp: int, xp_to_next: int)
-## 레벨업 선택지를 보여 달라(Array[LevelUp.Choice], 카드 문구, 지금 칸 Array[SkillData]). 게임은 멈춰 있다.
-signal level_up_offered(choices: Array, texts: PackedStringArray, slots: Array)
-## 선택 화면에서 index번 선택지를 골랐다. slot = 새 스킬을 넣을(교체할) 칸, -1이면 빈 칸 자동.
-signal level_up_chosen(index: int, slot: int)
 ## 문 선택: 지역 후보를 보여 주고(RunManager → 문 화면), 고른 번호를 돌려준다. 게임이 멈춘 채 고른다.
 signal door_offered(zones: Array)
 signal door_chosen(index: int)
