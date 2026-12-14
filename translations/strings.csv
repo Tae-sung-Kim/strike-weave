@@ -123,9 +123,11 @@ OPTION_EXPLODE_DESC,맞은 자리에서 터진다,Bursts where it hits
 OPTION_BLEED,출혈,Bleed
 OPTION_BLEED_DESC,맞은 적이 피를 흘린다,Hit enemies bleed
 ELEMENT_WIND,바람,Wind
+ELEMENT_POISON,독,Poison
 ELEMENT_EARTH,땅,Earth
 ELEMENT_ICE,얼음,Ice
 TAG_WIND,바람,Wind
+TAG_POISON,독,Poison
 TAG_EARTH,땅,Earth
 TAG_CRACKED,균열,Cracked
 ENEMY_WIND_CHARGER,바람 돌진형,Wind Charger

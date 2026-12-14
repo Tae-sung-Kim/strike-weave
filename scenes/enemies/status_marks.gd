@@ -17,6 +17,8 @@ extends Node2D
 ## 남은 시간이 예상보다 이만큼(초) 넘게 늘었을 때만 다시 띄운 것으로 본다.
 @export var lift_retrigger_margin: float = 0.05
 @export var bleed_color: Color = Color(1.0, 0.25, 0.25, 0.9)
+@export var poison_color: Color = Color(0.55, 0.85, 0.25, 0.9)
+@export var poison_body_tint: Color = Color(0.75, 1.0, 0.6)
 @export var chill_color: Color = Color(0.5, 0.85, 1.0, 0.9)
 @export var chill_body_tint: Color = Color(0.7, 0.85, 1.0)
 ## 화상 중 몸 색(빙결이 같이 걸리면 빙결 색).
@@ -46,6 +48,7 @@ extends Node2D
 @export var foot_offset: Vector2 = Vector2(0, 6)
 
 var _bleed: Line2D
+var _poison: Line2D
 var _chill: Line2D
 var _flames: CPUParticles2D
 var _frost: CPUParticles2D
@@ -58,6 +61,7 @@ var _lift_start_ms: int = 0
 
 func _ready() -> void:
 	_bleed = _make_ring(bleed_color, radius)
+	_poison = _make_ring(poison_color, radius + ring_gap * 2.0)
 	_chill = _make_ring(chill_color, radius + ring_gap)
 	_flames = _make_flames()
 	_frost = _make_frost()
@@ -73,6 +77,8 @@ func show_state(status: StatusTracker, size: float) -> void:
 	var shocked: bool = status != null and status.has(StatusEffect.Kind.SHOCK)
 	_lift(status.time_left(StatusEffect.Kind.AIRBORNE) if status != null else 0.0)
 	_bleed.visible = status != null and status.has(StatusEffect.Kind.BLEED)
+	var poisoned: bool = status != null and status.has(StatusEffect.Kind.POISON)
+	_poison.visible = poisoned
 	_chill.visible = chilled
 	_flames.emitting = burning
 	_frost.emitting = chilled
@@ -81,6 +87,7 @@ func show_state(status: StatusTracker, size: float) -> void:
 	elif not shocked:
 		_arcs.stop()
 	var tint: Color = burn_body_tint if burning else Color.WHITE
+	tint = poison_body_tint if poisoned and not burning else tint
 	tint = chill_body_tint if chilled else tint
 	body.self_modulate = shock_body_tint if shocked else tint
 

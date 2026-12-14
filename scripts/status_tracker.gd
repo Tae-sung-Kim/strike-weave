@@ -1,6 +1,6 @@
 class_name StatusTracker
 extends RefCounted
-# 순수 로직: 적 하나에 걸린 상태 효과(출혈·화상·빙결·감전·공중)의 남은 시간, 출혈 대미지, 감속, 상황 태그. 노드·시간 함수를 쓰지 않는다.
+# 순수 로직: 적 하나에 걸린 상태 효과(출혈·화상·독·빙결·감전·공중)의 남은 시간, 출혈 대미지, 감속, 상황 태그. 노드·시간 함수를 쓰지 않는다.
 
 ## kind → {effect, left, tick_left, tick_damage}
 var _active: Dictionary = {}
@@ -12,6 +12,7 @@ func apply(effect: StatusEffect, hit_damage: int) -> void:
 	if entry.is_empty():
 		entry["tick_left"] = effect.tick_interval
 	entry["effect"] = effect
+	entry["stacks"] = mini(entry.get("stacks", 0) + 1, effect.max_stacks) if effect.kind == StatusEffect.Kind.POISON else 1
 	entry["left"] = effect.duration
 	entry["tick_damage"] = maxi(1, roundi(hit_damage * effect.tick_ratio))
 	_active[effect.kind] = entry
@@ -27,15 +28,19 @@ func update(delta: float) -> int:
 		var effect: StatusEffect = entry["effect"]
 		var step: float = minf(delta, entry["left"])
 		entry["left"] -= delta
-		if (effect.kind == StatusEffect.Kind.BLEED or effect.kind == StatusEffect.Kind.BURN) and effect.tick_interval > 0.0:
+		if (effect.kind == StatusEffect.Kind.BLEED or effect.kind == StatusEffect.Kind.BURN or effect.kind == StatusEffect.Kind.POISON) and effect.tick_interval > 0.0:
 			entry["tick_left"] -= step
 			while entry["tick_left"] <= 0.000001:
-				total += entry["tick_damage"]
+				total += entry["tick_damage"] * entry["stacks"]
 				entry["tick_left"] += effect.tick_interval
 		if entry["left"] <= 0.000001:
 			_active.erase(kind)
 	return total
 
+
+## 독이 쌓인 겹 수(없으면 0).
+func poison_stacks() -> int:
+	return _active.get(StatusEffect.Kind.POISON, {}).get("stacks", 0)
 
 ## 이동·공격 속도 배율(빙결이면 1 - slow).
 func speed_scale() -> float:

@@ -160,7 +160,7 @@ func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 	button.add_theme_font_size_override("font_size", font_size)
 	var slot_rune: ElementData = _find_rune(_entries[i]["rune"]) if skill != null and _entries[i]["rune"] != "" else null
 	if slot_rune != null:
-		button.text += " · " + slot_rune.name_text()
+		button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), skill.with_element(slot_rune).title()]
 	button.tooltip_text = _info_with_rune(skill, slot_rune)
 	_tip.bind(button, button.tooltip_text)
 	if i == _selected:

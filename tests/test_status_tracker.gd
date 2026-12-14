@@ -113,3 +113,19 @@ func test_remove_tag() -> void:
 	assert_false(t.remove_tag(&"frozen"), "없는 태그")
 	assert_true(t.remove_tag(&"burn"))
 	assert_false(t.has(StatusEffect.Kind.BURN))
+
+
+func test_poison_stacks_and_ticks_per_stack() -> void:
+	var poison: StatusEffect = load("res://data/effects/poison.tres")
+	var t: StatusTracker = StatusTracker.new()
+	t.apply(poison, 100)
+	assert_eq(t.poison_stacks(), 1)
+	var one: int = t.update(poison.tick_interval)
+	t.apply(poison, 100)
+	t.apply(poison, 100)
+	assert_eq(t.poison_stacks(), 3)
+	assert_eq(t.update(poison.tick_interval), one * 3, "겹 수만큼 대미지")
+	for i in 10:
+		t.apply(poison, 100)
+	assert_eq(t.poison_stacks(), poison.max_stacks, "최대 겹")
+	assert_eq(t.time_left(StatusEffect.Kind.POISON), poison.duration, "다시 걸리면 시간 갱신")
