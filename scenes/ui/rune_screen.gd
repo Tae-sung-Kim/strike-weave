@@ -72,7 +72,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 
 
+## 목록을 다시 그린다. 포커스가 다시 만든 버튼에 있었으면 같은 자리 버튼으로 돌려준다(UiFocus).
 func _refresh() -> void:
+	var focus: Array[int] = UiFocus.remember($Root)
+	_redraw()
+	UiFocus.restore($Root, focus, close_button)
+
+
+func _redraw() -> void:
 	var currency: int = SaveManager.get_currency()
 	var stash: Dictionary = SaveManager.stash_runes()
 	currency_label.text = tr(currency_format) % NumberFormat.group(currency)

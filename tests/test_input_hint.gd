@@ -40,3 +40,21 @@ func test_menu_accept_and_cancel_have_pad_buttons() -> void:
 		if e is InputEventJoypadButton:
 			count += 1
 	assert_eq(count, 1, "두 번 불러도 한 번만 더해짐")
+
+
+func test_dodge_shows_mouse_button_on_keyboard() -> void:
+	assert_eq(InputHint.text(&"dodge", false), TranslationServer.translate("KEY_MOUSE_2"))
+	assert_ne(InputHint.text(&"dodge", false), "?")
+
+
+func test_pad_auto_target_picks_nearest_within_range() -> void:
+	var pts: Array[Vector2] = [Vector2(300, 0), Vector2(100, 0), Vector2(0, 500)]
+	assert_eq(PadAim.nearest_point(Vector2.ZERO, pts, 360.0), Vector2(100, 0))
+	assert_eq(PadAim.nearest_point(Vector2.ZERO, pts, 50.0), null, "범위 밖이면 없음")
+	assert_eq(PadAim.nearest_point(Vector2.ZERO, [] as Array[Vector2], 360.0), null)
+
+
+func test_pad_dodge_direction_is_zero_for_mouse() -> void:
+	var pad: PadAim = PadAim.new()
+	assert_eq(pad.dodge_direction(Vector2.ZERO), Vector2.ZERO, "마우스 중에는 무기별 기본 방향을 쓰게 ZERO")
+	pad.free()

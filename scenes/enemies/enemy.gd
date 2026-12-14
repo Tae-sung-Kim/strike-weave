@@ -71,6 +71,7 @@ var _land_stun: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"enemies")
 	attacker.slammed.connect(_on_slammed)
 	attacker.shot.connect(_on_shot)
 	attacker.summoned.connect(_on_summoned)

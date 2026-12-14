@@ -86,22 +86,27 @@ func build(skills: Array[SkillData]) -> void:
 			_cooldown_left[i] = old_left[i]
 			_cooldown_total[i] = old_total[i]
 	var dodge: int = Player.SKILL_ACTIONS.size()
-	# 키 글자 그대로 두면 Label 자동 번역이 언어가 바뀔 때도 따라간다.
-	_build_slot(dodge_key_text, dodge_color)
+	_build_slot(_key_text(&"dodge"), dodge_color)
+	_add_caption(dodge_key_text)
 	if dodge < old_left.size():
 		_cooldown_left[dodge] = old_left[dodge]
 		_cooldown_total[dodge] = old_total[dodge]
 	_build_slot("", bag_color)
-	var bag_title: Label = _make_label(bag_name, &"LabelSmall")
-	bag_title.add_theme_color_override("font_color", name_color)
-	bag_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bag_title.size = Vector2(slot_size.x, 0.0)
-	bag_title.position = Vector2(0.0, slot_size.y + 1.0)
-	get_child(-1).add_child(bag_title)
+	_add_caption(bag_name)
 	_bag_label = _time_labels[-1]
 	_bag_label.pivot_offset = slot_size / 2.0
 	_bag_label.text = str(_bag_count)
 
+
+
+## 방금 만든 칸 아래에 이름 글자를 붙인다(번역 키 그대로 두면 언어가 바뀔 때도 따라간다).
+func _add_caption(text: String) -> void:
+	var caption: Label = _make_label(text, &"LabelSmall")
+	caption.add_theme_color_override("font_color", name_color)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.size = Vector2(slot_size.x, 0.0)
+	caption.position = Vector2(0.0, slot_size.y + 1.0)
+	get_child(-1).add_child(caption)
 
 ## index = 스킬 칸 번호. 회피는 Player.SKILL_ACTIONS.size().
 func start_cooldown(index: int, cooldown: float) -> void:

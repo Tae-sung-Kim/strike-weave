@@ -39,4 +39,7 @@ static func text(action: StringName, pad: bool, joy: String = "") -> String:
 			var key: InputEventKey = event as InputEventKey
 			if key != null:
 				return key.as_text_physical_keycode()
+			var mouse: InputEventMouseButton = event as InputEventMouseButton
+			if mouse != null:
+				return TranslationServer.translate("KEY_MOUSE_%d" % mouse.button_index)
 	return "?"
