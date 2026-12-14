@@ -44,10 +44,6 @@ var _viewed: WeaponData
 func _ready() -> void:
 	hide()
 	detail.run = run
-	# 강화 비용·성공률은 버튼 줄 왼쪽에 둔다.
-	var buttons: Control = $Root/Panel/Buttons
-	buttons.add_child(detail.next_info())
-	buttons.move_child(detail.next_info(), 0)
 	# 닫기는 강화·장착 버튼 줄 오른쪽에 둬서 세로 공간을 아낀다(단계 보너스 목록이 길어져도 덜 가려지게).
 	close_button.reparent($Root/Panel/Buttons)
 	close_button.custom_minimum_size = Vector2(72, 26)

@@ -105,9 +105,15 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
 		_add_row(_bonus_grid, ("✓ +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
-	_next_box.visible = owned and cost >= 0
 	_warn_label.text = ""
-	if _next_box.visible:
+	_warn_label.add_theme_color_override("font_color", drop_warn_color)
+	if not owned:
+		_warn_label.text = "-"
+		_warn_label.add_theme_color_override("font_color", dim_color)
+	elif cost < 0:
+		_warn_label.text = tr(stat_max) % level
+		_warn_label.add_theme_color_override("font_color", dim_color)
+	else:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
 		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
@@ -135,10 +141,6 @@ func _update_pip_numbers(weapon: WeaponData, owned: bool, level: int) -> void:
 			color = pip_bonus_off_color.lightened(0.4)
 		label.add_theme_color_override("font_color", color)
 
-
-## 다음 강화(비용·성공률·하락 경고) 줄. 무기 창이 버튼 줄에 붙인다.
-func next_info() -> Control:
-	return _next_box
 
 func _clear(grid: GridContainer) -> void:
 	for child in grid.get_children():
@@ -217,13 +219,16 @@ func _build() -> void:
 	_next_grid.columns = 4  # 강화 비용 · 성공률을 한 줄에(세로 공간 절약)
 	_next_grid.add_theme_constant_override("h_separation", 6)
 	_next_grid.add_theme_constant_override("v_separation", 2)
-	# 강화 비용·성공률은 무기 창의 버튼 줄로 옮긴다(next_info()): 세로 공간을 단계 보너스 상자에 돌려준다.
-	_next_box = VBoxContainer.new()
-	_next_box.add_child(_next_grid)
+	# "다음 강화" 한 줄 상자: 제목 + 강화 비용·성공률 + (7강 이상) 하락 경고. 늘 보여서 위치가 바뀌지 않는다.
+	var next_row: HBoxContainer = HBoxContainer.new()
+	next_row.add_theme_constant_override("separation", 12)
+	_next_grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_warn_label = Label.new()
 	_warn_label.add_theme_font_size_override("font_size", 9)
-	_warn_label.add_theme_color_override("font_color", drop_warn_color)
-	_next_box.add_child(_warn_label)
+	_warn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	next_row.add_child(_next_grid)
+	next_row.add_child(_warn_label)
+	_next_box = _section(body, next_title, next_row, false, true)
 
 
 ## 제목 줄 + 내용을 테두리 상자에 담아 parent에 붙인다(SectionBox 모양, 여백은 작게).
