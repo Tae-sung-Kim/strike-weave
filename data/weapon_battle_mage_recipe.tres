@@ -12,3 +12,4 @@ b = ExtResource("3_b")
 result = ExtResource("4_r")
 min_level = 15
 cost = 10000
+success_rate = 0.6

@@ -201,7 +201,7 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 		_add_row(_bonus_grid, ("✓ +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
 	_next_box.visible = owned and cost >= 0
 	if _next_box.visible:
-		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level) * 100.0)
+		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
 		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
 		if level >= weapon.drop_from_level and rate < 100:
@@ -377,7 +377,7 @@ func _on_card_pressed(w: WeaponData) -> void:
 
 
 func _on_upgrade_pressed() -> void:
-	_show_result(SaveManager.try_upgrade_weapon(_viewed))
+	_show_result(SaveManager.try_upgrade_weapon(_viewed, null, run))
 	_refresh()
 
 
@@ -386,8 +386,11 @@ func _on_equip_pressed() -> void:
 	if WeaponSelect.is_unlocked(_viewed, SaveManager.unlocked_weapon_ids()):
 		SaveManager.set_selected_weapon(_viewed)
 	elif WeaponFusion.find_for(run.weapon_recipes, _viewed) != null:
-		if SaveManager.try_fuse_weapon(WeaponFusion.find_for(run.weapon_recipes, _viewed)):
+		var fused: Fusion.Result = SaveManager.try_fuse_weapon(WeaponFusion.find_for(run.weapon_recipes, _viewed))
+		if fused == Fusion.Result.SUCCESS:
 			SaveManager.set_selected_weapon(_viewed)
+		elif fused == Fusion.Result.FAIL:
+			_show_result(WeaponUpgrade.Result.FAIL)
 	elif SaveManager.try_unlock_weapon(_viewed, run.weapon_unlock_costs):
 		SaveManager.set_selected_weapon(_viewed)
 	_refresh()

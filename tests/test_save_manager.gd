@@ -110,15 +110,16 @@ func test_loadout_is_per_weapon() -> void:
 
 func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	var r: WeaponRecipe = run.weapon_recipes[0]
+	var r: WeaponRecipe = run.weapon_recipes[0].duplicate()
 	SaveManager.data["currency"] = r.cost + 10
 	SaveManager.data["unlocked_weapons"] = ["staff"]
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
-	assert_true(SaveManager.try_fuse_weapon(r))
+	r.success_rate = 1.0
+	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.get_currency(), 10)
 	assert_true(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
 	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level, "재료 무기 강화는 그대로")
-	assert_false(SaveManager.try_fuse_weapon(r), "이미 가졌으면 다시 안 됨")
+	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.CANNOT, "이미 가졌으면 다시 안 됨")
 
 
 func test_set_selected_look_saves_and_reloads() -> void:

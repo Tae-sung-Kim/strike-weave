@@ -58,21 +58,40 @@ func get_weapon_level(weapon: WeaponData) -> int:
 	return mini(data["weapon_levels"].get(String(weapon.id), 0), weapon.max_level)
 
 
-## 재화를 내고 강화를 한 번 굴린 뒤(성공 +1, 실패 그대로, 하락 -1) 바로 저장한다.
+## 재화를 내고 강화를 한 번 굴린 뒤(성공 +1, 실패 그대로, 하락 -1) 바로 저장한다. 실패가 쌓이면 다음 성공 확률이 오른다(run의 pity, 성공하면 처음으로).
 ## 모자라거나 최대거나 저장에 실패하면(되돌림) CANNOT. rng는 테스트용.
-func try_upgrade_weapon(weapon: WeaponData, rng: RandomNumberGenerator = null) -> WeaponUpgrade.Result:
+func try_upgrade_weapon(weapon: WeaponData, rng: RandomNumberGenerator = null, run: RunData = null) -> WeaponUpgrade.Result:
 	var level: int = get_weapon_level(weapon)
 	if not WeaponUpgrade.can_upgrade(get_currency(), weapon, level):
 		return WeaponUpgrade.Result.CANNOT
-	var result: WeaponUpgrade.Result = WeaponUpgrade.roll(weapon, level, rng if rng != null else _rng)
+	var key: String = "w:" + String(weapon.id)
+	var result: WeaponUpgrade.Result = WeaponUpgrade.roll(weapon, level, rng if rng != null else _rng, pity_bonus(key, run))
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= WeaponUpgrade.cost(weapon, level)
+	_record_attempt(key, result == WeaponUpgrade.Result.SUCCESS)
 	data["weapon_levels"][String(weapon.id)] = WeaponUpgrade.next_level(level, result)
 	if not save():
 		data = before
 		return WeaponUpgrade.Result.CANNOT
 	return result
 
+
+
+## 연속 실패 횟수(key = "w:무기id" 또는 "s:스킬id").
+func fail_streak(key: String) -> int:
+	return data["upgrade_fails"].get(key, 0)
+
+
+## 지금 성공 확률에 더할 보정(run이 없으면 0).
+func pity_bonus(key: String, run: RunData) -> float:
+	return Pity.bonus(fail_streak(key), run.pity_step, run.pity_cap) if run != null else 0.0
+
+
+func _record_attempt(key: String, success: bool) -> void:
+	if success:
+		data["upgrade_fails"].erase(key)
+	else:
+		data["upgrade_fails"][key] = fail_streak(key) + 1
 
 ## 복사본(바꿔도 세이브에 안 들어감). 해금은 try_unlock_skill로만.
 func unlocked_skill_ids() -> Array:
@@ -166,7 +185,9 @@ func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerato
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= SkillUpgrade.cost(run, level)
 	_add_stash("shards", skill.id, -SkillUpgrade.shards_needed(level))
-	var success: bool = (rng if rng != null else _rng).randf() < run.skill_upgrade_success_rate
+	var key: String = "s:" + String(skill.id)
+	var success: bool = (rng if rng != null else _rng).randf() < SkillUpgrade.success_rate(run, level, pity_bonus(key, run))
+	_record_attempt(key, success)
 	if success:
 		data["skill_levels"][String(skill.id)] = level + 1
 	if not save():
@@ -233,17 +254,20 @@ func record_endless_wave(cleared: int) -> int:
 	return data["best_endless_wave"]
 
 
-## 무기 합성: 재화만 내고 결과 무기를 해금해 바로 저장한다(재료 무기는 그대로). 조건 미달이거나 저장 실패(되돌림)면 false.
-func try_fuse_weapon(recipe: WeaponRecipe) -> bool:
+## 무기 합성: 재화를 내고 합성 확률(recipe.success_rate)을 굴린다. 성공하면 결과 무기를 해금한다(재료 무기는 그대로), 실패하면 재화만 잃는다. 바로 저장한다.
+## 조건 미달이거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
+func try_fuse_weapon(recipe: WeaponRecipe, rng: RandomNumberGenerator = null) -> Fusion.Result:
 	if not WeaponFusion.can_fuse(get_currency(), recipe, unlocked_weapon_ids(), get_weapon_level(recipe.a), get_weapon_level(recipe.b)):
-		return false
+		return Fusion.Result.CANNOT
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= recipe.cost
-	data["unlocked_weapons"].append(String(recipe.result.id))
+	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
+	if success:
+		data["unlocked_weapons"].append(String(recipe.result.id))
 	if not save():
 		data = before
-		return false
-	return true
+		return Fusion.Result.CANNOT
+	return Fusion.Result.SUCCESS if success else Fusion.Result.FAIL
 
 
 func unlocked_weapon_ids() -> Array:

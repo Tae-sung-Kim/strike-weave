@@ -189,7 +189,7 @@ func test_try_upgrade_skill_consumes_and_failure_still_consumes() -> void:
 	assert_eq(SaveManager.get_skill_level(a), 1)
 	assert_eq(SaveManager.get_currency(), 450)
 	assert_eq(SaveManager.stash_count("shards", &"a"), 2)
-	run.skill_upgrade_success_rate = 0.0
+	run.skill_upgrade_rates = PackedFloat32Array([1.0, 0.0])
 	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_skill_level(a), 1, "실패하면 그대로")
 	assert_eq(SaveManager.stash_count("shards", &"a"), 0, "조각은 사라짐")

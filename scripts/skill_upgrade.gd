@@ -7,6 +7,13 @@ static func cost(run: RunData, level: int) -> int:
 	return run.skill_upgrade_cost_base * (level + 1) * (level + 1)
 
 
+## n단계 → n+1단계 성공 확률(표가 모자라면 1). bonus = 연속 실패 보정(Pity).
+static func success_rate(run: RunData, level: int, bonus: float = 0.0) -> float:
+	if level < 0 or level >= run.skill_upgrade_rates.size():
+		return 1.0
+	return Pity.apply(clampf(run.skill_upgrade_rates[level], 0.0, 1.0), bonus)
+
+
 static func shards_needed(level: int) -> int:
 	return level + 1
 

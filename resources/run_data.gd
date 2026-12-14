@@ -41,14 +41,16 @@ extends Resource
 @export_group("Permanent Skill Upgrade")
 ## 스킬 영구 강화 최대 단계.
 @export var skill_max_level: int = 8
+## 스킬 영구 강화 성공 확률: rates[n] = n단계 → n+1단계. 모자라면 1(항상 성공). 실패하면 재화·조각만 잃는다.
+@export var skill_upgrade_rates: PackedFloat32Array = PackedFloat32Array([1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5])
+## 연속 실패 보정(천장): 같은 대상에서 실패할 때마다 다음 성공 확률에 더하는 값과 그 최대치(무기·스킬 강화 공통).
+@export_range(0.0, 0.2) var pity_step: float = 0.05
+@export_range(0.0, 1.0) var pity_cap: float = 0.3
 ## 영구 단계 하나: 대미지 배율 × (1 + 이 값), 쿨타임 × (1 - 이 값).
 @export var skill_damage_step: float = 0.1
 @export var skill_cooldown_step: float = 0.05
 ## 다음 단계 비용: 재화 = base × (단계 + 1)², 조각 = 단계 + 1.
 @export var skill_upgrade_cost_base: int = 50
-## 강화 성공 확률(0~1). 지금은 항상 성공(1). 실패하면 재화와 조각만 잃는다.
-@export_range(0.0, 1.0) var skill_upgrade_success_rate: float = 1.0
-
 @export_group("Skill Level Perks")
 ## 영구 단계에 닿으면 모든 스킬에 붙는 공통 효과(스킬에 맞는 것만). 범위: 3강 +15%. 5강: 투사체는 관통 +1, 그 밖은 넉백 +30%. 8강: 센 타격 + 범위 +10%.
 @export var perk_area_level: int = 3

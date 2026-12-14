@@ -370,7 +370,7 @@ func _make_upgrade_view(currency: int) -> VBoxContainer:
 	if level < run.skill_max_level:
 		_stat_row(grid, stat_shards, "%d / %d" % [shards, SkillUpgrade.shards_needed(level)])
 		_stat_row(grid, stat_cost, NumberFormat.group(SkillUpgrade.cost(run, level)))
-		_stat_row(grid, stat_rate, "%d%%" % roundi(run.skill_upgrade_success_rate * 100.0))
+		_stat_row(grid, stat_rate, "%d%%" % roundi(SkillUpgrade.success_rate(run, level, SaveManager.pity_bonus("s:" + String(skill.id), run)) * 100.0))
 	box.add_child(_wrap_panel(grid))
 	if level >= run.skill_max_level:
 		box.add_child(_label(tr(upgrade_max_text), false))

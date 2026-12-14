@@ -23,16 +23,16 @@ static func can_upgrade(currency: int, weapon: WeaponData, level: int) -> bool:
 enum Result { CANNOT, SUCCESS, FAIL, DROP }
 
 
-## level → level+1 성공 확률. 표가 모자라면 1.
-static func success_rate(weapon: WeaponData, level: int) -> float:
+## level → level+1 성공 확률(bonus = 연속 실패 보정). 표가 모자라면 1.
+static func success_rate(weapon: WeaponData, level: int, bonus: float = 0.0) -> float:
 	if level < 0 or level >= weapon.success_rates.size():
 		return 1.0
-	return clampf(weapon.success_rates[level], 0.0, 1.0)
+	return Pity.apply(clampf(weapon.success_rates[level], 0.0, 1.0), bonus)
 
 
 ## 한 번 강화해 본 결과(비용·재화 검사는 부르는 쪽). 실패는 drop_from_level 이상이고 0보다 크면 하락.
-static func roll(weapon: WeaponData, level: int, rng: RandomNumberGenerator) -> Result:
-	if rng.randf() < success_rate(weapon, level):
+static func roll(weapon: WeaponData, level: int, rng: RandomNumberGenerator, bonus: float = 0.0) -> Result:
+	if rng.randf() < success_rate(weapon, level, bonus):
 		return Result.SUCCESS
 	return Result.DROP if level >= weapon.drop_from_level and level > 0 else Result.FAIL
 

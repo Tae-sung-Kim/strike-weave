@@ -8,3 +8,5 @@ extends Resource
 ## 재료 무기 둘 다 이 강화 단계 이상이어야 한다.
 @export var min_level: int = 5
 @export var cost: int = 3000
+## 합성 성공 확률(0~1). 실패하면 재화만 잃고 재료 무기는 그대로다.
+@export_range(0.0, 1.0) var success_rate: float = 1.0

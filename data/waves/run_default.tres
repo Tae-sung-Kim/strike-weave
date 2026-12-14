@@ -110,78 +110,91 @@ script = ExtResource("40_fusion")
 tag_a = &"thrust"
 tag_b = &"area"
 result = ExtResource("41_spiral")
+success_rate = 0.9
 
 [sub_resource type="Resource" id="fu6"]
 script = ExtResource("40_fusion")
 tag_a = &"smash"
 tag_b = &"launch"
 result = ExtResource("61_quake")
+success_rate = 0.9
 
 [sub_resource type="Resource" id="fu2"]
 script = ExtResource("40_fusion")
 tag_a = &"slash"
 tag_b = &"smash"
 result = ExtResource("42_earth")
+success_rate = 0.85
 
 [sub_resource type="Resource" id="fu3"]
 script = ExtResource("40_fusion")
 tag_a = &"slash"
 tag_b = &"magic"
 result = ExtResource("43_arcane")
+success_rate = 0.85
 
 [sub_resource type="Resource" id="fu4"]
 script = ExtResource("40_fusion")
 tag_a = &"thrust"
 tag_b = &"slash"
 result = ExtResource("46_sweep")
+success_rate = 0.8
 
 [sub_resource type="Resource" id="fu5"]
 script = ExtResource("40_fusion")
 tag_a = &"dash"
 tag_b = &"slash"
 result = ExtResource("60_gale")
+success_rate = 0.8
 
 [sub_resource type="Resource" id="fu7"]
 script = ExtResource("40_fusion")
 tag_a = &"block"
 tag_b = &"thrust"
 result = ExtResource("62_counter")
+success_rate = 0.8
 
 [sub_resource type="Resource" id="fu8"]
 script = ExtResource("40_fusion")
 tag_a = &"shot"
 tag_b = &"shot"
 result = ExtResource("140_rapid_fire")
+success_rate = 0.75
 
 [sub_resource type="Resource" id="fu9"]
 script = ExtResource("40_fusion")
 tag_a = &"shot"
 tag_b = &"area"
 result = ExtResource("141_storm_arrows")
+success_rate = 0.75
 
 [sub_resource type="Resource" id="fu10"]
 script = ExtResource("40_fusion")
 tag_a = &"shot"
 tag_b = &"breaker"
 result = ExtResource("142_shatter_arrow")
+success_rate = 0.75
 
 [sub_resource type="Resource" id="fu11"]
 script = ExtResource("40_fusion")
 tag_a = &"magic"
 tag_b = &"magic"
 result = ExtResource("143_mana_surge")
+success_rate = 0.7
 
 [sub_resource type="Resource" id="fu12"]
 script = ExtResource("40_fusion")
 tag_a = &"magic"
 tag_b = &"area"
 result = ExtResource("144_mana_storm")
+success_rate = 0.7
 
 [sub_resource type="Resource" id="fu13"]
 script = ExtResource("40_fusion")
 tag_a = &"magic"
 tag_b = &"block"
 result = ExtResource("145_mana_ward")
+success_rate = 0.7
 
 [resource]
 script = ExtResource("1_run")
