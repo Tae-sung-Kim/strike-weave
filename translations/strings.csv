@@ -303,7 +303,7 @@ WEAPON_SNIPER,저격 석궁,Sniper Crossbow
 WEAPON_SNIPER_DESC,느리지만 멀리서 강하게 쏘는 원거리 무기. 활 스킬을 쓴다.,A slow and heavy ranged weapon. Uses bow skills.
 WEAPON_SNIPER_TRAIT,저격 숙련,Sniper Mastery
 WEAPON_FUSE,합성 %s,Fuse %s
-WEAPON_FUSE_NEED,재료: %s + %s (둘 다 %d강 이상),Needs: %s + %s (both +%d or higher)
+WEAPON_FUSE_NEED,"재료: %s + %s (둘 다 %d강 이상, %d단계 클리어)","Needs: %s + %s (both +%d or higher, stage %d cleared)"
 SKILL_BATTLE_MAGE_ATTACK,마검 평타,Spellblade Strike
 SKILL_SNIPER_ATTACK,저격 화살,Sniper Bolt
 WEAPON_SCEPTER,마도 홀,Arcane Scepter
@@ -357,3 +357,9 @@ STAGE_THEME_SHOOT,사수 둥지,Shooter nest
 STAGE_THEME_TANK,탱크 벽,Tank wall
 STAGE_THEME_ELEM,속성 무리,Elemental horde
 STAGE_THEME_SNIPE,저격 대열,Sniper line
+MODE_STAGE,단계 도전,Stage Run
+MENU_STAGE_TITLE,단계,Stage
+STAGE_LABEL,%d단계 (열린 %d단계),Stage %d (open %d)
+HUD_STAGE,단계 %d,Stage %d
+HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
+RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n레벨 %d\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\nLevel %d\n\nGold +%s (Total %s)"

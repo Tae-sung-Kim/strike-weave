@@ -11,11 +11,12 @@ func _recipe(i: int = 0) -> WeaponRecipe:
 func test_can_fuse_needs_levels_currency_and_ingredients() -> void:
 	var r: WeaponRecipe = _recipe()
 	var owned: Array = ["staff"]
-	assert_true(WeaponFusion.can_fuse(r.cost, r, owned, r.min_level, r.min_level))
-	assert_false(WeaponFusion.can_fuse(r.cost - 1, r, owned, r.min_level, r.min_level), "재화 부족")
-	assert_false(WeaponFusion.can_fuse(r.cost, r, owned, r.min_level - 1, r.min_level), "레벨 부족")
-	assert_false(WeaponFusion.can_fuse(r.cost, r, [], r.min_level, r.min_level), "재료 무기 없음(지팡이 미해금)")
-	assert_false(WeaponFusion.can_fuse(r.cost, r, ["staff", "battle_mage"], r.min_level, r.min_level), "이미 가짐")
+	assert_true(WeaponFusion.can_fuse(r.cost, r, owned, r.min_level, r.min_level, r.min_stage + 1, r.min_stage + 1))
+	assert_false(WeaponFusion.can_fuse(r.cost - 1, r, owned, r.min_level, r.min_level, r.min_stage + 1, r.min_stage + 1), "재화 부족")
+	assert_false(WeaponFusion.can_fuse(r.cost, r, owned, r.min_level - 1, r.min_level, r.min_stage + 1, r.min_stage + 1), "레벨 부족")
+	assert_false(WeaponFusion.can_fuse(r.cost, r, owned, r.min_level, r.min_level, r.min_stage, r.min_stage + 1), "단계 부족")
+	assert_false(WeaponFusion.can_fuse(r.cost, r, [], r.min_level, r.min_level, r.min_stage + 1, r.min_stage + 1), "재료 무기 없음(지팡이 미해금)")
+	assert_false(WeaponFusion.can_fuse(r.cost, r, ["staff", "battle_mage"], r.min_level, r.min_level, r.min_stage + 1, r.min_stage + 1), "이미 가짐")
 
 
 func test_recipes_follow_one_level_rule() -> void:

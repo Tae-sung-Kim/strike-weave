@@ -72,6 +72,7 @@ func test_weapon_fusion_can_fail_and_keeps_ingredients() -> void:
 	SaveManager.data["currency"] = r.cost + 10
 	SaveManager.data["unlocked_weapons"] = ["staff"]
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
+	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage + 1, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 3, "selected": 0}}
 	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_currency(), 10, "실패해도 재화는 든다")
 	assert_false(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))

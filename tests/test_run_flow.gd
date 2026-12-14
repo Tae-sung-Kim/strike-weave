@@ -7,6 +7,7 @@ var _cleared: Array[int] = []
 
 
 func before_each() -> void:
+	RunManager.selected_mode = 1
 	gut.process_mode = Node.PROCESS_MODE_ALWAYS
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_cleared.clear()
@@ -26,6 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.selected_mode = 0
 	Events.wave_cleared.disconnect(_on_cleared)
 	for i in 2:
 		var w: WaveData = RunManager.RUN.waves[i]

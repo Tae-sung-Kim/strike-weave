@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres"), preload("res://data/modes/endless.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres"), preload("res://data/modes/endless.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
@@ -14,6 +14,10 @@ const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 ## 고른 모드(MODES 인덱스). 판 중간에는 안 바뀐다.
 var selected_mode: int = 0
 var _wave_index: int = 0
+## 판을 시작한 웨이브(단계 모드는 고른 시작 단계 - 1). 지나온 웨이브 수 = _wave_index - _start_index.
+var _start_index: int = 0
+## 이번 판에서 처음 깬 단계의 보너스 합.
+var _stage_bonus: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
 var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
@@ -118,7 +122,9 @@ func _on_arena_ready() -> void:
 	_menu_paused = false
 	# 선택 화면 중에 씬이 다시 시작돼도 멈춘 채로 시작하지 않게.
 	get_tree().paused = false
-	_wave_index = 0
+	_start_index = _begin_stage()
+	_wave_index = _start_index
+	_stage_bonus = 0
 	_level = 1
 	_xp = 0
 	_pending = 0
@@ -139,12 +145,12 @@ func _on_arena_ready() -> void:
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외).
 func pending_reward() -> int:
-	return RunReward.total(_kills, _wave_index, false, RUN, mode(), tier(), 0.0)
+	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier(), 0.0) + _stage_bonus
 
 
 func _start_wave() -> void:
 	Events.reward_changed.emit(pending_reward())
-	Events.wave_started.emit(_wave_index, 0 if mode().endless else waves().size(), wave_at(_wave_index))
+	Events.wave_started.emit(_wave_index, 0 if mode().open_ended() else waves().size(), wave_at(_wave_index))
 
 
 func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
@@ -181,6 +187,7 @@ func _emit_xp() -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
+	_record_stage_clear()
 	if is_last_wave(_wave_index):
 		_end_run(true)
 		return
@@ -261,6 +268,9 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 	var tier_before: int = SaveManager.get_unlocked_tier()
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = RunSettlement.result(victory, time_up, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode(), _run_time)
+	if mode().stage_spec != null:
+		result["cleared"] = _wave_index + 1
+		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
@@ -272,7 +282,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index, victory, RUN, mode(), tier(), tier_index(), run_time_left(), _drops)
+	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index - _start_index, victory, RUN, mode(), tier(), tier_index(), run_time_left(), _drops, _stage_bonus)
 
 
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.
@@ -342,6 +352,8 @@ func is_last_wave(index: int) -> bool:
 
 ## 깊이에 따른 적 강함 배율(무한 모드가 아니면 1).
 func depth_power(index: int) -> float:
+	if mode().stage_spec != null:
+		return StageGen.power(index + 1, mode().stage_spec)
 	return EndlessWave.power(index, mode().endless_power_growth) if mode().endless else 1.0
 
 
@@ -393,3 +405,28 @@ func _random_zone() -> RoomZone:
 	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty():
 		return null
 	return RUN.zones[_rng.randi() % RUN.zones.size()]
+
+
+## 지금 쓰는 무기 id 문자열(단계 진행의 키).
+func weapon_id() -> String:
+	return String(weapon().id)
+
+
+## 판을 시작할 웨이브 번호(0부터). 단계 모드는 이 무기의 고른 시작 단계 - 1, 그 밖에는 0.
+func _begin_stage() -> int:
+	if mode().stage_spec == null:
+		return 0
+	SaveManager.begin_weapon_stage(weapon_id())
+	return SaveManager.selected_stage(weapon_id()) - 1
+
+
+## 단계 모드에서 단계를 모두 잡아 클리어했을 때: 열린 마지막 단계를 처음 깼으면 다음 단계를 열고 첫 클리어 보너스를 쌓는다.
+## 시간 초과로 넘어간 단계는 여기로 오지 않아 열리지 않는다.
+func _record_stage_clear() -> void:
+	var spec: StageSpec = mode().stage_spec
+	if spec == null:
+		return
+	var stage: int = _wave_index + 1
+	if SaveManager.record_stage_clear(weapon_id(), stage):
+		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
+		Events.reward_changed.emit(pending_reward())

@@ -104,7 +104,7 @@ func _ready() -> void:
 	dodge_time = weapon.dodge_time
 	dodge_cooldown = weapon.dodge_cooldown
 	dodge_invuln_time = weapon.dodge_invuln_time
-	enemy_power = WeaponUpgrade.enemy_power(weapon, level) * (1.0 + RunManager.tier().power_bonus)
+	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power
 	weapon_visual.apply_shape(weapon)
 	outfit.apply(weapon.outfit, RunManager.look())

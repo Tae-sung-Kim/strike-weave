@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 17
+const VERSION: int = 18
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -126,6 +126,15 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if _non_negative_int(raw_fails[key]) > 0:
 				fails[str(key)] = _non_negative_int(raw_fails[key])
 	out["upgrade_fails"] = fails
+	# v17 → v18: weapon_stages(무기 id → {unlocked: 열린 마지막 단계 1 이상, selected: 고른 시작 단계 0 이상}).
+	var stages: Dictionary = {}
+	var raw_stages: Variant = out.get("weapon_stages", {})
+	if raw_stages is Dictionary:
+		for id in raw_stages:
+			var e: Variant = raw_stages[id]
+			if id is String and e is Dictionary:
+				stages[id] = {"unlocked": maxi(1, _non_negative_int(e.get("unlocked", 1))), "selected": _non_negative_int(e.get("selected", 0))}
+	out["weapon_stages"] = stages
 	out["version"] = VERSION
 	return out
 

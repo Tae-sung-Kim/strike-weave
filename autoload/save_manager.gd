@@ -257,13 +257,16 @@ func record_endless_wave(cleared: int) -> int:
 ## 무기 합성: 재화를 내고 합성 확률(recipe.success_rate)을 굴린다. 성공하면 결과 무기를 해금한다(재료 무기는 그대로), 실패하면 재화만 잃는다. 바로 저장한다.
 ## 조건 미달이거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
 func try_fuse_weapon(recipe: WeaponRecipe, rng: RandomNumberGenerator = null) -> Fusion.Result:
-	if not WeaponFusion.can_fuse(get_currency(), recipe, unlocked_weapon_ids(), get_weapon_level(recipe.a), get_weapon_level(recipe.b)):
+	if not WeaponFusion.can_fuse(get_currency(), recipe, unlocked_weapon_ids(), get_weapon_level(recipe.a), get_weapon_level(recipe.b), unlocked_stage(String(recipe.a.id)), unlocked_stage(String(recipe.b.id))):
 		return Fusion.Result.CANNOT
 	var before: Dictionary = data.duplicate(true)
 	data["currency"] -= recipe.cost
 	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
+	var start_stage: int = mini(unlocked_stage(String(recipe.a.id)), unlocked_stage(String(recipe.b.id)))
 	if success:
 		data["unlocked_weapons"].append(String(recipe.result.id))
+		# 합성 무기는 재료 두 무기 중 낮은 단계에서 시작한다.
+		data["weapon_stages"][String(recipe.result.id)] = {"unlocked": start_stage, "selected": 0}
 	if not save():
 		data = before
 		return Fusion.Result.CANNOT
@@ -351,3 +354,30 @@ func set_loadout_and_runes(entries: Array, runes: Dictionary) -> bool:
 		data = before
 		return false
 	return true
+
+
+## 무기별 단계 진행(StageProgress). id = 무기 id 문자열.
+func unlocked_stage(id: String) -> int:
+	return StageProgress.unlocked(data["weapon_stages"], id)
+
+
+func selected_stage(id: String) -> int:
+	return StageProgress.selected(data["weapon_stages"], id)
+
+
+## 처음 쓰는 무기의 시작 단계를 정해 둔다(저장은 부르는 쪽).
+func begin_weapon_stage(id: String) -> void:
+	StageProgress.ensure(data["weapon_stages"], id)
+
+
+## 시작 단계를 고른다(1~열린 단계). 저장은 부르는 쪽.
+func set_selected_stage(id: String, stage: int) -> void:
+	StageProgress.select(data["weapon_stages"], id, stage)
+
+
+## 단계를 클리어했다고 기록하고 바로 저장한다. 처음 깬 단계(다음 단계가 열림)면 true.
+func record_stage_clear(id: String, stage: int) -> bool:
+	var first: bool = StageProgress.record_clear(data["weapon_stages"], id, stage)
+	if first:
+		save()
+	return first

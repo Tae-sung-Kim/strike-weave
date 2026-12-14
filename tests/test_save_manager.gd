@@ -114,11 +114,13 @@ func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 	SaveManager.data["currency"] = r.cost + 10
 	SaveManager.data["unlocked_weapons"] = ["staff"]
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
+	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage + 1, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 3, "selected": 0}}
 	r.success_rate = 1.0
 	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.get_currency(), 10)
 	assert_true(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
 	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level, "재료 무기 강화는 그대로")
+	assert_eq(SaveManager.unlocked_stage(String(r.result.id)), r.min_stage + 1, "합성 무기는 재료 중 낮은 단계에서 시작")
 	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.CANNOT, "이미 가졌으면 다시 안 됨")
 
 
@@ -133,3 +135,13 @@ func test_set_selected_look_saves_and_reloads() -> void:
 	assert_true(SaveManager.set_selected_look(hair))
 	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.GENDER), "female", "다른 부위는 그대로")
 	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.HAIR), "long_hair")
+
+
+func test_weapon_fusion_needs_stage_clears() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var r: WeaponRecipe = run.weapon_recipes[0].duplicate()
+	SaveManager.data["currency"] = r.cost
+	SaveManager.data["unlocked_weapons"] = ["staff"]
+	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
+	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 1, "selected": 0}}
+	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.CANNOT, "한 재료가 단계 클리어 부족")

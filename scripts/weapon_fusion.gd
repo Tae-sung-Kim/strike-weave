@@ -21,8 +21,9 @@ static func result_is_ingredient(recipes: Array[WeaponRecipe]) -> bool:
 
 
 ## 합성 가능: 아직 없는 결과 무기, 재료 둘을 가졌고 둘 다 min_level 이상, 재화가 비용 이상.
-static func can_fuse(currency: int, recipe: WeaponRecipe, unlocked_ids: Array, level_a: int, level_b: int) -> bool:
+static func can_fuse(currency: int, recipe: WeaponRecipe, unlocked_ids: Array, level_a: int, level_b: int, stage_a: int, stage_b: int) -> bool:
 	return recipe.a != null and recipe.b != null and recipe.result != null \
 		and not WeaponSelect.is_unlocked(recipe.result, unlocked_ids) \
 		and WeaponSelect.is_unlocked(recipe.a, unlocked_ids) and WeaponSelect.is_unlocked(recipe.b, unlocked_ids) \
-		and level_a >= recipe.min_level and level_b >= recipe.min_level and currency >= recipe.cost
+		and level_a >= recipe.min_level and level_b >= recipe.min_level \
+		and StageProgress.cleared(stage_a) >= recipe.min_stage and StageProgress.cleared(stage_b) >= recipe.min_stage and currency >= recipe.cost

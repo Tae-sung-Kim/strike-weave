@@ -30,6 +30,15 @@ extends Resource
 ## true면 일반 모드를 한 번 클리어해야 메인 화면에서 고를 수 있다.
 @export var requires_clear: bool = false
 
+## 있으면 단계 모드: 고정 단계(StageGen)를 하나씩 깨며 죽을 때까지 이어진다. 단계 진행은 무기별로 저장된다.
+@export var stage_spec: StageSpec
+
+
+## 끝이 없는 모드인가(무한 웨이브 또는 단계 모드).
+func open_ended() -> bool:
+	return endless or stage_spec != null
+
+
 @export_group("Endless")
 ## true면 무한 웨이브: 죽을 때까지 계속. 일반 웨이브(보스 제외)를 순환하며 깊어질수록 늘고 강해진다.
 @export var endless: bool = false

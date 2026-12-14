@@ -27,10 +27,15 @@ extends Control
 @onready var mode_prev: Button = $Buttons/ModePrev
 @onready var mode_next: Button = $Buttons/ModeNext
 @onready var mode_label: Label = $Buttons/ModeLabel
+@onready var stage_prev: Button = $Buttons/StagePrev
+@onready var stage_next: Button = $Buttons/StageNext
+@onready var stage_label: Label = $Buttons/StageLabel
+@onready var stage_title: Label = $Buttons/StageTitle
 @onready var stage: MenuStage = $Stage
 
 var _mode_focus: Button
 var _tier_focus: Button
+var _stage_focus: Button
 var _stage_ready: bool = false
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
@@ -54,6 +59,11 @@ func _ready() -> void:
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
+	_stage_focus = _make_row_focus(stage_label, _change_stage)
+	stage_prev.focus_mode = Control.FOCUS_NONE
+	stage_next.focus_mode = Control.FOCUS_NONE
+	stage_prev.pressed.connect(_change_stage.bind(-1))
+	stage_next.pressed.connect(_change_stage.bind(1))
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
@@ -129,13 +139,14 @@ func _refresh_mode() -> void:
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	var next: int = RunManager.selected_mode + 1
 	mode_next.disabled = next >= RunManager.MODES.size() or not RunManager.mode_unlocked(next)
+	_refresh_stage()
 
 
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
-		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
+		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
 	for r in rows.size():
@@ -165,3 +176,27 @@ func _make_row_focus(label: Label, step: Callable) -> Button:
 			button.accept_event())
 	label.get_parent().add_child(button)
 	return button
+
+
+## 시작 단계는 단계 모드에서만 보인다. 지금 무기 기준으로 1~열린 단계 안에서 고른다.
+func _change_stage(step: int) -> void:
+	var id: String = RunManager.weapon_id()
+	SaveManager.set_selected_stage(id, SaveManager.selected_stage(id) + step)
+	SaveManager.save()
+	_refresh_stage()
+
+
+func _refresh_stage() -> void:
+	var on: bool = RunManager.mode().stage_spec != null
+	for c in [stage_title, stage_prev, stage_label, stage_next, _stage_focus]:
+		c.visible = on
+	if not on:
+		_link_focus()
+		return
+	var id: String = RunManager.weapon_id()
+	var pick: int = SaveManager.selected_stage(id)
+	var top: int = SaveManager.unlocked_stage(id)
+	stage_label.text = tr("STAGE_LABEL") % [pick, top]
+	stage_prev.disabled = pick <= 1
+	stage_next.disabled = pick >= top
+	_link_focus()

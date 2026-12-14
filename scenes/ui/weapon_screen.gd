@@ -157,7 +157,7 @@ func _refresh() -> void:
 		var recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
 		if recipe != null:
 			equip_button.text = tr(fuse_format) % NumberFormat.group(recipe.cost)
-			equip_button.disabled = not WeaponFusion.can_fuse(currency, recipe, unlocked, SaveManager.get_weapon_level(recipe.a), SaveManager.get_weapon_level(recipe.b))
+			equip_button.disabled = not WeaponFusion.can_fuse(currency, recipe, unlocked, SaveManager.get_weapon_level(recipe.a), SaveManager.get_weapon_level(recipe.b), SaveManager.unlocked_stage(String(recipe.a.id)), SaveManager.unlocked_stage(String(recipe.b.id)))
 		else:
 			equip_button.text = tr(buy_format) % NumberFormat.group(WeaponSelect.price(weapon, unlocked, run.weapon_unlock_costs))
 			equip_button.disabled = not WeaponSelect.can_unlock(currency, weapon, unlocked, run.weapon_unlock_costs)
@@ -194,7 +194,7 @@ func _rebuild_detail(weapon: WeaponData, owned: bool, level: int, cost: int) -> 
 	_desc_label.text = tr(weapon.description)
 	var fuse_recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
 	if fuse_recipe != null and not owned:
-		_add_row(detail_grid, "", tr(fuse_need) % [fuse_recipe.a.name_text(), fuse_recipe.b.name_text(), fuse_recipe.min_level], short_color)
+		_add_row(detail_grid, "", tr(fuse_need) % [fuse_recipe.a.name_text(), fuse_recipe.b.name_text(), fuse_recipe.min_level, fuse_recipe.min_stage], short_color)
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
