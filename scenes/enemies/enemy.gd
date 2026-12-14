@@ -43,6 +43,8 @@ var _hp: int = 0
 var _max_hp: int = 1
 ## 적 강함 배율(무기 강화 단계에 비례). EnemyPool이 꺼낼 때 넣는다.
 var power: float = 1.0
+## 지역 속성 적이면 커진다(EnemyPool이 꺼낼 때마다 넣는다).
+var size_mult: float = 1.0
 ## 나무 그림자(빗나감 판정). EnemyPool이 넣는다. 비어 있으면 그림자 없음.
 var shadows: ShadowField
 ## 물웅덩이(안에 있으면 느려짐). 풀이 넣는다.
@@ -85,6 +87,11 @@ func _ready() -> void:
 	reset()
 
 
+
+## 겉모습·충돌체 크기 배율(데이터 크기 × 지역 속성 배율).
+func body_scale() -> float:
+	return data.visual_scale * size_mult
+
 ## 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때 부른다(data를 먼저 넣는다).
 func reset() -> void:
 	spawn_id += 1
@@ -104,16 +111,16 @@ func reset() -> void:
 	_air_relaunches = 0
 	_air_elapsed = 0.0
 	_land_stun = 0.0
-	animator.reset(data.visual_scale, data.tint)
+	animator.reset(body_scale(), data.tint)
 	animator.set_accents(data.accent_polygons, data.accent_colors)
 	if _style == null:
 		_style = EnemyStyle.new(animator.body as Node2D)
 	_style.apply(data.element)
 	_shield.setup(data)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
-	collision.scale = Vector2.ONE * data.visual_scale
+	collision.scale = Vector2.ONE * body_scale()
 	attacker.reset(data.attack, data.attack_cycle)
-	status_marks.show_state(null, data.visual_scale)
+	status_marks.show_state(null, body_scale())
 	_report_boss_health()
 	collision.set_deferred("disabled", false)
 
@@ -262,12 +269,12 @@ func _land() -> void:
 	_air_relaunches = 0
 	_air_elapsed = 0.0
 	_hitstun_left = maxf(_hitstun_left, _land_stun)
-	animator.shake(data.visual_scale, Vector2.DOWN)
+	animator.shake(body_scale(), Vector2.DOWN)
 
 
 func _refresh_status() -> void:
 	attacker.speed_scale = _phase_speed * _status.speed_scale()
-	status_marks.show_state(_status, data.visual_scale)
+	status_marks.show_state(_status, body_scale())
 
 
 ## 방패 대미지 배율(방패형). from = 공격 출발점. 깨는 태그면 방패가 깨진다.
@@ -302,7 +309,7 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0,
 		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, Feel.config.spark_scale_for(strength), maxi(Feel.config.spark_count_for(strength), 2 if combo else 1))
 	_apply_damage(amount)
 	if not _dead:
-		animator.shake(data.visual_scale, knockback if knockback != Vector2.ZERO else Vector2.UP)
+		animator.shake(body_scale(), knockback if knockback != Vector2.ZERO else Vector2.UP)
 		_hitstun_left = HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist)
 
 
@@ -338,7 +345,7 @@ func _report_boss_health() -> void:
 func _die() -> void:
 	_dead = true
 	_status.clear()
-	status_marks.show_state(null, data.visual_scale)
+	status_marks.show_state(null, body_scale())
 	collision.set_deferred("disabled", true)
 	_shield.clear()
 	attacker.reset(data.attack, data.attack_cycle)
@@ -347,7 +354,7 @@ func _die() -> void:
 	Events.enemy_died.emit(data, global_position)
 	Sfx.play(data.death_sfx)
 	if effects != null and death_effect != null:
-		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, data.visual_scale)
+		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, body_scale())
 	animator.die(released.emit.bind(self))
 
 

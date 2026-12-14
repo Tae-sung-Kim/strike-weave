@@ -36,3 +36,21 @@ func test_bias_queue_swaps_only_elemental_enemies() -> void:
 	assert_eq(out[2], plain)
 	var none: Array[EnemyData] = ZoneBias.bias_queue(queue, wave, &"fire", 0.0, RandomNumberGenerator.new())
 	assert_eq(none[0], water)
+
+
+func test_native_enemies_are_buffed_but_not_bosses() -> void:
+	var zone: RoomZone = RoomZone.new()
+	zone.element = &"fire"
+	var fire: EnemyData = EnemyData.new()
+	fire.element = &"fire"
+	var water: EnemyData = EnemyData.new()
+	water.element = &"water"
+	var boss: EnemyData = EnemyData.new()
+	boss.element = &"fire"
+	boss.is_boss = true
+	assert_true(ZoneBias.is_native(fire, zone))
+	assert_false(ZoneBias.is_native(water, zone))
+	assert_false(ZoneBias.is_native(boss, zone))
+	assert_false(ZoneBias.is_native(fire, null))
+	zone.element = &""
+	assert_false(ZoneBias.is_native(EnemyData.new(), zone), "속성 없는 지역·적은 강화 없음")

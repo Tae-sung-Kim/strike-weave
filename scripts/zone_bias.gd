@@ -31,3 +31,8 @@ static func bias_queue(queue: Array[EnemyData], wave: WaveData, element: StringN
 		if el != &"" and el != element and rng.randf() < swap_chance:
 			out[i] = native[rng.randi_range(0, native.size() - 1)]
 	return out
+
+
+## data가 이 지역 속성의 적인가(속성 있는 일반·엘리트 적만, 보스는 제외).
+static func is_native(data: EnemyData, zone: RoomZone) -> bool:
+	return zone != null and zone.element != &"" and data.element == zone.element and not data.is_boss

@@ -19,3 +19,6 @@ extends Resource
 @export_range(0.0, 1.0) var enemy_swap_chance: float = 0.5
 ## 방 모양: 갈 수 있는 부분의 볼록 다각형(640×360 좌표, 시계 방향 아님). 비우면 기본 직사각형. 보스 방은 항상 직사각형.
 @export var shape_points: PackedVector2Array = PackedVector2Array()
+## 이 지역 속성과 같은 속성의 적(보스 제외)은 더 강하고 크다: 체력 배율과 크기 배율. 1 = 변화 없음.
+@export_range(1.0, 3.0) var native_hp_scale: float = 1.25
+@export_range(1.0, 2.0) var native_size_scale: float = 1.15

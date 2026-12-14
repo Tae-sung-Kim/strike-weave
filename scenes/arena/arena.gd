@@ -315,4 +315,5 @@ func _inside(p: Vector2) -> bool:
 
 func _on_zone_changed(zone: RoomZone) -> void:
 	_zone = zone
+	pool.zone = zone
 	$Floor.modulate = zone.tint if zone != null else Color.WHITE

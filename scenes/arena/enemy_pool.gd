@@ -15,6 +15,8 @@ var shadows: ShadowField
 var hazards: HazardField
 ## 꺼내는 적에게 넘길 속성 지형(불 화상). Arena가 넣는다.
 var terrain: TerrainField
+## 지금 방의 속성 지역. 같은 속성 적은 더 강하고 크게 꺼낸다. Arena가 넣는다.
+var zone: RoomZone
 
 ## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
 signal summon_requested(attack: EnemyAttack, at: Vector2)
@@ -25,7 +27,9 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 	assert(data.scene != null, "EnemyData.scene이 비어 있다")
 	var enemy: Enemy = _take(data.scene) as Enemy
 	enemy.data = data
-	enemy.power = power
+	var native: bool = ZoneBias.is_native(data, zone)
+	enemy.power = power * (zone.native_hp_scale if native else 1.0)
+	enemy.size_mult = zone.native_size_scale if native else 1.0
 	enemy.shadows = shadows
 	enemy.hazards = hazards
 	enemy.terrain = terrain
