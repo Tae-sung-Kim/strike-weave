@@ -351,3 +351,9 @@ LOOK_SLOT_HAIR,머리,Hair
 LOOK_SLOT_ACCESSORY,장식,Accessory
 LOOK_PREVIEW_TITLE,강화 미리보기,Upgrade preview
 LOOK_PREVIEW_LEVEL,%d강,+%d
+STAGE_THEME_RUSH,돌격 떼,Rush swarm
+STAGE_THEME_SPLIT,분열 떼,Splitter swarm
+STAGE_THEME_SHOOT,사수 둥지,Shooter nest
+STAGE_THEME_TANK,탱크 벽,Tank wall
+STAGE_THEME_ELEM,속성 무리,Elemental horde
+STAGE_THEME_SNIPE,저격 대열,Sniper line

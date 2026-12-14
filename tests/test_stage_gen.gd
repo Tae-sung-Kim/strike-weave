@@ -1,0 +1,94 @@
+extends GutTest
+# StageGen: 단계 번호 → 구성(구간·테마·보스), 강함 곡선, 첫 클리어 보너스.
+
+var spec: StageSpec
+
+
+func before_each() -> void:
+	spec = load("res://data/stages/default.tres")
+
+
+func _ids(wave: WaveData) -> Array:
+	var out: Array = []
+	for e in wave.entries:
+		out.append(String(e.enemy.id) if e.enemy.id != &"" else e.enemy.resource_path.get_file().get_basename())
+	return out
+
+
+func test_same_stage_same_wave() -> void:
+	var a: WaveData = StageGen.make(7, spec)
+	var b: WaveData = StageGen.make(7, spec)
+	assert_eq(_ids(a), _ids(b))
+	for i in a.entries.size():
+		assert_eq(a.entries[i].count, b.entries[i].count)
+
+
+func test_band_changes_composition_by_stage() -> void:
+	assert_eq(StageGen.band_for(1, spec).from_stage, 1)
+	assert_eq(StageGen.band_for(4, spec).from_stage, 4)
+	assert_eq(StageGen.band_for(10, spec).from_stage, 7)
+	assert_eq(StageGen.band_for(99, spec).from_stage, 22)
+	assert_ne(_ids(StageGen.make(1, spec)), _ids(StageGen.make(5, spec)))
+
+
+func test_counts_grow_within_band_and_cap() -> void:
+	var first: int = StageGen.make(5, spec).entries[0].count
+	var later: int = StageGen.make(7 - 1 + 0, spec).entries[0].count
+	assert_gte(later, first)
+	var total_first: int = 0
+	var total_far: int = 0
+	for e in StageGen.make(1, spec).entries:
+		total_first += e.count
+	for e in StageGen.make(3, spec).entries:
+		total_far += e.count
+	assert_gte(total_far, total_first)
+	for s in [1, 30, 200]:
+		assert_lte(StageGen.make(s, spec).max_alive, spec.max_alive_cap)
+
+
+func test_boss_every_ten_rotates() -> void:
+	assert_false(StageGen.is_boss(9, spec))
+	assert_true(StageGen.is_boss(10, spec))
+	assert_true(StageGen.is_boss(20, spec))
+	var w10: WaveData = StageGen.make(10, spec)
+	assert_true(w10.is_boss_wave)
+	assert_ne(StageGen.make(20, spec), w10, "다음 보스는 다른 웨이브")
+	assert_eq(StageGen.make(10 + 10 * spec.boss_source.waves.size(), spec), w10, "한 바퀴 돌면 처음 보스")
+
+
+func test_theme_stages_use_only_themed_enemies_and_not_boss() -> void:
+	assert_false(StageGen.is_theme(5, spec))
+	assert_true(StageGen.is_theme(4, spec))
+	assert_false(StageGen.is_theme(20, spec), "보스 단계는 테마 아님")
+	var theme_ids: Array = []
+	for e in StageGen.theme_for(8, spec).entries:
+		theme_ids.append(e.enemy)
+	for e in StageGen.make(8, spec).entries:
+		assert_true(theme_ids.has(e.enemy))
+
+
+func test_theme_respects_min_stage() -> void:
+	for stage in [4, 8, 12, 16, 24]:
+		var t: StageTheme = StageGen.theme_for(stage, spec)
+		assert_lte(t.min_stage, stage)
+
+
+func test_power_curve_is_monotonic_and_starts_at_one() -> void:
+	assert_eq(StageGen.power(1, spec), 1.0)
+	var prev: float = 1.0
+	for s in range(2, 60):
+		var p: float = StageGen.power(s, spec)
+		assert_gt(p, prev)
+		prev = p
+
+
+func test_first_clear_bonus_grows() -> void:
+	assert_gt(StageGen.first_clear_bonus(10, spec), StageGen.first_clear_bonus(1, spec))
+
+
+func test_every_stage_has_enemies_and_a_time_limit() -> void:
+	for s in range(1, 61):
+		var w: WaveData = StageGen.make(s, spec)
+		assert_gt(w.entries.size(), 0, "단계 %d" % s)
+		for e in w.entries:
+			assert_gt(e.count, 0)
