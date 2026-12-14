@@ -2,6 +2,14 @@
 
 ## 현재 상태 (항상 최신으로 갱신)
 
+- **최신 상태(2026-12-14 마무리, 아래 모든 옛 항목보다 우선)**: GUT 374개 통과, verify OK(475개), 세이브 버전 20. F5 미확인은 게임패드·외형 재확인뿐(아래). 마지막 커밋 `4a1f489`(정리: 시간 제한 장치 삭제, WeaponDetail 분리), `develop`이 `origin/develop`보다 18커밋 앞섬 → **다른 PC로 넘어가기 전에 `git push`(사용자)**. 이 `progress.md` 변경은 커밋 전이니 함께 커밋.
+  - 2026-12-14에 끝낸 것(아래 기록 "2026-12-14" 절들): 확률 조정·실패 페널티(`Pity`), **단계(스테이지) 구조**(무기별 `weapon_stages`, 하나씩 열림, 죽으면 판 종료, 10단계마다 보스·4단계마다 테마, 적 세기는 단계로만 결정, 첫 클리어 보너스, 모드는 단계+보스 러시 2개, 난이도 이름 "시련"), 합성 무기 조건(둘 다 10강·10단계 이상), 메인 메뉴 정리, 외형 창(무기 선택·적용 버튼·외형 19종·장신구 탭), **장신구**(귀걸이·반지·팔찌 12종, 드랍·자동 장착·능력치·도형 표시), 정리(시간 제한 장치 삭제, `weapon_screen` → `WeaponDetail` 분리).
+  - **다음 할 일(순서는 사용자와 정함, 추천 순)**: ① **직접 플레이하며 단계 밸런스 확인**(적 세기 곡선 `data/stages/default.tres`, 첫 클리어 보너스, 합성 무기 3종, 장신구 드랍률 `accessory_drop_ratio` 0.08, 강화 경제) ② 깊은 단계에서 시작할 때 보너스(추가 레벨업 등) ③ 쳐올리기·공중 상태(규모 가장 큼, 설계·계획 승인부터) ④ 내보내기·itch.io 준비(사용자 작업: 템플릿, 버전 표시, 조작 안내, `docs/playtest.md`).
+  - **나중에 할 일**: 로컬 기록(순위)판(맨 아래 "나중에 넣을 기능" 절, 온라인은 금지) / 300줄 넘는 파일 분리(`skill_screen` 483, `run_manager` ~420, `save_manager` 393, `equip_screen` 365, `player` 347, `skill_effects` 337: 새 기능을 얹을 때 함께, 억지로 하지 않음) / `look_screen` 296줄(더 키우면 분리) / 옛 7웨이브 데이터(`wave_01~07.tres`)는 보스 러시가 써서 유지, 정리하려면 보스 러시 구조부터 바꿀 것.
+  - **사람이 할 일**: 게임패드 확인(패드를 구하면), 캐릭터·몬스터·보스 외형 재확인, 단계 밸런스 플레이 감, 내보내기 템플릿 설치.
+  - **세이브 주의(이 PC 전용, `%APPDATA%\strike-weave\save.json`)**: 시험용 상태(재화 약 19만 등). 새 PC에는 세이브가 없어 재화 0·1단계로 시작.
+  - **새 PC에서 시작**: ① 이 PC에서 커밋·`git push`, 새 PC에서 `git pull`(브랜치 `develop`) ② 에디터로 열어 임포트, 번역을 고쳤으면 `godot --headless --import` ③ CLAUDE.md "개발 환경"대로 `godot`(콘솔판) PATH, Git for Windows, 플러그인 `mattpocock-skills@claude-plugins-official` ④ `.claude/verify.sh`(475), `.claude/test.sh`(374), `.claude/shot.sh` 확인. Claude 작업 방식은 바로 아래 2026-12-11 블록 마지막 줄("Claude 작업 방식") 그대로.
+
 - **최신 상태(2026-12-11 마무리, 아래 모든 옛 항목보다 우선)**: GUT 330개 통과, verify OK(428개), 세이브 버전 15. F5 미확인 항목 없음(전부 확인). 마지막 커밋 `d800f2c`(보스·엘리트 외형), 작업 트리 깨끗. `develop`이 `origin/develop`보다 10커밋 앞섬 → **다른 PC로 넘어가기 전에 `git push`(사용자)**.
   - 2026-12-10~11에 끝낸 것(아래 "외형"·"몬스터" 절 참고): 300줄 분리(`skill_caster` → `SkillHit`), 전용 근접 부채꼴·칼날 바퀴 모양, **캐릭터 외형 A·B·C단계**(무기별 옷 `OutfitData` 6벌 → `PlayerOutfit`, 강화 단계 장식 `OutfitTiers`/`LevelTiers`(단계 2·4·6·8·10·12·15), 외형 2종 선택 `LookData`·메인 메뉴 외형 줄·세이브 v15 `selected_look`, 얼굴 앞 도형으로 성별 구분, 메인 메뉴 캐릭터가 선택한 무기를 듦 `MenuStage._arm`), **몬스터 외형**(위협적인 괴물: 씬 3개 `enemy_charger/shooter/tank` 재작성 + 종류·속성 장식 `EnemyData.accent_polygons/accent_colors` → `EnemyAnimator.set_accents`), **보스·엘리트 외형**(`enemy_boss` 재작성, 보스 2종·엘리트 장식). 룬 속성 색이 스킬 색을 바꾸는 것은 원래 구현돼 있음(`SkillData.color()`).
   - **나중에 넣을 기능**: 로컬 기록(순위)판, 맨 아래 "나중에 넣을 기능: 기록(순위)판" 절 참고(온라인 리더보드는 CLAUDE.md 금지).
@@ -1724,3 +1732,8 @@ n## 2026-12-08 (세이브 초기화 요청)
 - **시간 제한 장치 삭제**: `GameMode.run_time_limit`·`time_bonus_per_second`·`waves_have_time_limit`, `RunManager.run_time_left`·`_run_time`·`_end_run`의 `time_up`, `RunReward.time_bonus`와 `time_left` 인자, `RunSettlement`의 시간 관련 인자·`extra_line`, HUD `RunTimeLabel`, 문자열 `HUD_RUN_TIME`·`RESULT_TIME`·`RESULT_TIME_UP`, 관련 테스트. (웨이브 제한 시간 `WaveData.time_limit`은 그대로: 단계 75초.) 필요하면 git 기록에서 되살림.
 - **300줄 분리**: `weapon_screen.gd` 446줄 → 214줄 + 새 `weapon_detail.gd`(245줄, 상세 칸 `WeaponDetail`이 `show_weapon()`으로 이름·강화 칸·능력치·단계 보너스·다음 강화를 그림). 화면 모양은 그대로(스크린샷 비교).
 - **안 한 것(이유)**: `skill_screen`(483)·`run_manager`·`save_manager`·`equip_screen`·`player`·`skill_effects`는 상태·내보낸 글자·시그널이 서로 얽혀 있어 분리 비용이 크고 화면 동작 확인이 필요함. 옛 7웨이브 데이터는 보스 러시·`boss_pick`·테스트가 써서 유지.
+
+## 2026-12-14
+- 한 일: 확률 조정·실패 페널티, 단계(스테이지) 구조 1~3단계(무기별 진행·보스·테마·첫 클리어 보너스·모드 정리·"시련"), 합성 조건 변경, 메인 메뉴·외형 창 정리(무기 선택·적용 버튼·외형 9개 추가), 장신구 A·B단계, 정리(시간 제한 장치 삭제, `weapon_screen` → `WeaponDetail` 분리), 다른 PC 작업용 "현재 상태" 갱신. 마지막 확인: GUT 374, verify OK 475.
+- 다음 할 일: 직접 플레이하며 단계·장신구·강화 밸런스 확인, 깊은 단계 시작 보너스, 쳐올리기·공중 상태, 내보내기 준비.
+- 막힌 점: 없음. 게임패드는 패드가 없어 미확인, 300줄 넘는 나머지 6개 파일은 얽힘이 커서 보류.
