@@ -13,6 +13,10 @@ extends Node2D
 @export var breathe_time: float = 0.9
 ## 무기를 든 손 각도(도). 플레이어 씬에만 무기가 있다.
 @export var hand_angle_deg: float = 70.0
+## false면 무기를 그리지 않는다(외형 창 미리보기: 무기가 얼굴을 가린다).
+@export var show_weapon: bool = true
+## 0 이상이면 세이브의 무기 강화 대신 이 레벨의 장식을 입힌다(외형 창 강화 미리보기). -1 = 세이브 값.
+var preview_level: int = -1
 
 
 func _ready() -> void:
@@ -39,7 +43,7 @@ func build() -> void:
 		visual.modulate = tints[i] if i < tints.size() else Color.WHITE
 		figure.add_child(visual)
 		var pivot: Node = source.get_node_or_null("WeaponPivot")
-		if pivot != null:
+		if pivot != null and show_weapon:
 			var weapon: Node2D = pivot.duplicate()
 			weapon.get_node("AimLine").queue_free()
 			weapon.get_node("Hand").rotation = deg_to_rad(hand_angle_deg)
@@ -65,7 +69,7 @@ func _dress(source: Node) -> void:
 	outfit.apply(weapon.outfit if weapon != null else null, RunManager.look())
 	var tiers: OutfitTiers = source.get_node_or_null("OutfitTiers") as OutfitTiers
 	if tiers != null and weapon != null:
-		tiers.apply(SaveManager.get_weapon_level(weapon), weapon.outfit)
+		tiers.apply(preview_level if preview_level >= 0 else SaveManager.get_weapon_level(weapon), weapon.outfit)
 
 
 ## 무대 캐릭터가 지금 쓰는 무기를 들게 한다(모양·강화 색·빛). 칼날 재질은 씬 안 다른 캐릭터와 공유되므로 복사해서 쓴다.

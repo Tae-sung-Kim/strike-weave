@@ -10,20 +10,27 @@ extends Node
 
 @export_group("Look")
 @export var hem_min_y: float = 4.0
-@export var hem_width: float = 1.4
-@export var rim_width: float = 1.6
-@export var rim_alpha: float = 0.55
-@export var gem_size: float = 1.5
+@export var hem_width: float = 2.2
+@export var rim_width: float = 2.4
+@export var rim_alpha: float = 0.8
+@export var gem_size: float = 2.2
 @export var gem_big_scale: float = 1.6
-@export var lining_alpha: float = 0.3
-@export var motes_amount: int = 8
-@export var motes_more_amount: int = 16
+@export var lining_alpha: float = 0.45
+@export var motes_amount: int = 14
+@export var motes_more_amount: int = 28
 @export var mote_lifetime: float = 1.1
 @export var halo_radius: float = 15.0
-@export var halo_width: float = 1.6
-@export var halo_fill_alpha: float = 0.1
+@export var halo_width: float = 1.8
+@export var halo_fill_alpha: float = 0.18
 @export var pulse_time: float = 0.8
 @export var pulse_min: float = 0.55
+
+@export_group("Tint")
+## 단계마다 옷·모자 색이 무기 빛 색 쪽으로 가는 비율(7단계에서 단계수 × 이 값). 금빛으로만 덮이지 않게 무기 빛 색을 쓴다.
+@export_range(0.0, 0.1) var tint_per_step: float = 0.035
+## 보석·후광에 섞는 금빛과 섞는 비율(5단계부터 보석, 7단계 후광).
+@export var accent_color: Color = Color(1, 0.85, 0.3)
+@export_range(0.0, 1.0) var accent_mix: float = 0.5
 
 var _hem: Line2D
 var _gem: Polygon2D
@@ -64,8 +71,8 @@ func _build() -> void:
 	_motes.gravity = Vector2.ZERO
 	_motes.initial_velocity_min = 6.0
 	_motes.initial_velocity_max = 14.0
-	_motes.scale_amount_min = 0.8
-	_motes.scale_amount_max = 1.6
+	_motes.scale_amount_min = 1.2
+	_motes.scale_amount_max = 2.4
 	_motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	_motes.emission_rect_extents = Vector2(7, 6)
 	_motes.emitting = false
@@ -105,6 +112,8 @@ func apply(level: int, outfit: OutfitData) -> void:
 		return
 	var glow: Color = outfit.glow() if outfit != null else Color.WHITE
 	var bright: Color = glow.lightened(0.35)
+	var accent: Color = glow.lerp(accent_color, accent_mix)
+	_tint_outfit(bright, steps * tint_per_step)
 	_hem.points = _hem_points()
 	_hem.default_color = bright
 	_hem.visible = true
@@ -112,7 +121,7 @@ func apply(level: int, outfit: OutfitData) -> void:
 		var tip: Vector2 = _hat_tip()
 		_gem.position = tip
 		_gem.polygon = _diamond(gem_size)
-		_gem.color = bright
+		_gem.color = accent if steps >= 5 else bright
 		_gem.scale = Vector2.ONE * (gem_big_scale if steps >= 5 else 1.0)
 		_gem.visible = true
 	if steps >= 3:
@@ -128,12 +137,18 @@ func apply(level: int, outfit: OutfitData) -> void:
 		_rim.default_color = Color(glow, rim_alpha)
 		_rim.visible = true
 	if steps >= 7:
-		_halo.default_color = Color(glow, 0.8)
-		_halo_fill.color = Color(glow, halo_fill_alpha)
+		_halo.default_color = Color(accent, 0.6)
+		_halo_fill.color = Color(accent, halo_fill_alpha)
 		_halo.visible = true
 		_halo_fill.visible = true
 	if steps >= 3 and is_inside_tree():
 		_start_pulse()
+
+
+## 옷(몸·안감·모자)을 color 쪽으로 amount만큼 물들인다. PlayerOutfit.apply가 옷 색을 처음으로 되돌린 뒤에 부른다.
+func _tint_outfit(color: Color, amount: float) -> void:
+	for node: Polygon2D in [body, body.get_node("Cloak"), body.get_node("HoodTip"), body.get_node("HoodRim")]:
+		node.color = node.color.lerp(color, amount)
 
 
 func _hide_all() -> void:

@@ -346,3 +346,8 @@ LOOK_RIBBON,리본,Ribbon
 LOOK_HAIRPIN,머리핀,Hairpin
 LOOK_EYEPATCH,안대,Eyepatch
 LOOK_SCAR,흉터,Scar
+LOOK_SLOT_GENDER,성별,Gender
+LOOK_SLOT_HAIR,머리,Hair
+LOOK_SLOT_ACCESSORY,장식,Accessory
+LOOK_PREVIEW_TITLE,강화 미리보기,Upgrade preview
+LOOK_PREVIEW_LEVEL,%d강,+%d
