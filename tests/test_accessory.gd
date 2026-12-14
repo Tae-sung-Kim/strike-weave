@@ -4,11 +4,14 @@ extends GutTest
 var _run: RunData = load("res://data/waves/run_default.tres")
 var _orig_path: String
 var _orig_data: Dictionary
+var _orig_locale: String
 
 
 func before_each() -> void:
 	_orig_path = SaveManager.save_path
 	_orig_data = SaveManager.data
+	_orig_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("ko")  # 글자 비교 테스트는 사용자가 고른 언어와 상관없이 한국어로
 	SaveManager.data = SaveData.defaults()
 	SaveManager.save_path = "user://test_accessory.json"
 
@@ -17,6 +20,7 @@ func after_each() -> void:
 	DirAccess.remove_absolute("user://test_accessory.json")
 	SaveManager.save_path = _orig_path
 	SaveManager.data = _orig_data
+	TranslationServer.set_locale(_orig_locale)
 
 
 func _acc(id: String) -> AccessoryData:
