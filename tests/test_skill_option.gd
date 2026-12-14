@@ -81,3 +81,19 @@ func test_row_locked_and_open() -> void:
 	assert_eq(SaveManager.get_skill_option(s), &"far")
 	open.free()
 	assert_null(SkillOptionRow.build(SkillData.new(), 8, run, func() -> void: pass), "옵션이 없는 스킬")
+
+
+func test_fused_skill_is_usable_only_with_fusion_weapons() -> void:
+	var s: SkillData = SkillData.new()
+	s.fused = true
+	s.weapon_types = [WeaponData.WeaponType.DEFAULT]
+	assert_false(s.usable_with(WeaponData.WeaponType.DEFAULT), "일반 검은 조합 스킬을 못 씀")
+	assert_true(s.usable_with(WeaponData.WeaponType.BATTLE_MAGE), "마검은 검 계열 조합 스킬을 씀")
+	assert_false(s.usable_with(WeaponData.WeaponType.SCEPTER), "계열이 다르면 못 씀")
+	var plain: SkillData = SkillData.new()
+	plain.weapon_types = [WeaponData.WeaponType.DEFAULT]
+	assert_true(plain.usable_with(WeaponData.WeaponType.DEFAULT), "조합 스킬이 아니면 그대로")
+	var common: SkillData = SkillData.new()
+	common.fused = true
+	assert_false(common.usable_with(WeaponData.WeaponType.STAFF), "공통 조합 스킬도 일반 무기는 못 씀")
+	assert_true(common.usable_with(WeaponData.WeaponType.SNIPER))
