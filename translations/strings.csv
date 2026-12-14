@@ -380,3 +380,19 @@ ACC_BRACELET_DODGE,그림자 팔찌,Shadow Bracelet
 ACC_BRACELET_SWIFT,질풍의 팔찌,Gale Bracelet
 ACC_BRACELET_POWER,힘의 팔찌,Bracelet of Power
 PICKUP_ACCESSORY,%s 획득!,Got %s!
+ACC_TAB_LOOK,외형,Look
+ACC_TAB_GEAR,장신구,Accessories
+ACC_SLOT_EARRING,귀걸이,Earring
+ACC_SLOT_RING,반지,Ring
+ACC_SLOT_BRACELET,팔찌,Bracelet
+ACC_NONE,없음,None
+ACC_ITEM,%s Lv%d · %s,%s Lv%d · %s
+ACC_OWNED,보유 %d / %d종,Owned %d / %d
+ACC_TOTAL_TITLE,지금 효과,Current effects
+ACC_NO_EFFECT,장착한 장신구 없음,Nothing equipped
+ACC_STAT_MOVE,이동 속도 +%s%%,Move speed +%s%%
+ACC_STAT_ATTACK_SPEED,공격 속도 +%s%%,Attack speed +%s%%
+ACC_STAT_DAMAGE,대미지 +%s%%,Damage +%s%%
+ACC_STAT_MAX_HP,최대 체력 +%s%%,Max HP +%s%%
+ACC_STAT_CHAIN_TIME,콤보 시간 +%s초,Combo time +%ss
+ACC_STAT_DODGE_COOLDOWN,회피 쿨타임 -%s%%,Dodge cooldown -%s%%

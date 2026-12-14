@@ -386,3 +386,8 @@ func set_equipped_accessory(acc: AccessoryData) -> bool:
 		return false
 	data["equipped_accessories"][AccessoryBonus.slot_key(acc.slot)] = String(acc.id)
 	return true
+
+
+## 부위(AccessoryBonus.KEYS의 키)의 장착을 푼다(저장은 부르는 쪽).
+func clear_equipped_accessory(slot_key: String) -> void:
+	data["equipped_accessories"].erase(slot_key)

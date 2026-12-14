@@ -121,3 +121,35 @@ func test_player_applies_equipped_accessories() -> void:
 	var tough: Player = (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
 	add_child_autofree(tough)
 	assert_gt(tough.health.max_hp, base_hp)
+
+
+func test_describe_formats_stat_text() -> void:
+	assert_eq(AccessoryBonus.describe(_acc("ring_power"), 3), "대미지 +7.0%")
+	assert_eq(AccessoryBonus.describe(_acc("earring_focus"), 1), "콤보 시간 +0.2초")
+	assert_eq(AccessoryBonus.describe(_acc("bracelet_dodge"), 5), "회피 쿨타임 -15.0%")
+
+
+func test_looks_only_for_owned_equipped_items() -> void:
+	var owned: Dictionary = {"earring_swift": 1, "ring_power": 1}
+	assert_eq(AccessoryBonus.looks(_run.accessories, owned, {}).size(), 0)
+	var worn: Dictionary = {"earring": "earring_swift", "ring": "ring_power", "bracelet": "bracelet_life"}
+	assert_eq(AccessoryBonus.looks(_run.accessories, owned, worn).size(), 2, "안 가진 팔찌는 안 입힘")
+	assert_eq(AccessoryBonus.looks(_run.accessories, owned, worn)[0].front_polygons.size(), 2, "귀걸이는 양쪽")
+
+
+func test_look_screen_gear_tab_picks_and_applies() -> void:
+	SaveManager.add_drops([_acc("earring_swift"), _acc("earring_quick")])
+	var screen: LookScreen = (load("res://scenes/ui/look_screen.tscn") as PackedScene).instantiate() as LookScreen
+	add_child_autofree(screen)
+	screen.open()
+	assert_eq(screen._gear._dropdowns[0].item_count, 3, "없음 + 보유 귀걸이 2개")
+	assert_true(screen._apply_button.disabled)
+	screen._gear._dropdowns[0].select(2)
+	screen._gear._dropdowns[0].item_selected.emit(2)
+	assert_false(screen._apply_button.disabled)
+	assert_eq(SaveManager.get_equipped_accessories()["earring"], "earring_swift", "적용 전에는 그대로")
+	screen._apply()
+	assert_eq(SaveManager.get_equipped_accessories()["earring"], "earring_quick")
+	screen._gear._dropdowns[0].item_selected.emit(0)
+	screen._apply()
+	assert_false(SaveManager.get_equipped_accessories().has("earring"), "없음을 고르면 해제")

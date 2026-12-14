@@ -48,3 +48,40 @@ static func find(accessories: Array[AccessoryData], id: String) -> AccessoryData
 		if acc != null and String(acc.id) == id:
 			return acc
 	return null
+
+
+## 능력치 한 줄 글자(예: "이동 속도 +4.5%"). 번역 키 ACC_STAT_<종류>.
+static func describe(acc: AccessoryData, level: int) -> String:
+	var value: float = acc.value_at(level)
+	var shown: String = String.num(value, 2) if acc.stat == CHAIN_TIME else String.num(value * 100.0, 1)
+	return TranslationServer.translate("ACC_STAT_" + String(acc.stat).to_upper()) % shown
+
+
+## 장착한 장신구를 캐릭터에 입힐 도형(LookData)으로. 부위마다 모양이 정해져 있고 색은 장신구 색.
+## 귀걸이 = 얼굴 양옆, 반지 = 오른쪽 몸통, 팔찌 = 왼쪽 몸통의 작은 도형.
+static func looks(accessories: Array[AccessoryData], owned: Dictionary, equipped: Dictionary) -> Array[LookData]:
+	var out: Array[LookData] = []
+	for key in KEYS:
+		var acc: AccessoryData = find(accessories, String(equipped.get(key, "")))
+		if acc == null or not owned.has(String(acc.id)):
+			continue
+		var look: LookData = LookData.new()
+		look.slot = LookData.Slot.ACCESSORY
+		var shapes: Array[PackedVector2Array] = _shapes(acc.slot)
+		look.front_polygons = shapes
+		var colors: PackedColorArray = PackedColorArray()
+		for i in shapes.size():
+			colors.append(acc.color)
+		look.front_colors = colors
+		out.append(look)
+	return out
+
+
+static func _shapes(slot: AccessoryData.Slot) -> Array[PackedVector2Array]:
+	match slot:
+		AccessoryData.Slot.EARRING:
+			return [PackedVector2Array([Vector2(-4.2, 0.6), Vector2(-3.2, 0.6), Vector2(-3.7, 2.4)]), PackedVector2Array([Vector2(4.2, 0.6), Vector2(3.2, 0.6), Vector2(3.7, 2.4)])]
+		AccessoryData.Slot.RING:
+			return [PackedVector2Array([Vector2(5.4, 4.0), Vector2(6.4, 5.0), Vector2(5.4, 6.0), Vector2(4.4, 5.0)])]
+		_:
+			return [PackedVector2Array([Vector2(-6.6, 4.2), Vector2(-4.2, 4.2), Vector2(-4.2, 5.4), Vector2(-6.6, 5.4)])]

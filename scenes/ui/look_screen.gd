@@ -22,6 +22,11 @@ var _preview_label: Label = Label.new()
 var _weapon_pick: OptionButton = OptionButton.new()
 var _weapon_list: Array[WeaponData] = []
 var _apply_button: Button = Button.new()
+## 외형 / 장신구 탭.
+var _gear: LookGearPage = LookGearPage.new()
+var _options: VBoxContainer
+var _tab_look: Button = Button.new()
+var _tab_gear: Button = Button.new()
 ## 고르는 중인 값(적용 전). 부위 키(LookSelect.KEYS) → 외형 id, 그리고 무기.
 var _pending: Dictionary = {}
 var _pending_weapon: WeaponData
@@ -42,7 +47,10 @@ func _ready() -> void:
 func open() -> void:
 	_pending = SaveManager.get_selected_look().duplicate()
 	_pending_weapon = RunManager.weapon()
+	_gear.load_from_save()
 	_refresh()
+	_tab_look.button_pressed = true
+	_show_tab(0)
 	_reset_preview_step()
 	show()
 	_update_preview()
@@ -87,11 +95,13 @@ func _build() -> void:
 	_weapon_pick.offset_bottom = 24.0
 	_weapon_pick.item_selected.connect(_on_weapon_picked)
 	preview.add_child(_weapon_pick)
+	_build_tabs(preview)
 	body.add_child(preview)
 	var options: VBoxContainer = VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options.add_theme_constant_override("separation", 6)
 	body.add_child(options)
+	_options = options
 	for slot in slot_titles.size():
 		var title: Label = Label.new()
 		title.text = tr(slot_titles[slot])
@@ -109,6 +119,11 @@ func _build() -> void:
 			buttons.append(button)
 		_choices.append(buttons)
 	_build_preview_row(options)
+	_gear.run = run
+	_gear.visible = false
+	_gear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gear.changed.connect(_update_preview)
+	body.add_child(_gear)
 	SectionBox.wrap(body)
 	# 아래 버튼: 적용 · 닫기.
 	var row: HBoxContainer = HBoxContainer.new()
@@ -162,7 +177,9 @@ func _update_preview() -> void:
 	_preview_label.text = tr("LOOK_PREVIEW_LEVEL") % level
 	stage.preview_level = level
 	stage.weapon_override = _pending_weapon
-	stage.look_override = LookSelect.parts(run.looks, _pending)
+	var worn: Array[LookData] = LookSelect.parts(run.looks, _pending)
+	worn.append_array(_gear.pending_looks())
+	stage.look_override = worn
 	stage.use_look_override = true
 	stage.rebuild()
 	_apply_button.disabled = not _is_changed()
@@ -215,6 +232,8 @@ func _on_weapon_picked(index: int) -> void:
 
 ## 고른 것이 저장된 값과 다른가.
 func _is_changed() -> bool:
+	if _gear.is_changed():
+		return true
 	if _pending_weapon != RunManager.weapon():
 		return true
 	for slot in LookSelect.KEYS.size():
@@ -226,6 +245,7 @@ func _is_changed() -> bool:
 
 ## 고른 무기와 외형을 저장한다(바뀐 것만). 저장이 실패하면 저장된 값으로 되돌려 보여 준다.
 func _apply() -> void:
+	_gear.apply()
 	if _pending_weapon != RunManager.weapon():
 		SaveManager.set_selected_weapon(_pending_weapon)
 	for slot in LookSelect.KEYS.size():
@@ -242,6 +262,8 @@ func _apply() -> void:
 func _refresh() -> void:
 	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
 	_apply_button.text = tr("EQUIP_APPLY")
+	_tab_look.text = tr("ACC_TAB_LOOK")
+	_tab_gear.text = tr("ACC_TAB_GEAR")
 	_refresh_weapons()
 	for slot in _choices.size():
 		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))
@@ -249,3 +271,26 @@ func _refresh() -> void:
 			var look: LookData = button.get_meta("look")
 			button.text = tr(look.display_name)
 			button.set_pressed_no_signal(look == selected)
+
+
+## 미리보기 칸 위쪽(무기 드롭다운 밑)에 외형 / 장신구 탭 버튼.
+func _build_tabs(preview: Control) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	row.offset_top = 30.0
+	row.offset_bottom = 54.0
+	row.add_theme_constant_override("separation", 4)
+	var group: ButtonGroup = ButtonGroup.new()
+	for tab: Button in [_tab_look, _tab_gear]:
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(tab)
+	_tab_look.pressed.connect(_show_tab.bind(0))
+	_tab_gear.pressed.connect(_show_tab.bind(1))
+	preview.add_child(row)
+
+
+func _show_tab(index: int) -> void:
+	_options.visible = index == 0
+	_gear.visible = index == 1
