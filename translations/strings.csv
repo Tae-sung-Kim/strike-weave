@@ -333,3 +333,7 @@ PAUSE_EMPTY_SLOT,비어 있음,Empty
 MENU_LOOK_TITLE,외형,Look
 LOOK_MALE,남성,Male
 LOOK_FEMALE,여성,Female
+HELP_MOVE,좌클릭 이동 · 우클릭 회피,Left click: move · Right click: dodge
+HELP_ATTACK,Space 평타(누르고 있으면 연속) · 마우스로 조준,Space: attack (hold to repeat) · Mouse: aim
+HELP_SKILLS,Q W E R F 스킬 · Esc 일시정지,Q W E R F: skills · Esc: pause
+MENU_VERSION,버전 %s,Version %s

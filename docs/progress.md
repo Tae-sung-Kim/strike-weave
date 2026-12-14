@@ -4,6 +4,7 @@
 
 - **최신 상태(2026-12-11 마무리, 아래 모든 옛 항목보다 우선)**: GUT 330개 통과, verify OK(428개), 세이브 버전 15. F5 미확인 항목 없음(전부 확인). 마지막 커밋 `d800f2c`(보스·엘리트 외형), 작업 트리 깨끗. `develop`이 `origin/develop`보다 10커밋 앞섬 → **다른 PC로 넘어가기 전에 `git push`(사용자)**.
   - 2026-12-10~11에 끝낸 것(아래 "외형"·"몬스터" 절 참고): 300줄 분리(`skill_caster` → `SkillHit`), 전용 근접 부채꼴·칼날 바퀴 모양, **캐릭터 외형 A·B·C단계**(무기별 옷 `OutfitData` 6벌 → `PlayerOutfit`, 강화 단계 장식 `OutfitTiers`/`LevelTiers`(단계 2·4·6·8·10·12·15), 외형 2종 선택 `LookData`·메인 메뉴 외형 줄·세이브 v15 `selected_look`, 얼굴 앞 도형으로 성별 구분, 메인 메뉴 캐릭터가 선택한 무기를 듦 `MenuStage._arm`), **몬스터 외형**(위협적인 괴물: 씬 3개 `enemy_charger/shooter/tank` 재작성 + 종류·속성 장식 `EnemyData.accent_polygons/accent_colors` → `EnemyAnimator.set_accents`), **보스·엘리트 외형**(`enemy_boss` 재작성, 보스 2종·엘리트 장식). 룬 속성 색이 스킬 색을 바꾸는 것은 원래 구현돼 있음(`SkillData.color()`).
+  - **외형(캐릭터·몬스터·보스)은 사용자가 나중에 다시 확인해야 함.**
   - **남은 일(순서는 사용자와 정함, 추천 순)**: ① 쳐올리기·공중 상태(높이 축·그림자·공중 피격 판정, 규모 가장 큼, 설계 토론·계획 승인부터) ② 300줄 넘는 파일 분리(`skill_screen` 483, `weapon_screen` 443, `run_manager` 390, `equip_screen` 365, `skill_effects` ~337, `player` 335, `arena` 317, `save_manager` 310; 억지로 말고 새 기능과 함께) ③ 내보내기·itch.io 준비(템플릿, 버전 표시, 조작 안내, `docs/playtest.md`) ④ **직접 플레이하며 밸런스 확인**(합성 무기 3종, 새 스킬 약 21개, 강화 경제, 새 몬스터 난이도) ⑤ 외형 확장(선택지 추가) ⑥ 적 길찾기(불필요).
   - **알려진 한계**: 새 스킬·합성 수치는 초안. 보스 3배 크기 장식이 탄막을 가리는지는 사용자가 플레이로 판단. 몬스터 장식은 종류당 4개 이하로 제한(테스트가 지킴, 수백 마리 성능). 다른 창의 한글 줄바꿈 보정은 무기 창만 적용. 위 옛 항목의 "1f 외형 변경"은 완료.
   - **세이브 주의(이 PC 전용, `%APPDATA%\strike-weave\save.json`)**: 시험용 상태(재화 약 19만, `selected_look` "female", 합성 시험 무기 초기화 흔적). 정상 진행을 보려면 재화·무기를 되돌릴 것. 새 PC에는 세이브가 없어 재화 0으로 시작.
@@ -1588,3 +1589,10 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `Enemy`: `_air_effect`(저글링 규칙 복사본, 보스·엘리트는 null), 공중 시간 누적, 착지 때 `_land`(기록 초기화 + 경직 + 찌그러짐). 높이는 기존 `StatusMarks` 연출(Tween) 그대로라 진짜 높이 축은 안 만듦(공중 판정 변화가 없어 필요 없었음).
 - 테스트 GUT 336(AirJuggle 4, 면역·한도·착지 2), verify OK(430).
 - F5: 띄우기 스킬로 연속 타격 시 체공이 점점 짧아지고 2초쯤에 더 안 뜨는지, 착지 때 찌그러지고 잠깐 멈추는지, 보스·엘리트는 안 뜨는지.
+
+## 내보내기·itch.io 준비(2026-12-14, F5 대기)
+- `config/version="0.1.0"`, 메인 메뉴 왼쪽 아래에 "버전 0.1.0"(`MENU_VERSION`). 일시정지 메뉴 아래 조작 안내 3줄(`HELP_*`, 키 이름이 글자에 들어 있음: 키 바꾸기 화면이 생기면 Input Map에서 읽게 바꿀 것).
+- `export_presets.cfg`: Windows Desktop(`builds/windows/strikeweave.exe`, pck 내장)·Web(`builds/web/index.html`, 단일 스레드), 테스트·GUT·docs 제외. `builds/`는 이미 `.gitignore`.
+- `docs/playtest.md`: 조작, 핵심 재미, 알려진 한계, 피드백 질문 6개, 내보내기 절차.
+- **못 한 것**: 내보내기 템플릿이 없어 실제 빌드·웹 동작은 확인 못 함(사용자가 Editor → Manage Export Templates에서 4.7 설치 후 시험). 일시정지 메뉴는 렌더 확인 못 함(F5로).
+- **남은 확인(사용자 요청 2026-12-14)**: 캐릭터·몬스터·보스 외형은 나중에 다시 확인해야 함.

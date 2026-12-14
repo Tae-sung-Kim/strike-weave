@@ -27,6 +27,7 @@ func _ready() -> void:
 	Events.pause_changed.connect(_on_pause_changed)
 	Events.skill_slots_changed.connect(func(skills: Array[SkillData]) -> void: _skills = skills)
 	_build_skill_list()
+	_build_help()
 	resume_button.pressed.connect(Events.pause_requested.emit)
 	retry_button.pressed.connect(Events.run_abandoned.emit.bind(true))
 	menu_button.pressed.connect(Events.run_abandoned.emit.bind(false))
@@ -82,6 +83,24 @@ func _build_skill_list() -> void:
 	_skill_box = VBoxContainer.new()
 	_skill_box.add_theme_constant_override("separation", 3)
 	box.add_child(_skill_box)
+	$Root.add_child(box)
+
+
+## 일시정지 메뉴 아래 조작 안내(키 이름이 글자에 들어 있다. 키 바꾸기 화면이 생기면 Input Map에서 읽도록 바꿀 것).
+func _build_help() -> void:
+	var box: PanelContainer = PanelContainer.new()
+	box.position = Vector2(140.0, 286.0)
+	box.custom_minimum_size = Vector2(360.0, 56.0)
+	var style: StyleBoxFlat = SectionBox.box_style(Color(0.1, 0.11, 0.16, 0.9))
+	style.set_content_margin_all(6)
+	box.add_theme_stylebox_override("panel", style)
+	var lines: VBoxContainer = VBoxContainer.new()
+	for key in ["HELP_MOVE", "HELP_ATTACK", "HELP_SKILLS"]:
+		var line: Label = Label.new()
+		line.text = tr(key)
+		line.add_theme_font_size_override("font_size", 10)
+		lines.add_child(line)
+	box.add_child(lines)
 	$Root.add_child(box)
 
 

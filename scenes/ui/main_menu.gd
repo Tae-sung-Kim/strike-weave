@@ -47,6 +47,12 @@ var _stage_ready: bool = false
 func _ready() -> void:
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
+	var version: Label = Label.new()
+	version.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
+	version.add_theme_font_size_override("font_size", 9)
+	version.modulate = Color(1, 1, 1, 0.5)
+	version.position = Vector2(8, 344)
+	add_child(version)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
