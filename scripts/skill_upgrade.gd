@@ -22,8 +22,8 @@ static func can_upgrade(run: RunData, currency: int, shards: int, level: int) ->
 	return level < run.skill_max_level and currency >= cost(run, level) and shards >= shards_needed(level)
 
 
-## 복사본 스킬에 영구 단계를 반영한다(원본 .tres는 바꾸지 않는다). 새 복사본을 돌려준다.
-static func leveled(skill: SkillData, level: int, run: RunData) -> SkillData:
+## 복사본 스킬에 영구 단계(와 고른 옵션)를 반영한다(원본 .tres는 바꾸지 않는다). 새 복사본을 돌려준다.
+static func leveled(skill: SkillData, level: int, run: RunData, option_id: StringName = &"") -> SkillData:
 	var copy: SkillData = skill.duplicate()
 	copy.damage_multiplier *= 1.0 + run.skill_damage_step * level
 	copy.cooldown *= maxf(0.0, 1.0 - run.skill_cooldown_step * level)
@@ -41,6 +41,11 @@ static func leveled(skill: SkillData, level: int, run: RunData) -> SkillData:
 				if copy.area > 0.0:
 					copy.area *= 1.0 + run.perk_finisher_area
 				copy.hit_strength = maxi(copy.hit_strength, SkillData.HitStrength.HEAVY) as SkillData.HitStrength
+	# 옵션 칸: 열린 단계부터 고른 옵션을 적용한다(id가 비면 아무것도 안 맞는다).
+	if level >= run.option_unlock_level:
+		for option in skill.options:
+			if option != null and option.id == option_id:
+				option.apply_to(copy)
 	return copy
 
 

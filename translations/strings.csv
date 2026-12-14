@@ -116,12 +116,6 @@ EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
 EQUIP_NO_RUNE,룬 빼기 (룬이 사라져요),Remove rune (it is lost)
 EQUIP_RUNE_ROW,%s ×%d,%s ×%d
-OPTION_AREA_UP,범위 확대,Wider Area
-OPTION_AREA_UP_DESC,공격 범위가 넓어진다,Hits a wider area
-OPTION_KNOCKBACK_UP,강한 밀치기,Heavy Knockback
-OPTION_KNOCKBACK_UP_DESC,적을 더 멀리 밀어낸다,Pushes enemies farther
-OPTION_PIERCE_UP,관통,Pierce
-OPTION_PIERCE_UP_DESC,적을 하나 더 뚫는다,Passes through one more enemy
 OPTION_EXPLODE,폭발,Explosion
 OPTION_EXPLODE_DESC,맞은 자리에서 터진다,Bursts where it hits
 OPTION_BLEED,출혈,Bleed
@@ -387,3 +381,6 @@ ACC_STAT_DAMAGE,대미지 +%s%%,Damage +%s%%
 ACC_STAT_MAX_HP,최대 체력 +%s%%,Max HP +%s%%
 ACC_STAT_CHAIN_TIME,콤보 시간 +%s초,Combo time +%ss
 ACC_STAT_DODGE_COOLDOWN,회피 쿨타임 -%s%%,Dodge cooldown -%s%%
+SKILL_OPTION_TITLE,옵션,Option
+SKILL_OPTION_NONE,없음,None
+SKILL_OPTION_LOCKED,%d강에서 열림,Unlocks at Lv %d

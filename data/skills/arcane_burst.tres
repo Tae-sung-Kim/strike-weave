@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
 [ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
-[ext_resource type="Resource" path="res://data/skills/options/area_up.tres" id="91_a"]
-[ext_resource type="Resource" path="res://data/skills/options/knockback_up.tres" id="92_b"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -19,7 +17,7 @@ knockback = 200.0
 hit_strength = 1
 cooldown = 6.0
 unlock_cost = 250
-options = Array[ExtResource("89_optscript")]([ExtResource("91_a"), ExtResource("92_b")])
+options = Array[ExtResource("89_optscript")]([])
 effect_color = Color(0.8, 0.6, 1, 0.8)
 hit_delay = 0.25
 hit_offset = 0.0

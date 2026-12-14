@@ -179,6 +179,23 @@ func get_skill_level(skill: SkillData) -> int:
 	return data["skill_levels"].get(String(skill.id), 0)
 
 
+## 스킬 옵션 칸: 고른 옵션 id(없으면 빈 글자). 옵션은 영구 강화가 RunData.option_unlock_level 이상일 때만 적용된다.
+func get_skill_option(skill: SkillData) -> StringName:
+	return StringName(data["skill_options"].get(String(skill.id), ""))
+
+
+## 옵션을 고른다(빈 id = 해제). 그 스킬이 가진 옵션이 아니면 false. 저장은 부르는 쪽.
+func set_skill_option(skill: SkillData, option_id: StringName) -> bool:
+	if option_id == &"":
+		data["skill_options"].erase(String(skill.id))
+		return true
+	for o in skill.options:
+		if o != null and o.id == option_id:
+			data["skill_options"][String(skill.id)] = String(option_id)
+			return true
+	return false
+
+
 ## 재화와 스킬 조각을 내고 영구 강화를 한 번 굴린다. 성공하면 +1, 실패해도 재화·조각은 사라진다. 할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
 func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerator = null) -> Fusion.Result:
 	var level: int = get_skill_level(skill)

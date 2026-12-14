@@ -10,7 +10,7 @@ static func skill_pool(run: RunData, weapon_type: WeaponData.WeaponType) -> Arra
 	all_skills.append_array(SkillUnlock.fusion_results(run.fusions))
 	var pool: Array[SkillData] = []
 	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type):
-		pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), run))
+		pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), run, SaveManager.get_skill_option(s)))
 	return pool
 
 
@@ -27,5 +27,5 @@ static func start_slots(run: RunData, weapon: WeaponData, slot_count: int) -> Ar
 			equipped = LoadoutSetup.usable(weapon.start_skills, type)
 	for i in mini(equipped.size(), slot_count):
 		if equipped[i] != null:
-			slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), run)
+			slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), run, SaveManager.get_skill_option(equipped[i]))
 	return slots

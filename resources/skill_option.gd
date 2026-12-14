@@ -1,10 +1,10 @@
 class_name SkillOption
 extends Resource
-# 스킬 옵션 하나: 판 안 레벨업 카드로 한 판에 스킬당 한 번 고른다(판이 끝나면 사라짐). 고르면 칸의 복사본 스킬이 바뀐다.
+# 스킬 옵션 하나: 영구 스킬 강화가 RunData.option_unlock_level 이상이면 스킬 창에서 스킬당 하나 고른다(세이브 skill_options). 판 시작 때 스킬 복사본에 적용된다.
 # 수치와 효과는 데이터라 .tres만 더하면 옵션이 늘어난다. 글자는 번역 키.
 
 @export var id: StringName
-## 카드 이름(번역 키)과 설명(번역 키, 숫자 없이).
+## 이름(번역 키)과 설명(번역 키, 숫자 없이).
 @export var display_name: String
 @export var description: String
 ## 범위(area)에 더하는 비율(0.3 = +30%).

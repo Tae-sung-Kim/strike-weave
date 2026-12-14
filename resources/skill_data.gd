@@ -42,7 +42,7 @@ enum Motion { SWING, THRUST }
 @export var interrupts: bool = false
 ## 판 밖 해금 비용(재화). 0 = 처음부터 드랍에 나온다.
 @export var unlock_cost: int = 0
-## 판 안 레벨업 카드로 고를 수 있는 옵션(SkillOption). 한 판에 스킬당 한 번씩.
+## 스킬 창에서 고를 수 있는 옵션(SkillOption). 스킬당 하나.
 @export var options: Array[SkillOption] = []
 ## 베기 이펙트 색(속성이 있으면 속성 색).
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
