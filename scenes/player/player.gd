@@ -94,15 +94,20 @@ func _ready() -> void:
 	caster.weapon = weapon
 	# 판 밖 강화 단계는 판 시작 때 한 번 읽는다(판 중에는 바뀌지 않는다).
 	var level: int = SaveManager.get_weapon_level(weapon)
-	caster.damage = WeaponUpgrade.damage(weapon, level)
-	caster.bonus_chain_time = WeaponBonus.total(weapon, level, WeaponBonus.CHAIN_TIME)
+	# 장비한 장신구 능력치(판 시작 때 한 번 읽는다).
+	var gear: Array[AccessoryData] = RunManager.run_data().accessories
+	var owned: Dictionary = SaveManager.get_accessory_levels()
+	var worn: Dictionary = SaveManager.get_equipped_accessories()
+	caster.damage = roundi(WeaponUpgrade.damage(weapon, level) * (1.0 + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.DAMAGE)))
+	caster.bonus_chain_time = WeaponBonus.total(weapon, level, WeaponBonus.CHAIN_TIME) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.CHAIN_TIME)
 	caster.bonus_trait = WeaponBonus.total(weapon, level, WeaponBonus.TRAIT)
 	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)
-	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE)
-	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED)
+	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MOVE)
+	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.ATTACK_SPEED)
 	dodge_speed = weapon.dodge_speed
 	dodge_time = weapon.dodge_time
-	dodge_cooldown = weapon.dodge_cooldown
+	dodge_cooldown = weapon.dodge_cooldown * (1.0 - AccessoryBonus.total(gear, owned, worn, AccessoryBonus.DODGE_CD))
+	health.set_max_hp(roundi(health.max_hp * (1.0 + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MAX_HP))))
 	dodge_invuln_time = weapon.dodge_invuln_time
 	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) * (1.0 + RunManager.tier().power_bonus)
 	health.enemy_power = enemy_power

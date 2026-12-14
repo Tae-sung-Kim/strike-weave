@@ -36,6 +36,13 @@ var _flash_material: ShaderMaterial
 var block_filter: Callable
 
 
+## 최대 체력을 바꾸고 가득 채운다(판 시작 때 장신구 보너스를 입힐 때).
+func set_max_hp(value: int) -> void:
+	max_hp = maxi(1, value)
+	_hp = max_hp
+	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
+
+
 func _ready() -> void:
 	assert(visual != null and flash_body != null, "PlayerHealth에 visual과 flash_body를 연결해야 한다")
 	_flash_material = flash_body.material as ShaderMaterial

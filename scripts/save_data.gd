@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 19
+const VERSION: int = 20
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": {}, "equipped_accessories": {}, "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -132,6 +132,22 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if id is String and e is Dictionary:
 				stages[id] = {"unlocked": maxi(1, _non_negative_int(e.get("unlocked", 1))), "selected": _non_negative_int(e.get("selected", 0))}
 	out["weapon_stages"] = stages
+	# v19 → v20: accessories(장신구 id → 레벨 1 이상), equipped_accessories(부위 키 → id).
+	var owned: Dictionary = {}
+	var raw_owned: Variant = out.get("accessories", {})
+	if raw_owned is Dictionary:
+		for id in raw_owned:
+			if id is String and _non_negative_int(raw_owned[id]) > 0:
+				owned[id] = _non_negative_int(raw_owned[id])
+	out["accessories"] = owned
+	var worn: Dictionary = {}
+	var raw_worn: Variant = out.get("equipped_accessories", {})
+	if raw_worn is Dictionary:
+		for key in ["earring", "ring", "bracelet"]:
+			var acc_id: Variant = raw_worn.get(key, "")
+			if acc_id is String and acc_id != "" and owned.has(acc_id):
+				worn[key] = acc_id
+	out["equipped_accessories"] = worn
 	# v18 → v19: 무한 웨이브 모드 폐지(endless_unlocked, best_endless_wave 삭제).
 	out.erase("endless_unlocked")
 	out.erase("best_endless_wave")

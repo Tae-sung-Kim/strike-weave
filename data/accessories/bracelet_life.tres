@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AccessoryData" format=3]
+
+[ext_resource type="Script" path="res://resources/accessory_data.gd" id="1_acc"]
+
+[resource]
+script = ExtResource("1_acc")
+id = &"bracelet_life"
+slot = 2
+display_name = "ACC_BRACELET_LIFE"
+stat = &"max_hp"
+values = PackedFloat32Array(0.05, 0.08, 0.11, 0.14, 0.18)
+color = Color(0.4, 1, 0.55, 1)

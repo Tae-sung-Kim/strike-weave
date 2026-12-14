@@ -144,6 +144,8 @@ func add_drops(items: Array) -> void:
 			_add_stash("runes", (item as ElementData).id, 1)
 		elif item is SkillData:
 			_add_stash("shards", (item as SkillData).id, 1)
+		elif item is AccessoryData:
+			AccessoryBonus.gain(data["accessories"], data["equipped_accessories"], item as AccessoryData)
 
 
 func _add_stash(kind: String, id: StringName, amount: int) -> void:
@@ -367,3 +369,20 @@ func record_stage_clear(id: String, stage: int) -> bool:
 ## 모든 무기 중 가장 깊이 클리어한 단계(메인 화면 기록).
 func best_stage_cleared() -> int:
 	return StageProgress.best_cleared(data["weapon_stages"])
+
+
+## 장신구: 보유 레벨({id: 레벨})과 장착({부위 키: id}). 얻기는 add_drops, 장착 변경은 set_equipped_accessory.
+func get_accessory_levels() -> Dictionary:
+	return data["accessories"]
+
+
+func get_equipped_accessories() -> Dictionary:
+	return data["equipped_accessories"]
+
+
+## 부위에 보유한 장신구를 장착한다(저장은 부르는 쪽). 안 가진 장신구면 false.
+func set_equipped_accessory(acc: AccessoryData) -> bool:
+	if not data["accessories"].has(String(acc.id)):
+		return false
+	data["equipped_accessories"][AccessoryBonus.slot_key(acc.slot)] = String(acc.id)
+	return true

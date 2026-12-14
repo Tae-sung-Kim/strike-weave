@@ -33,6 +33,10 @@ extends Resource
 @export var drop_runes: Array[ElementData] = []
 ## 드랍이 룬일 확률(나머지는 스킬. 줄 스킬이 없으면 룬).
 @export_range(0.0, 1.0) var rune_drop_ratio: float = 0.6
+## 장신구 목록(귀걸이·반지·팔찌). 떨어질 수 있는 전부.
+@export var accessories: Array[AccessoryData] = []
+## 드랍이 장신구일 확률(먼저 판정, 나머지는 룬·스킬 조각). 보스 단계의 보스는 단계 모드에서 반드시 하나 떨어뜨린다.
+@export_range(0.0, 1.0) var accessory_drop_ratio: float = 0.08
 ## 스킬 조합표(메인 스킬 창). 태그 규칙.
 @export var fusions: Array[FusionRecipe] = []
 ## 룬 합성표(메인 스킬 창). 재료 룬은 보관함에서 소비된다.

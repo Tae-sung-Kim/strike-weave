@@ -367,3 +367,16 @@ LOOK_HEADBAND,머리띠,Headband
 LOOK_CAT_EARS,고양이 귀,Cat ears
 LOOK_FLOWER,꽃,Flower
 LOOK_EARRING,귀걸이,Earrings
+ACC_EARRING_SWIFT,질풍의 귀걸이,Gale Earring
+ACC_EARRING_QUICK,신속의 귀걸이,Swift Earring
+ACC_EARRING_FOCUS,집중의 귀걸이,Focus Earring
+ACC_EARRING_DODGE,그림자 귀걸이,Shadow Earring
+ACC_RING_POWER,힘의 반지,Ring of Power
+ACC_RING_QUICK,신속의 반지,Swift Ring
+ACC_RING_FOCUS,집중의 반지,Focus Ring
+ACC_RING_LIFE,생명의 반지,Ring of Life
+ACC_BRACELET_LIFE,생명의 팔찌,Bracelet of Life
+ACC_BRACELET_DODGE,그림자 팔찌,Shadow Bracelet
+ACC_BRACELET_SWIFT,질풍의 팔찌,Gale Bracelet
+ACC_BRACELET_POWER,힘의 팔찌,Bracelet of Power
+PICKUP_ACCESSORY,%s 획득!,Got %s!

@@ -169,10 +169,13 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	_emit_xp()
 
 
-## 드랍 판정. 스킬은 조각, 룬은 보관함으로 가므로(판이 끝날 때) 이미 가진 스킬도 나온다.
+## 드랍 판정. 스킬은 조각, 룬·장신구는 보관함으로 가므로(판이 끝날 때) 이미 가진 것도 나온다.
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	var runes: Array[ElementData] = ZoneBias.rune_pool(_rune_pool, _zone.element, _zone.rune_weight) if _zone != null else _rune_pool
-	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, {}, runes, RUN.rune_drop_ratio, _rng)
+	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, {}, runes, RUN.rune_drop_ratio, _rng, RUN.accessories, RUN.accessory_drop_ratio)
+	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
+	if data.is_boss and mode().stage_spec != null:
+		item = Loot.pick_accessory(RUN.accessories, _rng)
 	if item != null:
 		Events.loot_dropped.emit(item, at)
 

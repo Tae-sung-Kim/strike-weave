@@ -1,6 +1,6 @@
 class_name Pickup
 extends Area2D
-# 책임: 바닥에 떨어진 아이템(스킬·룬) 하나. 둥실거리다가 플레이어가 밟거나 collect()가 불리면 loot_picked를 보내고
+# 책임: 바닥에 떨어진 아이템(스킬·룬·장신구) 하나. 둥실거리다가 플레이어가 밟거나 collect()가 불리면 loot_picked를 보내고
 # 이름 글자를 띄운 뒤 사라진다. 무엇이 떨어질지는 RunManager, 놓는 건 Arena.
 # shortcut: 한 판에 몇 개뿐이라 풀 없이 만들고 지운다, 드랍이 많아지면 NodePool로.
 
@@ -32,9 +32,15 @@ func setup(dropped: Resource, at: Vector2) -> void:
 	item = dropped
 	global_position = at
 	var skill: SkillData = item as SkillData
-	gem.color = skill.color() if skill != null else (item as ElementData).color
+	var accessory: AccessoryData = item as AccessoryData
+	if skill != null:
+		gem.color = skill.color()
+	elif accessory != null:
+		gem.color = accessory.color
+	else:
+		gem.color = (item as ElementData).color
 	gem.color.a = 1.0
-	gem.rotation = PI / 4.0 if skill != null else 0.0
+	gem.rotation = PI / 4.0 if skill != null else (PI / 8.0 if accessory != null else 0.0)
 	_bob = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	_bob.tween_property(gem, "position:y", -bob_height, bob_time / 2.0).from(0.0)
 	_bob.tween_property(gem, "position:y", 0.0, bob_time / 2.0)
@@ -73,6 +79,8 @@ func collect() -> void:
 func _item_name() -> String:
 	if item is SkillData:
 		return tr("PICKUP_SKILL") % (item as SkillData).title()
+	if item is AccessoryData:
+		return tr("PICKUP_ACCESSORY") % (item as AccessoryData).name_text()
 	return tr("PICKUP_RUNE") % (item as ElementData).name_text()
 
 
