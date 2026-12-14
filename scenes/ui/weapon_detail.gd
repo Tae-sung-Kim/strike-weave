@@ -47,6 +47,8 @@ const BONUS_KEYS: Dictionary = {&"chain_time": "WEAPON_BONUS_CHAIN", &"move": "W
 var _name_label: Label
 var _status_label: Label
 var _pips: HBoxContainer
+var _pip_numbers: HBoxContainer
+var _warn_label: Label
 var _next_box: Control
 var _bonus_grid: GridContainer
 var _desc_label: Label
@@ -87,6 +89,7 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 		var bonus: bool = weapon.bonus_levels.has(i + 1)
 		pip.custom_minimum_size.y = pip_bonus_height if bonus else pip_size.y
 		pip.color = pip_on_color if owned and i < level else (pip_bonus_off_color if bonus else pip_off_color)
+	_update_pip_numbers(weapon, owned, level)
 	_clear(detail_grid)
 	_clear(_bonus_grid)
 	_clear(_next_grid)
@@ -103,13 +106,39 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
 		_add_row(_bonus_grid, ("✓ +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
 	_next_box.visible = owned and cost >= 0
+	_warn_label.text = ""
 	if _next_box.visible:
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
 		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
 		if level >= weapon.drop_from_level and rate < 100:
-			_add_row(_next_grid, "", tr(drop_warning).trim_prefix(" · "), drop_warn_color)
+			_warn_label.text = tr(drop_warning).trim_prefix(" · ")
 
+
+## 칸 아래 숫자 줄을 최대 단계만큼 맞추고 색을 칠한다(지금 단계 = 금색, 보너스 단계 = 밝게, 나머지 흐리게).
+func _update_pip_numbers(weapon: WeaponData, owned: bool, level: int) -> void:
+	while _pip_numbers.get_child_count() < weapon.max_level:
+		var label: Label = Label.new()
+		label.add_theme_font_size_override("font_size", 8)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_pip_numbers.add_child(label)
+	while _pip_numbers.get_child_count() > weapon.max_level:
+		_pip_numbers.get_child(0).free()
+	for i in _pip_numbers.get_child_count():
+		var label: Label = _pip_numbers.get_child(i) as Label
+		label.text = str(i + 1)
+		var color: Color = dim_color
+		if owned and i + 1 == level:
+			color = pip_on_color
+		elif weapon.bonus_levels.has(i + 1):
+			color = pip_bonus_off_color.lightened(0.4)
+		label.add_theme_color_override("font_color", color)
+
+
+## 다음 강화(비용·성공률·하락 경고) 줄. 무기 창이 버튼 줄에 붙인다.
+func next_info() -> Control:
+	return _next_box
 
 func _clear(grid: GridContainer) -> void:
 	for child in grid.get_children():
@@ -121,7 +150,7 @@ func _add_row(grid: GridContainer, title: String, value: String, color: Color) -
 	var left: Label = Label.new()
 	left.text = tr(title) if title != "" else ""
 	left.add_theme_color_override("font_color", dim_color)
-	left.custom_minimum_size.x = label_width if grid != _bonus_grid else bonus_label_width
+	left.custom_minimum_size.x = 0.0 if grid == _next_grid else (label_width if grid != _bonus_grid else bonus_label_width)
 	grid.add_child(left)
 	var right: Label = Label.new()
 	right.text = value
@@ -154,6 +183,10 @@ func _build() -> void:
 	_pips = HBoxContainer.new()
 	_pips.add_theme_constant_override("separation", 3)
 	body.add_child(_pips)
+	# 칸 아래 단계 숫자(1~최대). 지금 단계는 금색으로 눈에 띄게 한다.
+	_pip_numbers = HBoxContainer.new()
+	_pip_numbers.add_theme_constant_override("separation", 3)
+	body.add_child(_pip_numbers)
 	body.add_child(HSeparator.new())
 	_desc_label = _small_label(Color(0.7, 0.7, 0.78))
 	body.add_child(_desc_label)
@@ -182,9 +215,15 @@ func _build() -> void:
 	bonus_box.custom_minimum_size.x = bonus_box_width
 	_next_grid = GridContainer.new()
 	_next_grid.columns = 4  # 강화 비용 · 성공률을 한 줄에(세로 공간 절약)
-	_next_grid.add_theme_constant_override("h_separation", 16)
+	_next_grid.add_theme_constant_override("h_separation", 6)
 	_next_grid.add_theme_constant_override("v_separation", 2)
-	_next_box = _section(body, next_title, _next_grid)  # 강화 비용·성공률은 늘 보이게 스크롤 밖 고정
+	# 강화 비용·성공률은 무기 창의 버튼 줄로 옮긴다(next_info()): 세로 공간을 단계 보너스 상자에 돌려준다.
+	_next_box = VBoxContainer.new()
+	_next_box.add_child(_next_grid)
+	_warn_label = Label.new()
+	_warn_label.add_theme_font_size_override("font_size", 9)
+	_warn_label.add_theme_color_override("font_color", drop_warn_color)
+	_next_box.add_child(_warn_label)
 
 
 ## 제목 줄 + 내용을 테두리 상자에 담아 parent에 붙인다(SectionBox 모양, 여백은 작게).

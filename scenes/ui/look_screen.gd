@@ -213,7 +213,8 @@ func _refresh_weapons() -> void:
 	_weapon_pick.clear()
 	_weapon_list.clear()
 	var unlocked: Array = SaveManager.unlocked_weapon_ids()
-	for weapon in run.weapons:
+	# 다른 창의 무기 드롭다운과 같은 계열 순서(검, 마검, 지팡이, 마도 홀, 활, 저격 석궁).
+	for weapon in WeaponSelect.grouped(run.weapons):
 		if WeaponSelect.is_unlocked(weapon, unlocked):
 			_weapon_list.append(weapon)
 			_weapon_pick.add_item(weapon.name_text())
