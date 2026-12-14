@@ -59,6 +59,10 @@ var _phase: int = 0
 var _phase_speed: float = 1.0
 var _status: StatusTracker = StatusTracker.new()
 var _shield: EnemyShield
+## 공중 저글링: 다시 띄운 횟수, 첫 띄움 뒤 공중 시간, 착지 경직(공중 효과 값).
+var _air_relaunches: int = 0
+var _air_elapsed: float = 0.0
+var _land_stun: float = 0.0
 
 @onready var collision: CollisionShape2D = $CollisionShape2D
 @onready var attacker: EnemyAttacker = $Attacker
@@ -91,6 +95,9 @@ func reset() -> void:
 	_phase = 0
 	_phase_speed = 1.0
 	_status.clear()
+	_air_relaunches = 0
+	_air_elapsed = 0.0
+	_land_stun = 0.0
 	animator.reset(data.visual_scale, data.tint)
 	animator.set_accents(data.accent_polygons, data.accent_colors)
 	_shield.setup(data)
@@ -181,6 +188,10 @@ func remove_status(tag: StringName) -> void:
 func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 	if _dead:
 		return
+	if effect.kind == StatusEffect.Kind.AIRBORNE:
+		effect = _air_effect(effect)
+		if effect == null:
+			return
 	_status.apply(effect, hit_damage)
 	if _status.stunned():
 		attacker.interrupt()  # 예고 연출(부풀기)이 멈춘 타이머와 어긋나지 않게 끊는다.
@@ -191,12 +202,41 @@ func _update_status(delta: float) -> void:
 	var before: int = _status.count()
 	if before == 0:
 		return
+	var was_air: bool = _status.has(StatusEffect.Kind.AIRBORNE)
+	if was_air:
+		_air_elapsed += delta
 	var bleed: int = _status.update(delta)
+	if was_air and not _status.has(StatusEffect.Kind.AIRBORNE):
+		_land()
 	if _status.count() != before:
 		_refresh_status()
 	if bleed > 0:
 		# 출혈: 번쩍임만(넉백·흔들림·팝업 없음).
 		_apply_damage(bleed)
+
+
+## 공중 효과를 저글링 규칙에 맞춘 복사본으로. 보스·엘리트는 면역, 총 체공 한도를 넘으면 null(더 못 띄움).
+func _air_effect(effect: StatusEffect) -> StatusEffect:
+	if data.is_boss or data.is_elite:
+		return null
+	var again: bool = _status.has(StatusEffect.Kind.AIRBORNE)
+	var d: float = AirJuggle.next_duration(effect.duration, _air_relaunches + 1 if again else 0, _air_elapsed, effect.air_decay, effect.air_min_duration, effect.air_max_total)
+	if d <= 0.0:
+		return null
+	if again:
+		_air_relaunches += 1
+	_land_stun = effect.land_stun
+	var copy: StatusEffect = effect.duplicate()
+	copy.duration = d
+	return copy
+
+
+## 착지: 저글링 기록을 지우고 짧게 경직 + 찌그러짐.
+func _land() -> void:
+	_air_relaunches = 0
+	_air_elapsed = 0.0
+	_hitstun_left = maxf(_hitstun_left, _land_stun)
+	animator.shake(data.visual_scale, Vector2.DOWN)
 
 
 func _refresh_status() -> void:

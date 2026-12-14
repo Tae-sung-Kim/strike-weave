@@ -15,6 +15,13 @@ enum Kind { BLEED, CHILL, BURN, SHOCK, AIRBORNE, CRACK }
 ## 한 번 대미지 = 걸 때 맞힌 대미지 × 이 비율(최소 1).
 @export var tick_ratio: float = 0.2
 
+@export_group("Airborne")
+## 다시 띄울 때마다 체공 시간에 곱하는 비율, 최소 체공 시간(초), 첫 띄움부터 총 체공 한도(초), 착지 뒤 경직(초).
+@export_range(0.1, 1.0) var air_decay: float = 0.7
+@export var air_min_duration: float = 0.3
+@export var air_max_total: float = 2.0
+@export var land_stun: float = 0.3
+
 @export_group("Chill")
 ## 느려지는 정도(0.4 = 40% 느림).
 @export_range(0.0, 0.95) var slow: float = 0.4

@@ -54,3 +54,32 @@ func test_bosses_and_elite_have_accents() -> void:
 	for id in ["boss", "boss_chain", "elite_charger"]:
 		var data: EnemyData = load("res://data/enemies/%s.tres" % id)
 		assert_gt(data.accent_polygons.size(), 0, id)
+
+
+func test_boss_and_elite_immune_to_air_launch() -> void:
+	var air: StatusEffect = load("res://data/effects/airborne.tres")
+	for id in ["boss", "elite_charger", "rusher"]:
+		var d: EnemyData = load("res://data/enemies/%s.tres" % id)
+		var e: Enemy = d.scene.instantiate()
+		e.data = d
+		add_child_autofree(e)
+		e.apply_status(air, 10)
+		assert_eq(e._status.has(StatusEffect.Kind.AIRBORNE), id == "rusher", id)
+
+
+func test_relaunch_is_shorter_and_capped_then_lands_with_stun() -> void:
+	var air: StatusEffect = load("res://data/effects/airborne.tres")
+	var d: EnemyData = load("res://data/enemies/rusher.tres")
+	var e: Enemy = d.scene.instantiate()
+	e.data = d
+	add_child_autofree(e)
+	e.apply_status(air, 10)
+	var first: float = e._status.time_left(StatusEffect.Kind.AIRBORNE)
+	e._status.update(0.3)
+	e._air_elapsed = 0.3
+	e.apply_status(air, 10)
+	assert_lt(e._status.time_left(StatusEffect.Kind.AIRBORNE), first)
+	e._air_elapsed = air.air_max_total
+	e._status.update(5.0)
+	e.apply_status(air, 10)
+	assert_false(e._status.has(StatusEffect.Kind.AIRBORNE), "한도를 넘으면 더 못 띄움")
