@@ -50,6 +50,7 @@ var hazards: HazardField
 ## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
+var _style: EnemyStyle
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
@@ -105,6 +106,9 @@ func reset() -> void:
 	_land_stun = 0.0
 	animator.reset(data.visual_scale, data.tint)
 	animator.set_accents(data.accent_polygons, data.accent_colors)
+	if _style == null:
+		_style = EnemyStyle.new(animator.body as Node2D)
+	_style.apply(data.element)
 	_shield.setup(data)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * data.visual_scale
