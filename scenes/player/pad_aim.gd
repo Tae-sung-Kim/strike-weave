@@ -13,10 +13,14 @@ var _was_active: bool = false
 
 
 func _input(event: InputEvent) -> void:
+	var next: bool = active
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) >= activate_threshold):
-		active = true
-	elif event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative.length() > 1.0):
-		active = false
+		next = true
+	elif event is InputEventKey or event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative.length() > 1.0):
+		next = false
+	if next != active:
+		active = next
+		Events.input_device_changed.emit(active)
 
 
 ## 이번 프레임 조준점. from = 플레이어 위치, mouse = 마우스 월드 위치, last_angle = 지금 조준 각도(패드로 막 바꿨을 때 이어 가기).

@@ -48,6 +48,7 @@ var _fade: ScreenFade
 var _changing_scene: bool = false
 
 func _ready() -> void:
+	PadMenuInput.ensure()
 	_fade = ScreenFade.new()
 	add_child(_fade)
 	add_child(ZoneBanner.new())

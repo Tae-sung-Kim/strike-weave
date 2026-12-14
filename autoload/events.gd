@@ -9,6 +9,8 @@ signal enemy_died(data: EnemyData, at: Vector2)
 signal loot_dropped(item: Resource, at: Vector2)
 ## 아레나가 준비됐다. RunManager가 받아서 첫 웨이브를 시작한다.
 signal arena_ready()
+## 마지막으로 쓴 입력 장치가 바뀌었다(true = 게임패드, false = 키보드·마우스). 화면의 키 이름 표시용.
+signal input_device_changed(pad: bool)
 ## RunManager가 index번 웨이브(0부터, 전체 total개)를 시작하라고 알린다. Arena가 스폰한다.
 signal wave_started(wave_index: int, total: int, wave: WaveData)
 ## Arena가 웨이브의 적을 모두 잡았다고 알린다. 다음은 RunManager가 정한다.

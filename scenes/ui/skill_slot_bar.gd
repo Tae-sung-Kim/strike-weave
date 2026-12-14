@@ -36,6 +36,18 @@ var _shown_steps: Array[int] = []
 var _bag_label: Label
 var _bag_count: int = 0
 var _bag_tween: Tween
+## 마지막으로 쓴 입력 장치(true = 패드)에 맞춰 키 이름을 보여 준다.
+var _pad: bool = false
+var _last_skills: Array[SkillData] = []
+
+
+func _ready() -> void:
+	Events.input_device_changed.connect(_on_device_changed)
+
+
+func _on_device_changed(pad: bool) -> void:
+	_pad = pad
+	build(_last_skills)
 
 
 func _process(delta: float) -> void:
@@ -54,6 +66,7 @@ func _process(delta: float) -> void:
 
 ## 칸 수는 Player.SKILL_ACTIONS 기준 + 마지막 회피 칸. 빈 칸은 흐리게 그린다.
 func build(skills: Array[SkillData]) -> void:
+	_last_skills = skills
 	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(문 선택 뒤).
 	var old_left: Array[float] = _cooldown_left.duplicate()
 	var old_total: Array[float] = _cooldown_total.duplicate()
@@ -168,13 +181,9 @@ func _make_label(text: String, variation: StringName) -> Label:
 	return label
 
 
-## 키 글자는 Input Map에서 읽는다(키를 바꾸면 표시도 따라 바뀐다).
+## 키 글자는 Input Map에서 읽는다(키를 바꾸면 표시도 따라 바뀐다). 패드를 쓰는 중이면 패드 버튼 이름.
 func _key_text(action: StringName) -> String:
-	for event in InputMap.action_get_events(action):
-		var key_event: InputEventKey = event as InputEventKey
-		if key_event != null:
-			return key_event.as_text_physical_keycode()
-	return "?"
+	return InputHint.text(action, _pad, InputHint.joy_name())
 
 
 ## 가방 개수. 늘었으면 숫자를 톡 튀게 한다(칸을 다시 만들어도 개수는 이어 간다).

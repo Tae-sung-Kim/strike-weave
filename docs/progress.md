@@ -1756,3 +1756,12 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 한 일: 판 안 레벨업 삭제(경험치·레벨·선택 화면·결과 레벨 줄, GDD·CLAUDE.md 갱신), 스킬 옵션 칸(4강부터 스킬 창에서 옵션 선택, 겹치는 옵션 3개 삭제, 세이브 v21). 다른 PC 작업용 "현재 상태" 갱신. 마지막 확인: GUT 366, verify OK 470, F5 확인 완료.
 - 다음 할 일: 직접 플레이하며 단계·초반 난이도·장신구·옵션 밸런스 확인 → 로컬 기록판 → 쳐올리기·공중 상태 → 내보내기 준비.
 - 막힌 점: 없음. 게임패드는 패드가 없어 미확인.
+
+## 패드 조작 수정 + 일시정지 가운데 맞춤(2026-12-14, F5 대기: 패드 필요)
+- 사용자 지적: 일시정지 상자 묶음이 화면 가운데에 안 맞음(안내 상자까지 합치면 아래로 쏠림), 패드를 써도 키 이름이 Q/W/E/R/F로 보임, 패드로 메뉴 확인(Enter) 버튼을 모름, 회피는 RB가 낫고 버튼 4개로 스킬 5개를 어떻게 매핑하나.
+- 패드 매핑 변경: 스킬 1~5 = X·Y·B·A·LB, **회피 = RB**, 평타 RT, 일시정지 Start(`project.godot` Input Map: dodge 버튼 0→10, skill_4 10→0).
+- 이 Godot 빌드는 기본 `ui_accept`/`ui_cancel`에 패드 버튼이 **없음**(D-패드·왼쪽 스틱 이동만 있음, 헤드리스로 확인) → 새 `scripts/pad_menu_input.gd`(`PadMenuInput.ensure()`, `RunManager._ready`에서 호출)가 A = 확인, B = 취소를 더함.
+- 키 이름 표시: 새 `scripts/input_hint.gd`(`InputHint.text(action, pad, joy_name)`, Xbox 배치, PlayStation 패드면 ×○□△·L1/R1), `Events.input_device_changed(pad)`(`PadAim`이 마지막 장치가 바뀔 때 보냄). `SkillSlotBar`는 장치가 바뀌면 칸을 다시 그려 키 이름을 바꾸고, 일시정지 메뉴의 스킬 목록·조작 안내도 같은 장치 기준으로 보여 줌(`HELP_PAD_MOVE/BUTTONS/MENU`, `HELP_PAD` 삭제).
+- 일시정지 메뉴: 상자들을 `_layout`에 묶고 열 때마다 메뉴+스킬 목록+안내 상자 영역의 가운데를 화면 가운데에 맞춤(`center_layout`).
+- 테스트 `tests/test_input_hint.gd` +4(GUT 370, verify OK 473). 일시정지 화면 렌더로 가운데 확인(패드 안내 줄 포함). 전투 HUD 스킬 칸의 패드 키 이름은 렌더로 못 봄 → F5.
+- 열린 질문: 패드에서 메테오 같은 지점 스킬은 플레이어 앞 90px 고정 → 자동 타게팅이 필요한지 사용자와 결정 필요.
