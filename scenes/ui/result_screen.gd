@@ -84,8 +84,6 @@ func _show_count(t: float) -> void:
 		body.text = tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], roundi(_result["level"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 		return
 	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), roundi(_result["level"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
-	if _result["extra_line"] != "":
-		body.text += "\n\n" + _result["extra_line"]
 
 
 ## 제목 밑 가로 구분선(다른 창과 같은 모양).

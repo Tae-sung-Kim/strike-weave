@@ -15,12 +15,6 @@ extends Resource
 @export var level_ups_per_wave: int = 0
 ## 결과 화면 본문 번역 키(인자: 클리어한 웨이브, 전체 웨이브, 레벨, 보상, 보유 재화). 비면 기본 본문.
 @export var result_format: String = ""
-## 판 전체 제한 시간(초). 0이면 없음. 넘으면 패배.
-@export var run_time_limit: float = 0.0
-## 승리할 때 남은 시간 1초당 추가 보상(재화).
-@export var time_bonus_per_second: int = 0
-## false면 웨이브 시간 제한을 쓰지 않는다(웨이브는 적을 다 잡아야 끝남). 타임어택은 판 전체 시간만 쓴다.
-@export var waves_have_time_limit: bool = true
 ## true면 방을 클리어할 때마다 문 선택(다음 방의 속성 지역 고르기)을 연다. 고르면 쉬워져서 지금은 모든 모드에서 끔.
 @export var door_choice: bool = false
 ## true면 문 선택 없이 방마다 속성 지역이 무작위로 바뀐다(문 선택이 꺼져 있을 때만 쓴다).

@@ -30,8 +30,6 @@ func test_total_applies_mode_tier_and_bonuses() -> void:
 	run.victory_bonus = 50
 	var mode: GameMode = GameMode.new()
 	var tier: DifficultyData = DifficultyData.new()
-	assert_eq(RunReward.total(10, 2, false, run, mode, tier, 0.0), 30)
+	assert_eq(RunReward.total(10, 2, false, run, mode, tier), 30)
 	mode.reward_scale = 2.0
-	assert_eq(RunReward.total(10, 2, true, run, mode, tier, 0.0), 160)
-	mode.time_bonus_per_second = 3
-	assert_eq(RunReward.total(0, 0, true, run, mode, tier, 10.9), 160)
+	assert_eq(RunReward.total(10, 2, true, run, mode, tier), 160)

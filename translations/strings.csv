@@ -216,9 +216,6 @@ MODE_BOSS_RUSH,보스 러시,Boss Rush
 RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%s (보유 %s)","Bosses %d / %d defeated\nLevel %d\n\nGold +%s (Total %s)"
 MENU_MODE_TITLE,모드,Mode
 MENU_TIER_TITLE,난이도,Tier
-HUD_RUN_TIME,남은 시간 %d:%02d,Time left %d:%02d
-RESULT_TIME,걸린 시간 %d:%02d,Time %d:%02d
-RESULT_TIME_UP,시간 종료!,Time Up!
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
 DOOR_TITLE,다음 방을 고르세요,Choose the next room

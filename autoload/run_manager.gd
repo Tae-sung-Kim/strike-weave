@@ -25,8 +25,6 @@ var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
 ## 메뉴에 있을 때도 true(판이 없을 때 시간이 흐르거나 끝나지 않게). 아레나가 준비되면 false.
 var _ended: bool = true
-## 이번 판에 흐른 시간(초). 판 제한 시간(GameMode.run_time_limit)에 쓴다.
-var _run_time: float = 0.0
 ## 레벨업 선택 중(일시정지 메뉴를 열지 않는다).
 var _choosing: bool = false
 var _menu_paused: bool = false
@@ -76,18 +74,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_game_time += delta
-	if _ended:
-		return
-	_run_time += delta
-	var limit: float = mode().run_time_limit
-	if limit > 0.0 and _run_time >= limit:
-		_end_run(false, true)
-
-
-## 판 제한 시간이 남은 초. 제한이 없으면 -1.
-func run_time_left() -> float:
-	var limit: float = mode().run_time_limit
-	return -1.0 if limit <= 0.0 else maxf(0.0, limit - _run_time)
 
 
 func game_time() -> float:
@@ -119,7 +105,6 @@ func _on_run_abandoned(retry: bool) -> void:
 func _on_arena_ready() -> void:
 	_run_id += 1
 	_ended = false
-	_run_time = 0.0
 	_choosing = false
 	_menu_paused = false
 	# 선택 화면 중에 씬이 다시 시작돼도 멈춘 채로 시작하지 않게.
@@ -148,7 +133,7 @@ func _on_arena_ready() -> void:
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외).
 func pending_reward() -> int:
-	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier(), 0.0) + _stage_bonus
+	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier()) + _stage_bonus
 
 
 func _start_wave() -> void:
@@ -264,7 +249,7 @@ func _on_player_died() -> void:
 	_end_run(false)
 
 
-func _end_run(victory: bool, time_up: bool = false) -> void:
+func _end_run(victory: bool) -> void:
 	if _ended:
 		return
 	_ended = true
@@ -273,7 +258,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 	Events.run_ended.emit(victory)
 	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
-	var result: Dictionary = RunSettlement.result(victory, time_up, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode(), _run_time)
+	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
@@ -288,7 +273,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index - _start_index, victory, RUN, mode(), tier(), tier_index(), run_time_left(), _drops, _stage_bonus)
+	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index - _start_index, victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
 
 
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.
@@ -364,9 +349,9 @@ func depth_power(index: int) -> float:
 		return StageGen.power(index + 1, mode().stage_spec)
 	return 1.0
 
-## 이 웨이브의 제한 시간(초, 0이면 없음). 모드가 웨이브 제한을 끄면 0.
+## 이 웨이브의 제한 시간(초, 0이면 없음).
 func wave_time_limit(wave: WaveData) -> float:
-	return wave.time_limit if mode().waves_have_time_limit else 0.0
+	return wave.time_limit
 
 
 ## 다음 방(보스 방 제외)의 속성 지역을 정한다: 문 선택 모드면 고르게 하고(게임 멈춤), 무작위 모드면 지금과 다른 지역을 뽑는다.

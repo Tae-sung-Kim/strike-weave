@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/weapon_screen.gd" id="1_screen"]
 [ext_resource type="Resource" path="res://data/waves/run_default.tres" id="2_run"]
+[ext_resource type="Script" path="res://scenes/ui/weapon_detail.gd" id="3_detail"]
 
 [node name="WeaponScreen" type="CanvasLayer"]
 layer = 20
@@ -64,6 +65,7 @@ columns = 3
 [node name="Detail" type="PanelContainer" parent="Root/Panel"]
 layout_mode = 2
 size_flags_vertical = 0
+script = ExtResource("3_detail")
 
 [node name="Grid" type="GridContainer" parent="Root/Panel/Detail"]
 layout_mode = 2

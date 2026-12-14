@@ -37,13 +37,3 @@ func test_depth_power_follows_stage_only_in_stage_mode() -> void:
 	RunManager.selected_mode = 1
 	assert_eq(RunManager.depth_power(9), 1.0)
 
-
-func test_run_time_left_is_negative_without_limit() -> void:
-	RunManager.selected_mode = 0
-	assert_lt(RunManager.run_time_left(), 0.0)
-
-
-func test_time_bonus() -> void:
-	assert_eq(RunReward.time_bonus(95.9, 2), 190)
-	assert_eq(RunReward.time_bonus(-5.0, 2), 0)
-	assert_eq(RunReward.time_bonus(30.0, -1), 0)

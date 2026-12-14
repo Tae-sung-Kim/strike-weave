@@ -51,12 +51,8 @@ var _flash_tween: Tween
 @onready var skill_bar: SkillSlotBar = $SkillBar
 @onready var hp_label: Label = $StatusPanel/HpLabel
 @onready var wave_label: Label = $WavePanel/WaveLabel
-@onready var run_time_label: Label = $RunTimeLabel
 
 ## 판 제한 시간 글자: 남은 초가 이 값(초) 이하면 빨간색.
-@export var run_time_warn_sec: int = 10
-@export var run_time_warn_color: Color = Color(1, 0.35, 0.3)
-var _run_time_shown: int = -1
 @onready var xp_bar: ProgressBar = $StatusPanel/XpBar
 @onready var level_label: Label = $StatusPanel/LevelLabel
 @onready var boss_bar: ProgressBar = $BossBar
@@ -98,7 +94,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_tick_wave_time(delta)
-	_tick_run_time()
 	if _combo_shown > 0 and _combo.count(RunManager.game_time()) == 0:
 		_combo_shown = 0
 		combo_label.hide()
@@ -227,19 +222,3 @@ func _notification(what: int) -> void:
 		_wave_text = _wave_title()
 		_wave_shown_sec = -1
 
-
-## 판 제한 시간이 있는 모드에서만 보인다. 남은 초가 바뀔 때만 글자를 새로 만든다.
-func _tick_run_time() -> void:
-	var left: float = RunManager.run_time_left()
-	run_time_label.visible = left >= 0.0
-	if left < 0.0:
-		return
-	var sec: int = ceili(left)
-	if sec == _run_time_shown:
-		return
-	_run_time_shown = sec
-	run_time_label.text = tr("HUD_RUN_TIME") % [floori(sec / 60.0), sec % 60]
-	if sec <= run_time_warn_sec:
-		run_time_label.add_theme_color_override("font_color", run_time_warn_color)
-	else:
-		run_time_label.remove_theme_color_override("font_color")

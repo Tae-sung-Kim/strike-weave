@@ -1719,3 +1719,8 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 외형 창 왼쪽(무기 드롭다운 밑)에 **외형 / 장신구 탭**. 장신구 탭(`LookGearPage`)은 부위(귀걸이·반지·팔찌)마다 보유 장신구 드롭다운("없음" 포함, 항목에 이름·레벨·능력치), 아래에 "지금 효과" 합계와 "보유 N / 12종". 외형과 같은 **적용 버튼**(고르는 동안은 미리보기만, 닫기는 버림). `SaveManager.clear_equipped_accessory`.
 - **캐릭터에 보임**: `AccessoryBonus.looks`가 장착 장신구를 도형으로(귀걸이 = 얼굴 양옆 삼각형, 반지 = 오른쪽 몸통 마름모, 팔찌 = 왼쪽 몸통 띠, 색은 장신구 색). `RunManager.look()`이 외형 뒤에 붙여서 전투 중 캐릭터·메인 메뉴 무대·외형 미리보기에 모두 반영.
 - 능력치 글자 `AccessoryBonus.describe`, 문자열 `ACC_*`. 테스트 +3(글자, 입힐 도형, 장신구 탭 고르기·적용·해제). GUT 376, verify OK 474. `look_screen.gd` 296줄(300줄 근처, 더 키우면 분리).
+
+## 정리(2026-12-14, F5 대기)
+- **시간 제한 장치 삭제**: `GameMode.run_time_limit`·`time_bonus_per_second`·`waves_have_time_limit`, `RunManager.run_time_left`·`_run_time`·`_end_run`의 `time_up`, `RunReward.time_bonus`와 `time_left` 인자, `RunSettlement`의 시간 관련 인자·`extra_line`, HUD `RunTimeLabel`, 문자열 `HUD_RUN_TIME`·`RESULT_TIME`·`RESULT_TIME_UP`, 관련 테스트. (웨이브 제한 시간 `WaveData.time_limit`은 그대로: 단계 75초.) 필요하면 git 기록에서 되살림.
+- **300줄 분리**: `weapon_screen.gd` 446줄 → 214줄 + 새 `weapon_detail.gd`(245줄, 상세 칸 `WeaponDetail`이 `show_weapon()`으로 이름·강화 칸·능력치·단계 보너스·다음 강화를 그림). 화면 모양은 그대로(스크린샷 비교).
+- **안 한 것(이유)**: `skill_screen`(483)·`run_manager`·`save_manager`·`equip_screen`·`player`·`skill_effects`는 상태·내보낸 글자·시그널이 서로 얽혀 있어 분리 비용이 크고 화면 동작 확인이 필요함. 옛 7웨이브 데이터는 보스 러시·`boss_pick`·테스트가 써서 유지.
