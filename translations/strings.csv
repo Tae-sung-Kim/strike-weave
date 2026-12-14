@@ -115,8 +115,8 @@ MENU_EQUIP,스킬 장착,Loadout
 EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
 EQUIP_NO_RUNE,룬 빼기,Remove rune
-EQUIP_REMOVE_LOST,룬 빼기 (저장된 룬: 적용하면 사라져요),Remove rune (saved rune: lost when applied)
-EQUIP_REMOVE_RETURN,룬 빼기 (새로 넣은 룬: 보관함으로 돌아와요),Remove rune (newly added: returns to stash)
+EQUIP_REMOVE_LOST,룬 빼기 · 사라져요,Remove · lost
+EQUIP_REMOVE_RETURN,룬 빼기 · 돌려받아요,Remove · returned
 EQUIP_RUNE_ROW,%s ×%d,%s ×%d
 OPTION_EXPLODE,폭발,Explosion
 OPTION_EXPLODE_DESC,맞은 자리에서 터진다,Bursts where it hits
@@ -265,11 +265,11 @@ WEAPON_STAT_DODGE,회피,Dodge
 DODGE_ROLL,구르기(조준 방향),Roll (toward aim)
 DODGE_BACKSTEP,뒷걸음(조준 반대),Backstep (away from aim)
 DODGE_BLINK,순간이동(조준 방향),Blink (toward aim)
-SKILL_ICE_LANCE,얼음 창,Ice Lance
+SKILL_ICE_LANCE,창,Lance
 SKILL_ARCANE_BURST,마력 폭발,Arcane Burst
 SKILL_POISON_ARROW,독 화살,Poison Arrow
 SKILL_VOLLEY,일제 사격,Volley
-SKILL_CHAIN_LIGHTNING,번개 사슬,Chain Lightning
+SKILL_CHAIN_LIGHTNING,사슬,Chain
 SKILL_RETREAT_SHOT,후퇴 사격,Retreat Shot
 SET_KILL_FX,처치 연출(슬로모),Kill effects (slow-mo)
 ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer

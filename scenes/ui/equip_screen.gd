@@ -60,6 +60,7 @@ func _ready() -> void:
 	_build_footer()
 	_add_tabs(_skill_tabs, skill_list, tab_skill_keys)
 	_add_tabs(_rune_tabs, rune_list, tab_rune_keys)
+	_put_pin_beside_tabs()
 	SectionBox.wrap($Root/Panel/Columns/Skills)
 	SectionBox.wrap($Root/Panel/Columns/Runes)
 	var slot_rule: HSeparator = SectionBox.divider()
@@ -160,13 +161,37 @@ func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 	var slot_rune: ElementData = _find_rune(_entries[i]["rune"]) if skill != null and _entries[i]["rune"] != "" else null
 	if slot_rune != null:
 		button.text += " · " + slot_rune.name_text()
-	button.tooltip_text = SkillInfo.text(skill, slot_rune)
+	button.tooltip_text = _info_with_rune(skill, slot_rune)
 	_tip.bind(button, button.tooltip_text)
 	if i == _selected:
 		_apply_style(button, _box_style(select_bg, select_border, 2))
 	button.pressed.connect(_on_slot_pressed.bind(i))
 	return button
 
+
+## 스킬 설명. 박힌 룬은 첫 줄(제목)에 붙여, 설명 카드가 한 줄로 잘려도 룬이 보이게 한다.
+func _info_with_rune(skill: SkillData, rune: ElementData) -> String:
+	var info: String = SkillInfo.text(skill, rune)
+	if rune == null or info == "":
+		return info
+	var lines: PackedStringArray = info.split("\n")
+	lines[0] += " · %s %s" % [tr("DETAIL_RUNE"), rune.name_text()]
+	lines.remove_at(lines.size() - 1)  # 끝의 "박힌 룬" 줄은 제목에 옮겼으니 뺀다
+	return "\n".join(lines)
+
+
+## "룬 빼기" 버튼을 룬 탭 줄 옆에 놓는다(탭은 제 크기, 버튼이 남은 폭을 채움).
+func _put_pin_beside_tabs() -> void:
+	var holder: Node = _rune_tabs.get_parent()
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	holder.add_child(bar)
+	holder.move_child(bar, _rune_tabs.get_index())
+	_rune_tabs.reparent(bar)
+	rune_pin.reparent(bar)
+	rune_pin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rune_tabs.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_rune_tabs.clip_tabs = false
 
 func _find_rune(id: String) -> ElementData:
 	for r in LoadoutSetup.all_runes(run):
@@ -188,7 +213,8 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	var at: int = _slot_of(String(skill.id))
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
 	button.text = prefix + skill.list_text()
-	button.tooltip_text = SkillInfo.text(skill, null)
+	var row_rune: ElementData = _find_rune(_entries[at]["rune"]) if at >= 0 and _entries[at]["rune"] != "" else null
+	button.tooltip_text = _info_with_rune(skill, row_rune)
 	_tip.bind(button, button.tooltip_text)
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
 	if _would_lose_rune(skill):
@@ -216,6 +242,8 @@ func _make_no_rune_row() -> Button:
 	var has_rune: bool = _entries[_selected]["rune"] != ""
 	button.text = tr(no_rune_text) if not has_rune else tr(remove_return_text if LoadoutSetup.rune_is_new(_entries, _selected, _added) else remove_lost_text)
 	button.disabled = not has_rune
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.y = row_height
 	button.add_theme_font_size_override("font_size", font_size)
 	button.pressed.connect(_on_rune_pressed.bind(""))
