@@ -45,7 +45,11 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 @export_group("")
 ## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
 ## 손(쥐는 곳)의 위치: 몸 중심에서 몸 가장자리까지 떨어진 거리(hand_x)와 그 손 기준 쥔 손 그림 위치(grip_x). 활처럼 칼날이 멀리서 시작하는 무기는 줄여서 몸 가까이 둔다.
-@export var hand_x: float = 8.0
+@export var hand_x: float = 4.0
+## 칼날·장식 도형을 뒤로(−x) 옮기는 거리. 활처럼 도형이 멀리서 시작하는 무기를 손 가까이로 당긴다(손은 몸 가장자리 그대로).
+@export var shape_shift_x: float = 0.0
+## 평소 자세에서 무기를 든 각도(도, 조준 방향 기준). 활처럼 앞으로 겨누는 무기는 작게.
+@export var rest_angle_deg: float = 70.0
 @export var grip_x: float = 3.4
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
 @export var blade_color: Color = Color(0.75, 0.75, 0.8)

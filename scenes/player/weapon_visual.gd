@@ -124,6 +124,15 @@ func apply(level: int) -> Line2D:
 	return trail
 
 
+
+func _shifted(points: PackedVector2Array, shift_x: float) -> PackedVector2Array:
+	if shift_x == 0.0:
+		return points
+	var out: PackedVector2Array = points.duplicate()
+	for i in out.size():
+		out[i].x -= shift_x
+	return out
+
 ## 무기 모양을 적용한다: 칼날 도형(없으면 씬 기본 칼 유지)과 장식 도형들. 칼날과 같은 부모 아래에 이름 "Accent*"로 붙고, 다시 부르면 이전 장식을 지운다.
 func apply_shape(weapon: WeaponData) -> void:
 	var hand: Node = blade.get_parent()
@@ -133,15 +142,16 @@ func apply_shape(weapon: WeaponData) -> void:
 			child.queue_free()
 	(hand as Node2D).position = Vector2(weapon.hand_x, 0.0)
 	hand.set_meta(&"rest_x", weapon.hand_x)
+	hand.set_meta(&"rest_angle", weapon.rest_angle_deg)
 	var grip: Node2D = hand.get_node_or_null("Grip") as Node2D
 	if grip != null:
 		grip.position.x = weapon.grip_x
 	if not weapon.blade_polygon.is_empty():
-		blade.polygon = weapon.blade_polygon
+		blade.polygon = _shifted(weapon.blade_polygon, weapon.shape_shift_x)
 		blade.color = weapon.blade_color
 	for i in weapon.accent_polygons.size():
 		var accent: Polygon2D = Polygon2D.new()
 		accent.name = "Accent%d" % i
-		accent.polygon = weapon.accent_polygons[i]
+		accent.polygon = _shifted(weapon.accent_polygons[i], weapon.shape_shift_x)
 		accent.color = weapon.accent_colors[i] if i < weapon.accent_colors.size() else Color.WHITE
 		hand.add_child(accent)

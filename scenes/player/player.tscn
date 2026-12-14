@@ -159,7 +159,7 @@ width = 1.0
 gradient = SubResource("Gradient_aim")
 
 [node name="Hand" type="Node2D" parent="WeaponPivot"]
-position = Vector2(8, 0)
+position = Vector2(4, 0)
 
 [node name="Grip" type="Polygon2D" parent="WeaponPivot/Hand"]
 color = Color(0.96, 0.85, 0.7, 1)

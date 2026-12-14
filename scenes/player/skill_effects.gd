@@ -15,7 +15,7 @@ extends Node2D
 ## 휘두를 때 칼이 도는 반각(도). 칠 때마다 방향이 바뀐다.
 @export var hand_swing_deg: float = 80.0
 ## 평소 손(칼 쥔 곳)의 위치: 몸 가장자리. 회전은 몸 중심을 도니 칼이 얼굴 위가 아니라 몸 옆에서 나온다.
-@export var hand_rest: Vector2 = Vector2(8.0, 0.0)
+@export var hand_rest: Vector2 = Vector2(4.0, 0.0)
 ## 센 공격 선딜 젖힘 각도(도).
 @export var windup_back_deg: float = 25.0
 @export var thrust_back: float = 4.0
@@ -279,6 +279,11 @@ func _make_fan(radius: float, half_angle: float, segments: int, apex: float = 0.
 	return points
 
 
+
+## 지금 무기를 평소에 든 각도(라디안). WeaponVisual.apply_shape가 무기마다 정한다.
+func _rest_angle() -> float:
+	return deg_to_rad(float(hand.get_meta(&"rest_angle", rest_angle_deg)))
+
 ## 지금 무기의 손 평소 위치(WeaponVisual.apply_shape가 무기마다 정한다. 없으면 hand_rest).
 func _rest_pos() -> Vector2:
 	return Vector2(float(hand.get_meta(&"rest_x", hand_rest.x)), 0.0)
@@ -317,14 +322,14 @@ func _to_rest() -> void:
 	# 회전 베기 뒤(TAU)에 거꾸로 한 바퀴 되감지 않게 -PI~PI로 맞춘다.
 	hand.rotation = wrapf(hand.rotation, -PI, PI)
 	_hand_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_hand_tween.tween_property(hand, "rotation", deg_to_rad(rest_angle_deg), return_time)
+	_hand_tween.tween_property(hand, "rotation", _rest_angle(), return_time)
 	_hand_tween.parallel().tween_property(hand, "position", Vector2.ZERO, return_time)
 
 
 ## 바로 평소 자세(시작·취소).
 func _rest() -> void:
 	_kill(_hand_tween)
-	hand.rotation = deg_to_rad(rest_angle_deg)
+	hand.rotation = _rest_angle()
 	hand.position = _rest_pos()
 
 
