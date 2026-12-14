@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Resource" path="res://data/elements/fire.tres" id="2_el"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -16,6 +15,5 @@ motion_time = 0.4
 knockback = 180.0
 cooldown = 4.0
 effect_color = Color(1, 0.5, 0.15, 0.85)
-element = ExtResource("2_el")
 cast_sfx = &"fire_swing"
 hit_sfx = &"fire_hit"

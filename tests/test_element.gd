@@ -30,8 +30,8 @@ func test_element_adds_tag_and_color() -> void:
 func test_with_element_swaps_on_copy_only() -> void:
 	var original: SkillData = load("res://data/skills/fire_slash.tres")
 	var swapped: SkillData = original.with_element(water)
-	assert_eq(swapped.combo_tags(), [&"slash", &"water"] as Array[StringName], "불 → 물로 바뀜")
-	assert_eq(original.element, fire, "원본 .tres는 그대로")
+	assert_eq(swapped.combo_tags(), [&"slash", &"water"] as Array[StringName], "속성 없음 → 물")
+	assert_null(original.element, "원본 .tres는 속성 없음(룬이 속성을 정함), 복사본만 바뀜")
 	assert_null(original.with_element(null).element, "null이면 속성을 뺌")
 
 
@@ -47,6 +47,7 @@ func test_element_tag_drives_affinity() -> void:
 func test_element_only_skill_counts_as_skill() -> void:
 	var bolt: SkillData = (load("res://data/skills/magic_bolt.tres") as SkillData).duplicate()
 	bolt.tags = []
+	bolt.element = fire
 	assert_false(bolt.combo_tags().is_empty(), "스킬 태그가 없어도 속성 태그로 콤보·스킬 판정")
 
 

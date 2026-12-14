@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_q55v8"]
 [ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="2_el"]
 [ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
 
 [resource]
@@ -20,7 +19,6 @@ hit_strength = 1
 cooldown = 6.0
 unlock_cost = 380
 effect_color = Color(1, 0.95, 0.35, 1)
-element = ExtResource("2_el")
 projectile_scene = ExtResource("2_proj")
 projectile_speed = 220.0
 projectile_range = 220.0
