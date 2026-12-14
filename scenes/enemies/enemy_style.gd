@@ -9,6 +9,11 @@ const CUTE: Array[StringName] = [&"water", &"wind"]
 const FIERCE: Array[StringName] = [&"fire", &"lightning", &"earth"]
 const STYLE_NODE: String = "Style"
 
+## 장식 크기 배율, 후광 반지름·진하기. 화면이 작아(640×360) 장식이 작으면 안 보이므로 크게 잡는다.
+static var decor_scale: float = 1.4
+static var aura_radius: float = 11.5
+static var aura_alpha: float = 0.28
+
 var _body: Node2D
 var _saved: Dictionary = {}
 var _groups: Dictionary = {}
@@ -63,8 +68,8 @@ func _make_cute() -> void:
 			scar.visible = false
 		for side in [-1.0, 1.0]:
 			var suffix: String = "L" if side < 0.0 else "R"
-			_shape(_part("Eye" + suffix), _circle(Vector2(side * 3.0, -0.6), 2.7), Color.WHITE)
-			_shape(_part("Pupil" + suffix), _circle(Vector2(side * 3.0, -0.3), 1.5), Color(0.08, 0.08, 0.14))
+			_shape(_part("Eye" + suffix), _circle(Vector2(side * 3.0, -0.6), 3.0), Color.WHITE)
+			_shape(_part("Pupil" + suffix), _circle(Vector2(side * 3.0, -0.2), 1.8), Color(0.08, 0.08, 0.14))
 			_shape(_part("Shine" + suffix), _circle(Vector2(side * 3.0 - 0.8, -1.4), 0.75), Color.WHITE)
 	elif _part("Eye") != null:
 		_shape(_part("Eye"), _circle(Vector2.ZERO, 4.2), Color.WHITE)
@@ -87,10 +92,18 @@ func _build_decor(element: StringName) -> Node2D:
 	var group: Node2D = Node2D.new()
 	group.name = STYLE_NODE + String(element)
 	group.use_parent_material = true
+	group.scale = Vector2.ONE * decor_scale
 	var eyes: Node = _body.get_node_or_null("Eyes")
 	_body.add_child(group)
 	if eyes != null:
 		_body.move_child(group, eyes.get_index())
+	# 은은한 속성 후광: 몸 뒤에 같은 색(몸 색이 곱해짐)의 반투명 원. 작은 화면에서도 속성이 보이게.
+	var aura: Polygon2D = Polygon2D.new()
+	aura.use_parent_material = true
+	aura.show_behind_parent = true
+	aura.polygon = _circle(Vector2.ZERO, aura_radius, 16)
+	aura.color = Color(1, 1, 1, aura_alpha)
+	group.add_child(aura)
 	match element:
 		&"fire":
 			_add(group, [Vector2(-5, -6.2), Vector2(-3.2, -12), Vector2(-1.4, -7)], Color(1.0, 0.6, 0.2))
