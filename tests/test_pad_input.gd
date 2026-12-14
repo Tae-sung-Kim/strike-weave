@@ -1,0 +1,37 @@
+extends GutTest
+# 패드 입력 액션이 Input Map에 들어 있고 PadAim이 장치별로 조준점을 정한다.
+
+
+func test_pad_events_exist_for_all_actions() -> void:
+	for action in ["attack", "dodge", "pause", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "move_left", "move_right", "move_up", "move_down", "aim_left", "aim_right", "aim_up", "aim_down"]:
+		var pad: bool = false
+		for e in InputMap.action_get_events(action):
+			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+				pad = true
+		assert_true(pad, action)
+
+
+func test_mouse_aim_when_pad_inactive() -> void:
+	var p: PadAim = autofree(PadAim.new())
+	assert_eq(p.point(Vector2.ZERO, Vector2(10, 20), 0.0), Vector2(10, 20))
+
+
+func test_pad_keeps_last_angle_when_stick_idle() -> void:
+	var p: PadAim = autofree(PadAim.new())
+	p.active = true
+	var at: Vector2 = p.point(Vector2(5, 5), Vector2(999, 999), PI / 2.0)
+	assert_almost_eq(at.x, 5.0, 0.01)
+	assert_almost_eq(at.y, 5.0 + p.aim_distance, 0.01)
+
+
+func test_joypad_motion_switches_to_pad_and_mouse_back() -> void:
+	var p: PadAim = autofree(PadAim.new())
+	var motion: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_X
+	motion.axis_value = 0.9
+	p._input(motion)
+	assert_true(p.active)
+	var move: InputEventMouseMotion = InputEventMouseMotion.new()
+	move.relative = Vector2(5, 0)
+	p._input(move)
+	assert_false(p.active)

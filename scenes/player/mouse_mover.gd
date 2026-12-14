@@ -31,8 +31,13 @@ func _ready() -> void:
 	add_child(_marker)
 
 
-## 이번 프레임 이동 방향(길이 1 또는 0). from = 플레이어 위치, cursor = 마우스 월드 위치.
+## 이번 프레임 이동 방향(길이 1 또는 0). from = 플레이어 위치, cursor = 마우스 월드 위치. 패드 스틱이 기울어 있으면 그 방향이 먼저.
 func read_direction(from: Vector2, cursor: Vector2) -> Vector2:
+	# 패드 왼쪽 스틱: 기울이면 직접 걷고 클릭 목적지는 지운다.
+	var stick: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if stick != Vector2.ZERO:
+		_has_target = false
+		return stick.normalized()
 	if Input.is_action_pressed("move_to"):
 		_target = cursor
 		_has_target = true

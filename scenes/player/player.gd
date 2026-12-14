@@ -44,6 +44,7 @@ var skills: Array[SkillData] = []
 
 
 var aim_angle: float = 0.0
+var _pad: PadAim = PadAim.new()
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
@@ -84,6 +85,7 @@ var _pivot_y: float = 0.0
 
 
 func _ready() -> void:
+	add_child(_pad)
 	# 메인 화면에서 고른 무기(없으면 씬의 기본 무기).
 	var chosen: WeaponData = WeaponSelect.pick(RunManager.run_data().weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 	if chosen != null:
@@ -126,8 +128,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
-	aim_angle = (get_global_mouse_position() - global_position).angle()
-	caster.aim_point = get_global_mouse_position()
+	var aim_at: Vector2 = _pad.point(global_position, get_global_mouse_position(), aim_angle)
+	aim_angle = (aim_at - global_position).angle()
+	caster.aim_point = aim_at
 	weapon_pivot.rotation = aim_angle
 	eyes.position = Vector2.from_angle(aim_angle) * eye_look
 	_tick_timers(delta)
