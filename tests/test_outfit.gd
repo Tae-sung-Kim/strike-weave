@@ -104,14 +104,21 @@ func test_glow_color_follows_last_outfit_with_color() -> void:
 
 func test_look_select_pick_and_shift() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.looks.size(), 4)
-	assert_eq(LookSelect.pick(run.looks, "").id, &"male", "비면 첫 외형")
-	assert_eq(LookSelect.pick(run.looks, "female").id, &"female")
-	assert_eq(LookSelect.pick(run.looks, "없는것").id, &"male")
-	assert_eq(LookSelect.shifted(run.looks, "male", 1).id, &"female")
-	assert_eq(LookSelect.shifted(run.looks, "male", -1).id, &"scarred", "양 끝은 이어진다")
-	assert_eq(LookSelect.shifted(run.looks, "scarred", 1).id, &"male")
-
+	var g: LookData.Slot = LookData.Slot.GENDER
+	var h: LookData.Slot = LookData.Slot.HAIR
+	var a: LookData.Slot = LookData.Slot.ACCESSORY
+	assert_eq(run.looks.size(), 10)
+	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
+	assert_eq(LookSelect.of_slot(run.looks, h).size(), 3)
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 5)
+	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
+	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
+	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
+	assert_eq(LookSelect.shifted(run.looks, g, "male", -1).id, &"female", "양 끝은 이어진다")
+	assert_eq(LookSelect.shifted(run.looks, h, "long_hair", 1).id, &"short_hair")
+	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
+	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
+	assert_eq(LookSelect.parts(run.looks, {}).size(), 3, "빈 선택도 부위마다 첫 항목")
 
 func test_looks_have_matching_colors_and_name_keys() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
@@ -126,11 +133,11 @@ func test_apply_look_adds_hair_under_outfit_extras() -> void:
 	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
 	var run: RunData = load("res://data/waves/run_default.tres")
 	var body: Polygon2D = player.get_node("Visual/Body")
-	outfit.apply(_weapon("staff").outfit, run.looks[0])
-	var male_shown: int = _shown_extras(body)
-	outfit.apply(_weapon("staff").outfit, run.looks[1])
-	assert_gt(_shown_extras(body), male_shown, "여성형은 머리카락·리본이 더 많다")
-	outfit.apply(_weapon("staff").outfit, null)
+	outfit.apply(_weapon("staff").outfit, LookSelect.parts(run.looks, {"hair": "short_hair", "accessory": "none"}))
+	var short_shown: int = _shown_extras(body)
+	outfit.apply(_weapon("staff").outfit, LookSelect.parts(run.looks, {"hair": "twin_tails", "accessory": "ribbon"}))
+	assert_gt(_shown_extras(body), short_shown, "양갈래+리본은 머리카락·리본이 더 많다")
+	outfit.apply(_weapon("staff").outfit, [])
 	assert_eq(_shown_extras(body), 0)
 
 
@@ -146,5 +153,6 @@ func test_looks_have_front_shapes_that_differ() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	for look in run.looks:
 		assert_eq(look.front_colors.size(), look.front_polygons.size(), String(look.id))
-		assert_gt(look.front_polygons.size(), 0, "%s는 얼굴 앞 도형(앞머리·눈썹 등)이 있다" % look.id)
-	assert_ne(run.looks[0].front_polygons.size(), run.looks[1].front_polygons.size())
+		if look.id != &"none" and look.id != &"ribbon":
+			assert_gt(look.front_polygons.size(), 0, "%s는 얼굴 앞 도형이 있다" % look.id)
+	assert_ne(run.looks[0].front_polygons.size(), run.looks[1].front_polygons.size(), "남성·여성 얼굴이 다르다")

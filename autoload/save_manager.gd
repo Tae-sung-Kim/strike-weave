@@ -280,14 +280,19 @@ func set_selected_weapon(weapon: WeaponData) -> bool:
 	return true
 
 
-func get_selected_look_id() -> String:
+## 고른 외형(부위 키 gender·hair·accessory → id). 빈 값은 그 부위 첫 항목.
+func get_selected_look() -> Dictionary:
 	return data["selected_look"]
+
+
+func get_selected_look_id(slot: LookData.Slot) -> String:
+	return String(data["selected_look"].get(LookSelect.KEYS[slot], ""))
 
 
 ## 고른 외형을 바로 저장한다. 저장 실패(되돌림)면 false.
 func set_selected_look(look: LookData) -> bool:
-	var before: String = data["selected_look"]
-	data["selected_look"] = String(look.id)
+	var before: Dictionary = data["selected_look"].duplicate()
+	data["selected_look"][LookSelect.KEYS[look.slot]] = String(look.id)
 	if not save():
 		data["selected_look"] = before
 		return false

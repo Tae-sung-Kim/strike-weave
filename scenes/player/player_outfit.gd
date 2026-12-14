@@ -27,8 +27,8 @@ func _remember(node: Polygon2D) -> void:
 	_defaults[node] = {"polygon": node.polygon, "color": node.color}
 
 
-## outfit(null이면 기본 옷)과 외형 look(머리카락·리본, null이면 없음)을 입는다. 장식 노드는 모자란 만큼만 만들어 다시 쓴다.
-func apply(outfit: OutfitData, look: LookData = null) -> void:
+## outfit(null이면 기본 옷)과 외형 부위 looks(성별·머리·장식, 비면 없음)를 입는다. 장식 노드는 모자란 만큼만 만들어 다시 쓴다.
+func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 	_ensure_ready()
 	for node: Polygon2D in _defaults:
 		node.polygon = _defaults[node]["polygon"]
@@ -36,7 +36,7 @@ func apply(outfit: OutfitData, look: LookData = null) -> void:
 	var extra_polys: Array[PackedVector2Array] = []
 	var extra_cols: PackedColorArray = PackedColorArray()
 	# 외형(머리카락 등)을 맨 아래에 깔고 그 위에 옷 장식을 올린다.
-	if look != null:
+	for look in looks:
 		for i in look.extra_polygons.size():
 			extra_polys.append(look.extra_polygons[i])
 			extra_cols.append(look.extra_colors[i] if i < look.extra_colors.size() else Color.WHITE)
@@ -47,7 +47,7 @@ func apply(outfit: OutfitData, look: LookData = null) -> void:
 				extra_polys.append(part.extra_polygons[i])
 				extra_cols.append(part.extra_colors[i] if i < part.extra_colors.size() else Color.WHITE)
 	_show_extras(extra_polys, extra_cols)
-	_show_fronts(look)
+	_show_fronts(looks)
 
 
 func _wear(part: OutfitData) -> void:
@@ -84,16 +84,21 @@ func _show_extras(polys: Array[PackedVector2Array], colors: PackedColorArray) ->
 
 
 ## 얼굴 앞 도형(앞머리·속눈썹 등)은 몸 자식의 맨 뒤(눈 위)에 둔다.
-func _show_fronts(look: LookData) -> void:
-	var count: int = look.front_polygons.size() if look != null else 0
-	while _fronts.size() < count:
+func _show_fronts(looks: Array[LookData]) -> void:
+	var polys: Array[PackedVector2Array] = []
+	var colors: PackedColorArray = PackedColorArray()
+	for look in looks:
+		for i in look.front_polygons.size():
+			polys.append(look.front_polygons[i])
+			colors.append(look.front_colors[i] if i < look.front_colors.size() else Color.WHITE)
+	while _fronts.size() < polys.size():
 		var front: Polygon2D = Polygon2D.new()
 		front.use_parent_material = true
 		body.add_child(front)
 		_fronts.append(front)
 	for i in _fronts.size():
-		_fronts[i].visible = i < count
-		if i < count:
+		_fronts[i].visible = i < polys.size()
+		if i < polys.size():
 			body.move_child(_fronts[i], body.get_child_count() - 1)
-			_fronts[i].polygon = look.front_polygons[i]
-			_fronts[i].color = look.front_colors[i] if i < look.front_colors.size() else Color.WHITE
+			_fronts[i].polygon = polys[i]
+			_fronts[i].color = colors[i]

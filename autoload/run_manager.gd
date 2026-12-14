@@ -312,9 +312,9 @@ func weapon() -> WeaponData:
 	return WeaponSelect.pick(RUN.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 
 
-## 지금 쓰는 외형(세이브에서 고른 외형, 없으면 첫 외형).
-func look() -> LookData:
-	return LookSelect.pick(RUN.looks, SaveManager.get_selected_look_id())
+## 지금 입는 외형 부위 목록(성별·머리·장식. 세이브에서 고른 것, 없으면 각 부위 첫 항목).
+func look() -> Array[LookData]:
+	return LookSelect.parts(RUN.looks, SaveManager.get_selected_look())
 
 
 func weapon_type() -> WeaponData.WeaponType:

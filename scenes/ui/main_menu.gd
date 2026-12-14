@@ -33,7 +33,11 @@ extends Control
 
 var _mode_focus: Button
 var _tier_focus: Button
-var _look_focus: Button
+## 외형 줄(성별·머리·장식 순서)의 화살표·글자·키보드용 버튼. 첫 칸은 씬 노드, 나머지는 복제.
+var _look_prevs: Array[Button] = []
+var _look_nexts: Array[Button] = []
+var _look_labels: Array[Label] = []
+var _look_focus: Array[Button] = []
 var _stage_ready: bool = false
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
@@ -56,7 +60,7 @@ func _ready() -> void:
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
-	_look_focus = _make_row_focus(look_label, _change_look)
+	_build_look_row()
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
@@ -66,10 +70,6 @@ func _ready() -> void:
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))
-	look_prev.pressed.connect(_change_look.bind(-1))
-	look_next.pressed.connect(_change_look.bind(1))
-	look_prev.focus_mode = Control.FOCUS_NONE
-	look_next.focus_mode = Control.FOCUS_NONE
 	mode_prev.focus_mode = Control.FOCUS_NONE
 	mode_next.focus_mode = Control.FOCUS_NONE
 	tier_prev.focus_mode = Control.FOCUS_NONE
@@ -141,7 +141,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_look_focus], [weapon_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], _look_focus, [weapon_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled)
 		if not live.is_empty():
 			rows.append(live)
@@ -173,11 +173,44 @@ func _make_row_focus(label: Label, step: Callable) -> Button:
 	label.get_parent().add_child(button)
 	return button
 
+## 외형 줄 만들기: 첫 칸(성별)은 씬의 노드를 쓰고 머리·장식 칸은 복제해 오른쪽에 붙인다. 키보드는 칸마다 투명 버튼(좌우 = 칸 이동, 확인 = 다음 값).
+func _build_look_row() -> void:
+	for slot in LookSelect.KEYS.size():
+		var prev: Button = look_prev
+		var next: Button = look_next
+		var label: Label = look_label
+		if slot > 0:
+			prev = look_prev.duplicate()
+			next = look_next.duplicate()
+			label = look_label.duplicate()
+			for node: Control in [prev, label, next]:
+				node.position.x += 100.0 * slot
+				look_prev.get_parent().add_child(node)
+		_look_prevs.append(prev)
+		_look_nexts.append(next)
+		_look_labels.append(label)
+		prev.pressed.connect(_change_look.bind(slot, -1))
+		next.pressed.connect(_change_look.bind(slot, 1))
+		prev.focus_mode = Control.FOCUS_NONE
+		next.focus_mode = Control.FOCUS_NONE
+		_look_focus.append(_make_cycle_focus(label, _change_look.bind(slot)))
 
-## 외형은 목록 끝에서 반대편으로 이어진다(2종이라 어느 쪽으로 눌러도 바뀜). 고르면 바로 저장한다.
-func _change_look(step: int) -> void:
-	var looks: Array[LookData] = tier_run.looks
-	var next: LookData = LookSelect.shifted(looks, SaveManager.get_selected_look_id(), step)
+
+## label 자리에 겹치는 투명 버튼. 확인 키를 받으면 step(+1)을 부른다(좌우 키는 포커스 이동에 쓴다).
+func _make_cycle_focus(label: Label, step: Callable) -> Button:
+	var button: Button = Button.new()
+	button.flat = true
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.position = label.position
+	button.size = label.size
+	button.pressed.connect(func() -> void: step.call(1))
+	label.get_parent().add_child(button)
+	return button
+
+
+## 부위(slot)의 외형을 step(-1/+1)만큼 바꾼다(끝에서 반대편으로 이어진다). 고르면 바로 저장한다.
+func _change_look(slot: int, step: int) -> void:
+	var next: LookData = LookSelect.shifted(tier_run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot), step)
 	if next == null:
 		return
 	SaveManager.set_selected_look(next)
@@ -186,8 +219,9 @@ func _change_look(step: int) -> void:
 
 
 func _refresh_look() -> void:
-	var look: LookData = LookSelect.pick(tier_run.looks, SaveManager.get_selected_look_id())
-	look_label.text = tr(look.display_name) if look != null else ""
-	var enabled: bool = tier_run.looks.size() > 1
-	look_prev.disabled = not enabled
-	look_next.disabled = not enabled
+	for slot in _look_labels.size():
+		var look: LookData = LookSelect.pick(tier_run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot))
+		_look_labels[slot].text = tr(look.display_name) if look != null else ""
+		var enabled: bool = LookSelect.of_slot(tier_run.looks, slot as LookData.Slot).size() > 1
+		_look_prevs[slot].disabled = not enabled
+		_look_nexts[slot].disabled = not enabled

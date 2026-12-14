@@ -124,7 +124,11 @@ func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 func test_set_selected_look_saves_and_reloads() -> void:
 	var look: LookData = load("res://data/looks/female.tres")
 	SaveManager.data = SaveData.defaults()
-	assert_eq(SaveManager.get_selected_look_id(), "")
+	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.GENDER), "")
 	assert_true(SaveManager.set_selected_look(look))
 	SaveManager.load_save()
-	assert_eq(SaveManager.get_selected_look_id(), "female")
+	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.GENDER), "female")
+	var hair: LookData = load("res://data/looks/long_hair.tres")
+	assert_true(SaveManager.set_selected_look(hair))
+	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.GENDER), "female", "다른 부위는 그대로")
+	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.HAIR), "long_hair")

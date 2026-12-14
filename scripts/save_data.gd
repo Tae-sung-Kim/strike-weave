@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 15
+const VERSION: int = 16
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": ""}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": "", "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "settings": DEFAULT_SETTINGS.duplicate()}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -116,9 +116,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 	# v12 → v13: endless_unlocked(무한 웨이브 해금)와 best_endless_wave(최고 클리어 웨이브).
 	out["endless_unlocked"] = out.get("endless_unlocked", false) == true
 	out["best_endless_wave"] = _non_negative_int(out.get("best_endless_wave", 0))
-	# v14 → v15: selected_look(고른 외형 id, 비면 첫 외형).
-	var selected_look: Variant = out.get("selected_look", "")
-	out["selected_look"] = selected_look if selected_look is String else ""
+	# v14 → v15 → v16: selected_look. v15는 문자열 하나(통째 외형 id), v16은 부위별 {gender, hair, accessory}.
+	out["selected_look"] = _look_selection(out.get("selected_look", {}))
 	out["version"] = VERSION
 	return out
 
@@ -145,4 +144,25 @@ static func _clean_loadout(raw: Variant) -> Array:
 					if entry.get(key, "") is String:
 						e[key] = entry.get(key, "")
 			out.append(e)
+	return out
+
+
+## 외형 선택 값을 부위별 딕셔너리로. 옛 문자열(v15 이전 통째 외형)은 비슷한 조합으로 옮긴다. 모르는 값은 빈 선택(각 부위 첫 항목).
+static func _look_selection(value: Variant) -> Dictionary:
+	var out: Dictionary = {"gender": "", "hair": "", "accessory": ""}
+	if value is Dictionary:
+		for key in out:
+			var part: Variant = value.get(key, "")
+			if part is String:
+				out[key] = part
+		return out
+	match value:
+		"male":
+			return {"gender": "male", "hair": "short_hair", "accessory": "none"}
+		"female":
+			return {"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}
+		"long_hair":
+			return {"gender": "female", "hair": "long_hair", "accessory": "hairpin"}
+		"scarred":
+			return {"gender": "male", "hair": "short_hair", "accessory": "eyepatch"}
 	return out

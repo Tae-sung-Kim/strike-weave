@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"eyepatch"
+slot = 2
+display_name = "LOOK_EYEPATCH"
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.6, -2.4, 3.4, -3, 3.4, -2.5, -3.6, -1.8), PackedVector2Array(-3.4, -0.6, -2.5, -1.8, -1.1, -1.8, -0.2, -0.6, -1.1, 0.6, -2.5, 0.6)])
+front_colors = PackedColorArray(0.1, 0.08, 0.1, 1, 0.1, 0.08, 0.1, 1)

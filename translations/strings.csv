@@ -339,4 +339,10 @@ HELP_SKILLS,Q W E R F 스킬 · Esc 일시정지,Q W E R F: skills · Esc: pause
 MENU_VERSION,버전 %s,Version %s
 HELP_PAD,패드: 왼쪽 스틱 이동 · 오른쪽 스틱 조준 · RT 평타 · A 회피 · X Y B RB LB 스킬 · Start 정지,Pad: L stick move · R stick aim · RT attack · A dodge · X Y B RB LB skills · Start pause
 LOOK_LONG_HAIR,긴 머리,Long hair
-LOOK_SCARRED,안대와 흉터,Scarred
+LOOK_SHORT_HAIR,짧은 머리,Short hair
+LOOK_TWIN_TAILS,양갈래,Twin tails
+LOOK_NONE,장식 없음,None
+LOOK_RIBBON,리본,Ribbon
+LOOK_HAIRPIN,머리핀,Hairpin
+LOOK_EYEPATCH,안대,Eyepatch
+LOOK_SCAR,흉터,Scar

@@ -270,39 +270,31 @@ offset_right = 294.0
 offset_bottom = 98.0
 text = ">"
 
-[node name="LookTitle" type="Label" parent="Buttons"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 100.0
-offset_right = 62.0
-offset_bottom = 122.0
-theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
-text = "MENU_LOOK_TITLE"
-vertical_alignment = 1
-
 [node name="LookPrev" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 64.0
+offset_left = 0.0
 offset_top = 100.0
-offset_right = 90.0
+offset_right = 20.0
 offset_bottom = 122.0
 text = "<"
 
 [node name="LookLabel" type="Label" parent="Buttons"]
 layout_mode = 0
-offset_left = 92.0
+offset_left = 21.0
 offset_top = 100.0
-offset_right = 266.0
+offset_right = 77.0
 offset_bottom = 122.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
+theme_override_font_sizes/font_size = 10
+clip_text = true
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="LookNext" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 268.0
+offset_left = 78.0
 offset_top = 100.0
-offset_right = 294.0
+offset_right = 98.0
 offset_bottom = 122.0
 text = ">"
 

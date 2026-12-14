@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"short_hair"
+slot = 1
+display_name = "LOOK_SHORT_HAIR"
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-5.8, -2, -3.6, -3.2, -3.6, 0, -5.2, 1.6, -6.4, 0.8), PackedVector2Array(5.8, -2, 6.4, 0.8, 5.2, 1.6, 3.6, 0, 3.6, -3.2)])
+extra_colors = PackedColorArray(0.3, 0.2, 0.14, 1, 0.3, 0.2, 0.14, 1)
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.3, -3.3, 3.3, -3.3, 3, -2.6, 1.6, -3, 0.2, -2.4, -1.4, -3, -2.9, -2.6)])
+front_colors = PackedColorArray(0.3, 0.2, 0.14, 1)
