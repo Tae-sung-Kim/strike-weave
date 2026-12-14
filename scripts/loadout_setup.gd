@@ -49,20 +49,39 @@ static func lost_rune(entries: Array, slot: int, skill_id: String) -> String:
 
 
 ## 칸에 룬을 박는다(보관함에서 1개 소비). 이미 박힌 룬은 사라진다. rune_id가 ""이면 박힌 룬만 부순다.
-## 스킬이 없는 칸, 같은 룬, 보관함에 없는 룬이면 바꾸지 않는다. 돌려주는 값: {"entries": 장착, "stash": 룬 보관 개수}(입력은 그대로).
-static func equip_rune(entries: Array, slot: int, rune_id: String, stash_runes: Dictionary) -> Dictionary:
+## added = 이번 편집에서 새로 박은 룬이 있는 칸 번호(칸 번호 → true). 그 룬은 빼거나 바꿀 때 보관함으로 돌아온다(적용 전에는 룬이 사라지지 않는다). 저장 전부터 박혀 있던 룬(added에 없음)만 사라진다.
+## 같은 칸에서 스킬을 바꿔도 룬은 칸에 남으므로 구분은 스킬이 아니라 added로 한다.
+## 스킬이 없는 칸, 같은 룬, 보관함에 없는 룬이면 바꾸지 않는다. 돌려주는 값: {"entries": 장착, "stash": 룬 보관 개수, "added": 새 added}(입력은 그대로).
+static func equip_rune(entries: Array, slot: int, rune_id: String, stash_runes: Dictionary, added: Dictionary = {}) -> Dictionary:
 	var out: Array = entries.duplicate(true)
 	var stash: Dictionary = stash_runes.duplicate()
+	var new_added: Dictionary = added.duplicate()
 	if slot < 0 or slot >= out.size():
-		return {"entries": out, "stash": stash}
+		return {"entries": out, "stash": stash, "added": new_added}
 	if rune_id == "":
+		_refund_new_rune(out, slot, stash, new_added)
 		out[slot]["rune"] = ""
 	elif out[slot]["skill"] != "" and out[slot]["rune"] != rune_id and stash.get(rune_id, 0) > 0:
+		_refund_new_rune(out, slot, stash, new_added)
 		stash[rune_id] -= 1
 		if stash[rune_id] <= 0:
 			stash.erase(rune_id)
 		out[slot]["rune"] = rune_id
-	return {"entries": out, "stash": stash}
+		new_added[slot] = true
+	return {"entries": out, "stash": stash, "added": new_added}
+
+
+## 그 칸의 룬이 이번 편집에서 새로 박은 것인가. 새 룬은 빼면 돌아오고, 저장돼 있던 룬은 빼고 적용하면 사라진다.
+static func rune_is_new(entries: Array, slot: int, added: Dictionary) -> bool:
+	return slot >= 0 and slot < entries.size() and entries[slot]["rune"] != "" and added.get(slot, false)
+
+
+## 이번 편집에서 새로 박은 룬이면 보관함에 돌려주고 added에서 지운다.
+static func _refund_new_rune(entries: Array, slot: int, stash: Dictionary, added: Dictionary) -> void:
+	if rune_is_new(entries, slot, added):
+		var current: String = entries[slot]["rune"]
+		stash[current] = stash.get(current, 0) + 1
+	added.erase(slot)
 
 
 ## 판 시작 칸: 장착 id를 실제 스킬·룬으로 바꾼다. 해금 안 됐거나 현재 무기(weapon_type)로 못 쓰는 스킬, 모르는 id는 빈 칸, 모르는 룬은 무속성으로 둔다(세이브가 바뀌었어도 안전).

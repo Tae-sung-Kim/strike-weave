@@ -71,3 +71,13 @@ func test_unlock_price_rises_with_unlocked_count() -> void:
 	assert_eq(SkillUnlock.price(s, ["a", "b", "c"], 0.0), 200, "step 0이면 고정")
 	assert_false(SkillUnlock.can_unlock(299, s, ["a", "b", "c", "d", "e"], 0.1))
 	assert_true(SkillUnlock.can_unlock(300, s, ["a", "b", "c", "d", "e"], 0.1))
+
+
+func test_unlock_price_is_capped() -> void:
+	var s: SkillData = SkillData.new()
+	s.unlock_cost = 100
+	var many: Array = []
+	for i in 40:
+		many.append("s%d" % i)
+	assert_eq(SkillUnlock.price(s, many, 0.1, 2.5), 250, "상한 2.5배")
+	assert_eq(SkillUnlock.price(s, many, 0.1), 500, "상한 없으면 계속 오름")

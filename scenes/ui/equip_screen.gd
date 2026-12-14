@@ -11,6 +11,8 @@ signal closed
 @export var currency_format: String = "MENU_CURRENCY"
 @export var empty_text: String = "EQUIP_EMPTY"
 @export var no_rune_text: String = "EQUIP_NO_RUNE"
+@export var remove_lost_text: String = "EQUIP_REMOVE_LOST"
+@export var remove_return_text: String = "EQUIP_REMOVE_RETURN"
 @export var rune_first_text: String = "EQUIP_RUNE_FIRST"
 @export var tab_skill_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
 @export var tab_rune_keys: Array[String] = ["TAB_BASIC", "TAB_RUNE_FUSED"]
@@ -33,6 +35,8 @@ var _entries: Array = []
 var _selected: int = 0
 ## 편집 중인 룬 보관함 복사본(적용 전에는 저장하지 않는다). 룬을 박으면 여기서 줄어든다.
 var _stash: Dictionary = {}
+## 이번 편집에서 새로 박은 룬이 있는 칸(칸 번호 → true). 빼면 보관함으로 돌아온다.
+var _added: Dictionary = {}
 var _apply_button: Button
 var _skill_tabs: ListTabs = ListTabs.new()
 var _rune_tabs: ListTabs = ListTabs.new()
@@ -74,6 +78,7 @@ func _ready() -> void:
 func open() -> void:
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_added.clear()
 	_drop_unusable_slots()
 	_skill_tabs.reset()
 	_rune_tabs.reset()
@@ -207,8 +212,10 @@ func _slot_of(skill_id: String) -> int:
 
 func _make_no_rune_row() -> Button:
 	var button: Button = Button.new()
-	button.text = tr(no_rune_text)
-	button.disabled = _entries[_selected]["rune"] == ""
+	# 문구로 구분: 저장돼 있던 룬은 빼면 사라지고, 이번에 새로 박은 룬은 보관함으로 돌아온다.
+	var has_rune: bool = _entries[_selected]["rune"] != ""
+	button.text = tr(no_rune_text) if not has_rune else tr(remove_return_text if LoadoutSetup.rune_is_new(_entries, _selected, _added) else remove_lost_text)
+	button.disabled = not has_rune
 	button.custom_minimum_size.y = row_height
 	button.add_theme_font_size_override("font_size", font_size)
 	button.pressed.connect(_on_rune_pressed.bind(""))
@@ -262,11 +269,12 @@ func _would_lose_rune(skill: SkillData) -> bool:
 	return LoadoutSetup.lost_rune(_entries, _selected, "" if _entries[_selected]["skill"] == id else id) != ""
 
 
-## 룬을 박는다(편집 중인 보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 뺀다(적용하면 사라지고 돌려받지 못함).
+## 룬을 박는다(편집 중인 보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 뺀다: 이번 편집에서 새로 박은 룬은 보관함으로 돌아오고, 저장 전부터 박혀 있던 룬은 적용하면 사라진다.
 func _on_rune_pressed(rune_id: String) -> void:
-	var result: Dictionary = LoadoutSetup.equip_rune(_entries, _selected, rune_id, _stash)
+	var result: Dictionary = LoadoutSetup.equip_rune(_entries, _selected, rune_id, _stash, _added)
 	_entries = result["entries"]
 	_stash = result["stash"]
+	_added = result["added"]
 	_refresh()
 
 
@@ -282,6 +290,7 @@ func _on_apply_pressed() -> void:
 		return
 	_entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
+	_added.clear()
 	_drop_unusable_slots()
 	_skill_tabs.reset()
 	_rune_tabs.reset()

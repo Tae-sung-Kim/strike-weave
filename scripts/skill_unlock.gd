@@ -16,12 +16,14 @@ static func available(pool: Array[SkillData], unlocked_ids: Array) -> Array[Skil
 	return out
 
 
-## 해금 가격 = 기본 비용 × (1 + step × 이미 해금한 스킬 수), 10 단위로 반올림. step 0이면 기본 비용 그대로. 많이 모을수록 비싸진다.
-static func price(skill: SkillData, unlocked_ids: Array, step: float = 0.0) -> int:
-	return roundi(skill.unlock_cost * (1.0 + step * unlocked_ids.size()) / 10.0) * 10 if step > 0.0 else skill.unlock_cost
+## 해금 가격 = 기본 비용 × min(1 + step × 이미 해금한 스킬 수, max_scale), 10 단위로 반올림. step 0이면 기본 비용 그대로. 많이 모을수록 비싸지지만 max_scale배를 넘지 않는다.
+static func price(skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0) -> int:
+	if step <= 0.0:
+		return skill.unlock_cost
+	return roundi(skill.unlock_cost * minf(1.0 + step * unlocked_ids.size(), max_scale) / 10.0) * 10
 
-static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array, step: float = 0.0) -> bool:
-	return not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step)
+static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0) -> bool:
+	return not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step, max_scale)
 
 
 ## 조합표 결과 스킬들(조합으로만 해금되므로 skill_pool에는 없다).
@@ -34,5 +36,5 @@ static func fusion_results(recipes: Array[FusionRecipe]) -> Array[SkillData]:
 
 
 ## 영구 조합 가능: 결과가 아직 해금 전이고 재화가 결과의 unlock_cost 이상. 재료가 해금됐는지는 고르는 쪽이 본다(is_unlocked).
-static func can_fuse(currency: int, recipe: FusionRecipe, unlocked_ids: Array, step: float = 0.0) -> bool:
-	return recipe.result != null and not is_unlocked(recipe.result, unlocked_ids) and currency >= price(recipe.result, unlocked_ids, step)
+static func can_fuse(currency: int, recipe: FusionRecipe, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0) -> bool:
+	return recipe.result != null and not is_unlocked(recipe.result, unlocked_ids) and currency >= price(recipe.result, unlocked_ids, step, max_scale)

@@ -170,3 +170,34 @@ func test_drop_unusable_refunds_hidden_runes() -> void:
 	assert_eq(out["entries"][2], {"skill": "", "rune": ""}, "스킬 없는 칸의 룬도 정리")
 	assert_eq(out["stash"], {"ice": 2, "wind": 1}, "박혀 있던 룬은 보관함으로 돌아감")
 	assert_eq(e[1]["skill"], "sword_only", "입력은 그대로")
+
+
+
+func test_rune_put_this_session_returns_when_removed_or_swapped() -> void:
+	var saved: Array = LoadoutSetup.fit([{"skill": "slash", "rune": ""}], 5)
+	var stash: Dictionary = {"fire": 1, "water": 1}
+	var a: Dictionary = LoadoutSetup.equip_rune(saved, 0, "fire", stash)
+	assert_eq(a["stash"].get("fire", 0), 0, "박으면 소비")
+	assert_true(LoadoutSetup.rune_is_new(a["entries"], 0, a["added"]))
+	var b: Dictionary = LoadoutSetup.equip_rune(a["entries"], 0, "", a["stash"], a["added"])
+	assert_eq(b["stash"].get("fire", 0), 1, "적용 전에 빼면 돌아옴")
+	assert_false(b["added"].has(0))
+	var c: Dictionary = LoadoutSetup.equip_rune(a["entries"], 0, "water", a["stash"], a["added"])
+	assert_eq(c["stash"].get("fire", 0), 1, "바꾸면 이전 룬이 돌아옴")
+	assert_eq(c["stash"].get("water", 0), 0)
+
+
+func test_saved_rune_is_lost_even_after_skill_swap_in_same_slot() -> void:
+	var kept: Array = LoadoutSetup.fit([{"skill": "slash", "rune": "fire"}], 5)
+	assert_false(LoadoutSetup.rune_is_new(kept, 0, {}), "저장돼 있던 룬")
+	# 같은 칸에서 다른 스킬로 바꿔도 룬은 그대로 저장돼 있던 룬이다.
+	var swapped: Array = LoadoutSetup.equip_skill(kept, 0, "thrust")
+	assert_eq(swapped[0]["rune"], "fire")
+	assert_false(LoadoutSetup.rune_is_new(swapped, 0, {}))
+	var d: Dictionary = LoadoutSetup.equip_rune(swapped, 0, "", {}, {})
+	assert_eq(d["stash"].get("fire", 0), 0, "저장돼 있던 룬은 빼면 사라짐")
+	# 빼고 같은 종류를 새로 넣으면 그건 새 룬이다.
+	var again: Dictionary = LoadoutSetup.equip_rune(d["entries"], 0, "fire", {"fire": 1}, d["added"])
+	assert_true(LoadoutSetup.rune_is_new(again["entries"], 0, again["added"]))
+	var back: Dictionary = LoadoutSetup.equip_rune(again["entries"], 0, "", again["stash"], again["added"])
+	assert_eq(back["stash"].get("fire", 0), 1, "새로 넣은 룬은 돌아옴")

@@ -99,11 +99,11 @@ func unlocked_skill_ids() -> Array:
 
 
 ## 재화를 내고 해금한 뒤 바로 저장한다. 이미 해금·기본·모자람·저장 실패(되돌림)면 false.
-func try_unlock_skill(skill: SkillData, step: float = 0.0) -> bool:
-	if not SkillUnlock.can_unlock(get_currency(), skill, unlocked_skill_ids(), step):
+func try_unlock_skill(skill: SkillData, step: float = 0.0, max_scale: float = 99.0) -> bool:
+	if not SkillUnlock.can_unlock(get_currency(), skill, unlocked_skill_ids(), step, max_scale):
 		return false
 	var before: Dictionary = data.duplicate(true)
-	data["currency"] -= SkillUnlock.price(skill, unlocked_skill_ids(), step)
+	data["currency"] -= SkillUnlock.price(skill, unlocked_skill_ids(), step, max_scale)
 	data["unlocked_skills"].append(String(skill.id))
 	if not save():
 		data = before
@@ -113,11 +113,11 @@ func try_unlock_skill(skill: SkillData, step: float = 0.0) -> bool:
 
 ## 재화를 내고 조합을 한 번 굴린다(recipe.success_rate). 성공하면 결과 스킬을 영구 해금(재료는 그대로), 실패하면 재화만 잃고 바로 저장한다.
 ## 조합할 수 없거나 저장 실패(되돌림)면 CANNOT. rng는 테스트용.
-func try_fuse(recipe: FusionRecipe, rng: RandomNumberGenerator = null, step: float = 0.0) -> Fusion.Result:
-	if not SkillUnlock.can_fuse(get_currency(), recipe, unlocked_skill_ids(), step):
+func try_fuse(recipe: FusionRecipe, rng: RandomNumberGenerator = null, step: float = 0.0, max_scale: float = 99.0) -> Fusion.Result:
+	if not SkillUnlock.can_fuse(get_currency(), recipe, unlocked_skill_ids(), step, max_scale):
 		return Fusion.Result.CANNOT
 	var before: Dictionary = data.duplicate(true)
-	data["currency"] -= SkillUnlock.price(recipe.result, unlocked_skill_ids(), step)
+	data["currency"] -= SkillUnlock.price(recipe.result, unlocked_skill_ids(), step, max_scale)
 	var success: bool = (rng if rng != null else _rng).randf() < recipe.success_rate
 	if success:
 		data["unlocked_skills"].append(String(recipe.result.id))

@@ -114,7 +114,9 @@ SKILL_UPGRADE_MAX,최대,Max
 MENU_EQUIP,스킬 장착,Loadout
 EQUIP_RUNES,룬,Runes
 EQUIP_EMPTY,비어 있음,Empty
-EQUIP_NO_RUNE,룬 빼기 (룬이 사라져요),Remove rune (it is lost)
+EQUIP_NO_RUNE,룬 빼기,Remove rune
+EQUIP_REMOVE_LOST,룬 빼기 (저장된 룬: 적용하면 사라져요),Remove rune (saved rune: lost when applied)
+EQUIP_REMOVE_RETURN,룬 빼기 (새로 넣은 룬: 보관함으로 돌아와요),Remove rune (newly added: returns to stash)
 EQUIP_RUNE_ROW,%s ×%d,%s ×%d
 OPTION_EXPLODE,폭발,Explosion
 OPTION_EXPLODE_DESC,맞은 자리에서 터진다,Bursts where it hits
