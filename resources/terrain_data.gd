@@ -11,3 +11,6 @@ extends Resource
 @export var penalty: float = 0.7
 ## 바닥에 칠하는 색(반투명).
 @export var color: Color = Color(1, 1, 1, 0.2)
+## 이 지형 안에 서 있으면 입는 화상: 최대 체력 비율(0 = 없음)을 burn_interval초마다 입는다(플레이어·적 모두, 같은 속성 적과 보스는 제외).
+@export_range(0.0, 0.2) var burn_percent: float = 0.0
+@export var burn_interval: float = 1.0

@@ -74,6 +74,7 @@ func _ready() -> void:
 	add_child(_hazards)
 	move_child(_hazards, $Floor.get_index() + 1)
 	pool.hazards = _hazards.field
+	pool.terrain = _terrain
 	player.hazards = _hazards.field
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = _inside

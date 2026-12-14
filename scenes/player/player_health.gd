@@ -25,6 +25,7 @@ var enemy_power: float = 1.0
 var shadows: ShadowField
 ## 속성 지형. Arena가 넣는다. 속성 있는 적의 공격에 지형 배율을 곱한다.
 var terrain: TerrainField
+var _burn_left: float = 0.0
 ## 빗나간 뒤 같은 공격이 다시 판정되지 않게 거는 짧은 무적(초).
 @export var miss_invuln_time: float = 0.4
 var _hp: int = 0
@@ -55,6 +56,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_invuln_left = maxf(0.0, _invuln_left - delta)
 	_blink_left = maxf(0.0, _blink_left - delta)
+	_update_burn(delta)
 	visual.visible = _blink_left <= 0.0 or fmod(_blink_left, blink_interval * 2.0) < blink_interval
 	if _invuln_left <= 0.0:
 		_check_contact_damage()
@@ -109,6 +111,27 @@ func _take_damage(amount: int, from: Vector2) -> void:
 	Events.player_hurt.emit(amount)
 	_play_flash()
 	damaged.emit(from)
+	if _hp <= 0:
+		_die()
+
+
+## 불 지형 위에 서 있으면 주기마다 최대 체력 비율만큼 화상(무적·깜빡임은 건드리지 않는다. 회피 무적 중엔 안 입는다).
+func _update_burn(delta: float) -> void:
+	var pct: float = terrain.burn_percent_at(global_position) if terrain != null else 0.0
+	if pct <= 0.0 or _hp <= 0:
+		_burn_left = 0.0
+		return
+	if _burn_left <= 0.0:
+		_burn_left = terrain.burn_interval_at(global_position)
+	_burn_left -= delta
+	if _burn_left > 0.0 or _invuln_left > 0.0:
+		return
+	_burn_left = terrain.burn_interval_at(global_position)
+	var amount: int = maxi(1, roundi(max_hp * pct))
+	_hp = maxi(0, _hp - amount)
+	Events.player_health_changed.emit(_hp, max_hp)
+	Events.player_hurt.emit(amount)
+	_play_flash()
 	if _hp <= 0:
 		_die()
 

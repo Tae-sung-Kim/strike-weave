@@ -47,6 +47,9 @@ var power: float = 1.0
 var shadows: ShadowField
 ## 물웅덩이(안에 있으면 느려짐). 풀이 넣는다.
 var hazards: HazardField
+## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
+var terrain: TerrainField
+var _burn_left: float = 0.0
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
 var _blocked_time: float = -INF
@@ -89,6 +92,7 @@ func reset() -> void:
 	_hp = _max_hp
 	_dead = false
 	_hitstun_left = 0.0
+	_burn_left = 0.0
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
 	last_skill_time = -INF
@@ -111,6 +115,9 @@ func reset() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _dead:
+		return
+	_update_burn(delta)
 	if _dead:
 		return
 	_update_status(delta)
@@ -197,6 +204,20 @@ func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 	if _status.stunned():
 		attacker.interrupt()  # 예고 연출(부풀기)이 멈춘 타이머와 어긋나지 않게 끊는다.
 	_refresh_status()
+
+
+## 불 지형 위에서 주기마다 최대 체력 비율 화상(보스와 같은 속성 적은 제외). 번쩍임만.
+func _update_burn(delta: float) -> void:
+	var pct: float = terrain.burn_percent_at(global_position, data.element) if terrain != null and not data.is_boss else 0.0
+	if pct <= 0.0:
+		_burn_left = 0.0
+		return
+	if _burn_left <= 0.0:
+		_burn_left = terrain.burn_interval_at(global_position)
+	_burn_left -= delta
+	if _burn_left <= 0.0:
+		_burn_left = terrain.burn_interval_at(global_position)
+		_apply_damage(maxi(1, roundi(_max_hp * pct)))
 
 
 func _update_status(delta: float) -> void:

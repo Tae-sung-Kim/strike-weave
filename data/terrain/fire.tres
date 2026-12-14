@@ -5,5 +5,7 @@
 [resource]
 script = ExtResource("1_t")
 tag = &"fire"
+burn_percent = 0.02
+burn_interval = 1.0
 opposite = &"water"
 color = Color(1, 0.4, 0.15, 0.18)

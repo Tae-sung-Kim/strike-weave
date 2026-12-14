@@ -36,3 +36,17 @@ func set_zones(zone_centers: Array[Vector2], zone_kinds: Array[TerrainData], zon
 	centers = zone_centers
 	kinds = zone_kinds
 	radius = zone_radius
+
+
+## point에 서 있을 때 burn_interval마다 입는 화상 비율(지형이 없거나 화상이 없으면 0). immune_tag(적의 속성)와 지형 속성이 같으면 0.
+func burn_percent_at(point: Vector2, immune_tag: StringName = &"") -> float:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or (immune_tag != &"" and immune_tag == terrain.tag):
+		return 0.0
+	return terrain.burn_percent
+
+
+## point 지형의 화상 간격(초). 지형이 없으면 1.
+func burn_interval_at(point: Vector2) -> float:
+	var terrain: TerrainData = terrain_at(point)
+	return 1.0 if terrain == null else maxf(0.1, terrain.burn_interval)

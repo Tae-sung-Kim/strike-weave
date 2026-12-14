@@ -39,3 +39,14 @@ func test_set_zones_replaces_in_place() -> void:
 	var kinds: Array[TerrainData] = [FIRE]
 	field.set_zones(centers, kinds, 20.0)
 	assert_eq(field.terrain_at(Vector2(5, 0)), FIRE)
+
+
+func test_fire_terrain_burns_but_fire_enemy_is_immune() -> void:
+	var field: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [FIRE] as Array[TerrainData], 40.0)
+	assert_almost_eq(field.burn_percent_at(Vector2(10, 0)), FIRE.burn_percent, 0.0001)
+	assert_gt(FIRE.burn_percent, 0.0)
+	assert_eq(field.burn_percent_at(Vector2(10, 0), &"fire"), 0.0)
+	assert_eq(field.burn_percent_at(Vector2(200, 0)), 0.0)
+	assert_eq(TerrainField.new().burn_percent_at(Vector2.ZERO), 0.0)
+	var water: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [WATER] as Array[TerrainData], 40.0)
+	assert_eq(water.burn_percent_at(Vector2.ZERO), 0.0)
