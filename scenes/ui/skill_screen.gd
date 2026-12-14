@@ -74,12 +74,14 @@ var _right_tabs: ListTabs = ListTabs.new()
 @onready var skill_list: VBoxContainer = $Root/Panel/Columns/Skills/Scroll/Margin/List
 @onready var recipe_list: VBoxContainer = $Root/Panel/Columns/Recipes/Scroll/Margin/List
 @onready var close_button: Button = $Root/Panel/Close
+var _tip: TipBar
 
 
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	_space_out()
+	_tip = TipBar.attach($Root/Panel, close_button)
 	$Root/Panel/Columns/Skills/Header.hide()
 	$Root/Panel/Columns/Recipes/Header.hide()
 	$Root/Panel.add_child(_banner)
@@ -195,7 +197,8 @@ func _make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContain
 		name_label.tooltip_text = SkillInfo.text(skill, null) + ("\n" + sub if sub != "" else "")
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.add_child(name_label)
-		var button: Button = _button(tr(unlock_format) % NumberFormat.group(skill.unlock_cost), not SkillUnlock.can_unlock(currency, skill, ids))
+		var button: Button = _button(tr(unlock_format) % NumberFormat.group(SkillUnlock.price(skill, ids, run.skill_unlock_step)), not SkillUnlock.can_unlock(currency, skill, ids, run.skill_unlock_step))
+		_tip.bind(button, name_label.tooltip_text)
 		button.pressed.connect(_on_unlock_pressed.bind(skill))
 		row.add_child(button)
 	return row
@@ -230,7 +233,7 @@ func _button(text: String, disabled: bool) -> Button:
 
 
 func _on_unlock_pressed(skill: SkillData) -> void:
-	SaveManager.try_unlock_skill(skill)
+	SaveManager.try_unlock_skill(skill, run.skill_unlock_step)
 	_refresh()
 
 
@@ -253,6 +256,7 @@ func _make_card(skill: SkillData, text: String) -> Button:
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.tooltip_text = SkillInfo.text(skill, null)
+	_tip.bind(button, button.tooltip_text)
 	var sel: StyleBoxFlat = _selected_style()
 	button.add_theme_stylebox_override("pressed", sel)
 	button.add_theme_stylebox_override("hover_pressed", sel)
@@ -309,7 +313,7 @@ func _make_fuse_view(currency: int, ids: Array) -> VBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_child(_label(status.trim_prefix("→ ") + (_rate_text(recipe.success_rate) if can_fuse else ""), true))
 	if can_fuse:
-		var button: Button = _button(tr(fuse_format) % NumberFormat.group(recipe.result.unlock_cost), not SkillUnlock.can_fuse(currency, recipe, ids))
+		var button: Button = _button(tr(fuse_format) % NumberFormat.group(SkillUnlock.price(recipe.result, ids, run.skill_unlock_step)), not SkillUnlock.can_fuse(currency, recipe, ids, run.skill_unlock_step))
 		button.pressed.connect(_on_fuse_pressed.bind(recipe))
 		row.add_child(button)
 	box.add_child(row)
@@ -335,7 +339,7 @@ func _make_slot(text: String, color: Color, min_size: Vector2 = Vector2.ZERO) ->
 
 
 func _on_fuse_pressed(recipe: FusionRecipe) -> void:
-	_report(SaveManager.try_fuse(recipe), fuse_ok_text, fuse_fail_text)
+	_report(SaveManager.try_fuse(recipe, null, run.skill_unlock_step), fuse_ok_text, fuse_fail_text)
 	_right_tabs.select(1)
 	_picked.clear()
 	_refresh()

@@ -3,6 +3,23 @@ extends GutTest
 
 const WEAPONS: Array[String] = ["default", "staff", "bow", "battle_mage", "scepter", "sniper"]
 
+var _orig_path: String
+var _orig_data: Dictionary
+
+
+# 플레이어 씬이 저장된 무기 강화·외형으로 장식을 입으므로, 사용자의 실제 세이브와 무관하게 기본 세이브로 돌린다.
+func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data
+	SaveManager.data = SaveData.defaults()
+	SaveManager.save_path = "user://test_outfit.json"
+
+
+func after_each() -> void:
+	DirAccess.remove_absolute("user://test_outfit.json")
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
+
 
 func _weapon(id: String) -> WeaponData:
 	return load("res://data/weapons/%s.tres" % id)

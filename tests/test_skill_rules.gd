@@ -61,3 +61,13 @@ func test_new_weapon_skills_data() -> void:
 	for id in ["ice_lance", "arcane_burst", "poison_arrow", "volley"]:
 		var s: SkillData = load("res://data/skills/%s.tres" % id)
 		assert_true(s.unlock_cost >= 150 and s.unlock_cost <= 250, "%s 해금 가격 범위" % id)
+
+
+func test_unlock_price_rises_with_unlocked_count() -> void:
+	var s: SkillData = SkillData.new()
+	s.unlock_cost = 200
+	assert_eq(SkillUnlock.price(s, [], 0.1), 200)
+	assert_eq(SkillUnlock.price(s, ["a", "b", "c", "d", "e"], 0.1), 300, "5개 해금 후 +50%")
+	assert_eq(SkillUnlock.price(s, ["a", "b", "c"], 0.0), 200, "step 0이면 고정")
+	assert_false(SkillUnlock.can_unlock(299, s, ["a", "b", "c", "d", "e"], 0.1))
+	assert_true(SkillUnlock.can_unlock(300, s, ["a", "b", "c", "d", "e"], 0.1))

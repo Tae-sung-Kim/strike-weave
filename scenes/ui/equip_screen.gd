@@ -45,12 +45,14 @@ var _banner: WeaponBanner = WeaponBanner.new()
 @onready var rune_pin: VBoxContainer = $Root/Panel/Columns/Runes/Pin
 @onready var rune_list: VBoxContainer = $Root/Panel/Columns/Runes/Scroll/Margin/List
 @onready var close_button: Button = $Root/Panel/Close
+var _tip: TipBar
 
 
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	_space_out()
+	_tip = TipBar.attach($Root/Panel, close_button)
 	_build_footer()
 	_add_tabs(_skill_tabs, skill_list, tab_skill_keys)
 	_add_tabs(_rune_tabs, rune_list, tab_rune_keys)
@@ -154,6 +156,7 @@ func _make_slot(i: int, skills: Array[SkillData]) -> Button:
 	if slot_rune != null:
 		button.text += " · " + slot_rune.name_text()
 	button.tooltip_text = SkillInfo.text(skill, slot_rune)
+	_tip.bind(button, button.tooltip_text)
 	if i == _selected:
 		_apply_style(button, _box_style(select_bg, select_border, 2))
 	button.pressed.connect(_on_slot_pressed.bind(i))
@@ -181,6 +184,7 @@ func _make_skill_row(skill: SkillData) -> HBoxContainer:
 	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
 	button.text = prefix + skill.list_text()
 	button.tooltip_text = SkillInfo.text(skill, null)
+	_tip.bind(button, button.tooltip_text)
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
 	if _would_lose_rune(skill):
 		button.disabled = true

@@ -31,6 +31,8 @@ extends Resource
 @export_group("Permanent Skill Upgrade")
 ## 스킬 영구 강화 최대 단계.
 @export var skill_max_level: int = 8
+## 스킬 해금 가격이 이미 해금한 스킬 수마다 기본 비용의 이 비율만큼 오른다(0.1 = 한 개당 +10%, 0 = 고정).
+@export var skill_unlock_step: float = 0.1
 ## 스킬 영구 강화가 이 단계 이상이면 옵션 칸이 열린다(스킬 창에서 옵션 하나를 고른다).
 @export var option_unlock_level: int = 4
 ## 스킬 영구 강화 성공 확률: rates[n] = n단계 → n+1단계. 모자라면 1(항상 성공). 실패하면 재화·조각만 잃는다.
