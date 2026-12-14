@@ -10,8 +10,8 @@ extends PanelContainer
 @export var fuse_need: String = "WEAPON_FUSE_NEED"
 @export var name_color: Color = Color(1, 0.86, 0.5)
 @export var dim_color: Color = Color(0.6, 0.62, 0.7)
-@export var label_width: float = 100.0
-@export var value_wrap_width: float = 150.0
+@export var label_width: float = 90.0
+@export var value_wrap_width: float = 128.0
 @export var bonus_label_width: float = 34.0
 ## 단계 보너스 상자의 폭(가장 긴 보너스 글자가 들어가는 크기).
 @export var bonus_box_width: float = 170.0
