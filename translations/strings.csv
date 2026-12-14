@@ -353,7 +353,7 @@ STAGE_THEME_ELEM,속성 무리,Elemental horde
 STAGE_THEME_SNIPE,저격 대열,Sniper line
 MODE_STAGE,단계 모드,Stage Mode
 MENU_STAGE_TITLE,단계,Stage
-STAGE_LABEL,%d단계 (열린 %d단계),Stage %d (open %d)
+STAGE_LABEL,%d단계 / 최대 %d단계,Stage %d / max %d
 HUD_STAGE,단계 %d,Stage %d
 HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
 RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n레벨 %d\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\nLevel %d\n\nGold +%s (Total %s)"

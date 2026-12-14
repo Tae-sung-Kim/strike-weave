@@ -8,7 +8,7 @@ signal closed
 @export var run: RunData
 ## 부위 제목 번역 키(LookData.Slot 순서).
 @export var slot_titles: Array[String] = ["LOOK_SLOT_GENDER", "LOOK_SLOT_HAIR", "LOOK_SLOT_ACCESSORY"]
-@export var choice_size: Vector2 = Vector2(78, 22)
+@export var choice_size: Vector2 = Vector2(64, 22)
 @export var selected_color: Color = Color(0.3, 0.26, 0.12)
 @export var selected_border: Color = Color(1, 0.86, 0.5)
 @export var slot_title_color: Color = Color(1, 0.86, 0.5)
@@ -72,11 +72,11 @@ func _build() -> void:
 	panel.move_child(body, 2)
 	# 미리보기 자리(무대 노드가 이 영역 위에 서 있다).
 	var preview: Control = Control.new()
-	preview.custom_minimum_size = Vector2(220, 0)
+	preview.custom_minimum_size = Vector2(200, 0)
 	body.add_child(preview)
 	var options: VBoxContainer = VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	options.add_theme_constant_override("separation", 12)
+	options.add_theme_constant_override("separation", 6)
 	body.add_child(options)
 	for slot in slot_titles.size():
 		var title: Label = Label.new()

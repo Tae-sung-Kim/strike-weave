@@ -170,180 +170,184 @@ horizontal_alignment = 1
 
 [node name="Buttons" type="Control" parent="." unique_id=1751330974]
 anchors_preset = 0
-offset_left = 170.0
-offset_top = 96.0
-offset_right = 470.0
-offset_bottom = 230.0
+offset_left = 140.0
+offset_top = 92.0
+offset_right = 500.0
+offset_bottom = 280.0
 
 [node name="Backdrop" type="ColorRect" parent="Buttons" unique_id=1032305687]
 layout_mode = 0
-offset_left = -10.0
-offset_top = -8.0
-offset_right = 310.0
-offset_bottom = 146.0
+offset_left = -12.0
+offset_top = -10.0
+offset_right = 372.0
+offset_bottom = 196.0
 mouse_filter = 2
 color = Color(0.04, 0.04, 0.07, 0.8)
 
 [node name="Start" type="Button" parent="Buttons" unique_id=638595153]
 layout_mode = 0
-offset_right = 300.0
-offset_bottom = 40.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 360.0
+offset_bottom = 44.0
 theme_override_font_sizes/font_size = 22
 text = "MENU_START"
 
 [node name="Card" type="ColorRect" parent="Buttons" unique_id=794408363]
 layout_mode = 0
-offset_top = 48.0
-offset_right = 300.0
-offset_bottom = 150.0
+offset_left = 0.0
+offset_top = 52.0
+offset_right = 360.0
+offset_bottom = 146.0
 mouse_filter = 2
 color = Color(0.1, 0.1, 0.14, 0.85)
 
 [node name="ModeTitle" type="Label" parent="Buttons" unique_id=2007425522]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 52.0
-offset_right = 62.0
-offset_bottom = 74.0
+offset_left = 12.0
+offset_top = 60.0
+offset_right = 72.0
+offset_bottom = 84.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_MODE_TITLE"
 vertical_alignment = 1
 
 [node name="ModePrev" type="Button" parent="Buttons" unique_id=615734367]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 52.0
-offset_right = 90.0
-offset_bottom = 74.0
+offset_left = 78.0
+offset_top = 60.0
+offset_right = 104.0
+offset_bottom = 84.0
 text = "<"
 
 [node name="ModeLabel" type="Label" parent="Buttons" unique_id=1105917451]
 layout_mode = 0
-offset_left = 92.0
-offset_top = 52.0
-offset_right = 266.0
-offset_bottom = 74.0
+offset_left = 108.0
+offset_top = 60.0
+offset_right = 320.0
+offset_bottom = 84.0
 theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ModeNext" type="Button" parent="Buttons" unique_id=771844602]
 layout_mode = 0
-offset_left = 268.0
-offset_top = 52.0
-offset_right = 294.0
-offset_bottom = 74.0
+offset_left = 324.0
+offset_top = 60.0
+offset_right = 350.0
+offset_bottom = 84.0
 text = ">"
 
 [node name="TierTitle" type="Label" parent="Buttons" unique_id=1449476075]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 76.0
-offset_right = 62.0
-offset_bottom = 98.0
+offset_left = 12.0
+offset_top = 88.0
+offset_right = 72.0
+offset_bottom = 112.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_TIER_TITLE"
 vertical_alignment = 1
 
 [node name="TierPrev" type="Button" parent="Buttons" unique_id=1609282168]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 76.0
-offset_right = 90.0
-offset_bottom = 98.0
+offset_left = 78.0
+offset_top = 88.0
+offset_right = 104.0
+offset_bottom = 112.0
 text = "<"
 
 [node name="TierLabel" type="Label" parent="Buttons" unique_id=1418212]
 layout_mode = 0
-offset_left = 92.0
-offset_top = 76.0
-offset_right = 266.0
-offset_bottom = 98.0
+offset_left = 108.0
+offset_top = 88.0
+offset_right = 320.0
+offset_bottom = 112.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TierNext" type="Button" parent="Buttons" unique_id=106886696]
 layout_mode = 0
-offset_left = 268.0
-offset_top = 76.0
-offset_right = 294.0
-offset_bottom = 98.0
+offset_left = 324.0
+offset_top = 88.0
+offset_right = 350.0
+offset_bottom = 112.0
 text = ">"
 
 [node name="StageTitle" type="Label" parent="Buttons"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 100.0
-offset_right = 62.0
-offset_bottom = 122.0
+offset_left = 12.0
+offset_top = 116.0
+offset_right = 72.0
+offset_bottom = 140.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_STAGE_TITLE"
 vertical_alignment = 1
 
 [node name="StagePrev" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 100.0
-offset_right = 90.0
-offset_bottom = 122.0
+offset_left = 78.0
+offset_top = 116.0
+offset_right = 104.0
+offset_bottom = 140.0
 text = "<"
 
 [node name="StageLabel" type="Label" parent="Buttons"]
 layout_mode = 0
-offset_left = 92.0
-offset_top = 100.0
-offset_right = 266.0
-offset_bottom = 122.0
+offset_left = 108.0
+offset_top = 116.0
+offset_right = 320.0
+offset_bottom = 140.0
 theme_override_colors/font_color = Color(0.6, 1, 0.7, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="StageNext" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 268.0
-offset_top = 100.0
-offset_right = 294.0
-offset_bottom = 122.0
+offset_left = 324.0
+offset_top = 116.0
+offset_right = 350.0
+offset_bottom = 140.0
 text = ">"
 
 [node name="Weapon" type="Button" parent="Buttons" unique_id=773807928]
 layout_mode = 0
-offset_top = 132.0
-offset_right = 42.0
-offset_bottom = 160.0
+offset_left = 0.0
+offset_top = 156.0
+offset_right = 50.0
+offset_bottom = 184.0
 text = "MENU_WEAPON"
 
 [node name="Look" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 46.0
-offset_top = 132.0
-offset_right = 86.0
-offset_bottom = 160.0
+offset_left = 56.0
+offset_top = 156.0
+offset_right = 106.0
+offset_bottom = 184.0
 text = "MENU_LOOK_TITLE"
 
 [node name="Equip" type="Button" parent="Buttons" unique_id=963088231]
 layout_mode = 0
-offset_left = 90.0
-offset_top = 132.0
-offset_right = 148.0
-offset_bottom = 160.0
+offset_left = 112.0
+offset_top = 156.0
+offset_right = 188.0
+offset_bottom = 184.0
 text = "MENU_EQUIP"
 
 [node name="Rune" type="Button" parent="Buttons" unique_id=1111478046]
 layout_mode = 0
-offset_left = 244.0
-offset_top = 132.0
-offset_right = 300.0
-offset_bottom = 160.0
+offset_left = 300.0
+offset_top = 156.0
+offset_right = 360.0
+offset_bottom = 184.0
 text = "MENU_RUNES"
 
 [node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
-offset_left = 152.0
-offset_top = 132.0
-offset_right = 240.0
-offset_bottom = 160.0
+offset_left = 194.0
+offset_top = 156.0
+offset_right = 294.0
+offset_bottom = 184.0
 text = "MENU_SKILLS"
 
 [node name="Settings" type="Button" parent="Buttons" unique_id=502208258]
