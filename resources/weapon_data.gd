@@ -44,6 +44,9 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 @export var bonus_values: PackedFloat32Array = PackedFloat32Array()
 @export_group("")
 ## 손에 든 모양(비우면 씬의 기본 칼). 색은 blade_color.
+## 손(쥐는 곳)의 위치: 몸 중심에서 몸 가장자리까지 떨어진 거리(hand_x)와 그 손 기준 쥔 손 그림 위치(grip_x). 활처럼 칼날이 멀리서 시작하는 무기는 줄여서 몸 가까이 둔다.
+@export var hand_x: float = 8.0
+@export var grip_x: float = 3.4
 @export var blade_polygon: PackedVector2Array = PackedVector2Array()
 @export var blade_color: Color = Color(0.75, 0.75, 0.8)
 ## 장식(손잡이·가드·활시위·보석 등): 칼날 위에 겹쳐 그리는 도형들과 각각의 색(accent_colors[i]가 accent_polygons[i]). 칼날(blade_polygon)만 강화 단계 색·빛을 받는다.

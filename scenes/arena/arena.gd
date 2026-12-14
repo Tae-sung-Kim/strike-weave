@@ -22,7 +22,7 @@ extends Node2D
 ## 속성 지형: 종류(불·물·번개 …), 개수(판마다 min~max 중 무작위), 반지름(px), 서로 간격(px). 판마다 무작위로 놓는다(영역은 obstacles.area).
 @export var terrains: Array[TerrainData] = []
 @export var terrain_count_min: int = 1
-@export var terrain_count_max: int = 2
+@export var terrain_count_max: int = 1
 @export var terrain_radius: float = 38.0
 @export var terrain_min_gap: float = 100.0
 

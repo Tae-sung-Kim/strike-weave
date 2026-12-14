@@ -73,6 +73,18 @@ func _ready() -> void:
 	reward.position = Vector2(8, 40)
 	add_child(reward)
 	Events.player_health_changed.connect(_on_player_health_changed)
+	var zone_label: Label = Label.new()
+	zone_label.name = "ZoneLabel"
+	zone_label.theme_type_variation = &"LabelTiny"
+	zone_label.position = Vector2(236, 27)
+	zone_label.size = Vector2(168, 12)
+	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	zone_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	zone_label.add_theme_constant_override("outline_size", 3)
+	zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(zone_label)
+	Events.zone_changed.connect(_on_zone_changed.bind(zone_label))
+	_on_zone_changed(RunManager.zone(), zone_label)
 	Events.wave_started.connect(_on_wave_started)
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
@@ -116,6 +128,14 @@ func _on_player_health_changed(current: int, max_hp: int) -> void:
 
 func _on_skill_slots_changed(skills: Array[SkillData]) -> void:
 	skill_bar.build(skills)
+
+
+## 지금 방의 속성 지역 이름을 웨이브 표시 아래에 늘 보여 준다(기본 맵이면 숨김).
+func _on_zone_changed(zone: RoomZone, label: Label) -> void:
+	label.visible = zone != null
+	if zone != null:
+		label.text = tr(zone.display_name)
+		label.add_theme_color_override("font_color", zone.color.lightened(0.3))
 
 
 func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:

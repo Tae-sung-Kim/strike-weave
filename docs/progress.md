@@ -1805,3 +1805,10 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `TerrainData.burn_percent`(불 0.02)·`burn_interval`(1초): 불 지형 안에 서 있으면 최대 체력 비율만큼 화상(플레이어·적 모두). 같은 속성(불) 적과 보스는 제외, 플레이어는 회피 무적 중엔 안 입음. 무적·깜빡임은 건드리지 않음.
 - `TerrainField.burn_percent_at/burn_interval_at`(순수, 테스트 +1, GUT 381, verify OK 476), `PlayerHealth._update_burn`, `Enemy._update_burn`, `EnemyPool.terrain` 주입. 물·번개 지형은 `burn_percent = 0`이라 그대로.
 - 한계: 지형 원에 화상 표시를 따로 안 그림(색이 이미 붉은 계열). 느낌 보고 필요하면 추가.
+
+## 캐릭터 손·발·무기 위치, 현재 맵 속성 표시(2026-12-14, F5 대기)
+- 독 속성(룬·도트)은 사용자 결정으로 나중으로 미룸. 지역 속성 몬스터 강화(크기)도 이번엔 안 함(독과 함께 나중에).
+- 외형(`player.tscn`): 발을 갈색 장화로 크고 잘 보이게(y 8.6~11.6), 몸 왼쪽에 빈 손(`OffHand`), 칼 쥔 손(`Hand/Grip`, 피부색 원)을 추가. `Hand` 평소 위치를 몸 가장자리(8,0)로 옮겨 칼이 얼굴 위가 아니라 몸 옆에서 나온다(`SkillEffects.hand_rest`, 휘두르기·찌르기 위치를 이 값 기준으로).
+- HUD: 웨이브 표시 아래에 현재 속성 지역 이름(`ZoneLabel`, 지역 색)을 늘 표시, 기본 맵이면 숨김. `Events.zone_changed`로 갱신.
+- 한계: 칼 길이가 hand_rest만큼 더 멀리 보임(판정 범위는 데이터라 그대로). 손은 칼 하나만, 활·지팡이 등 다른 무기 모양에서 손 위치가 어색한지 확인 필요.
+- 외형 창 미리보기에 무기 표시: `look_screen.tscn` `show_weapon = false` 제거(칼이 몸 옆으로 옮겨져 얼굴을 안 가림), 칼 각도 62°, 캐릭터 크기 5.0→3.6, 위치 y 192. `tests/test_outfit.gd` 제외 목록에 `OffHand` 추가(GUT 381, verify OK 476). 활·지팡이 등 다른 무기는 외형 창에서 직접 확인 필요.

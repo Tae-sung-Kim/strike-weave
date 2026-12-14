@@ -131,6 +131,11 @@ func apply_shape(weapon: WeaponData) -> void:
 		if String(child.name).begins_with("Accent"):
 			hand.remove_child(child)
 			child.queue_free()
+	(hand as Node2D).position = Vector2(weapon.hand_x, 0.0)
+	hand.set_meta(&"rest_x", weapon.hand_x)
+	var grip: Node2D = hand.get_node_or_null("Grip") as Node2D
+	if grip != null:
+		grip.position.x = weapon.grip_x
 	if not weapon.blade_polygon.is_empty():
 		blade.polygon = weapon.blade_polygon
 		blade.color = weapon.blade_color

@@ -14,6 +14,8 @@ extends Node2D
 @export var rest_angle_deg: float = 70.0
 ## 휘두를 때 칼이 도는 반각(도). 칠 때마다 방향이 바뀐다.
 @export var hand_swing_deg: float = 80.0
+## 평소 손(칼 쥔 곳)의 위치: 몸 가장자리. 회전은 몸 중심을 도니 칼이 얼굴 위가 아니라 몸 옆에서 나온다.
+@export var hand_rest: Vector2 = Vector2(8.0, 0.0)
 ## 센 공격 선딜 젖힘 각도(도).
 @export var windup_back_deg: float = 25.0
 @export var thrust_back: float = 4.0
@@ -277,10 +279,14 @@ func _make_fan(radius: float, half_angle: float, segments: int, apex: float = 0.
 	return points
 
 
+## 지금 무기의 손 평소 위치(WeaponVisual.apply_shape가 무기마다 정한다. 없으면 hand_rest).
+func _rest_pos() -> Vector2:
+	return Vector2(float(hand.get_meta(&"rest_x", hand_rest.x)), 0.0)
+
 ## 칼을 from → to 각도로 휘두르고(motion_time × swing_time_ratio), 남은 시간 뒤 평소 자세로.
 func _hand_motion(from: float, to: float, motion_time: float, windup: float = 0.0) -> void:
 	_kill(_hand_tween)
-	hand.position = Vector2.ZERO
+	hand.position = _rest_pos()
 	hand.rotation = from
 	_hand_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if windup > 0.0:
@@ -296,11 +302,11 @@ func _hand_motion(from: float, to: float, motion_time: float, windup: float = 0.
 func _thrust(motion_time: float) -> void:
 	_kill(_hand_tween)
 	hand.rotation = 0.0
-	hand.position = Vector2.ZERO
+	hand.position = _rest_pos()
 	var step: float = motion_time * swing_time_ratio / 2.0
 	_hand_tween = create_tween().set_trans(Tween.TRANS_QUAD)
-	_hand_tween.tween_property(hand, "position:x", -thrust_back, step).set_ease(Tween.EASE_IN)
-	_hand_tween.tween_property(hand, "position:x", thrust_reach, step).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_property(hand, "position:x", _rest_pos().x - thrust_back, step).set_ease(Tween.EASE_IN)
+	_hand_tween.tween_property(hand, "position:x", _rest_pos().x + thrust_reach, step).set_ease(Tween.EASE_OUT)
 	_hand_tween.tween_interval(motion_time * (1.0 - swing_time_ratio))
 	_hand_tween.tween_callback(_to_rest)
 
@@ -319,7 +325,7 @@ func _to_rest() -> void:
 func _rest() -> void:
 	_kill(_hand_tween)
 	hand.rotation = deg_to_rad(rest_angle_deg)
-	hand.position = Vector2.ZERO
+	hand.position = _rest_pos()
 
 
 func _kill(tween: Tween) -> void:

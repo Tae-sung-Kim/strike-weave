@@ -57,7 +57,6 @@ text = "CLOSE"
 [node name="Stage" type="Node2D" parent="Root"]
 script = ExtResource("3_stage")
 figures = Array[PackedScene]([ExtResource("4_player")])
-positions = Array[Vector2]([Vector2(150, 215)])
-figure_scale = 5.0
-show_weapon = false
-hand_angle_deg = -50.0
+positions = Array[Vector2]([Vector2(150, 192)])
+figure_scale = 3.6
+hand_angle_deg = 62.0

@@ -11,7 +11,7 @@ extends Resource
 @export var warn_color: Color = Color(0.95, 0.4, 0.3)
 ## 웨이브마다 이만큼(최소~최대) 무작위로 놓는다. 서로·장애물과 min_gap 이상 떨어진다.
 @export var count_min: int = 1
-@export var count_max: int = 2
+@export var count_max: int = 1
 @export var min_gap: float = 70.0
 @export_group("Tree Shade")
 ## 나무 그림자에 처음 들어가면 최대 체력의 이 비율을 한 번 회복한다(나무마다 1회, 쓰면 잎이 시든다).

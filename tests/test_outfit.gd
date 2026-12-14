@@ -53,12 +53,12 @@ func test_apply_changes_and_restores() -> void:
 	outfit.apply(_weapon("sniper").outfit)
 	var shown: int = 0
 	for child in body.get_children():
-		if child is Polygon2D and child.visible and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail"]:
+		if child is Polygon2D and child.visible and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail", "OffHand"]:
 			shown += 1
 	assert_eq(shown, 4, "활 장식 2 + 석궁 포인트 2")
 	outfit.apply(_weapon("staff").outfit)
 	for child in body.get_children():
-		if child is Polygon2D and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail"]:
+		if child is Polygon2D and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail", "OffHand"]:
 			assert_false(child.visible, "지팡이 옷은 장식 없음")
 
 
