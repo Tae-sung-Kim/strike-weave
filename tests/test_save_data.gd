@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_defaults() -> void:
-	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_parse_broken_returns_null() -> void:
@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none"}, "endless_unlocked": true, "best_endless_wave": 9, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "fullscreen": true, "volume": 0.5, "language": "en"}}
+	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none"}, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "fullscreen": true, "volume": 0.5, "language": "en"}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -38,7 +38,7 @@ func test_migrate_does_not_change_input() -> void:
 
 func test_migrate_v1_to_v2() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 1, "currency": 7})
-	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "endless_unlocked": false, "best_endless_wave": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_migrate_sanitizes_weapon_levels() -> void:
@@ -118,3 +118,13 @@ func test_migrate_look_selection() -> void:
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], {"gender": "male", "hair": "short_hair", "accessory": "eyepatch"})
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": 3})["selected_look"], blank, "모르는 값은 기본")
 	assert_eq(SaveData.migrate({"version": 16, "selected_look": {"gender": "female", "hair": 5}})["selected_look"], {"gender": "female", "hair": "", "accessory": ""})
+
+
+func test_migrate_v18_drops_endless_keys() -> void:
+	var old: Dictionary = SaveData.defaults()
+	old["version"] = 18
+	old["endless_unlocked"] = true
+	old["best_endless_wave"] = 12
+	var out: Dictionary = SaveData.migrate(old)
+	assert_false(out.has("endless_unlocked"))
+	assert_false(out.has("best_endless_wave"))

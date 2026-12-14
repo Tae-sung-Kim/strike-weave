@@ -8,7 +8,7 @@ extends Control
 ## 제목이 위아래로 떠 있는 거리(px)와 한 번 오르내리는 시간.
 @export var title_float: float = 3.0
 @export var title_float_time: float = 1.6
-## 도전 단계 글자(번역 키). 순서: 단계 번호(1부터), 적 강해지는 %.
+## 시련(난이도) 글자(번역 키). 순서: 단계 번호(1부터), 적 강해지는 %.
 @export var tier_format: String = "TIER_LABEL"
 @export var tier_base_text: String = "TIER_BASE"
 @export var tier_run: RunData = preload("res://data/waves/run_default.tres")
@@ -36,6 +36,7 @@ extends Control
 var _mode_focus: Button
 var _tier_focus: Button
 var _stage_focus: Button
+var _best_label: Label
 var _stage_ready: bool = false
 @onready var settings_button: Button = $Buttons/Settings
 @onready var quit_button: Button = $Buttons/Quit
@@ -56,6 +57,11 @@ func _ready() -> void:
 	version.modulate = Color(1, 1, 1, 0.5)
 	version.position = Vector2(8, 344)
 	add_child(version)
+	_best_label = Label.new()
+	_best_label.add_theme_font_size_override("font_size", 9)
+	_best_label.modulate = Color(0.7, 1, 0.8, 0.7)
+	_best_label.position = Vector2(8, 332)
+	add_child(_best_label)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
@@ -94,6 +100,8 @@ func _link(button: Button, open: Callable, closed: Signal) -> void:
 
 
 func _refresh() -> void:
+	if _best_label != null:
+		_best_label.text = tr("MENU_BEST_STAGE") % SaveManager.best_stage_cleared()
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
 	_refresh_tier()
 	_refresh_mode()
@@ -116,7 +124,7 @@ func _change_tier(step: int) -> void:
 	_refresh_tier()
 
 
-## 열린 단계 안에서만 고른다. 첫 단계는 "기본", 그 위는 "도전 N단계 (적 +n%)".
+## 열린 단계 안에서만 고른다. 첫 단계는 "기본", 그 위는 "시련 N단계 (적 +n%)".
 func _refresh_tier() -> void:
 	var tier: int = SaveManager.get_selected_tier()
 	var bonus: int = roundi(tier_run.difficulties[tier].power_bonus * 100.0) if tier < tier_run.difficulties.size() else 0
@@ -128,7 +136,7 @@ func _refresh_tier() -> void:
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
 func _change_mode(step: int) -> void:
 	var next: int = RunManager.selected_mode + step
-	if next < 0 or next >= RunManager.MODES.size() or not RunManager.mode_unlocked(next):
+	if next < 0 or next >= RunManager.MODES.size():
 		return
 	RunManager.selected_mode = next
 	_refresh_mode()
@@ -138,7 +146,7 @@ func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	var next: int = RunManager.selected_mode + 1
-	mode_next.disabled = next >= RunManager.MODES.size() or not RunManager.mode_unlocked(next)
+	mode_next.disabled = next >= RunManager.MODES.size()
 	_refresh_stage()
 
 

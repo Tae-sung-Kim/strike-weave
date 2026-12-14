@@ -1,13 +1,16 @@
 extends GutTest
-# 판 진행 흐름: 시간 초과로 넘어간 웨이브의 남은 적이 다음 웨이브에 이어지고, 다 잡으면 wave_cleared가 한 번만 온다.
+# 판 진행 흐름(보스 러시 모드의 웨이브를 일반 웨이브 둘로 잠깐 바꿔서 쓴다): 시간 초과로 넘어간 웨이브의 남은 적이 다음 웨이브에 이어지고, 다 잡으면 wave_cleared가 한 번만 온다.
 # RunManager·Arena를 실제로 띄우고 run_default의 웨이브 1·2 수치를 잠깐 줄였다가 되돌린다.
 
 var _saved: Array = []
 var _cleared: Array[int] = []
+var _rush_waves: Array[WaveData] = []
 
 
 func before_each() -> void:
 	RunManager.selected_mode = 1
+	_rush_waves = RunManager.mode().waves.duplicate()
+	RunManager.mode().waves = [RunManager.RUN.waves[0], RunManager.RUN.waves[1], RunManager.RUN.waves[1]]
 	gut.process_mode = Node.PROCESS_MODE_ALWAYS
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_cleared.clear()
@@ -27,6 +30,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	RunManager.mode().waves = _rush_waves
 	RunManager.selected_mode = 0
 	Events.wave_cleared.disconnect(_on_cleared)
 	for i in 2:

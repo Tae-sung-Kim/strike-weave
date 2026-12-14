@@ -48,3 +48,11 @@ static func record_clear(entries: Dictionary, id: String, stage: int) -> bool:
 	if int(entries[id].get("selected", 0)) >= top:
 		entries[id]["selected"] = 0
 	return true
+
+
+## 모든 무기 중 가장 많이 클리어한 단계 수(기록판용).
+static func best_cleared(entries: Dictionary) -> int:
+	var best: int = 0
+	for id in entries:
+		best = maxi(best, cleared(int(entries[id].get("unlocked", 1))))
+	return best

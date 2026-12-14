@@ -141,7 +141,7 @@ TAG_CRACKED,균열,Cracked
 ENEMY_WIND_CHARGER,바람 돌진형,Wind Charger
 ENEMY_EARTH_CHARGER,땅 돌진형,Earth Charger
 TIER_BASE,기본 난이도,Normal
-TIER_LABEL,도전 %d단계 (적 +%d%%),Challenge %d (Enemies +%d%%)
+TIER_LABEL,시련 %d단계 (적 +%d%%),Trial %d (Enemies +%d%%)
 WEAPON_STAFF,지팡이,Staff
 SKILL_STAFF_ATTACK,마법 평타,Magic Shot
 WEAPON_BUY,%s 구매,Buy %s
@@ -160,8 +160,8 @@ OPTION_FREEZE,빙결,Freeze
 OPTION_FREEZE_DESC,맞은 적이 느려진다,Hit enemies slow down
 OPTION_SHOCK_HIT,감전,Shock
 OPTION_SHOCK_HIT_DESC,맞은 적이 잠시 굳는다,Hit enemies freeze in place briefly
-RESULT_TIER,도전 %d단계,Challenge %d
-RESULT_TIER_UNLOCKED,새 도전 단계가 열렸어요!,New challenge unlocked!
+RESULT_TIER,시련 %d단계,Trial %d
+RESULT_TIER_UNLOCKED,새 시련이 열렸어요!,New trial unlocked!
 ENEMY_BOSS_CHAIN,쇠사슬 군주,Chain Lord
 FUSE_RESULT_OK,조합 성공!,Fusion succeeded!
 FUSE_RESULT_FAIL,조합 실패… 재화를 잃었어요,Fusion failed… gold lost
@@ -212,19 +212,13 @@ FUSE_DISCOVERED,만든 조합 %d / %d,Fusions made %d / %d
 SKILL_PIERCE_ARROW,관통 화살,Piercing Arrow
 SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
 SKILL_BINDING_ARROW,속박 화살,Binding Arrow
-MODE_NORMAL,일반,Normal
 MODE_BOSS_RUSH,보스 러시,Boss Rush
 RESULT_BOSS_BODY,"보스 %d / %d 격파\n레벨 %d\n\n재화 +%s (보유 %s)","Bosses %d / %d defeated\nLevel %d\n\nGold +%s (Total %s)"
 MENU_MODE_TITLE,모드,Mode
 MENU_TIER_TITLE,난이도,Tier
-MODE_TIME_ATTACK,타임어택,Time Attack
 HUD_RUN_TIME,남은 시간 %d:%02d,Time left %d:%02d
 RESULT_TIME,걸린 시간 %d:%02d,Time %d:%02d
 RESULT_TIME_UP,시간 종료!,Time Up!
-MODE_ENDLESS,무한 웨이브,Endless
-HUD_WAVE_ENDLESS,웨이브 %d,Wave %d
-RESULT_ENDLESS_END,여기까지!,Run Over!
-RESULT_ENDLESS_BODY,"클리어 웨이브 %d (최고 %d)\n레벨 %d\n\n재화 +%s (보유 %s)","Waves cleared %d (Best %d)\nLevel %d\n\nGold +%s (Total %s)"
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
 DOOR_TITLE,다음 방을 고르세요,Choose the next room
@@ -357,9 +351,10 @@ STAGE_THEME_SHOOT,사수 둥지,Shooter nest
 STAGE_THEME_TANK,탱크 벽,Tank wall
 STAGE_THEME_ELEM,속성 무리,Elemental horde
 STAGE_THEME_SNIPE,저격 대열,Sniper line
-MODE_STAGE,단계 도전,Stage Run
+MODE_STAGE,단계 모드,Stage Mode
 MENU_STAGE_TITLE,단계,Stage
 STAGE_LABEL,%d단계 (열린 %d단계),Stage %d (open %d)
 HUD_STAGE,단계 %d,Stage %d
 HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
 RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n레벨 %d\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\nLevel %d\n\nGold +%s (Total %s)"
+MENU_BEST_STAGE,최고 클리어 %d단계,Best cleared: stage %d

@@ -8,7 +8,7 @@ extends CanvasLayer
 @export var defeat_color: Color = Color(1.0, 0.4, 0.4)
 ## 순서: 웨이브, 전체 웨이브, 처치, 레벨, 얻은 재화, 보유 재화.
 @export var body_format: String = "RESULT_BODY"
-## 도전 단계 줄과 새 단계가 열렸을 때 줄(번역 키). 단계 줄 순서: 단계 번호.
+## 시련 줄과 새 단계가 열렸을 때 줄(번역 키). 단계 줄 순서: 단계 번호.
 @export var tier_base_text: String = "TIER_BASE"
 @export var tier_format: String = "RESULT_TIER"
 @export var tier_unlocked_text: String = "RESULT_TIER_UNLOCKED"

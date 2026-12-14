@@ -9,10 +9,6 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 	var reward: int = RunReward.total(kills, cleared, victory, run, mode, tier, time_left) + bonus
 	if mode.grants_tier:
 		SaveManager.record_run_tier(tier_index, run.difficulties.size(), victory)
-	if mode.endless:
-		SaveManager.record_endless_wave(cleared)
-	elif mode.grants_tier and victory:
-		SaveManager.unlock_endless()
 	SaveManager.add_currency(reward)
 	SaveManager.add_drops(drops)
 	if not SaveManager.save():
@@ -24,7 +20,7 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 static func result(victory: bool, time_up: bool, wave_index: int, total_waves: int, kills: int, level: int, reward: int, tier_index: int, tier_before: int, mode: GameMode, run_time: float) -> Dictionary:
 	var cleared: int = total_waves if victory else wave_index
 	return {
-		"victory": victory, "wave": wave_index + 1, "total_waves": SaveManager.best_endless_wave() if mode.endless else total_waves,
+		"victory": victory, "wave": wave_index + 1, "total_waves": total_waves,
 		"end_text": "RESULT_TIME_UP" if time_up else mode.end_text,
 		"kills": kills, "level": level, "reward": reward, "currency": SaveManager.get_currency(),
 		"tier": tier_index, "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,

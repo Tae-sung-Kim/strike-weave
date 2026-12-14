@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/normal.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/time_attack.tres"), preload("res://data/modes/endless.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/boss_rush.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 
@@ -18,6 +18,8 @@ var _wave_index: int = 0
 var _start_index: int = 0
 ## 이번 판에서 처음 깬 단계의 보너스 합.
 var _stage_bonus: int = 0
+## 판을 시작할 때 열려 있던 시련 단계(보스 단계를 깨면 판 도중에 열려서, 결과 화면의 "새 시련" 표시에 쓴다).
+var _tier_at_start: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
 var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
@@ -124,6 +126,7 @@ func _on_arena_ready() -> void:
 	get_tree().paused = false
 	_start_index = _begin_stage()
 	_wave_index = _start_index
+	_tier_at_start = SaveManager.get_unlocked_tier()
 	_stage_bonus = 0
 	_level = 1
 	_xp = 0
@@ -265,7 +268,7 @@ func _end_run(victory: bool, time_up: bool = false) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
-	var tier_before: int = SaveManager.get_unlocked_tier()
+	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = RunSettlement.result(victory, time_up, _wave_index, waves().size(), _kills, _level, reward, tier_index(), tier_before, mode(), _run_time)
 	if mode().stage_spec != null:
@@ -303,7 +306,7 @@ func _go_to(scene_path: String) -> void:
 	_fade.reveal()
 
 
-## 지금 고른 도전 단계 번호와 데이터(없으면 기본값 데이터). Player·Arena가 적 강함에 곱한다.
+## 지금 고른 시련(난이도) 단계 번호와 데이터(없으면 기본값 데이터). Player·Arena가 적 강함에 곱한다.
 func tier_index() -> int:
 	return Difficulty.clamp_tier(SaveManager.get_selected_tier(), RUN.difficulties.size())
 
@@ -350,17 +353,11 @@ func is_last_wave(index: int) -> bool:
 	return RunWaves.is_last(mode(), RUN, index)
 
 
-## 깊이에 따른 적 강함 배율(무한 모드가 아니면 1).
+## 단계에 따른 적 강함 배율(단계 모드가 아니면 1).
 func depth_power(index: int) -> float:
 	if mode().stage_spec != null:
 		return StageGen.power(index + 1, mode().stage_spec)
-	return EndlessWave.power(index, mode().endless_power_growth) if mode().endless else 1.0
-
-
-## 이 모드를 메인 화면에서 고를 수 있는가.
-func mode_unlocked(index: int) -> bool:
-	return not MODES[index].requires_clear or SaveManager.endless_unlocked()
-
+	return 1.0
 
 ## 이 웨이브의 제한 시간(초, 0이면 없음). 모드가 웨이브 제한을 끄면 0.
 func wave_time_limit(wave: WaveData) -> float:
@@ -430,3 +427,7 @@ func _record_stage_clear() -> void:
 	if SaveManager.record_stage_clear(weapon_id(), stage):
 		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
 		Events.reward_changed.emit(pending_reward())
+	# 보스 단계를 깨면 지금 고른 시련이 가장 높은 열린 시련일 때 다음 시련이 열린다.
+	if StageGen.is_boss(stage, spec):
+		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), true)
+		SaveManager.save()

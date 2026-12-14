@@ -140,11 +140,10 @@ func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
 	wave_label.text = _wave_text
 
 
-## 전체 웨이브가 0이면(무한 모드) 번호만 보인다.
 func _wave_title() -> String:
 	if RunManager.mode().stage_spec != null:
 		return tr("HUD_STAGE") % _wave_numbers[0]
-	return tr("HUD_WAVE_ENDLESS") % _wave_numbers[0] if _wave_numbers[1] == 0 else tr("HUD_WAVE") % _wave_numbers
+	return tr("HUD_WAVE") % _wave_numbers
 
 
 ## 남은 초가 바뀔 때만 글자를 새로 만든다. 마지막 웨이브는 0이 되어도 "0:00"으로 남는다.
