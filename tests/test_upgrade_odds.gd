@@ -55,8 +55,17 @@ func test_fail_streak_counts_and_resets_on_success() -> void:
 	w.success_rates = PackedFloat32Array([0.0, 1.0])
 	SaveManager.data["currency"] = 100
 	var run: RunData = RunData.new()
-	assert_eq(SaveManager.try_upgrade_weapon(w, null, run), WeaponUpgrade.Result.FAIL)
-	assert_eq(SaveManager.try_upgrade_weapon(w, null, run), WeaponUpgrade.Result.FAIL)
+	# 보정(+5%)이 붙어도 두 번 다 실패하도록, 처음 두 난수가 0.2 이상인 시드를 고른다(무작위라 가끔 성공하던 불안정 제거).
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	var seed_value: int = 1
+	while true:
+		rng.seed = seed_value
+		if rng.randf() >= 0.2 and rng.randf() >= 0.2:
+			break
+		seed_value += 1
+	rng.seed = seed_value
+	assert_eq(SaveManager.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
+	assert_eq(SaveManager.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
 	assert_eq(SaveManager.fail_streak("w:t"), 2)
 	assert_almost_eq(SaveManager.pity_bonus("w:t", run), 0.1, 0.0001)
 	w.success_rates = PackedFloat32Array([1.0])

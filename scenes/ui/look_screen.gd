@@ -18,6 +18,9 @@ var _choices: Array[Array] = []
 ## 강화 미리보기 단계 번호(0 = 장식 없음, 1~7 = LevelTiers.STEPS 순서)와 그 글자.
 var _preview_step: int = 0
 var _preview_label: Label = Label.new()
+## 지금 쓰는 무기를 고르는 드롭다운(보유한 무기만). 고르면 장착 무기가 바뀐다.
+var _weapon_pick: OptionButton = OptionButton.new()
+var _weapon_list: Array[WeaponData] = []
 
 @onready var panel: VBoxContainer = $Root/Panel
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -33,7 +36,7 @@ func _ready() -> void:
 
 func open() -> void:
 	_refresh()
-	_preview_step = LevelTiers.step(SaveManager.get_weapon_level(RunManager.weapon()))
+	_reset_preview_step()
 	show()
 	_apply_preview()
 	if not _choices.is_empty() and not _choices[0].is_empty():
@@ -73,6 +76,10 @@ func _build() -> void:
 	# 미리보기 자리(무대 노드가 이 영역 위에 서 있다).
 	var preview: Control = Control.new()
 	preview.custom_minimum_size = Vector2(200, 0)
+	_weapon_pick.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_weapon_pick.offset_bottom = 24.0
+	_weapon_pick.item_selected.connect(_on_weapon_picked)
+	preview.add_child(_weapon_pick)
 	body.add_child(preview)
 	var options: VBoxContainer = VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -161,9 +168,39 @@ func _on_chosen(look: LookData) -> void:
 ## 글자 번역과 지금 고른 값 표시를 새로 한다.
 func _refresh() -> void:
 	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
+	_refresh_weapons()
 	for slot in _choices.size():
 		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot))
 		for button: Button in _choices[slot]:
 			var look: LookData = button.get_meta("look")
 			button.text = tr(look.display_name)
 			button.set_pressed_no_signal(look == selected)
+
+
+## 보유한 무기만 드롭다운에 넣고 지금 장착한 무기를 고른다.
+func _refresh_weapons() -> void:
+	_weapon_pick.clear()
+	_weapon_list.clear()
+	var unlocked: Array = SaveManager.unlocked_weapon_ids()
+	var current: WeaponData = RunManager.weapon()
+	for weapon in run.weapons:
+		if WeaponSelect.is_unlocked(weapon, unlocked):
+			_weapon_list.append(weapon)
+			_weapon_pick.add_item(weapon.name_text())
+			if weapon == current:
+				_weapon_pick.select(_weapon_list.size() - 1)
+
+
+## 무기를 고르면 장착 무기가 바뀌고(무기 창의 장착과 같은 저장), 그 무기의 강화 단계 외형을 미리 보여 준다.
+func _on_weapon_picked(index: int) -> void:
+	if index < 0 or index >= _weapon_list.size():
+		return
+	if not SaveManager.set_selected_weapon(_weapon_list[index]):
+		_refresh_weapons()
+		return
+	_reset_preview_step()
+	_apply_preview()
+
+
+func _reset_preview_step() -> void:
+	_preview_step = LevelTiers.step(SaveManager.get_weapon_level(RunManager.weapon()))
