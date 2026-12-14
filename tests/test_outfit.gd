@@ -104,13 +104,13 @@ func test_glow_color_follows_last_outfit_with_color() -> void:
 
 func test_look_select_pick_and_shift() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.looks.size(), 2)
+	assert_eq(run.looks.size(), 4)
 	assert_eq(LookSelect.pick(run.looks, "").id, &"male", "비면 첫 외형")
 	assert_eq(LookSelect.pick(run.looks, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, "없는것").id, &"male")
 	assert_eq(LookSelect.shifted(run.looks, "male", 1).id, &"female")
-	assert_eq(LookSelect.shifted(run.looks, "male", -1).id, &"female", "양 끝은 이어진다")
-	assert_eq(LookSelect.shifted(run.looks, "female", 1).id, &"male")
+	assert_eq(LookSelect.shifted(run.looks, "male", -1).id, &"scarred", "양 끝은 이어진다")
+	assert_eq(LookSelect.shifted(run.looks, "scarred", 1).id, &"male")
 
 
 func test_looks_have_matching_colors_and_name_keys() -> void:
