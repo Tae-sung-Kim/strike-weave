@@ -107,15 +107,15 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 10)
+	assert_eq(run.looks.size(), 19)
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
-	assert_eq(LookSelect.of_slot(run.looks, h).size(), 3)
-	assert_eq(LookSelect.of_slot(run.looks, a).size(), 5)
+	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 10)
 	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
 	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
 	assert_eq(LookSelect.shifted(run.looks, g, "male", -1).id, &"female", "양 끝은 이어진다")
-	assert_eq(LookSelect.shifted(run.looks, h, "long_hair", 1).id, &"short_hair")
+	assert_eq(LookSelect.shifted(run.looks, h, "bun", 1).id, &"short_hair")
 	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
 	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
 	assert_eq(LookSelect.parts(run.looks, {}).size(), 3, "빈 선택도 부위마다 첫 항목")

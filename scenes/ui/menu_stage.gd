@@ -19,6 +19,12 @@ extends Node2D
 var preview_level: int = -1
 
 
+## 값이 있으면 지금 장착한 무기·외형 대신 이것으로 입힌다(외형 창이 고르는 중인 모습을 보여 줄 때).
+var weapon_override: WeaponData
+var look_override: Array[LookData] = []
+var use_look_override: bool = false
+
+
 func _ready() -> void:
 	build()
 
@@ -65,8 +71,8 @@ func _dress(source: Node) -> void:
 	var outfit: PlayerOutfit = source.get_node_or_null("PlayerOutfit") as PlayerOutfit
 	if outfit == null:
 		return
-	var weapon: WeaponData = RunManager.weapon()
-	outfit.apply(weapon.outfit if weapon != null else null, RunManager.look())
+	var weapon: WeaponData = _weapon()
+	outfit.apply(weapon.outfit if weapon != null else null, look_override if use_look_override else RunManager.look())
 	var tiers: OutfitTiers = source.get_node_or_null("OutfitTiers") as OutfitTiers
 	if tiers != null and weapon != null:
 		tiers.apply(preview_level if preview_level >= 0 else SaveManager.get_weapon_level(weapon), weapon.outfit)
@@ -75,9 +81,13 @@ func _dress(source: Node) -> void:
 ## 무대 캐릭터가 지금 쓰는 무기를 들게 한다(모양·강화 색·빛). 칼날 재질은 씬 안 다른 캐릭터와 공유되므로 복사해서 쓴다.
 func _arm(source: Node) -> void:
 	var visual: WeaponVisual = source.get_node_or_null("WeaponVisual") as WeaponVisual
-	var weapon: WeaponData = RunManager.weapon()
+	var weapon: WeaponData = _weapon()
 	if visual == null or weapon == null:
 		return
 	visual.blade.material = visual.blade.material.duplicate()
 	visual.apply_shape(weapon)
 	visual.apply(SaveManager.get_weapon_level(weapon))
+
+
+func _weapon() -> WeaponData:
+	return weapon_override if weapon_override != null else RunManager.weapon()

@@ -358,3 +358,12 @@ HUD_STAGE,단계 %d,Stage %d
 HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
 RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n레벨 %d\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\nLevel %d\n\nGold +%s (Total %s)"
 MENU_BEST_STAGE,최고 클리어 %d단계,Best cleared: stage %d
+LOOK_PONYTAIL,포니테일,Ponytail
+LOOK_BOB,단발,Bob
+LOOK_SPIKY,뾰족머리,Spiky
+LOOK_BUN,올림머리,Bun
+LOOK_GLASSES,안경,Glasses
+LOOK_HEADBAND,머리띠,Headband
+LOOK_CAT_EARS,고양이 귀,Cat ears
+LOOK_FLOWER,꽃,Flower
+LOOK_EARRING,귀걸이,Earrings

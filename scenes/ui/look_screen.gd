@@ -1,7 +1,7 @@
 class_name LookScreen
 extends CanvasLayer
-# 책임: 메인 화면의 외형 창. 왼쪽에 지금 쓰는 무기를 든 캐릭터 미리보기, 오른쪽에 부위(성별·머리·장식)별 선택지.
-# 고르면 바로 저장하고 미리보기를 다시 세운다. open()으로 열고 닫으면 closed. Esc = 닫기.
+# 책임: 메인 화면의 외형 창. 왼쪽에 고르는 무기를 든 캐릭터 미리보기, 오른쪽에 부위(성별·머리·장식)별 선택지.
+# 고르는 동안은 미리보기만 바뀌고, "적용"을 눌러야 저장된다(무기 장착 포함). 닫기는 고른 것을 버린다. open()으로 열고 닫으면 closed. Esc = 닫기.
 
 signal closed
 
@@ -18,9 +18,13 @@ var _choices: Array[Array] = []
 ## 강화 미리보기 단계 번호(0 = 장식 없음, 1~7 = LevelTiers.STEPS 순서)와 그 글자.
 var _preview_step: int = 0
 var _preview_label: Label = Label.new()
-## 지금 쓰는 무기를 고르는 드롭다운(보유한 무기만). 고르면 장착 무기가 바뀐다.
+## 지금 쓰는 무기를 고르는 드롭다운(보유한 무기만).
 var _weapon_pick: OptionButton = OptionButton.new()
 var _weapon_list: Array[WeaponData] = []
+var _apply_button: Button = Button.new()
+## 고르는 중인 값(적용 전). 부위 키(LookSelect.KEYS) → 외형 id, 그리고 무기.
+var _pending: Dictionary = {}
+var _pending_weapon: WeaponData
 
 @onready var panel: VBoxContainer = $Root/Panel
 @onready var currency_label: Label = $Root/Panel/Currency
@@ -31,14 +35,17 @@ var _weapon_list: Array[WeaponData] = []
 func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
+	_apply_button.pressed.connect(_apply)
 	_build()
 
 
 func open() -> void:
+	_pending = SaveManager.get_selected_look().duplicate()
+	_pending_weapon = RunManager.weapon()
 	_refresh()
 	_reset_preview_step()
 	show()
-	_apply_preview()
+	_update_preview()
 	if not _choices.is_empty() and not _choices[0].is_empty():
 		(_choices[0][0] as Button).grab_focus()
 
@@ -56,7 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 
 
-## 제목 띠, 오른쪽 선택지 칸을 만든다. 왼쪽은 씬의 미리보기 무대 자리.
+## 제목 띠, 오른쪽 선택지 칸, 아래 적용·닫기 버튼을 만든다. 왼쪽은 씬의 미리보기 무대 자리.
 func _build() -> void:
 	var banner: WeaponBanner = WeaponBanner.new()
 	banner.title_key = "MENU_LOOK_TITLE"
@@ -73,7 +80,7 @@ func _build() -> void:
 	body.add_theme_constant_override("separation", 12)
 	panel.add_child(body)
 	panel.move_child(body, 2)
-	# 미리보기 자리(무대 노드가 이 영역 위에 서 있다).
+	# 미리보기 자리(무대 노드가 이 영역 위에 서 있다). 위쪽에 무기 드롭다운.
 	var preview: Control = Control.new()
 	preview.custom_minimum_size = Vector2(200, 0)
 	_weapon_pick.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -103,9 +110,18 @@ func _build() -> void:
 		_choices.append(buttons)
 	_build_preview_row(options)
 	SectionBox.wrap(body)
+	# 아래 버튼: 적용 · 닫기.
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	panel.add_child(row)
+	close_button.reparent(row)
+	_apply_button.custom_minimum_size = close_button.custom_minimum_size
+	row.add_child(_apply_button)
+	row.move_child(_apply_button, 0)
 
 
-## 강화 미리보기 줄: 0~15강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 지금 무기의 단계.
+## 강화 미리보기 줄: 0~15강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 고른 무기의 단계.
 func _build_preview_row(options: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = tr("LOOK_PREVIEW_TITLE")
@@ -133,14 +149,24 @@ func _build_preview_row(options: VBoxContainer) -> void:
 ## 미리보기 단계를 옮긴다(양 끝은 이어진다).
 func _shift_preview(step: int) -> void:
 	_preview_step = posmod(_preview_step + step, LevelTiers.STEPS.size() + 1)
-	_apply_preview()
+	_update_preview()
 
 
-func _apply_preview() -> void:
+func _reset_preview_step() -> void:
+	_preview_step = LevelTiers.step(SaveManager.get_weapon_level(_pending_weapon))
+
+
+## 고르는 중인 무기·외형·강화 단계로 무대를 다시 세우고, 적용 버튼을 켜고 끈다.
+func _update_preview() -> void:
 	var level: int = 0 if _preview_step == 0 else LevelTiers.STEPS[_preview_step - 1]
 	_preview_label.text = tr("LOOK_PREVIEW_LEVEL") % level
 	stage.preview_level = level
+	stage.weapon_override = _pending_weapon
+	stage.look_override = LookSelect.parts(run.looks, _pending)
+	stage.use_look_override = true
 	stage.rebuild()
+	_apply_button.disabled = not _is_changed()
+
 
 func _make_choice(look: LookData, group: ButtonGroup) -> Button:
 	var button: Button = Button.new()
@@ -161,46 +187,65 @@ func _make_choice(look: LookData, group: ButtonGroup) -> Button:
 
 
 func _on_chosen(look: LookData) -> void:
-	SaveManager.set_selected_look(look)
-	stage.rebuild()
+	_pending[LookSelect.KEYS[look.slot]] = String(look.id)
+	_update_preview()
 
 
-## 글자 번역과 지금 고른 값 표시를 새로 한다.
-func _refresh() -> void:
-	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
-	_refresh_weapons()
-	for slot in _choices.size():
-		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot))
-		for button: Button in _choices[slot]:
-			var look: LookData = button.get_meta("look")
-			button.text = tr(look.display_name)
-			button.set_pressed_no_signal(look == selected)
-
-
-## 보유한 무기만 드롭다운에 넣고 지금 장착한 무기를 고른다.
+## 보유한 무기만 드롭다운에 넣고 고르는 중인 무기를 표시한다.
 func _refresh_weapons() -> void:
 	_weapon_pick.clear()
 	_weapon_list.clear()
 	var unlocked: Array = SaveManager.unlocked_weapon_ids()
-	var current: WeaponData = RunManager.weapon()
 	for weapon in run.weapons:
 		if WeaponSelect.is_unlocked(weapon, unlocked):
 			_weapon_list.append(weapon)
 			_weapon_pick.add_item(weapon.name_text())
-			if weapon == current:
+			if weapon == _pending_weapon:
 				_weapon_pick.select(_weapon_list.size() - 1)
 
 
-## 무기를 고르면 장착 무기가 바뀌고(무기 창의 장착과 같은 저장), 그 무기의 강화 단계 외형을 미리 보여 준다.
+## 무기를 고르면 그 무기의 강화 단계 외형을 미리 보여 준다(적용 전에는 장착이 바뀌지 않는다).
 func _on_weapon_picked(index: int) -> void:
 	if index < 0 or index >= _weapon_list.size():
 		return
-	if not SaveManager.set_selected_weapon(_weapon_list[index]):
-		_refresh_weapons()
-		return
+	_pending_weapon = _weapon_list[index]
 	_reset_preview_step()
-	_apply_preview()
+	_update_preview()
 
 
-func _reset_preview_step() -> void:
-	_preview_step = LevelTiers.step(SaveManager.get_weapon_level(RunManager.weapon()))
+## 고른 것이 저장된 값과 다른가.
+func _is_changed() -> bool:
+	if _pending_weapon != RunManager.weapon():
+		return true
+	for slot in LookSelect.KEYS.size():
+		var saved: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot))
+		if LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], ""))) != saved:
+			return true
+	return false
+
+
+## 고른 무기와 외형을 저장한다(바뀐 것만). 저장이 실패하면 저장된 값으로 되돌려 보여 준다.
+func _apply() -> void:
+	if _pending_weapon != RunManager.weapon():
+		SaveManager.set_selected_weapon(_pending_weapon)
+	for slot in LookSelect.KEYS.size():
+		var look: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))
+		if look != null and look != LookSelect.pick(run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot)):
+			SaveManager.set_selected_look(look)
+	_pending = SaveManager.get_selected_look().duplicate()
+	_pending_weapon = RunManager.weapon()
+	_refresh()
+	_update_preview()
+
+
+## 글자 번역과 고르는 중인 값 표시를 새로 한다.
+func _refresh() -> void:
+	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
+	_apply_button.text = tr("EQUIP_APPLY")
+	_refresh_weapons()
+	for slot in _choices.size():
+		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))
+		for button: Button in _choices[slot]:
+			var look: LookData = button.get_meta("look")
+			button.text = tr(look.display_name)
+			button.set_pressed_no_signal(look == selected)

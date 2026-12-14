@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"ponytail"
+slot = 1
+display_name = "LOOK_PONYTAIL"
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(3.6, -3.2, 6, -2, 7.6, 2, 7.2, 7, 5.6, 4, 4.6, -0.4), PackedVector2Array(-5.8, -2, -3.6, -3.2, -3.6, 0, -5, 1, -6.2, 0)])
+extra_colors = PackedColorArray(0.55, 0.32, 0.2, 1, 0.55, 0.32, 0.2, 1)
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.3, -3.3, 3.3, -3.3, 3, -2.4, 1.2, -2.9, -0.4, -2.3, -2.9, -2.8), PackedVector2Array(4, -2.9, 5.2, -2.9, 5.2, -1.7, 4, -1.7)])
+front_colors = PackedColorArray(0.55, 0.32, 0.2, 1, 0.9, 0.25, 0.3, 1)
