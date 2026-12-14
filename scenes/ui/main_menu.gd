@@ -13,6 +13,12 @@ extends Control
 @export var tier_base_text: String = "TIER_BASE"
 @export var tier_run: RunData = preload("res://data/waves/run_default.tres")
 
+## 아래 줄 버튼: 가운데 x, 버튼 사이 간격, 글자 좌우 여백, 최소 폭.
+@export var row_center: float = 180.0
+@export var row_gap: float = 8.0
+@export var row_pad: float = 4.0
+@export var row_min_width: float = 50.0
+
 @onready var title: Label = $Title
 @onready var currency_label: Label = $Currency
 @onready var start_button: Button = $Buttons/Start
@@ -49,6 +55,7 @@ var _stage_ready: bool = false
 
 
 func _ready() -> void:
+	_layout_row.call_deferred()
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
 	var version: Label = Label.new()
@@ -208,3 +215,25 @@ func _refresh_stage() -> void:
 	stage_prev.disabled = pick <= 1
 	stage_next.disabled = pick >= top
 	_link_focus()
+
+
+## 아래 줄 버튼(무기·외형·장착·스킬·룬)을 글자 폭에 맞춰 일정한 간격으로 가운데에 늘어놓는다(영어 글자가 길어져도 붙지 않게).
+func _layout_row() -> void:
+	var row: Array[Button] = [weapon_button, look_button, equip_button, skills_button, rune_button]
+	var total: float = 0.0
+	var widths: Array[float] = []
+	for b in row:
+		var w: float = maxf(b.get_combined_minimum_size().x + row_pad, row_min_width)
+		widths.append(w)
+		total += w
+	total += row_gap * (row.size() - 1)
+	var x: float = row_center - total / 2.0
+	for i in row.size():
+		row[i].offset_left = x
+		row[i].offset_right = x + widths[i]
+		x += widths[i] + row_gap
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_layout_row.call_deferred()

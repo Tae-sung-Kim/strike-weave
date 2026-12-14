@@ -104,7 +104,7 @@ func _build() -> void:
 	_options = options
 	for slot in slot_titles.size():
 		var title: Label = Label.new()
-		title.text = tr(slot_titles[slot])
+		title.text = slot_titles[slot]  # 키 그대로 두면 언어를 바꿀 때 자동 번역
 		title.add_theme_color_override("font_color", slot_title_color)
 		options.add_child(title)
 		var flow: HFlowContainer = HFlowContainer.new()
@@ -139,7 +139,7 @@ func _build() -> void:
 ## 강화 미리보기 줄: 0~15강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 고른 무기의 단계.
 func _build_preview_row(options: VBoxContainer) -> void:
 	var title: Label = Label.new()
-	title.text = tr("LOOK_PREVIEW_TITLE")
+	title.text = "LOOK_PREVIEW_TITLE"  # 키 그대로(자동 번역)
 	title.add_theme_color_override("font_color", slot_title_color)
 	options.add_child(title)
 	var row: HBoxContainer = HBoxContainer.new()

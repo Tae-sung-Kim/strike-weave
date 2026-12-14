@@ -1864,3 +1864,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 조합 스킬 3개(arcane_ricochet·mana_storm·mana_surge) 기본 속성 제거.
 - 독: `StatusEffect.Kind.POISON`(맞힐 때마다 한 겹, 최대 `max_stacks` 5, 한 번 대미지 = 기본 × 겹 수, 다시 걸리면 시간 갱신), `data/effects/poison.tres`(4초, 0.5초마다 8%), `data/elements/poison.tres`(독 룬, 초록), 드랍 룬에 추가, `StatusTracker.poison_stacks()`, 적 표시(초록 발밑 원·몸 색), 번역 ELEMENT_POISON·TAG_POISON. 테스트 +1(GUT 390). 독 상성 규칙·독 몬스터·독 지형은 아직 없음.
 - 테스트용으로 세이브 룬 보관함에 독 6개(백업 save.json.bak_before_poison_grant).
+
+## 영어 화면 정리, 불 베기 효과음(2026-12-14, F5 대기)
+- 불 베기 효과음을 일반 베기(sword_swing/sword_hit)로 변경.
+- 외형 창 부위 제목·강화 미리보기가 언어를 바꿔도 한글로 남던 것: 번역 키를 그대로 글자로 둬 자동 번역되게 함.
+- 스킬 칸 키 글자 "Right click"이 칸을 넘치던 것: 영어 KEY_MOUSE_1/2를 LMB/RMB로 줄임.
+- 메인 메뉴 아래 줄 버튼(무기·외형·장착·스킬·룬)을 글자 폭에 맞춰 8px 간격으로 가운데 배치(`MainMenu._layout_row`, 언어 변경 때도).

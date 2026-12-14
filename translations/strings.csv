@@ -390,6 +390,6 @@ SKILL_OPTION_LOCKED,%d강에서 열림,Unlocks at Lv %d
 HELP_PAD_MOVE,패드: 왼쪽 스틱 이동 · 오른쪽 스틱 조준,Pad: L stick move · R stick aim
 HELP_PAD_BUTTONS,"%s 평타 · %s 회피 · %s 스킬 · %s 일시정지","%s attack · %s dodge · %s skills · %s pause"
 HELP_PAD_MENU,메뉴: 방향키·왼쪽 스틱 이동 · %s 확인 · %s 뒤로,Menu: D-pad / L stick move · %s confirm · %s back
-KEY_MOUSE_1,좌클릭,Left click
-KEY_MOUSE_2,우클릭,Right click
+KEY_MOUSE_1,좌클릭,LMB
+KEY_MOUSE_2,우클릭,RMB
 TIP_HINT,스킬을 선택하면 설명이 여기에 나와요,Select a skill to see its details here
