@@ -48,6 +48,8 @@ var _pad: PadAim = PadAim.new()
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
+var _shock_left: float = 0.0
+var _shock_timer: float = -1.0
 ## 물웅덩이(안에 있으면 느려짐). Arena가 넣는다.
 var hazards: HazardField
 var _attack_scale: float = 1.0
@@ -130,6 +132,19 @@ func _ready() -> void:
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 
 
+## 번개 지형 위에서 주기마다 잠깐 감전(경직)한다. 회피 중에는 걸리지 않는다.
+func _update_terrain_shock(delta: float) -> void:
+	var zone: TerrainData = health.terrain.shock_terrain_at(global_position) if health.terrain != null and _dodge_left <= 0.0 else null
+	if zone == null:
+		_shock_timer = -1.0
+		return
+	if _shock_timer < 0.0:
+		_shock_timer = zone.shock_interval
+	_shock_timer -= delta
+	if _shock_timer <= 0.0:
+		_shock_timer = zone.shock_interval
+		_shock_left = zone.shock_time
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -142,6 +157,14 @@ func _physics_process(delta: float) -> void:
 	_record_inputs()
 	# 돌진 베기 중에는 미끄러지기만 한다(회피로 끊을 수 있다).
 	var dash: Vector2 = caster.update(delta, aim_angle)
+
+	_update_terrain_shock(delta)
+	if _shock_left > 0.0:
+		_shock_left -= delta
+		velocity = _knockback
+		_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
+		move_and_slide()
+		return
 
 	# 회피 중에는 이동·공격·스킬 입력을 받지 않는다(벽에는 부딪힌다).
 	if _dodge_left > 0.0:
@@ -172,6 +195,8 @@ func _physics_process(delta: float) -> void:
 	# 평타·스킬 모션 중에는 제자리에 선다. 좌클릭을 누르고 있으면 모션이 끝난 뒤 다시 걷는다.
 	var direction: Vector2 = Vector2.ZERO if _motion_left > 0.0 else mover.read_direction(global_position, get_global_mouse_position())
 	var puddle: float = hazards.speed_scale_at(global_position) if hazards != null else 1.0
+	if health.terrain != null:
+		puddle *= health.terrain.speed_scale_at(global_position)
 	velocity = direction * move_speed * _move_scale * puddle + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()

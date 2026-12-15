@@ -50,3 +50,15 @@ func test_fire_terrain_burns_but_fire_enemy_is_immune() -> void:
 	assert_eq(TerrainField.new().burn_percent_at(Vector2.ZERO), 0.0)
 	var water: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [WATER] as Array[TerrainData], 40.0)
 	assert_eq(water.burn_percent_at(Vector2.ZERO), 0.0)
+
+
+func test_water_terrain_slows_and_lightning_shocks() -> void:
+	var water: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [WATER] as Array[TerrainData], 40.0)
+	assert_almost_eq(water.speed_scale_at(Vector2(10, 0)), 1.0 - WATER.slow, 0.0001)
+	assert_lt(water.speed_scale_at(Vector2(10, 0)), 1.0)
+	assert_eq(water.speed_scale_at(Vector2(10, 0), &"water"), 1.0, "같은 속성 적은 안 느려짐")
+	assert_eq(water.speed_scale_at(Vector2(200, 0)), 1.0, "밖")
+	var bolt: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [LIGHT] as Array[TerrainData], 40.0)
+	assert_not_null(bolt.shock_terrain_at(Vector2(10, 0)))
+	assert_null(bolt.shock_terrain_at(Vector2(10, 0), &"lightning"), "같은 속성 적은 감전 안 됨")
+	assert_null(water.shock_terrain_at(Vector2(10, 0)), "물 지형엔 감전 없음")

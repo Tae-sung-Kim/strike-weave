@@ -1878,3 +1878,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 ## 독 약화, 룬 없는 스킬 강화(2026-12-15, F5 대기)
 - 독 `tick_ratio` 0.08 → 0.06(5겹 초당 60%).
 - 룬(속성) 없는 스킬(태그가 있는 스킬만, 평타 제외) 대미지 ×1.15: `ComboTable.no_rune_damage_scale`(combo_table.tres에서 조정), `skill_hit.gd` 대미지 계산에 곱함.
+
+## 물·번개 지형 효과(2026-12-15, F5 대기)
+- 물 지형: 안에 있으면 이동 30% 느려짐(`TerrainData.slow`, 같은 속성 적·보스 제외, 플레이어는 적용). 번개 지형: 3초마다 0.35초 감전 경직(`shock_interval`/`shock_time`, 적은 StatusEffect SHOCK, 플레이어는 `_shock_left`로 이동·입력 멈춤, 회피 중엔 안 걸림). `TerrainField.speed_scale_at`/`shock_terrain_at`, 테스트 +1.

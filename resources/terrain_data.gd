@@ -14,3 +14,8 @@ extends Resource
 ## 이 지형 안에 서 있으면 입는 화상: 최대 체력 비율(0 = 없음)을 burn_interval초마다 입는다(플레이어·적 모두, 같은 속성 적과 보스는 제외).
 @export_range(0.0, 0.2) var burn_percent: float = 0.0
 @export var burn_interval: float = 1.0
+## 이 지형 안에서 이동이 느려지는 정도(0.3 = 30% 느림, 0 = 없음). 같은 속성 적과 보스는 제외.
+@export_range(0.0, 0.9) var slow: float = 0.0
+## 이 지형 안에 서 있으면 shock_interval초마다 shock_time초 동안 감전(경직)한다(0 = 없음). 같은 속성 적과 보스는 제외.
+@export var shock_interval: float = 0.0
+@export var shock_time: float = 0.3

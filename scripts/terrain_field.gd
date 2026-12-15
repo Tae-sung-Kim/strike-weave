@@ -50,3 +50,19 @@ func burn_percent_at(point: Vector2, immune_tag: StringName = &"") -> float:
 func burn_interval_at(point: Vector2) -> float:
 	var terrain: TerrainData = terrain_at(point)
 	return 1.0 if terrain == null else maxf(0.1, terrain.burn_interval)
+
+
+## point에서의 이동 속도 배율(1 = 그대로). immune_tag(적의 속성)와 지형 속성이 같으면 1.
+func speed_scale_at(point: Vector2, immune_tag: StringName = &"") -> float:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or (immune_tag != &"" and immune_tag == terrain.tag):
+		return 1.0
+	return 1.0 - terrain.slow
+
+
+## point 지형의 감전 지형이면 그 지형(아니면 null). immune_tag와 같은 속성이면 null.
+func shock_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainData:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or terrain.shock_interval <= 0.0 or (immune_tag != &"" and immune_tag == terrain.tag):
+		return null
+	return terrain

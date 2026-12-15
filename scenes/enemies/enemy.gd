@@ -52,6 +52,8 @@ var hazards: HazardField
 ## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
+var _shock_left: float = -1.0
+const TERRAIN_SHOCK: StatusEffect = preload("res://data/effects/shock.tres")
 var _style: EnemyStyle
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
@@ -131,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	_update_burn(delta)
 	if _dead:
 		return
+	_update_shock(delta)
 	_update_status(delta)
 	if _dead:
 		return
@@ -140,7 +143,7 @@ func _physics_process(delta: float) -> void:
 		var to_target: Vector2 = target.global_position - global_position
 		if data.avoids_hazards and hazards != null:
 			to_target = hazards.steer(global_position, to_target, HAZARD_LOOK_AHEAD)
-		move = attacker.update(delta, to_target, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0))
+		move = attacker.update(delta, to_target, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0) * (terrain.speed_scale_at(global_position, data.element) if terrain != null and not data.is_boss else 1.0))
 	velocity = move + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()
@@ -216,6 +219,21 @@ func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 		attacker.interrupt()  # 예고 연출(부풀기)이 멈춘 타이머와 어긋나지 않게 끊는다.
 	_refresh_status()
 
+
+## 번개 지형 위에서 주기마다 감전(경직, 보스와 같은 속성 적은 제외).
+func _update_shock(delta: float) -> void:
+	var zone: TerrainData = terrain.shock_terrain_at(global_position, data.element) if terrain != null and not data.is_boss else null
+	if zone == null:
+		_shock_left = -1.0
+		return
+	if _shock_left < 0.0:
+		_shock_left = zone.shock_interval
+	_shock_left -= delta
+	if _shock_left <= 0.0:
+		_shock_left = zone.shock_interval
+		var shock: StatusEffect = TERRAIN_SHOCK.duplicate()
+		shock.duration = zone.shock_time
+		apply_status(shock, 0)
 
 ## 불 지형 위에서 주기마다 최대 체력 비율 화상(보스와 같은 속성 적은 제외). 번쩍임만.
 func _update_burn(delta: float) -> void:

@@ -6,4 +6,5 @@
 script = ExtResource("1_t")
 tag = &"water"
 opposite = &"fire"
+slow = 0.3
 color = Color(0.25, 0.55, 1, 0.18)
