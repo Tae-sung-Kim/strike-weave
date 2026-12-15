@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="RoomZone" format=3]
 
 [ext_resource type="Script" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Resource" path="res://data/enemies/boss_patch.tres" id="z_patch"]
+[ext_resource type="Resource" path="res://data/enemies/boss_patch.tres" id="z_patch"]
 [ext_resource type="Resource" path="res://data/terrain/wind.tres" id="2_t"]
 
 [resource]
@@ -14,3 +16,4 @@ element = &"wind"
 rune_weight = 2
 enemy_swap_chance = 0.5
 shape_points = PackedVector2Array(110, 24, 530, 24, 616, 180, 530, 336, 110, 336, 24, 180)
+boss_attack = ExtResource("z_patch")

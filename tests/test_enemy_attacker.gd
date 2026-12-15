@@ -134,3 +134,17 @@ func test_speed_scale_shortens_windup() -> void:
 	attacker.update(0.1, Vector2(30, 0), 25.0)
 	attacker.update(0.4, Vector2(30, 0), 25.0)
 	assert_eq(slams.size(), 1, "0.8초 예고가 0.4초로")
+
+
+func test_patch_emits_at_windup_target_spot() -> void:
+	var patch: EnemyAttack = EnemyAttack.new()
+	patch.kind = EnemyAttack.Kind.PATCH
+	patch.trigger_range = 400.0
+	patch.windup_time = 1.0
+	watch_signals(attacker)
+	attacker.reset(patch)
+	attacker.update(0.1, Vector2(120, 30), 25.0)
+	assert_true(attacker.is_winding_up())
+	attacker.update(1.0, Vector2(500, 0), 25.0)
+	assert_signal_emitted_with_parameters(attacker, "patched", [Vector2(120, 30), patch])
+	assert_eq(attacker._state, EnemyAttacker.State.RECOVER)

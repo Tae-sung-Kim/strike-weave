@@ -1,7 +1,7 @@
 class_name EnemyAttacker
 extends Node2D
 # 책임: 적의 추적 → 준비(예고) → 공격 → 쉬기 상태와 예고 그림(돌진 선, 내려찍기 원, 몸 부풂·붉어짐).
-# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed, 쏘기·원형 탄은 shot, 소환은 summoned로 알린다(실제 판정·발사·소환은 Enemy).
+# 이동은 이번 프레임 속도만 Enemy에 돌려주고, 내려찍기는 slammed, 쏘기·원형 탄은 shot, 소환은 summoned, 지형 깔기는 patched로 알린다(실제 판정·발사·소환은 Enemy).
 # 공격 목록(cycle)이 있으면 쉬기가 끝날 때마다 다음 공격으로 바꾼다.
 
 signal slammed(radius: float, damage: int)
@@ -9,6 +9,8 @@ signal shot(dir: Vector2, attack: EnemyAttack)
 signal summoned(attack: EnemyAttack)
 ## 순간이동: offset만큼 옮긴 뒤 그 자리에서 내려찍는다(Enemy가 옮기고 slammed와 같은 판정).
 signal blinked(offset: Vector2, radius: float, damage: int)
+## 속성 지형 깔기: 예고한 자리(적 기준 offset). Enemy가 Arena에 알린다.
+signal patched(offset: Vector2, attack: EnemyAttack)
 
 enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 
@@ -91,7 +93,7 @@ func _set_attack(attack: EnemyAttack) -> void:
 
 
 func _uses_circle(attack: EnemyAttack) -> bool:
-	return attack.kind in [EnemyAttack.Kind.SLAM, EnemyAttack.Kind.RING, EnemyAttack.Kind.SUMMON, EnemyAttack.Kind.BLINK]
+	return attack.kind in [EnemyAttack.Kind.SLAM, EnemyAttack.Kind.RING, EnemyAttack.Kind.SUMMON, EnemyAttack.Kind.BLINK, EnemyAttack.Kind.PATCH]
 
 
 ## 돌진 중에는 닿으면 대미지가 들어간다.
@@ -164,7 +166,7 @@ func _start_windup(to_target: Vector2) -> void:
 		_line.show()
 	else:
 		# 순간이동은 원을 타깃 자리에 찍는다(그 자리로 간다).
-		_blink_offset = to_target if _attack.kind == EnemyAttack.Kind.BLINK else Vector2.ZERO
+		_blink_offset = to_target if _attack.kind in [EnemyAttack.Kind.BLINK, EnemyAttack.Kind.PATCH] else Vector2.ZERO
 		_ring.position = _blink_offset
 		_fill.position = _blink_offset
 		_ring.show()
@@ -201,6 +203,9 @@ func _start_active() -> void:
 		_start_recover()
 	elif _attack.kind == EnemyAttack.Kind.SUMMON:
 		summoned.emit(_attack)
+		_start_recover()
+	elif _attack.kind == EnemyAttack.Kind.PATCH:
+		patched.emit(_blink_offset, _attack)
 		_start_recover()
 	else:
 		slammed.emit(_attack.slam_radius, _attack.damage)

@@ -20,6 +20,8 @@ var zone: RoomZone
 
 ## 꺼낸 적이 소환을 요청했다(Arena가 받아서 꺼낸다).
 signal summon_requested(attack: EnemyAttack, at: Vector2)
+## 꺼낸 보스가 속성 지형 깔기를 요청했다(Arena가 받는다).
+signal patch_requested(attack: EnemyAttack, at: Vector2)
 
 
 ## data의 적 하나를 꺼내 at에 놓는다. 쉬는 적이 없으면 새로 만든다.
@@ -46,3 +48,4 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 
 func _created(node: Node) -> void:
 	node.summon_requested.connect(summon_requested.emit)
+	node.patch_requested.connect(patch_requested.emit)

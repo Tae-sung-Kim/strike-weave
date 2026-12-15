@@ -38,6 +38,21 @@ func set_zones(zone_centers: Array[Vector2], zone_kinds: Array[TerrainData], zon
 	radius = zone_radius
 
 
+## 지형 하나를 더한다(보스가 깐 임시 지형).
+func add_zone(center: Vector2, kind: TerrainData) -> void:
+	centers.append(center)
+	kinds.append(kind)
+
+
+## add_zone으로 더한 지형을 뺀다(없으면 아무 일도 없다).
+func remove_zone(center: Vector2, kind: TerrainData) -> void:
+	for i in centers.size():
+		if centers[i] == center and kinds[i] == kind:
+			centers.remove_at(i)
+			kinds.remove_at(i)
+			return
+
+
 ## point에 서 있을 때 burn_interval마다 입는 화상 비율(지형이 없거나 화상이 없으면 0). immune_tag(적의 속성)와 지형 속성이 같으면 0.
 func burn_percent_at(point: Vector2, immune_tag: StringName = &"") -> float:
 	var terrain: TerrainData = terrain_at(point)

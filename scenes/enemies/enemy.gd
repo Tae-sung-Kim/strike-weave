@@ -7,6 +7,8 @@ extends CharacterBody2D
 signal released(enemy: Enemy)
 ## 소환 공격: at 주변에 부하를 불러 달라. 풀(EnemyPool)을 거쳐 Arena가 만든다.
 signal summon_requested(attack: EnemyAttack, at: Vector2)
+## 속성 지형을 깔아 달라는 요청(Arena가 받는다). at = 월드 좌표.
+signal patch_requested(attack: EnemyAttack, at: Vector2)
 
 @export var data: EnemyData
 
@@ -85,6 +87,7 @@ func _ready() -> void:
 	attacker.shot.connect(_on_shot)
 	attacker.summoned.connect(_on_summoned)
 	attacker.blinked.connect(_on_blinked)
+	attacker.patched.connect(_on_patched)
 	_shield = EnemyShield.new()
 	add_child(_shield)
 	reset()
@@ -188,6 +191,10 @@ func _on_blinked(offset: Vector2, radius: float, damage: int) -> void:
 
 func _on_summoned(attack: EnemyAttack) -> void:
 	summon_requested.emit(attack, global_position)
+
+
+func _on_patched(offset: Vector2, attack: EnemyAttack) -> void:
+	patch_requested.emit(attack, global_position + offset)
 
 
 func is_dead() -> bool:

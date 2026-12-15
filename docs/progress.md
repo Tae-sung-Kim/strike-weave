@@ -1948,3 +1948,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 ## 스토어 소개글 초안(2026-12-15)
 - 이름은 "Strikeweave" 유지(웹 검색에서 같은 이름 없음, 상표 DB는 미확인). `docs/store.md`에 한 줄 소개·긴 설명(한/영)·조작표·태그 초안을 만들고, `project.godot`에 `config/description` 추가.
 - 다음: 속성 보스 전용 공격 계획서(사용자와 정한 순서).
+
+## 속성 보스 전용 공격: 속성 지형 떨구기(2026-12-15, F5 대기)
+- 새 공격 종류 `EnemyAttack.Kind.PATCH`: 보스가 플레이어 자리에 예고 원(`slam_radius` 38)을 찍고, 끝나면 그 자리에 지역 속성 지형을 `patch_time`(6초) 동안 깐다. 대미지 0, 효과는 기존 지형(화상·느려짐·감전·독·균열·밀림)이 준다. 보스 자신은 계속 지형 효과를 안 받는다.
+- 흐름: `EnemyAttacker.patched` → `Enemy.patch_requested` → `EnemyPool` → `Arena._on_patch_requested` → `Map.drop_patch`(`TerrainPatch` + `TerrainField.add_zone`, 시간 뒤 `remove_zone`과 노드 삭제). 지형 크기는 Arena `terrain_radius`(38) 하나라서 공격의 `slam_radius`를 맞춰 둔다.
+- 데이터: `data/enemies/boss_patch.tres`(예고 1초, 쉬기 1.8초, 사거리 400) 하나를 6개 지역 `boss_attack`이 쓴다(지역별로 따로 조정 가능). `ZoneBias.boss_variant`가 복사본의 `attack_cycle` 끝에 더한다(원본 그대로). 계획의 "2단계 이후"와 달리 처음부터 돌림에 들어간다(보스마다 `phase_attacks` 칸이 이미 차 있어서). 너무 어려우면 쉬기 시간을 늘리거나 단계로 옮긴다.
+- 테스트 +3(GUT 410), verify OK(512). 독 지형 렌더 확인. 예고 원이 보이는지·피할 수 있는지·난이도는 F5로 확인.

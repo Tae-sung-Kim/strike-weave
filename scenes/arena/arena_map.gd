@@ -68,3 +68,24 @@ func place_terrain() -> void:
 		patch.position = centers[i]
 		patch.setup(kind, a.terrain_radius)
 	a.terrain.set_zones(centers, kinds, a.terrain_radius)
+
+
+## 보스가 지금 지역의 속성 지형을 at에 깐다(그림과 판정). seconds 뒤 둘 다 사라진다. 지역에 지형이 없으면 아무것도 안 한다.
+func drop_patch(at: Vector2, seconds: float) -> void:
+	if a.zone == null or a.zone.terrain == null:
+		return
+	var kind: TerrainData = a.zone.terrain
+	if a.terrain.radius <= 0.0:
+		a.terrain.radius = a.terrain_radius
+	var patch: TerrainPatch = TerrainPatch.new()
+	a.add_child(patch)
+	a.map_nodes.append(patch)
+	a.move_child(patch, a.get_node("Floor").get_index() + 1)
+	patch.position = at
+	patch.setup(kind, a.terrain.radius)
+	a.terrain.add_zone(at, kind)
+	# 웨이브가 바뀌어 지도가 지워졌으면 patch는 이미 없다(판정 목록도 그때 새로 채워진다).
+	a.get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		a.terrain.remove_zone(at, kind)
+		if is_instance_valid(patch):
+			patch.queue_free())

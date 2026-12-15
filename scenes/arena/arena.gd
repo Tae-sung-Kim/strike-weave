@@ -92,6 +92,7 @@ func _ready() -> void:
 	player.caster.projectiles = projectile_pool
 	player.caster.effect_pool = effect_pool
 	pool.summon_requested.connect(_on_summon_requested)
+	pool.patch_requested.connect(_on_patch_requested)
 	Events.zone_changed.connect(_on_zone_changed)
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
@@ -152,6 +153,10 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_time_left = RunManager.wave_time_limit(wave)
 	_check_cleared()
 
+
+## 보스가 속성 지형을 깐다(지금 지역의 지형, 정해진 시간 뒤 사라진다).
+func _on_patch_requested(attack: EnemyAttack, at: Vector2) -> void:
+	_map.drop_patch(at, attack.patch_time)
 
 ## 소환된 부하·분열한 새끼도 이 웨이브의 적이다(다 잡아야 클리어).
 func _on_summon_requested(attack: EnemyAttack, at: Vector2) -> void:

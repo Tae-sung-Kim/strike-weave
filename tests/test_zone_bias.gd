@@ -68,3 +68,24 @@ func test_boss_variant_takes_zone_element_and_leaves_original() -> void:
 	assert_eq(ZoneBias.boss_variant(v, load("res://data/zones/fire.tres")), v, "이미 속성이 있으면 그대로")
 	var plain: EnemyData = load("res://data/enemies/charger.tres")
 	assert_eq(ZoneBias.boss_variant(plain, zone), plain, "보스가 아니면 그대로")
+
+
+func test_boss_variant_adds_zone_attack_to_cycle_only_on_the_copy() -> void:
+	var boss: EnemyData = load("res://data/enemies/boss.tres")
+	var base_size: int = boss.attack_cycle.size()
+	var zone: RoomZone = load("res://data/zones/poison.tres")
+	var v: EnemyData = ZoneBias.boss_variant(boss, zone)
+	assert_eq(v.attack_cycle.size(), base_size + 1)
+	assert_eq(v.attack_cycle[base_size].kind, EnemyAttack.Kind.PATCH)
+	assert_eq(boss.attack_cycle.size(), base_size, "원본은 그대로")
+	for name in ["fire", "water", "lightning", "poison", "earth", "wind"]:
+		assert_not_null((load("res://data/zones/%s.tres" % name) as RoomZone).boss_attack, name)
+
+
+func test_terrain_field_add_and_remove_zone() -> void:
+	var field: TerrainField = TerrainField.new([] as Array[Vector2], [] as Array[TerrainData], 30.0)
+	var fire: TerrainData = load("res://data/terrain/fire.tres")
+	field.add_zone(Vector2(10, 10), fire)
+	assert_eq(field.terrain_at(Vector2(20, 10)), fire)
+	field.remove_zone(Vector2(10, 10), fire)
+	assert_null(field.terrain_at(Vector2(20, 10)))

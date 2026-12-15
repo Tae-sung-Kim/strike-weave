@@ -22,3 +22,5 @@ extends Resource
 ## 이 지역 속성과 같은 속성의 적(보스 제외)은 더 강하고 크다: 체력 배율과 크기 배율. 1 = 변화 없음.
 @export_range(1.0, 3.0) var native_hp_scale: float = 1.25
 @export_range(1.0, 2.0) var native_size_scale: float = 1.15
+## 이 속성 지역의 보스가 돌림에 더하는 전용 공격(boss_variant가 복사본에만 넣는다). 비우면 없음.
+@export var boss_attack: EnemyAttack
