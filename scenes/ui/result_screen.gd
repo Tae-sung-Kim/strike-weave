@@ -12,6 +12,8 @@ extends CanvasLayer
 @export var tier_base_text: String = "TIER_BASE"
 @export var tier_format: String = "RESULT_TIER"
 @export var tier_unlocked_text: String = "RESULT_TIER_UNLOCKED"
+## 판 기록 1등(신기록)일 때 본문 맨 위 줄.
+@export var new_record_text: String = "RESULT_NEW_RECORD"
 
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
@@ -80,10 +82,11 @@ func _show_count(t: float) -> void:
 	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
 	if _result["tier_unlocked"]:
 		tier_line += "\n" + tr(tier_unlocked_text)
+	var record_line: String = tr(new_record_text) + "\n\n" if _result.get("new_best", false) else ""
 	if _result["result_format"] != "":
-		body.text = tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
+		body.text = record_line + tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 		return
-	body.text = tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
+	body.text = record_line + tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 
 
 ## 제목 밑 가로 구분선(다른 창과 같은 모양).

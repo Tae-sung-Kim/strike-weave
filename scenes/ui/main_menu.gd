@@ -45,6 +45,8 @@ var _stage_focus: Button
 var _best_label: Label
 var _stage_ready: bool = false
 @onready var settings_button: Button = $Buttons/Settings
+@onready var records_button: Button = $Buttons/Records
+@onready var record_screen: RecordScreen = $RecordScreen
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var weapon_screen: WeaponScreen = $WeaponScreen
@@ -84,6 +86,7 @@ func _ready() -> void:
 	_link(equip_button, equip_screen.open, equip_screen.closed)
 	_link(rune_button, rune_screen.open, rune_screen.closed)
 	_link(look_button, look_screen.open, look_screen.closed)
+	_link(records_button, record_screen.open, record_screen.closed)
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
 	tier_next.pressed.connect(_change_tier.bind(1))
@@ -160,7 +163,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)

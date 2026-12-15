@@ -420,3 +420,15 @@ func set_equipped_accessory(acc: AccessoryData) -> bool:
 ## 부위(AccessoryBonus.KEYS의 키)의 장착을 푼다(저장은 부르는 쪽).
 func clear_equipped_accessory(slot_key: String) -> void:
 	data["equipped_accessories"].erase(slot_key)
+
+
+## 모드의 판 기록 목록(위에서 아래 순서, 복사본).
+func records(mode: String) -> Array:
+	return data["records"].get(mode, []).duplicate(true)
+
+
+## 판 기록을 넣고(상위에 못 들면 버림) 순위를 돌려준다(0 = 1등, -1 = 못 들었음). 저장은 부르는 쪽이 save()로.
+func add_record(mode: String, entry: Dictionary) -> int:
+	var result: Dictionary = RunRecords.insert(records(mode), entry)
+	data["records"][mode] = result["list"]
+	return result["rank"]

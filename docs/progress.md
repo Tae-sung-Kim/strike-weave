@@ -1916,3 +1916,9 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## equip_screen.gd 분리(2026-12-15, F5 대기)
 - 413줄이던 `scenes/ui/equip_screen.gd`를 260줄로 줄이고, 스킬 칸·스킬 줄·룬 줄·"룬 빼기" 줄·안내 글·스타일 함수를 `scenes/ui/equip_rows.gd`(162줄, `EquipScreen`을 `s`로 받음)로 옮겼다. 동작은 그대로. 호출하는 쪽이 쓰도록 `_entries/_selected/_added/_tip/_on_*_pressed/_would_lose_rune`의 밑줄을 뗐다. verify OK(488), GUT 395, 장착 창 렌더 확인.
+
+## 로컬 기록판(2026-12-15, F5 대기)
+- 판이 끝날 때 모드별 상위 10판을 남긴다(도달 단계/지나온 웨이브, 처치, 무기, 시련, 승패, 날짜). 정렬: 도달이 높은 쪽, 같으면 처치가 많은 쪽, 완전히 같으면 먼저 한 기록이 위. 온라인 없음. 클리어 시간은 진행 시간이 저장되지 않아 뺐다.
+- `scripts/run_records.gd`(순수: make·better·insert·clean), 세이브 v22 `records`(모드 `display_name` 키 → 목록, `SaveData.migrate`가 정리), `SaveManager.records/add_record`(얇게), `RunSettlement.record`(정산 때 남기고 저장, 결과에 `new_best`), `RunManager._end_run`에서 호출, `ResultScreen`에 "신기록!"(이전 기록이 있었고 이번이 1등일 때), `RecordScreen`(`record_screen.tscn`, 모드 탭 + 목록) + 메인 메뉴 "기록" 버튼(설정 왼쪽, 방향키 줄에 포함).
+- 이름 겹침 수정(같은 날): `SkillData.shown_tags()`가 룬 속성 태그를 빼서 "번개 사슬 · 마법 번개" 같은 겹침을 없앴다(표시만, 전투 계산 그대로).
+- 테스트 +6(`test_run_records.gd`), verify OK(492), GUT 401. 렌더로 기록 창·메인 메뉴 버튼·결과 화면 신기록 줄 확인.

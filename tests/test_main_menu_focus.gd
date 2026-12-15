@@ -38,7 +38,7 @@ func test_left_right_on_mode_row_changes_mode() -> void:
 
 func test_focus_wraps_around_top_and_bottom() -> void:
 	var menu: MainMenu = _menu()
-	assert_eq(menu.start_button.get_node(menu.start_button.focus_neighbor_top), menu.settings_button, "시작 위 = 맨 아래 줄")
+	assert_eq(menu.start_button.get_node(menu.start_button.focus_neighbor_top), menu.records_button, "시작 위 = 맨 아래 줄")
 	assert_eq(menu.quit_button.get_node(menu.quit_button.focus_neighbor_bottom), menu.start_button, "종료 아래 = 시작")
-	assert_eq(menu.quit_button.get_node(menu.quit_button.focus_neighbor_right), menu.settings_button, "줄 끝 오른쪽 = 줄 처음")
+	assert_eq(menu.quit_button.get_node(menu.quit_button.focus_neighbor_right), menu.records_button, "줄 끝 오른쪽 = 줄 처음")
 

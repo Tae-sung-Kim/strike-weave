@@ -210,6 +210,7 @@ func _end_run(victory: bool) -> void:
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
+	RunSettlement.record(result, mode(), weapon_id(), tier_index())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
