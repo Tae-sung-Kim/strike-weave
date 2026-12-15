@@ -22,3 +22,20 @@ func test_player_is_shocked_and_tinted_on_lightning_terrain() -> void:
 	p._shock_left = 0.0
 	await get_tree().physics_frame
 	assert_eq(p.visual.modulate, Color.WHITE, "끝나면 원래 색")
+
+
+func test_bolt_points_start_inside_and_end_outside() -> void:
+	var pts: PackedVector2Array = ShockFx.bolt_points(0.0, 6.0, 18.0, 4, 3.0)
+	assert_eq(pts.size(), 5)
+	assert_eq(pts[0], Vector2(6.0, 0.0))
+	assert_almost_eq(pts[4].length(), 18.0, 0.001)
+
+
+func test_bolts_show_only_while_shocked() -> void:
+	var fx: ShockFx = ShockFx.new()
+	add_child_autofree(fx)
+	fx.tick(true, 0.016)
+	assert_true(fx.get_child(0).visible)
+	assert_gt(fx.get_child(0).points.size(), 1)
+	fx.tick(false, 0.016)
+	assert_false(fx.get_child(0).visible)

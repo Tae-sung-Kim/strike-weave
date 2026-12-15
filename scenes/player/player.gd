@@ -52,6 +52,7 @@ const SHOCK_TINT: Color = Color(1.0, 1.0, 0.1)
 const SHOCK_TINT_DIM: Color = Color(1.0, 0.85, 0.4)
 
 var _shock_left: float = 0.0
+var _shock_fx: ShockFx
 var _shock_timer: float = -1.0
 ## 물웅덩이(안에 있으면 느려짐). Arena가 넣는다.
 var hazards: HazardField
@@ -91,6 +92,9 @@ var _pivot_y: float = 0.0
 
 func _ready() -> void:
 	add_child(_pad)
+	_shock_fx = ShockFx.new()
+	_shock_fx.position = Vector2(0, -6)
+	$Visual.add_child(_shock_fx)
 	# 메인 화면에서 고른 무기(없으면 씬의 기본 무기).
 	var chosen: WeaponData = WeaponSelect.pick(RunManager.run_data().weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 	if chosen != null:
@@ -139,6 +143,7 @@ func _ready() -> void:
 func _show_shock() -> void:
 	var tint: Color = SHOCK_TINT if _shock_left > 0.0 and int(_shock_left * 20.0) % 2 == 0 else (SHOCK_TINT_DIM if _shock_left > 0.0 else Color.WHITE)
 	visual.modulate = Color(tint.r, tint.g, tint.b, visual.modulate.a)
+	_shock_fx.tick(_shock_left > 0.0, get_physics_process_delta_time())
 
 
 ## 번개 지형 위에서 주기마다 잠깐 감전(경직)한다. 회피 중에는 걸리지 않는다.
