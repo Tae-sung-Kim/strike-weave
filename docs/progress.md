@@ -1944,3 +1944,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `autoload/save_manager.gd` 435 → 302줄: 재화를 내는 거래(`try_upgrade_weapon/skill`, `try_fuse`, `try_fuse_runes`, `try_fuse_weapon`, `try_unlock_skill/weapon`)와 연속 실패 보정(`fail_streak`, `pity_bonus`)을 `scripts/save_transactions.gd`로 옮김. 부를 때는 `SaveManager.tx.try_fuse(...)`. `_rng` → `rng`, `_add_stash` → `add_stash`(공개).
 - `scenes/enemies/enemy.gd` 406 → 360줄: 지형 주기 효과(화상·감전·독)를 `scenes/enemies/enemy_terrain.gd`로 옮김. `_apply_damage` → `lose_hp`, `_max_hp` → `max_hp`(공개).
 - GUT 407, verify OK(511), 아레나 렌더 오류 없음. 남은 300줄 초과: `player` 375, `run_manager` 372, `skill_effects` 348(+save_manager 302, enemy 360). 전투 핵심이라 새 기능과 함께 나눈다.
+
+## 스토어 소개글 초안(2026-12-15)
+- 이름은 "Strikeweave" 유지(웹 검색에서 같은 이름 없음, 상표 DB는 미확인). `docs/store.md`에 한 줄 소개·긴 설명(한/영)·조작표·태그 초안을 만들고, `project.godot`에 `config/description` 추가.
+- 다음: 속성 보스 전용 공격 계획서(사용자와 정한 순서).

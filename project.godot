@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Strikeweave"
+config/description="Order is damage. A top-down action roguelike about skill order and element matchups."
 config/version="0.1.0"
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/use_custom_user_dir=true
