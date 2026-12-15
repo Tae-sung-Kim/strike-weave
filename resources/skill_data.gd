@@ -150,6 +150,14 @@ func title(marked: bool = true) -> String:
 	return "%s %s" % [element.name_text(), name_text(marked)] if element != null else name_text(marked)
 
 
+## 화면에 보일 태그: 콤보 태그에서 룬 속성 태그를 뺀다(이름 앞에 이미 "번개 사슬"처럼 붙어 있어 겹쳐 보이지 않게).
+func shown_tags() -> Array[StringName]:
+	var result: Array[StringName] = combo_tags()
+	if element != null:
+		result.erase(element.tag)
+	return result
+
+
 ## 태그(내부 ID, 예: slash)의 보이는 이름. 번역 키는 TAG_ + 대문자(TAG_SLASH).
 static func tag_name(tag: StringName) -> String:
 	return TranslationServer.translate("TAG_" + String(tag).to_upper())
@@ -158,7 +166,7 @@ static func tag_name(tag: StringName) -> String:
 ## 콤보 태그들을 보이는 이름으로 이어 붙인다(메인 화면 목록).
 func tag_text(separator: String) -> String:
 	var names: PackedStringArray = []
-	for tag in combo_tags():
+	for tag in shown_tags():
 		names.append(tag_name(tag))
 	return separator.join(names)
 
@@ -207,7 +215,7 @@ func list_text(marked: bool = true) -> String:
 	if is_exclusive():
 		return shown
 	var names: PackedStringArray = []
-	for tag in combo_tags():
+	for tag in shown_tags():
 		var tag_label: String = tag_name(tag)
 		if tag_label != tr(display_name):
 			names.append(tag_label)
