@@ -57,14 +57,7 @@ func _on_run_result_ready(result: Dictionary) -> void:
 
 ## 패널이 작고 흐리게 시작해 커지며 나타난다(멈춤 중에도 돈다).
 func _pop_in() -> void:
-	if _pop_tween != null and _pop_tween.is_valid():
-		_pop_tween.kill()
-	root.pivot_offset = root.size / 2.0
-	root.scale = Vector2.ONE * pop_from_scale
-	root.modulate.a = 0.0
-	_pop_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_pop_tween.tween_property(root, "scale", Vector2.ONE, pop_time)
-	_pop_tween.tween_property(root, "modulate:a", 1.0, pop_time * 0.6)
+	_pop_tween = UiPop.play(self, root, _pop_tween, pop_from_scale, pop_time)
 
 
 ## 웨이브·처치·레벨·얻은 재화가 0부터 함께 올라간다. 전체 웨이브와 보유 재화(얻기 전 + 오른 만큼)는 같이 맞춘다.

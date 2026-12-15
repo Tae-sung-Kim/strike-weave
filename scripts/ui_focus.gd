@@ -44,3 +44,10 @@ static func _walk(root: Control, path: Array[int]) -> Control:
 	if button != null and button.disabled:
 		return null
 	return control
+
+
+## 목록을 다시 그리고(redraw) 포커스를 같은 자리로 돌려준다. 화면의 _refresh가 이것 하나만 부르면 된다.
+static func redraw(root: Control, redraw_fn: Callable, fallback: Control) -> void:
+	var path: Array[int] = remember(root)
+	redraw_fn.call()
+	restore(root, path, fallback)

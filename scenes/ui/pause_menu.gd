@@ -68,14 +68,7 @@ func _on_pause_changed(paused: bool) -> void:
 
 ## 패널이 작고 흐리게 시작해 커지며 나타난다(멈춤 중에도 돈다).
 func _pop_in() -> void:
-	if _pop_tween != null and _pop_tween.is_valid():
-		_pop_tween.kill()
-	root.pivot_offset = root.size / 2.0
-	root.scale = Vector2.ONE * pop_from_scale
-	root.modulate.a = 0.0
-	_pop_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_pop_tween.tween_property(root, "scale", Vector2.ONE, pop_time)
-	_pop_tween.tween_property(root, "modulate:a", 1.0, pop_time * 0.6)
+	_pop_tween = UiPop.play(self, root, _pop_tween, pop_from_scale, pop_time)
 
 
 ## 위쪽 메뉴 + 스킬 목록 + 아래 안내 상자를 합친 영역의 가운데가 화면 가운데에 오도록 덩어리를 옮긴다.

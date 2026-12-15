@@ -29,7 +29,7 @@ extends Node2D
 ## 보너스는 나타날 때 이 크기에서 1로 줄어든다.
 @export var bonus_punch_scale: float = 1.5
 
-var _idle: Array[Label] = []
+var _labels: LabelPool = LabelPool.new()
 
 
 func _ready() -> void:
@@ -86,19 +86,8 @@ func font_size_for(multiplier: float) -> int:
 
 
 func _acquire() -> Label:
-	var label: Label
-	if _idle.is_empty():
-		label = Label.new()
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", outline_size)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label)
-	else:
-		label = _idle.pop_back()
-		label.show()
-	return label
+	return _labels.acquire(self, outline_size)
 
 
 func _release(label: Label) -> void:
-	label.hide()
-	_idle.append(label)
+	_labels.release(label)

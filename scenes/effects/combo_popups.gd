@@ -30,7 +30,7 @@ extends Node2D
 @export var reaction_offset: Vector2 = Vector2(-28.0, -40.0)
 @export var reaction_suffix: String = "!"
 
-var _idle: Array[Label] = []
+var _labels: LabelPool = LabelPool.new()
 
 
 func _ready() -> void:
@@ -65,22 +65,11 @@ func font_size_for(multiplier: float) -> int:
 
 
 func _acquire() -> Label:
-	var label: Label
-	if _idle.is_empty():
-		label = Label.new()
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_constant_override("outline_size", outline_size)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(label)
-	else:
-		label = _idle.pop_back()
-		label.show()
-	return label
+	return _labels.acquire(self, outline_size)
 
 
 func _release(label: Label) -> void:
-	label.hide()
-	_idle.append(label)
+	_labels.release(label)
 
 
 func _on_reaction_triggered(reaction_name: String, at: Vector2, color: Color) -> void:

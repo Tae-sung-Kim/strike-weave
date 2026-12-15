@@ -106,13 +106,25 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 	return HitResult.HIT
 
 
-func _take_damage(amount: int, from: Vector2) -> void:
+## 체력을 깎고 알린다(HUD·피격 신호·번쩍임). 무적·사망 처리는 부르는 쪽이 한다.
+func _lose_hp(amount: int) -> void:
 	_hp = maxi(0, _hp - amount)
-	_invuln_left = hurt_invuln_time
-	_blink_left = hurt_invuln_time
 	Events.player_health_changed.emit(_hp, max_hp)
 	Events.player_hurt.emit(amount)
 	_play_flash()
+
+
+## 지형 피해: 무적·깜빡임은 건드리지 않고 체력만 깎는다. 0이 되면 죽는다.
+func _environment_damage(amount: int) -> void:
+	_lose_hp(amount)
+	if _hp <= 0:
+		_die()
+
+
+func _take_damage(amount: int, from: Vector2) -> void:
+	_invuln_left = hurt_invuln_time
+	_blink_left = hurt_invuln_time
+	_lose_hp(amount)
 	damaged.emit(from)
 	if _hp <= 0:
 		_die()
@@ -131,12 +143,7 @@ func _update_burn(delta: float) -> void:
 		return
 	_burn_left = terrain.burn_interval_at(global_position)
 	var amount: int = maxi(1, roundi(max_hp * pct))
-	_hp = maxi(0, _hp - amount)
-	Events.player_health_changed.emit(_hp, max_hp)
-	Events.player_hurt.emit(amount)
-	_play_flash()
-	if _hp <= 0:
-		_die()
+	_environment_damage(amount)
 
 
 ## 독 지형 위에 서 있으면 주기마다 독이 한 겹 쌓이고 겹 수 × 비율만큼 입는다(벗어나면 겹이 사라진다. 회피 무적 중엔 안 입는다).
@@ -154,12 +161,8 @@ func _update_poison(delta: float) -> void:
 	_poison_left = zone.poison_interval
 	_poison_stacks = mini(_poison_stacks + 1, zone.poison_max_stacks)
 	var amount: int = maxi(1, roundi(max_hp * zone.poison_percent * _poison_stacks))
-	_hp = maxi(0, _hp - amount)
-	Events.player_health_changed.emit(_hp, max_hp)
-	Events.player_hurt.emit(amount)
-	_play_flash()
-	if _hp <= 0:
-		_die()
+	_environment_damage(amount)
+
 
 func _play_flash() -> void:
 	if _flash_tween != null and _flash_tween.is_valid():
