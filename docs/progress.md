@@ -1906,3 +1906,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## skill_screen.gd 분리(2026-12-15, F5 대기)
 - 497줄이던 `scenes/ui/skill_screen.gd`를 268줄로 줄이고, 오른쪽 칸(조합·강화 탭, 만든 조합 목록)과 줄·카드를 만드는 함수를 `scenes/ui/skill_tab_views.gd`(175+줄, `SkillScreen`을 `s`로 받음)로 옮겼다. 동작은 그대로. 호출하는 쪽이 쓰도록 `_picked`→`picked`, `_refresh`→`refresh`, `_tip`→`tip`, `_label/_button`→`make_label/make_button`, `on_*_pressed`를 공개로 바꿨다. 안 쓰던 `_swatch`·`swatch_size` 삭제. verify OK(487), GUT 395, 스킬 창 렌더(왼쪽 목록, 강화 탭) 확인.
+
+## 설명 카드 언어 전환 잔상(2026-12-15, F5 대기)
+- `TipBar`가 마지막에 올린 스킬 설명을 글자로 들고 있어서, 언어를 바꿔도 창을 다시 열 때까지 이전 언어(한글)로 남았다. 언어가 바뀌면(`NOTIFICATION_TRANSLATION_CHANGED`) 카드를 안내 글자로 되돌린다. 원인은 추측(저장 언어는 ko라 영어로 바꾼 뒤 본 화면인지는 직접 못 봄).

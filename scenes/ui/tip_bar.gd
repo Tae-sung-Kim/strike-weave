@@ -82,3 +82,9 @@ func _fit_height() -> void:
 func bind(control: Control, info: String) -> void:
 	control.focus_entered.connect(show_info.bind(info))
 	control.mouse_entered.connect(show_info.bind(info))
+
+
+## 언어를 바꾸면 이전 언어로 남은 설명을 지운다(다음에 올리면 새 언어로 다시 나온다).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		show_info("")
