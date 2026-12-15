@@ -61,6 +61,9 @@
 [ext_resource type="Resource" path="res://data/elements/rune_smog.tres" id="75_smog"]
 [ext_resource type="Resource" path="res://data/elements/rune_swamp.tres" id="76_swamp"]
 [ext_resource type="Resource" path="res://data/elements/rune_acid.tres" id="77_acid"]
+[ext_resource type="Resource" path="res://data/elements/rune_blight.tres" id="78_blight"]
+[ext_resource type="Resource" path="res://data/elements/rune_miasma.tres" id="79_miasma"]
+[ext_resource type="Resource" path="res://data/elements/rune_sandstorm.tres" id="80_sand"]
 [ext_resource type="Resource" path="res://data/elements/rune_permafrost.tres" id="74_perma"]
 [ext_resource type="Resource" path="res://data/weapon_sniper_recipe.tres" id="74_r2"]
 [ext_resource type="Resource" path="res://data/weapons/scepter.tres" id="75_sc"]
@@ -234,7 +237,7 @@ start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth"), ExtResource("90_poison")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13")])
-rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma"), ExtResource("75_smog"), ExtResource("76_swamp"), ExtResource("77_acid")])
+rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma"), ExtResource("75_smog"), ExtResource("76_swamp"), ExtResource("77_acid"), ExtResource("78_blight"), ExtResource("79_miasma"), ExtResource("80_sand")])
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
 weapon_unlock_costs = null
 weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2"), ExtResource("76_r3")])

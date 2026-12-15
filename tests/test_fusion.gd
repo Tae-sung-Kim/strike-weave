@@ -1,5 +1,5 @@
 extends GutTest
-# Fusion.find, SkillUnlock.can_fuse, SaveManager.try_fuse: 스킬 조합(메인 화면, 영구).
+# Fusion.find, SkillUnlock.can_fuse, SaveManager.tx.try_fuse: 스킬 조합(메인 화면, 영구).
 
 var a: SkillData
 var b: SkillData
@@ -57,11 +57,11 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 	SaveManager.data = SaveData.defaults()
 	SaveManager.add_currency(500)
 	SaveManager.data["unlocked_skills"].append("b")
-	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_fuse(recipe), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.get_currency(), 300)
 	assert_true(SaveManager.unlocked_skill_ids().has("ab"))
 	assert_true(SaveManager.unlocked_skill_ids().has("b"), "재료는 그대로")
-	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.CANNOT, "두 번은 안 됨")
+	assert_eq(SaveManager.tx.try_fuse(recipe), Fusion.Result.CANNOT, "두 번은 안 됨")
 
 
 func test_default_run_fusions() -> void:
@@ -85,11 +85,11 @@ func test_try_fuse_failure_costs_currency_only() -> void:
 	SaveManager.add_currency(500)
 	SaveManager.data["unlocked_skills"].append("b")
 	recipe.success_rate = 0.0
-	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.FAIL)
+	assert_eq(SaveManager.tx.try_fuse(recipe), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_currency(), 300, "재화는 잃음")
 	assert_false(SaveManager.unlocked_skill_ids().has("ab"), "해금 안 됨")
 	recipe.success_rate = 1.0
-	assert_eq(SaveManager.try_fuse(recipe), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_fuse(recipe), Fusion.Result.SUCCESS)
 
 
 func _rune(id: StringName) -> ElementData:
@@ -125,11 +125,11 @@ func test_rune_fusion_consumes_materials_even_on_failure() -> void:
 	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
 	SaveManager.add_drops([fire, fire, bolt])
 	r.success_rate = 0.0
-	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.FAIL)
+	assert_eq(SaveManager.tx.try_fuse_runes(r), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_currency(), 400, "재화 차감")
 	assert_eq(SaveManager.stash_count("runes", &"fire"), 1, "재료 소비")
 	assert_eq(SaveManager.stash_count("runes", &"bolt"), 0)
-	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.CANNOT, "재료 없음")
+	assert_eq(SaveManager.tx.try_fuse_runes(r), Fusion.Result.CANNOT, "재료 없음")
 
 
 func test_rune_fusion_success_gives_rune_and_repeats() -> void:
@@ -139,11 +139,11 @@ func test_rune_fusion_success_gives_rune_and_repeats() -> void:
 	var bolt: ElementData = _rune(&"bolt")
 	var r: RuneRecipe = _rune_recipe(fire, bolt, _rune(&"plasma"))
 	SaveManager.add_drops([fire, bolt])
-	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_fuse_runes(r), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.stash_count("runes", &"plasma"), 1, "결과 룬이 보관함에 들어간다")
 	assert_eq(SaveManager.stash_count("runes", &"fire"), 0, "재료 소비")
 	SaveManager.add_drops([fire, bolt])
-	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS, "반복 합성")
+	assert_eq(SaveManager.tx.try_fuse_runes(r), Fusion.Result.SUCCESS, "반복 합성")
 	assert_eq(SaveManager.stash_count("runes", &"plasma"), 2)
 
 
@@ -185,15 +185,15 @@ func test_try_upgrade_skill_consumes_and_failure_still_consumes() -> void:
 	SaveManager.data = SaveData.defaults()
 	SaveManager.add_currency(500)
 	SaveManager.add_drops([a, a, a])
-	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_upgrade_skill(a, run), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.get_skill_level(a), 1)
 	assert_eq(SaveManager.get_currency(), 450)
 	assert_eq(SaveManager.stash_count("shards", &"a"), 2)
 	run.skill_upgrade_rates = PackedFloat32Array([1.0, 0.0])
-	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.FAIL)
+	assert_eq(SaveManager.tx.try_upgrade_skill(a, run), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_skill_level(a), 1, "실패하면 그대로")
 	assert_eq(SaveManager.stash_count("shards", &"a"), 0, "조각은 사라짐")
-	assert_eq(SaveManager.try_upgrade_skill(a, run), Fusion.Result.CANNOT)
+	assert_eq(SaveManager.tx.try_upgrade_skill(a, run), Fusion.Result.CANNOT)
 
 
 func test_new_recipes_resolve() -> void:
@@ -229,7 +229,7 @@ func test_rune_fusion_consumes_counts() -> void:
 	for i in 4:
 		SaveManager.add_drops([fire])
 	SaveManager.add_drops([bolt, bolt, bolt])
-	assert_eq(SaveManager.try_fuse_runes(r), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_fuse_runes(r), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.stash_count("runes", &"fire"), 1)
 	assert_eq(SaveManager.stash_count("runes", &"bolt"), 1)
 	assert_eq(SaveManager.stash_count("runes", &"plasma"), 1)

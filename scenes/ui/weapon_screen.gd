@@ -177,7 +177,7 @@ func _on_card_pressed(w: WeaponData) -> void:
 
 
 func _on_upgrade_pressed() -> void:
-	_show_result(SaveManager.try_upgrade_weapon(_viewed, null, run))
+	_show_result(SaveManager.tx.try_upgrade_weapon(_viewed, null, run))
 	_refresh()
 
 
@@ -186,12 +186,12 @@ func _on_equip_pressed() -> void:
 	if WeaponSelect.is_unlocked(_viewed, SaveManager.unlocked_weapon_ids()):
 		SaveManager.set_selected_weapon(_viewed)
 	elif WeaponFusion.find_for(run.weapon_recipes, _viewed) != null:
-		var fused: Fusion.Result = SaveManager.try_fuse_weapon(WeaponFusion.find_for(run.weapon_recipes, _viewed))
+		var fused: Fusion.Result = SaveManager.tx.try_fuse_weapon(WeaponFusion.find_for(run.weapon_recipes, _viewed))
 		if fused == Fusion.Result.SUCCESS:
 			SaveManager.set_selected_weapon(_viewed)
 		elif fused == Fusion.Result.FAIL:
 			_show_result(WeaponUpgrade.Result.FAIL)
-	elif SaveManager.try_unlock_weapon(_viewed, run.weapon_unlock_costs):
+	elif SaveManager.tx.try_unlock_weapon(_viewed, run.weapon_unlock_costs):
 		SaveManager.set_selected_weapon(_viewed)
 	_refresh()
 

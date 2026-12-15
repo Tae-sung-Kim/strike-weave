@@ -158,7 +158,7 @@ func _make_box(text: String, color: Color, min_size: Vector2, border: int, stron
 
 func _on_fuse_pressed(recipe: RuneRecipe) -> void:
 	_message_recipe = recipe
-	match SaveManager.try_fuse_runes(recipe):
+	match SaveManager.tx.try_fuse_runes(recipe):
 		Fusion.Result.SUCCESS:
 			_message = tr(ok_text) % recipe.result.name_text()
 			_message_color = ok_color

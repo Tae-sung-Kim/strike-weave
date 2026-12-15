@@ -103,7 +103,7 @@ func test_bow_weapon_data() -> void:
 
 func test_rune_fusion_tiers() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.rune_fusions.size(), 10)
+	assert_eq(run.rune_fusions.size(), 13)
 	var results: Dictionary = {}
 	for r in run.rune_fusions:
 		results[String(r.result.id)] = r
@@ -140,3 +140,16 @@ func test_poison_rune_fusions() -> void:
 		assert_true(r.result.fused)
 		assert_eq(r.result.effects.size(), 2, "독 + 상대 효과")
 		assert_eq(r.result.effects[0].kind, StatusEffect.Kind.POISON)
+
+
+func test_earth_wind_rune_fusions() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var by_result: Dictionary = {}
+	for r in run.rune_fusions:
+		by_result[String(r.result.id)] = r
+	for trio in [["blight", "poison", "earth"], ["miasma", "poison", "wind"], ["sandstorm", "earth", "wind"]]:
+		assert_true(by_result.has(trio[0]), trio[0])
+		var r: RuneRecipe = by_result[trio[0]]
+		assert_eq([String(r.a.id), String(r.b.id)], [trio[1], trio[2]])
+		assert_true(r.result.fused)
+	assert_gt(by_result["miasma"].result.knockback_add, 0.0, "바람이 섞이면 밀치기")

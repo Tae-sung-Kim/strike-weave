@@ -64,8 +64,8 @@ func test_failed_save_rolls_back_unlock_and_upgrade() -> void:
 	SaveManager._save_blocked = true
 	var skill: SkillData = load("res://data/skills/spin_slash.tres")
 	var weapon: WeaponData = load("res://data/weapons/default.tres")
-	assert_false(SaveManager.try_unlock_skill(skill))
-	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.CANNOT)
+	assert_false(SaveManager.tx.try_unlock_skill(skill))
+	assert_eq(SaveManager.tx.try_upgrade_weapon(weapon), WeaponUpgrade.Result.CANNOT)
 	assert_eq(SaveManager.get_currency(), 1000, "재화 그대로")
 	assert_eq(SaveManager.unlocked_skill_ids(), [], "해금 안 됨")
 	assert_eq(SaveManager.get_weapon_level(weapon), 0, "강화 안 됨")
@@ -84,14 +84,14 @@ func test_upgrade_fail_and_drop_are_saved() -> void:
 	weapon.success_rates = PackedFloat32Array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])
 	weapon.drop_from_level = 6
 	for i in 6:
-		assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS)
+		assert_eq(SaveManager.tx.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS)
 	var before: int = SaveManager.get_currency()
-	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.DROP, "+6 실패 → 하락")
+	assert_eq(SaveManager.tx.try_upgrade_weapon(weapon), WeaponUpgrade.Result.DROP, "+6 실패 → 하락")
 	assert_eq(SaveManager.get_weapon_level(weapon), 5)
 	assert_eq(SaveManager.get_currency(), before - weapon.upgrade_costs[6], "재화는 잃음")
 	weapon.drop_from_level = 99
-	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS, "+5는 성공(1)")
-	assert_eq(SaveManager.try_upgrade_weapon(weapon), WeaponUpgrade.Result.FAIL)
+	assert_eq(SaveManager.tx.try_upgrade_weapon(weapon), WeaponUpgrade.Result.SUCCESS, "+5는 성공(1)")
+	assert_eq(SaveManager.tx.try_upgrade_weapon(weapon), WeaponUpgrade.Result.FAIL)
 	assert_eq(SaveManager.get_weapon_level(weapon), 6, "실패는 그대로")
 
 
@@ -116,12 +116,12 @@ func test_try_fuse_weapon_keeps_ingredients_and_spends_currency() -> void:
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
 	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage + 1, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 3, "selected": 0}}
 	r.success_rate = 1.0
-	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.SUCCESS)
+	assert_eq(SaveManager.tx.try_fuse_weapon(r), Fusion.Result.SUCCESS)
 	assert_eq(SaveManager.get_currency(), 10)
 	assert_true(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
 	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level, "재료 무기 강화는 그대로")
 	assert_eq(SaveManager.unlocked_stage(String(r.result.id)), r.min_stage + 1, "합성 무기는 재료 중 낮은 단계에서 시작")
-	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.CANNOT, "이미 가졌으면 다시 안 됨")
+	assert_eq(SaveManager.tx.try_fuse_weapon(r), Fusion.Result.CANNOT, "이미 가졌으면 다시 안 됨")
 
 
 func test_set_selected_look_saves_and_reloads() -> void:
@@ -144,4 +144,4 @@ func test_weapon_fusion_needs_stage_clears() -> void:
 	SaveManager.data["unlocked_weapons"] = ["staff"]
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
 	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 1, "selected": 0}}
-	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.CANNOT, "한 재료가 단계 클리어 부족")
+	assert_eq(SaveManager.tx.try_fuse_weapon(r), Fusion.Result.CANNOT, "한 재료가 단계 클리어 부족")

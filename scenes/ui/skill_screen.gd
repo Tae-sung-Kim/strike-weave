@@ -199,7 +199,7 @@ func make_button(text: String, disabled: bool) -> Button:
 
 
 func on_unlock_pressed(skill: SkillData) -> void:
-	SaveManager.try_unlock_skill(skill, run.skill_unlock_step, run.skill_unlock_max_scale)
+	SaveManager.tx.try_unlock_skill(skill, run.skill_unlock_step, run.skill_unlock_max_scale)
 	refresh()
 
 
@@ -219,7 +219,7 @@ func on_pick_toggled(on: bool, skill: SkillData) -> void:
 
 
 func on_fuse_pressed(recipe: FusionRecipe) -> void:
-	_report(SaveManager.try_fuse(recipe, null, run.skill_unlock_step, run.skill_unlock_max_scale), fuse_ok_text, fuse_fail_text)
+	_report(SaveManager.tx.try_fuse(recipe, null, run.skill_unlock_step, run.skill_unlock_max_scale), fuse_ok_text, fuse_fail_text)
 	_right_tabs.select(1)
 	picked.clear()
 	refresh()
@@ -228,7 +228,7 @@ func on_fuse_pressed(recipe: FusionRecipe) -> void:
 
 
 func on_upgrade_pressed(skill: SkillData) -> void:
-	_report(SaveManager.try_upgrade_skill(skill, run), upgrade_ok_text, upgrade_fail_text)
+	_report(SaveManager.tx.try_upgrade_skill(skill, run), upgrade_ok_text, upgrade_fail_text)
 	refresh()
 
 

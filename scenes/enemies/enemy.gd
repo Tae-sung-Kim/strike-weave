@@ -40,7 +40,7 @@ const SITUATION_BLOCKED: StringName = &"blocked"
 
 var _hp: int = 0
 ## 이번 판 최대 체력 = data.max_hp × power.
-var _max_hp: int = 1
+var max_hp: int = 1
 ## 적 강함 배율(무기 강화 단계에 비례). EnemyPool이 꺼낼 때 넣는다.
 var power: float = 1.0
 ## 지역 속성 적이면 커진다(EnemyPool이 꺼낼 때마다 넣는다).
@@ -51,11 +51,10 @@ var shadows: ShadowField
 var hazards: HazardField
 ## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
 var terrain: TerrainField
-var _burn_left: float = 0.0
-var _poison_left: float = 0.0
-var _poison_stacks: int = 0
-var _shock_left: float = -1.0
-const TERRAIN_SHOCK: StatusEffect = preload("res://data/effects/shock.tres")
+const TerrainFx = preload("res://scenes/enemies/enemy_terrain.gd")
+
+## 지형 주기 효과(화상·감전·독). Enemy가 들고 있다.
+var _terrain_fx = TerrainFx.new(self)
 var _style: EnemyStyle
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
@@ -99,14 +98,12 @@ func body_scale() -> float:
 ## 처음 상태로 되돌린다. 풀에서 다시 꺼낼 때 부른다(data를 먼저 넣는다).
 func reset() -> void:
 	spawn_id += 1
+	_terrain_fx.reset()
 	velocity = Vector2.ZERO
-	_max_hp = maxi(1, roundi(data.max_hp * power))
-	_hp = _max_hp
+	max_hp = maxi(1, roundi(data.max_hp * power))
+	_hp = max_hp
 	_dead = false
 	_hitstun_left = 0.0
-	_burn_left = 0.0
-	_poison_left = 0.0
-	_poison_stacks = 0
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
 	last_skill_time = -INF
@@ -134,11 +131,11 @@ func reset() -> void:
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
-	_update_burn(delta)
+	_terrain_fx.update_burn(delta)
 	if _dead:
 		return
-	_update_shock(delta)
-	_update_poison(delta)
+	_terrain_fx.update_shock(delta)
+	_terrain_fx.update_poison(delta)
 	if _dead:
 		return
 	_update_status(delta)
@@ -228,49 +225,6 @@ func apply_status(effect: StatusEffect, hit_damage: int) -> void:
 	_refresh_status()
 
 
-## 번개 지형 위에서 주기마다 감전(경직, 보스와 같은 속성 적은 제외).
-func _update_shock(delta: float) -> void:
-	var zone: TerrainData = terrain.shock_terrain_at(global_position, data.element) if terrain != null and not data.is_boss else null
-	if zone == null:
-		_shock_left = -1.0
-		return
-	if _shock_left < 0.0:
-		_shock_left = zone.shock_interval
-	_shock_left -= delta
-	if _shock_left <= 0.0:
-		_shock_left = zone.shock_interval
-		var shock: StatusEffect = TERRAIN_SHOCK.duplicate()
-		shock.duration = zone.shock_time
-		apply_status(shock, 0)
-
-## 독 지형 위에서 주기마다 독이 쌓이며 겹 수 × 비율만큼 피해(보스와 같은 속성 적은 제외, 벗어나면 초기화).
-func _update_poison(delta: float) -> void:
-	var zone: TerrainData = terrain.poison_terrain_at(global_position, data.element) if terrain != null and not data.is_boss else null
-	if zone == null:
-		_poison_stacks = 0
-		_poison_left = 0.0
-		return
-	if _poison_left <= 0.0:
-		_poison_left = zone.poison_interval
-	_poison_left -= delta
-	if _poison_left <= 0.0:
-		_poison_left = zone.poison_interval
-		_poison_stacks = mini(_poison_stacks + 1, zone.poison_max_stacks)
-		_apply_damage(maxi(1, roundi(_max_hp * zone.poison_percent * _poison_stacks)))
-
-## 불 지형 위에서 주기마다 최대 체력 비율 화상(보스와 같은 속성 적은 제외). 번쩍임만.
-func _update_burn(delta: float) -> void:
-	var pct: float = terrain.burn_percent_at(global_position, data.element) if terrain != null and not data.is_boss else 0.0
-	if pct <= 0.0:
-		_burn_left = 0.0
-		return
-	if _burn_left <= 0.0:
-		_burn_left = terrain.burn_interval_at(global_position)
-	_burn_left -= delta
-	if _burn_left <= 0.0:
-		_burn_left = terrain.burn_interval_at(global_position)
-		_apply_damage(maxi(1, roundi(_max_hp * pct)))
-
 
 func _update_status(delta: float) -> void:
 	var before: int = _status.count()
@@ -286,7 +240,7 @@ func _update_status(delta: float) -> void:
 		_refresh_status()
 	if bleed > 0:
 		# 출혈: 번쩍임만(넉백·흔들림·팝업 없음).
-		_apply_damage(bleed)
+		lose_hp(bleed)
 
 
 ## 공중 효과를 저글링 규칙에 맞춘 복사본으로. 보스·엘리트는 면역, 총 체공 한도를 넘으면 null(더 못 띄움).
@@ -350,14 +304,14 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0,
 	if effects != null and hit_effect != null:
 		var combo: bool = combo_multiplier > 1.0
 		effects.play(hit_effect, global_position, knockback.normalized(), combo_spark_color if combo else spark_color, Feel.config.spark_scale_for(strength), maxi(Feel.config.spark_count_for(strength), 2 if combo else 1))
-	_apply_damage(amount)
+	lose_hp(amount)
 	if not _dead:
 		animator.shake(body_scale(), knockback if knockback != Vector2.ZERO else Vector2.UP)
 		_hitstun_left = HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist)
 
 
 ## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
-func _apply_damage(amount: int) -> void:
+func lose_hp(amount: int) -> void:
 	if _dead:
 		return
 	_hp -= amount
@@ -370,7 +324,7 @@ func _apply_damage(amount: int) -> void:
 
 ## 체력 구간을 넘으면 빨라지고 새 공격이 돌림에 더해진다(보스). 단계 표시는 피격 번쩍임으로 충분해서 따로 두지 않는다.
 func _update_phase() -> void:
-	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / _max_hp, data.phase_thresholds)
+	var p: int = BossPhase.phase(float(maxi(_hp, 0)) / max_hp, data.phase_thresholds)
 	if p > _phase:
 		for i in range(_phase, p):
 			if i < data.phase_attacks.size() and data.phase_attacks[i] != null:
@@ -382,7 +336,7 @@ func _update_phase() -> void:
 
 func _report_boss_health() -> void:
 	if data.is_boss:
-		Events.boss_health_changed.emit(maxi(_hp, 0), _max_hp, tr(data.display_name))
+		Events.boss_health_changed.emit(maxi(_hp, 0), max_hp, tr(data.display_name))
 
 
 func _die() -> void:

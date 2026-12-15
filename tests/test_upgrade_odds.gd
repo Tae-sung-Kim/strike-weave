@@ -64,13 +64,13 @@ func test_fail_streak_counts_and_resets_on_success() -> void:
 			break
 		seed_value += 1
 	rng.seed = seed_value
-	assert_eq(SaveManager.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
-	assert_eq(SaveManager.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
-	assert_eq(SaveManager.fail_streak("w:t"), 2)
-	assert_almost_eq(SaveManager.pity_bonus("w:t", run), 0.1, 0.0001)
+	assert_eq(SaveManager.tx.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
+	assert_eq(SaveManager.tx.try_upgrade_weapon(w, rng, run), WeaponUpgrade.Result.FAIL)
+	assert_eq(SaveManager.tx.fail_streak("w:t"), 2)
+	assert_almost_eq(SaveManager.tx.pity_bonus("w:t", run), 0.1, 0.0001)
 	w.success_rates = PackedFloat32Array([1.0])
-	assert_eq(SaveManager.try_upgrade_weapon(w, null, run), WeaponUpgrade.Result.SUCCESS)
-	assert_eq(SaveManager.fail_streak("w:t"), 0)
+	assert_eq(SaveManager.tx.try_upgrade_weapon(w, null, run), WeaponUpgrade.Result.SUCCESS)
+	assert_eq(SaveManager.tx.fail_streak("w:t"), 0)
 
 
 func test_weapon_fusion_can_fail_and_keeps_ingredients() -> void:
@@ -82,7 +82,7 @@ func test_weapon_fusion_can_fail_and_keeps_ingredients() -> void:
 	SaveManager.data["unlocked_weapons"] = ["staff"]
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
 	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage + 1, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 3, "selected": 0}}
-	assert_eq(SaveManager.try_fuse_weapon(r), Fusion.Result.FAIL)
+	assert_eq(SaveManager.tx.try_fuse_weapon(r), Fusion.Result.FAIL)
 	assert_eq(SaveManager.get_currency(), 10, "실패해도 재화는 든다")
 	assert_false(SaveManager.unlocked_weapon_ids().has(String(r.result.id)))
 	assert_eq(SaveManager.get_weapon_level(r.a), r.min_level)

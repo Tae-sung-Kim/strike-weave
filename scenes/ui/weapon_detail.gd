@@ -114,7 +114,7 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 		_warn_label.text = tr(stat_max) % level
 		_warn_label.add_theme_color_override("font_color", dim_color)
 	else:
-		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
+		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.tx.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
 		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
 		if level >= weapon.drop_from_level and rate < 100:
