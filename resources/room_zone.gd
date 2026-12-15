@@ -9,7 +9,7 @@ extends Resource
 @export var color: Color = Color(1, 1, 1)
 ## 이 지역의 속성 지형 종류(개수는 Arena의 terrain_count_min~max, 판마다 1~2개).
 @export var terrain: TerrainData
-## 바닥에 곱하는 색조(흰색 = 변화 없음).
+## 바닥(과 벽 일부)에 곱하는 색조(흰색 = 변화 없음).
 @export var tint: Color = Color(1, 1, 1)
 ## 이 지역의 속성(적·룬 편중 기준). 비우면 편중 없음.
 @export var element: StringName = &""

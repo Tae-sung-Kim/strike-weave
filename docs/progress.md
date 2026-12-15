@@ -1896,3 +1896,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## 분열체 색·단계 모드 마릿수(2026-12-15, F5 대기)
 - 분열체 `splitter`/`splitling` 색을 초록에서 분홍(`tint`)으로 바꿨다(독 몬스터와 구분). 단계 모드 `data/stages/default.tres`: `count_growth` 0.06→0.12, `max_alive_base` 10→14(마릿수 증가·동시 수 상향). verify OK(486), GUT 394 통과.
+
+## 지역 색조를 바닥·벽에 입힘(2026-12-15, F5 대기)
+- 바닥 셰이더가 `COLOR`를 새로 써서 기존 `Floor.modulate` 색조가 아예 안 먹고 있었다(버그). `arena_floor.gdshader`에 `zone_tint` uniform을 추가하고 Arena가 지역 `tint`를 거기에 넣는다. 벽(`RoomWalls`)은 `wall_tint_mix`(0.45)만큼 약하게 같은 색을 입는다.
+- 지역 `tint` 값을 눈에 띄게 올렸다(불 붉게, 물 푸르게, 번개 노랗게, 독 초록). 값은 `data/zones/*.tres`.

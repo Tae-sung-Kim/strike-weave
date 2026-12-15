@@ -52,6 +52,8 @@ var room_walls: RoomWalls
 const ROOM_BOUNDS: Rect2 = Rect2(0, 0, 640, 360)
 ## 장애물·지형·스폰이 벽에서 떨어져야 하는 거리(px).
 const SHAPE_MARGIN: float = 22.0
+## 벽에 입히는 지역 색의 세기(0 = 안 입힘, 1 = 바닥과 같음).
+@export var wall_tint_mix: float = 0.45
 
 @onready var player: Player = $Player
 @onready var pool: EnemyPool = $EnemyPool
@@ -316,4 +318,6 @@ func _inside(p: Vector2) -> bool:
 func _on_zone_changed(zone: RoomZone) -> void:
 	_zone = zone
 	pool.zone = zone
-	$Floor.modulate = zone.tint if zone != null else Color.WHITE
+	($Floor.material as ShaderMaterial).set_shader_parameter("zone_tint", zone.tint if zone != null else Color.WHITE)
+	# 벽은 바닥보다 약하게 같은 색을 입힌다(지역 느낌만).
+	room_walls.modulate = Color.WHITE.lerp(zone.tint, wall_tint_mix) if zone != null else Color.WHITE

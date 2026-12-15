@@ -14,6 +14,8 @@ uniform vec4 light_color : source_color = vec4(1.0, 0.55, 0.25, 1.0);
 uniform float light_radius = 110.0;
 uniform float light_strength = 0.22;
 uniform float flicker = 0.08;
+// 지역 색조(흰색 = 변화 없음). Arena가 넣는다. 셰이더가 COLOR를 새로 쓰므로 modulate는 먹지 않는다.
+uniform vec4 zone_tint : source_color = vec4(1.0);
 uniform int light_count = 0;
 uniform vec2 lights[8];
 
@@ -38,6 +40,7 @@ void fragment() {
 	vec3 col = base_color.rgb + (hash(cell) - 0.5) * 2.0 * variation;
 	col -= step(0.96, hash(px * 0.37 + cell)) * speckle;
 	col = mix(col, mortar_color.rgb, mortar);
+	col *= zone_tint.rgb;
 	float light = 0.0;
 	for (int i = 0; i < 8; i++) {
 		if (i >= light_count) {
