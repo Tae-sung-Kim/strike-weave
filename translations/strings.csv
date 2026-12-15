@@ -407,3 +407,9 @@ RECORD_ROW,%d위  %s  ·  처치 %d  ·  %s  ·  %s  ·  %s%s,#%d  %s  ·  Kills
 RECORD_WIN,승리,Victory
 RESULT_NEW_RECORD,신기록!,New record!
 RECORD_TIER_BASE,기본,Normal
+ELEMENT_SMOG,스모그,Smog
+ELEMENT_SWAMP,늪,Swamp
+ELEMENT_ACID,산성,Acid
+TAG_SMOG,스모그,Smog
+TAG_SWAMP,늪,Swamp
+TAG_ACID,산성,Acid

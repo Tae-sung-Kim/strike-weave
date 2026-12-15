@@ -103,7 +103,7 @@ func test_bow_weapon_data() -> void:
 
 func test_rune_fusion_tiers() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.rune_fusions.size(), 7)
+	assert_eq(run.rune_fusions.size(), 10)
 	var results: Dictionary = {}
 	for r in run.rune_fusions:
 		results[String(r.result.id)] = r
@@ -126,3 +126,17 @@ func test_weapon_price_by_purchase_order() -> void:
 	assert_eq(WeaponSelect.price(w, [], PackedInt32Array()), 300, "값 목록이 없으면 무기 자신의 값")
 	assert_false(WeaponSelect.can_unlock(499, w, [], costs))
 	assert_true(WeaponSelect.can_unlock(500, w, [], costs))
+
+
+func test_poison_rune_fusions() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var by_result: Dictionary = {}
+	for r in run.rune_fusions:
+		by_result[String(r.result.id)] = r
+	for pair in [["smog", "fire", &"burn"], ["swamp", "water", &"chill"], ["acid", "lightning", &"shock"]]:
+		assert_true(by_result.has(pair[0]), pair[0])
+		var r: RuneRecipe = by_result[pair[0]]
+		assert_eq([String(r.a.id), String(r.b.id)], ["poison", pair[1]], "독 + 재료")
+		assert_true(r.result.fused)
+		assert_eq(r.result.effects.size(), 2, "독 + 상대 효과")
+		assert_eq(r.result.effects[0].kind, StatusEffect.Kind.POISON)

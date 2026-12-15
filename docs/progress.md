@@ -1925,3 +1925,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## arena.gd 분리(2026-12-15, F5 대기)
 - 323줄이던 `scenes/arena/arena.gd`를 263줄로 줄이고, 웨이브마다 바뀌는 지도 놓기(기둥·나무·속성 지형: `place_obstacles`, `place_terrain`)를 `scenes/arena/arena_map.gd`(70줄, `Arena`를 `a`로 받음)로 옮겼다. 동작은 그대로. 이 함수들이 쓰도록 `map_nodes/shadows/hazards/terrain/zone/inside`의 밑줄을 뗐고 `Arena`에 `class_name`을 붙였다. 새 `class_name`이라 `godot --headless --import` 필요(에디터가 켜져 있으면 재시작). verify OK(493), GUT 401, 아레나 렌더(기둥·나무·지형 정상).
+
+## 독 합성 룬 3종(2026-12-15, F5 대기)
+- 스모그(독+불, 독+화상)·늪(독+물, 독+빙결)·산성(독+번개, 독+감전). 재료 4+4개, 400원, 성공률 35%(2종 합성 기본 값). `data/elements/{smog,swamp,acid}.tres`(합성 룬 `fused = true`)와 `rune_*.tres` 레시피, `run_default.rune_fusions` 10개로, 번역 ELEMENT_/TAG_ SMOG·SWAMP·ACID. 바람·땅 독 조합은 안 만듦(효과가 겹침, 부족하면 추가).
+- 성능 확인(같은 날, 코드 변경 없음): RTX 3060에서 몬스터 31마리 3.1ms, 61마리 5.4ms, 122마리 11.8ms, 205마리 26.4ms. 단계 모드 동시 상한 30·웨이브 모드 14~18이라 여유. 몬스터 하나가 그리기 호출 약 19개(상한을 올리거나 저사양이면 도형 묶기 검토). 테스트 +1(GUT 402), verify OK(499).
