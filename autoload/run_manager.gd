@@ -30,6 +30,10 @@ var _choosing: bool = false
 var _menu_paused: bool = false
 ## 게임 시간(초). 멈춘 동안(일시정지·문 선택) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
 var _game_time: float = 0.0
+## 마지막으로 깬 단계(웨이브 번호+1, 0 = 아직 못 깸)와 그 단계를 깨는 데 걸린 시간, 현재 웨이브가 시작된 시각(기록판용).
+var _last_cleared: int = 0
+var _last_clear_time: float = RunRecords.UNKNOWN_TIME
+var _wave_started_at: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
 
@@ -107,6 +111,8 @@ func _on_arena_ready() -> void:
 	_tier_at_start = SaveManager.get_unlocked_tier()
 	_stage_bonus = 0
 	_kills = 0
+	_last_cleared = 0
+	_last_clear_time = RunRecords.UNKNOWN_TIME
 	_drops.clear()
 	_pool = RunLoadout.skill_pool(RUN, weapon_type())
 	_rune_pool = RUN.drop_runes.duplicate()
@@ -125,6 +131,7 @@ func pending_reward() -> int:
 
 
 func _start_wave() -> void:
+	_wave_started_at = _game_time
 	Events.reward_changed.emit(pending_reward())
 	Events.wave_started.emit(_wave_index, 0 if mode().open_ended() else waves().size(), wave_at(_wave_index))
 
@@ -157,6 +164,8 @@ func _on_loot_picked(item: Resource) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
+	_last_cleared = _wave_index + 1
+	_last_clear_time = _game_time - _wave_started_at
 	_record_stage_clear()
 	if is_last_wave(_wave_index):
 		_end_run(true)
@@ -210,7 +219,7 @@ func _end_run(victory: bool) -> void:
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
-	RunSettlement.record(result, mode(), weapon_id(), tier_index())
+	RunSettlement.record(result, mode(), weapon_id(), tier_index(), _last_cleared, _last_clear_time)
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:

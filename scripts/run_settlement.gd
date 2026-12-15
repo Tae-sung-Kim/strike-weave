@@ -16,14 +16,18 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 	return reward
 
 
-
-## 판 기록을 남기고 저장한다. 결과(result)에 new_best(이전 기록이 있었고 이번이 1등)를 넣는다. result["cleared"] = 도달 단계 또는 지나온 웨이브 수.
-static func record(result: Dictionary, mode: GameMode, weapon_id: String, tier_index: int) -> void:
+## 판 기록을 남기고 저장한다. 전체 목록(모드)과 무기별 목록(모드#무기) 둘 다에 넣고, 결과(result)에 new_best(전체에서 이전 기록이 있었고 이번이 1등)를 넣는다.
+## cleared = 마지막으로 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 한 단계도 못 깬 판(cleared 0)은 기록하지 않는다.
+static func record(result: Dictionary, mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float) -> void:
+	result["new_best"] = false
+	if cleared <= 0:
+		return
 	var before: Array = SaveManager.records(mode.display_name)
-	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, result["cleared"], result["kills"], result["victory"], Time.get_date_string_from_system())
+	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, result["kills"], result["victory"], Time.get_date_string_from_system())
 	var rank: int = SaveManager.add_record(mode.display_name, entry)
+	var weapon_rank: int = SaveManager.add_record(RunRecords.weapon_key(mode.display_name, weapon_id), entry)
 	result["new_best"] = rank == 0 and not before.is_empty()
-	if rank >= 0 and not SaveManager.save():
+	if (rank >= 0 or weapon_rank >= 0) and not SaveManager.save():
 		push_warning("판 기록 저장 실패")
 
 

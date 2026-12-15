@@ -25,9 +25,9 @@ func after_each() -> void:
 	SaveManager.data = _orig_data
 
 
-func _run(cleared: int, kills: int) -> Dictionary:
-	var result: Dictionary = {"cleared": cleared, "kills": kills, "victory": false}
-	RunSettlement.record(result, _mode, "default", 0)
+func _run(cleared: int, kills: int, clear_time: float = 30.0, weapon: String = "default") -> Dictionary:
+	var result: Dictionary = {"kills": kills, "victory": false}
+	RunSettlement.record(result, _mode, weapon, 0, cleared, clear_time)
 	return result
 
 
@@ -52,3 +52,23 @@ func test_same_result_does_not_beat_the_earlier_one() -> void:
 func test_record_is_saved_to_disk() -> void:
 	_run(3, 10)
 	assert_true(FileAccess.file_exists(PATH), "순위에 들면 저장한다")
+
+
+func test_same_stage_faster_clear_is_new_best() -> void:
+	_run(4, 99, 45.0)
+	assert_true(_run(4, 1, 30.0)["new_best"], "같은 단계를 더 빨리 깸")
+	assert_false(_run(4, 99, 60.0)["new_best"])
+
+
+func test_run_without_a_cleared_stage_is_not_recorded() -> void:
+	var result: Dictionary = _run(0, 50)
+	assert_false(result["new_best"])
+	assert_eq(SaveManager.records("MODE_ZZ_TEST"), [])
+
+
+func test_record_goes_to_overall_and_weapon_lists() -> void:
+	_run(3, 10, 30.0, "sword")
+	_run(2, 10, 30.0, "bow")
+	assert_eq(SaveManager.records("MODE_ZZ_TEST").size(), 2)
+	assert_eq(SaveManager.records(RunRecords.weapon_key("MODE_ZZ_TEST", "sword")).size(), 1)
+	assert_eq(SaveManager.records(RunRecords.weapon_key("MODE_ZZ_TEST", "bow"))[0]["progress"], 2)
