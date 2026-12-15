@@ -54,3 +54,17 @@ func test_native_enemies_are_buffed_but_not_bosses() -> void:
 	assert_false(ZoneBias.is_native(fire, null))
 	zone.element = &""
 	assert_false(ZoneBias.is_native(EnemyData.new(), zone), "속성 없는 지역·적은 강화 없음")
+
+
+func test_boss_variant_takes_zone_element_and_leaves_original() -> void:
+	var boss: EnemyData = load("res://data/enemies/boss.tres")
+	var zone: RoomZone = load("res://data/zones/poison.tres")
+	var v: EnemyData = ZoneBias.boss_variant(boss, zone)
+	assert_eq(v.element, &"poison")
+	assert_ne(v.tint, boss.tint)
+	assert_eq(boss.element, &"", "원본 .tres는 그대로")
+	assert_true(v.is_boss)
+	assert_eq(ZoneBias.boss_variant(boss, null), boss, "지역 없음")
+	assert_eq(ZoneBias.boss_variant(v, load("res://data/zones/fire.tres")), v, "이미 속성이 있으면 그대로")
+	var plain: EnemyData = load("res://data/enemies/charger.tres")
+	assert_eq(ZoneBias.boss_variant(plain, zone), plain, "보스가 아니면 그대로")

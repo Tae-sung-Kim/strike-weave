@@ -36,3 +36,13 @@ static func bias_queue(queue: Array[EnemyData], wave: WaveData, element: StringN
 ## data가 이 지역 속성의 적인가(속성 있는 일반·엘리트 적만, 보스는 제외).
 static func is_native(data: EnemyData, zone: RoomZone) -> bool:
 	return zone != null and zone.element != &"" and data.element == zone.element and not data.is_boss
+
+
+## 속성 지역의 보스는 그 지역 속성을 띤다(복사본: 속성·색을 입힌다. 원본 .tres는 그대로). 지역이 없거나 속성이 없는 지역, 이미 속성이 있는 보스는 그대로 돌려준다.
+static func boss_variant(boss: EnemyData, zone: RoomZone, tint_mix: float = 0.45) -> EnemyData:
+	if boss == null or zone == null or zone.element == &"" or boss.element != &"" or not boss.is_boss:
+		return boss
+	var copy: EnemyData = boss.duplicate()
+	copy.element = zone.element
+	copy.tint = boss.tint.lerp(zone.color, tint_mix)
+	return copy

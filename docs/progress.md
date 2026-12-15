@@ -1934,3 +1934,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 땅 지형(`data/terrain/earth.tres`): 서 있으면 받는 대미지 +25%(`TerrainData.vulnerable`, 플레이어·적, 땅 적·보스 제외, 반대 속성 바람). 바람 지형(`wind.tres`): 지형 중심에서 바깥으로 45px/s 밀림(`push`, 플레이어는 회피 중 제외, 바람 적·보스 제외, 반대 속성 땅). `TerrainField.damage_taken_scale_at/push_at`, `Enemy`(받는 대미지·이동), `Player`(이동·밀림 때 막힘 판정에서 뺌), `PlayerHealth`(받는 대미지).
 - 지역 `data/zones/{earth,wind}.tres`(땅: 계단식 모서리 방, 바람: 육각형 방, 색조·룬 가중·적 속성 편중은 다른 지역과 같음)을 `run_default.zones` 6개로 등록, 번역 ZONE_EARTH/WIND(+HINT). 지형 표시: 땅 = 떨리는 갈라진 금, 바람 = 바깥으로 흐르는 줄(`TerrainPatch`, 값은 `@export`).
 - 테스트 +3(GUT 405), verify OK(503). 지형 표시 렌더 확인. 밀리는 세기·균열 %는 플레이하며 조정(`.tres`).
+
+## 속성 지역 보스(2026-12-15, F5 대기)
+- 속성 지역의 보스는 그 지역 속성을 띤다: `ZoneBias.boss_variant(boss, zone)`가 복사본에 `element`(지역 속성)와 색(원래 색과 지역 색 45% 섞음)을 입힌다. 원본 `.tres`는 그대로(이미 속성이 있는 보스·보스 아닌 적·지역 없음은 그대로). `Arena._on_wave_started`가 보스 웨이브에서 보스(대체 보스 포함)에 적용. 속성이 생기면 얼굴·장식(`EnemyStyle`)과 속성 상성(플레이어 스킬 배율)이 따라온다. 지형 효과는 보스 제외 그대로.
+- 테스트 +1(GUT 406), verify OK(503). 보스 4종(불·독·물·번개) 렌더 확인(얼굴 장식·색 구분). 속성별 전용 공격 패턴은 안 만듦(공격은 원래 보스 그대로).
