@@ -425,3 +425,14 @@ ZONE_EARTH,땅 지역,Earth Zone
 ZONE_EARTH_HINT,땅 바닥이 갈라져 있다. 서 있으면 받는 대미지가 늘어난다.\n땅 룬이 더 잘 나오고 땅 적이 많다.,Cracked ground. Standing in it increases damage taken.\nMore earth runes and earth enemies.
 ZONE_WIND,바람 지역,Wind Zone
 ZONE_WIND_HINT,바람이 분다. 서 있으면 바깥으로 밀려난다.\n바람 룬이 더 잘 나오고 바람 적이 많다.,Gusting ground. Standing in it pushes you outward.\nMore wind runes and wind enemies.
+SKILL_SPELLBLADE_SURGE,마검 격류,Spellblade Surge
+SKILL_VOID_RUSH,공허 질주,Void Rush
+SKILL_ARCANE_BARRAGE,마력 연발,Arcane Barrage
+SKILL_ARCANE_METEOR_RAIN,마력 유성우,Arcane Meteor Rain
+SKILL_PHANTOM_CASCADE,환영 연쇄,Phantom Cascade
+SKILL_PHANTOM_STORM,환영 폭풍,Phantom Storm
+TAG_WAVE,파동,Wave
+TAG_BLADE,칼날,Blade
+TAG_PIERCE,관통,Pierce
+TAG_SCATTER,산탄,Scatter
+TAG_REBOUND,도탄,Rebound

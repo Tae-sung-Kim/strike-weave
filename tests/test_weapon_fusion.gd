@@ -26,22 +26,13 @@ func test_recipes_follow_one_level_rule() -> void:
 		assert_eq(WeaponFusion.find_for(_run.weapon_recipes, r.result), r)
 
 
-func test_fused_weapon_uses_own_family_and_exclusive_skills() -> void:
-	var T: Dictionary = {
-		WeaponData.WeaponType.BATTLE_MAGE: WeaponData.WeaponType.DEFAULT,
-		WeaponData.WeaponType.SNIPER: WeaponData.WeaponType.BOW,
-		WeaponData.WeaponType.SCEPTER: WeaponData.WeaponType.STAFF,
-	}
-	for fused in T:
-		for family in [WeaponData.WeaponType.DEFAULT, WeaponData.WeaponType.BOW, WeaponData.WeaponType.STAFF]:
+func test_each_weapon_uses_only_its_own_skills() -> void:
+	var types: Array = [WeaponData.WeaponType.DEFAULT, WeaponData.WeaponType.BOW, WeaponData.WeaponType.STAFF, WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]
+	for weapon in types:
+		for skill_type in types:
 			var skill: SkillData = SkillData.new()
-			skill.weapon_types = [family]
-			assert_eq(skill.usable_with(fused), family == T[fused], "%s / %s" % [fused, family])
-		# 합성 전용 스킬은 그 합성 무기만 쓴다(부모 계열 무기는 못 씀).
-		var own: SkillData = SkillData.new()
-		own.weapon_types = [fused]
-		assert_true(own.usable_with(fused))
-		assert_false(own.usable_with(T[fused]))
+			skill.weapon_types = [skill_type]
+			assert_eq(skill.usable_with(weapon), weapon == skill_type, "%s / %s" % [weapon, skill_type])
 
 
 func test_fused_start_skills_are_usable() -> void:

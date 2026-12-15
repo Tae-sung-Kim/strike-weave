@@ -20,3 +20,12 @@ static func find(x: SkillData, y: SkillData, recipes: Array[FusionRecipe]) -> Fu
 		if (x.tags.has(r.tag_a) and y.tags.has(r.tag_b)) or (y.tags.has(r.tag_a) and x.tags.has(r.tag_b)):
 			return r
 	return null
+
+
+## recipes 중 이 무기로 쓸 수 있는 결과를 내는 규칙만(무기마다 조합 스킬이 따로라서, 다른 무기의 규칙이 끼어들지 않게).
+static func for_weapon(recipes: Array[FusionRecipe], weapon_type: WeaponData.WeaponType) -> Array[FusionRecipe]:
+	var out: Array[FusionRecipe] = []
+	for r in recipes:
+		if r != null and r.result != null and r.result.usable_with(weapon_type):
+			out.append(r)
+	return out

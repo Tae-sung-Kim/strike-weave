@@ -94,6 +94,12 @@
 [ext_resource type="Resource" path="res://data/skills/mana_surge.tres" id="143_mana_surge"]
 [ext_resource type="Resource" path="res://data/skills/mana_storm.tres" id="144_mana_storm"]
 [ext_resource type="Resource" path="res://data/skills/mana_ward.tres" id="145_mana_ward"]
+[ext_resource type="Resource" path="res://data/skills/spellblade_surge.tres" id="r_spellblade_surge"]
+[ext_resource type="Resource" path="res://data/skills/void_rush.tres" id="r_void_rush"]
+[ext_resource type="Resource" path="res://data/skills/arcane_barrage.tres" id="r_arcane_barrage"]
+[ext_resource type="Resource" path="res://data/skills/arcane_meteor_rain.tres" id="r_arcane_meteor_rain"]
+[ext_resource type="Resource" path="res://data/skills/phantom_cascade.tres" id="r_phantom_cascade"]
+[ext_resource type="Resource" path="res://data/skills/phantom_storm.tres" id="r_phantom_storm"]
 [ext_resource type="Resource" path="res://data/skills/spellblade_slash.tres" id="120_spellblade_slash"]
 [ext_resource type="Resource" path="res://data/skills/spell_wave.tres" id="121_spell_wave"]
 [ext_resource type="Resource" path="res://data/skills/void_dash.tres" id="122_void_dash"]
@@ -228,6 +234,48 @@ tag_b = &"block"
 result = ExtResource("145_mana_ward")
 success_rate = 0.7
 
+[sub_resource type="Resource" id="fu14"]
+script = ExtResource("40_fusion")
+tag_a = &"blade"
+tag_b = &"wave"
+result = ExtResource("r_spellblade_surge")
+success_rate = 0.8
+
+[sub_resource type="Resource" id="fu15"]
+script = ExtResource("40_fusion")
+tag_a = &"dash"
+tag_b = &"magic"
+result = ExtResource("r_void_rush")
+success_rate = 0.8
+
+[sub_resource type="Resource" id="fu16"]
+script = ExtResource("40_fusion")
+tag_a = &"pierce"
+tag_b = &"scatter"
+result = ExtResource("r_arcane_barrage")
+success_rate = 0.8
+
+[sub_resource type="Resource" id="fu17"]
+script = ExtResource("40_fusion")
+tag_a = &"area"
+tag_b = &"shot"
+result = ExtResource("r_arcane_meteor_rain")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fu18"]
+script = ExtResource("40_fusion")
+tag_a = &"rebound"
+tag_b = &"blade"
+result = ExtResource("r_phantom_cascade")
+success_rate = 0.8
+
+[sub_resource type="Resource" id="fu19"]
+script = ExtResource("40_fusion")
+tag_a = &"area"
+tag_b = &"magic"
+result = ExtResource("r_phantom_storm")
+success_rate = 0.7
+
 [resource]
 script = ExtResource("1_run")
 looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring")])
@@ -236,7 +284,7 @@ waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), 
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
 skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth"), ExtResource("90_poison")])
-fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13")])
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13"), SubResource("fu14"), SubResource("fu15"), SubResource("fu16"), SubResource("fu17"), SubResource("fu18"), SubResource("fu19")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma"), ExtResource("75_smog"), ExtResource("76_swamp"), ExtResource("77_acid"), ExtResource("78_blight"), ExtResource("79_miasma"), ExtResource("80_sand")])
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
 weapon_unlock_costs = null

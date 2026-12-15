@@ -3,7 +3,7 @@ extends Resource
 # 무기 정의. 종류 구분은 처음부터 두되 지금은 기본값 하나만 쓴다.
 
 enum WeaponType { DEFAULT, STAFF, BOW, BATTLE_MAGE, SNIPER, SCEPTER }
-## 합성 무기가 스킬을 쓸 수 있는 종류(자기 계열 하나: 마검=검, 석궁=활, 홀=지팡이)(스킬의 weapon_types와 비교). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
+## 합성 무기의 재료(부모) 무기 종류(마검=검, 석궁=활, 홀=지팡이). 무기 합성·표시에만 쓴다(스킬은 무기마다 따로). shortcut: 코드 상수, 합성 무기가 늘면 WeaponData 필드로 옮길 것.
 const FUSED_PARENTS: Dictionary = {WeaponType.BATTLE_MAGE: [WeaponType.DEFAULT], WeaponType.SNIPER: [WeaponType.BOW], WeaponType.SCEPTER: [WeaponType.STAFF]}
 ## 회피 종류: 구르기(조준 방향), 뒷걸음(조준 반대로 물러남), 순간이동(아주 빠르게 조준 방향으로 이동, 벽에서 멈춤).
 enum DodgeKind { ROLL, BACKSTEP, BLINK }
@@ -86,9 +86,9 @@ func trait_multiplier(tags: Array[StringName], extra: float = 0.0) -> float:
 	return 1.0
 
 
-## 이 종류가 쓸 수 있는 스킬 종류들: 자기 종류(합성 전용 스킬) + 계열 종류.
+## 이 종류가 쓸 수 있는 스킬 종류들: 자기 종류뿐(합성 무기도 부모 무기 스킬을 같이 쓰지 않는다).
 static func skill_types(type: WeaponType) -> Array:
-	return [type] + FUSED_PARENTS.get(type, [])
+	return [type]
 
 
 ## 보이는 이름(번역). 합성 무기는 앞에 ★.

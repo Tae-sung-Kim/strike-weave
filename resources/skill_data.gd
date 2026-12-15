@@ -176,10 +176,8 @@ func effective_cancel_point() -> float:
 	return cancel_point if action == Action.STRIKE or action == Action.SPIN else 1.0
 
 
-## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true). 조합으로 만든 스킬(fused)은 합성 무기만 쓴다(2026-12-14 사용자 결정).
+## 이 무기 종류로 쓸 수 있나(공통 스킬이면 항상 true). 기본 스킬이든 조합 스킬(fused)이든 스킬의 weapon_types에 이 무기 종류가 있어야 한다(무기마다 스킬이 따로, 2026-12-16 사용자 결정).
 func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
-	if fused and not WeaponData.FUSED_PARENTS.has(weapon_type):
-		return false
 	if weapon_types.is_empty():
 		return true
 	for t in WeaponData.skill_types(weapon_type):

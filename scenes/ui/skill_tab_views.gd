@@ -13,7 +13,7 @@ func make_fuse_view(currency: int, ids: Array) -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	var a: SkillData = s.picked[0] if s.picked.size() > 0 else null
 	var b: SkillData = s.picked[1] if s.picked.size() > 1 else null
-	var recipe: FusionRecipe = Fusion.find(a, b, s.run.fusions)
+	var recipe: FusionRecipe = Fusion.find(a, b, Fusion.for_weapon(s.run.fusions, RunManager.weapon_type()))
 	var made: bool = recipe != null and SkillUnlock.is_unlocked(recipe.result, ids)
 	var wrong_weapon: bool = recipe != null and not recipe.result.usable_with(RunManager.weapon_type())
 	var can_fuse: bool = recipe != null and not made and not wrong_weapon

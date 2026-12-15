@@ -66,7 +66,7 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 
 func test_default_run_fusions() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.fusions.size(), 13)
+	assert_eq(run.fusions.size(), 19)
 	for r in run.fusions:
 		assert_not_null(r.result)
 		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")
@@ -271,3 +271,44 @@ func test_every_perk_text_formats_with_its_value() -> void:
 			# 값이 있는 문구는 %가 있어야 하고, 없는 문구(센 타격)는 그대로 보여 준다: 어느 쪽이든 오류 없이 만들어져야 한다.
 			var text: String = key % perk["value"] if "%" in key else key
 			assert_ne(text, "", "%s 퍼크 문구" % skill.id)
+
+
+func test_each_weapon_has_two_fusions_made_only_from_its_own_skills() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for type in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
+		var recipes: Array[FusionRecipe] = Fusion.for_weapon(run.fusions, type)
+		assert_eq(recipes.size(), 2, "합성 무기 %d의 조합 스킬 2개" % type)
+		var own: Array[SkillData] = []
+		for s in run.skill_pool:
+			if s.weapon_types.has(type) and not s.fused:
+				own.append(s)
+		assert_eq(own.size(), 3, "자기 기본 스킬 3개")
+		var found: Dictionary = {}
+		for i in own.size():
+			for j in range(i + 1, own.size()):
+				var r: FusionRecipe = Fusion.find(own[i], own[j], recipes)
+				assert_not_null(r, "%s + %s" % [own[i].id, own[j].id])
+				if r != null:
+					found[r.result.id] = true
+		assert_eq(found.size(), 2, "두 조합이 모두 만들어질 수 있다")
+		for r in recipes:
+			assert_true(r.result.fused and r.result.weapon_types.has(type))
+
+
+func test_weapon_filter_keeps_other_weapons_recipes_out() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var sword_recipes: Array[FusionRecipe] = Fusion.for_weapon(run.fusions, WeaponData.WeaponType.DEFAULT)
+	assert_eq(sword_recipes.size(), 7)
+	for r in sword_recipes:
+		assert_true(r.result.weapon_types.has(WeaponData.WeaponType.DEFAULT))
+
+
+func test_fused_skills_never_drop_even_when_unlocked() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var orig: Dictionary = SaveManager.data.duplicate(true)
+	for r in run.fusions:
+		SaveManager.data["unlocked_skills"].append(String(r.result.id))
+	for type in WeaponData.WeaponType.values():
+		for s in RunLoadout.skill_pool(run, type):
+			assert_false(s.fused, "%s는 드랍 풀에 없다" % s.id)
+	SaveManager.data = orig

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://clqxjho8r2ei8" path="res://resources/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Resource" path="res://data/skills/battle_mage_attack.tres" id="2_basic"]
 [ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="3_skillscript"]
-[ext_resource type="Resource" uid="uid://bwpb1bp6qtdv2" path="res://data/skills/slash.tres" id="4_start"]
+[ext_resource type="Resource" path="res://data/skills/spellblade_slash.tres" id="4_start"]
 
 [ext_resource type="Resource" path="res://data/outfits/battle_mage.tres" id="90_outfit"]
 
