@@ -1,0 +1,162 @@
+extends RefCounted
+# 책임: EquipScreen의 줄·칸을 만든다(스킬 칸, 스킬 줄, 룬 줄, "룬 빼기" 줄, 안내 글). 상태(고른 칸, 편집 중인 장착)와 설정은 EquipScreen(s)이 가진다.
+
+var s: EquipScreen
+
+
+func _init(screen: EquipScreen) -> void:
+	s = screen
+
+
+func _find_skill(skills: Array[SkillData], id: String) -> SkillData:
+	for s in skills:
+		if String(s.id) == id:
+			return s
+	return null
+
+
+func make_slot(i: int, skills: Array[SkillData]) -> Button:
+	var skill: SkillData = _find_skill(skills, s.entries[i]["skill"])
+	var name_text: String = tr(s.empty_text) if skill == null else skill.name_text()
+	var button: Button = Button.new()
+	button.custom_minimum_size = s.slot_size
+	button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), name_text]
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", s.font_size)
+	var slot_rune: ElementData = _find_rune(s.entries[i]["rune"]) if skill != null and s.entries[i]["rune"] != "" else null
+	if slot_rune != null:
+		button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), skill.with_element(slot_rune).title()]
+	button.tooltip_text = _info_with_rune(skill, slot_rune)
+	s.tip.bind(button, button.tooltip_text)
+	if i == s.selected:
+		_apply_style(button, _box_style(s.select_bg, s.select_border, 2))
+	button.pressed.connect(s.on_slot_pressed.bind(i))
+	return button
+
+
+## 스킬 설명. 박힌 룬은 첫 줄(제목)에 붙여, 설명 카드가 한 줄로 잘려도 룬이 보이게 한다.
+func _info_with_rune(skill: SkillData, rune: ElementData) -> String:
+	var info: String = SkillInfo.text(skill, rune)
+	if rune == null or info == "":
+		return info
+	var lines: PackedStringArray = info.split("\n")
+	lines[0] += " · %s %s" % [tr("DETAIL_RUNE"), rune.name_text()]
+	lines.remove_at(lines.size() - 1)  # 끝의 "박힌 룬" 줄은 제목에 옮겼으니 뺀다
+	return "\n".join(lines)
+
+
+func _find_rune(id: String) -> ElementData:
+	for r in LoadoutSetup.all_runes(s.run):
+		if String(r.id) == id:
+			return r
+	return null
+
+
+## 스킬 줄: 이름·태그 + 버튼. 이미 장착한 스킬은 어두운 글자로 칸 번호를 붙인다.
+func make_skill_row(skill: SkillData) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var button: Button = Button.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = s.row_height
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.add_theme_font_size_override("font_size", s.font_size)
+	var at: int = _slot_of(String(skill.id))
+	var prefix: String = "[%s] " % _key_text(Player.SKILL_ACTIONS[at]) if at >= 0 else ""
+	button.text = prefix + skill.list_text()
+	var row_rune: ElementData = _find_rune(s.entries[at]["rune"]) if at >= 0 and s.entries[at]["rune"] != "" else null
+	button.tooltip_text = _info_with_rune(skill, row_rune)
+	s.tip.bind(button, button.tooltip_text)
+	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
+	if s.would_lose_rune(skill):
+		button.disabled = true
+		button.text = prefix + skill.name_text() + " · " + tr(s.rune_first_text)
+	if at == s.selected:
+		_apply_style(button, _box_style(s.select_bg, s.select_border, 2))
+	elif at >= 0:
+		button.modulate = s.dim_color
+	button.pressed.connect(s.on_skill_pressed.bind(skill))
+	row.add_child(button)
+	return row
+
+
+func _slot_of(skill_id: String) -> int:
+	for i in s.entries.size():
+		if s.entries[i]["skill"] == skill_id:
+			return i
+	return -1
+
+
+func make_no_rune_row() -> Button:
+	var button: Button = Button.new()
+	# 문구로 구분: 저장돼 있던 룬은 빼면 사라지고, 이번에 새로 박은 룬은 보관함으로 돌아온다.
+	var has_rune: bool = s.entries[s.selected]["rune"] != ""
+	button.text = tr(s.no_rune_text) if not has_rune else tr(s.remove_return_text if LoadoutSetup.rune_is_new(s.entries, s.selected, s.added) else s.remove_lost_text)
+	button.disabled = not has_rune
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = s.row_height
+	button.add_theme_font_size_override("font_size", s.font_size)
+	button.pressed.connect(s.on_rune_pressed.bind(""))
+	return button
+
+
+## 룬 줄: 이름 × 보관 개수. 누르면 칸에 박고 1개 소비한다. 칸에 이미 룬이 있거나 보관함에 없으면 꺼진다(먼저 "룬 빼기"로 부순다).
+func make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var swatch: ColorRect = ColorRect.new()
+	swatch.custom_minimum_size = s.swatch_size
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	swatch.color = rune.color
+	row.add_child(swatch)
+	var left: int = stash.get(String(rune.id), 0)
+	var button: Button = Button.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = s.row_height
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", s.font_size)
+	button.text = tr(s.rune_format) % [rune.name_text(), left]
+	button.clip_text = true
+	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	button.disabled = left <= 0 or s.entries[s.selected]["skill"] == "" or s.entries[s.selected]["rune"] != ""
+	var style: StyleBoxFlat = _box_style(Color(rune.color, s.chip_alpha), rune.color, 1)
+	_apply_style(button, style)
+	button.add_theme_stylebox_override("disabled", _box_style(Color(rune.color, s.chip_alpha * 0.5), Color(rune.color, 0.4), 1))
+	button.pressed.connect(s.on_rune_pressed.bind(String(rune.id)))
+	row.add_child(button)
+	return row
+
+
+func _key_text(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		var key_event: InputEventKey = event as InputEventKey
+		if key_event != null:
+			return key_event.as_text_physical_keycode()
+	return ""
+
+
+## 테두리 색 칸 스타일(고른 칸·끼워진 스킬은 굵은 금색, 룬은 룬 색).
+func _box_style(bg: Color, border: Color, width: int) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(width)
+	style.set_content_margin_all(3)
+	return style
+
+
+func _apply_style(button: Button, style: StyleBoxFlat) -> void:
+	for state in ["normal", "hover", "pressed", "focus"]:
+		button.add_theme_stylebox_override(state, style)
+
+
+## 목록이 비었을 때 보여 주는 안내 글(번역 키).
+func hint(key: String) -> Label:
+	var label: Label = Label.new()
+	label.text = key
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.68))
+	return label

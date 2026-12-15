@@ -1909,3 +1909,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## 설명 카드 언어 전환 잔상(2026-12-15, F5 대기)
 - `TipBar`가 마지막에 올린 스킬 설명을 글자로 들고 있어서, 언어를 바꿔도 창을 다시 열 때까지 이전 언어(한글)로 남았다. 언어가 바뀌면(`NOTIFICATION_TRANSLATION_CHANGED`) 카드를 안내 글자로 되돌린다. 원인은 추측(저장 언어는 ko라 영어로 바꾼 뒤 본 화면인지는 직접 못 봄).
+
+## equip_screen.gd 분리(2026-12-15, F5 대기)
+- 413줄이던 `scenes/ui/equip_screen.gd`를 260줄로 줄이고, 스킬 칸·스킬 줄·룬 줄·"룬 빼기" 줄·안내 글·스타일 함수를 `scenes/ui/equip_rows.gd`(162줄, `EquipScreen`을 `s`로 받음)로 옮겼다. 동작은 그대로. 호출하는 쪽이 쓰도록 `_entries/_selected/_added/_tip/_on_*_pressed/_would_lose_rune`의 밑줄을 뗐다. verify OK(488), GUT 395, 장착 창 렌더 확인.
