@@ -5,9 +5,19 @@ extends GutTest
 var _saved: Array = []
 var _cleared: Array[int] = []
 var _rush_waves: Array[WaveData] = []
+var _orig_path: String
+var _orig_data: Dictionary
 
 
 func before_each() -> void:
+	# 판 흐름이 기록·보상을 저장하므로 진짜 세이브가 아닌 임시 파일을 쓴다.
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data.duplicate(true)
+	SaveManager.save_path = "user://zz_test_run_flow.json"
+	SaveManager.data = SaveData.defaults()
+	# 앞선 테스트가 남긴 웨이브 번호가 아레나 준비(다음 프레임) 전에 남아 있지 않게.
+	RunManager._wave_index = 0
+	RunManager._start_index = 0
 	RunManager.selected_mode = 1
 	_rush_waves = RunManager.mode().waves.duplicate()
 	RunManager.mode().waves = [RunManager.RUN.waves[0], RunManager.RUN.waves[1], RunManager.RUN.waves[1]]
@@ -30,6 +40,11 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	for p in [SaveManager.save_path, SaveManager.save_path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
 	RunManager.mode().waves = _rush_waves
 	RunManager.selected_mode = 0
 	Events.wave_cleared.disconnect(_on_cleared)

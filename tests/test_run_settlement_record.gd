@@ -72,3 +72,21 @@ func test_record_goes_to_overall_and_weapon_lists() -> void:
 	assert_eq(SaveManager.records("MODE_ZZ_TEST").size(), 2)
 	assert_eq(SaveManager.records(RunRecords.weapon_key("MODE_ZZ_TEST", "sword")).size(), 1)
 	assert_eq(SaveManager.records(RunRecords.weapon_key("MODE_ZZ_TEST", "bow"))[0]["progress"], 2)
+
+
+func test_same_run_updates_one_line_per_stage_clear() -> void:
+	var entry: Dictionary = {}
+	for stage in [1, 2, 3]:
+		entry = RunSettlement.record({"kills": stage * 5, "victory": false}, _mode, "default", 0, stage, 10.0 * stage, entry)
+		assert_eq(SaveManager.records("MODE_ZZ_TEST").size(), 1, "한 판은 한 줄만 갱신")
+	assert_eq(SaveManager.records("MODE_ZZ_TEST")[0]["progress"], 3)
+	assert_eq(SaveManager.records(RunRecords.weapon_key("MODE_ZZ_TEST", "default")).size(), 1)
+
+
+func test_run_ending_after_clears_is_not_its_own_new_best() -> void:
+	_run(2, 5)
+	var entry: Dictionary = RunSettlement.record({"kills": 3, "victory": false}, _mode, "default", 0, 4, 20.0)
+	var result: Dictionary = {"kills": 9, "victory": false}
+	RunSettlement.record(result, _mode, "default", 0, 4, 20.0, entry)
+	assert_true(result["new_best"], "이전 판(2단계)보다 높다")
+	assert_eq(SaveManager.records("MODE_ZZ_TEST").size(), 2, "같은 판이 두 줄이 되지 않는다")

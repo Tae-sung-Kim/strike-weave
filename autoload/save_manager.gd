@@ -285,8 +285,8 @@ func records(mode: String) -> Array:
 	return data["records"].get(mode, []).duplicate(true)
 
 
-## 판 기록을 넣고(상위에 못 들면 버림) 순위를 돌려준다(0 = 1등, -1 = 못 들었음). 저장은 부르는 쪽이 save()로.
-func add_record(mode: String, entry: Dictionary) -> int:
-	var result: Dictionary = RunRecords.insert(records(mode), entry)
+## 판 기록을 넣고(상위에 못 들면 버림). replace가 있으면 그 줄을 먼저 뺀다(같은 판 기록 갱신) 순위를 돌려준다(0 = 1등, -1 = 못 들었음). 저장은 부르는 쪽이 save()로.
+func add_record(mode: String, entry: Dictionary, replace: Dictionary = {}) -> int:
+	var result: Dictionary = RunRecords.insert(RunRecords.without(records(mode), replace), entry)
 	data["records"][mode] = result["list"]
 	return result["rank"]

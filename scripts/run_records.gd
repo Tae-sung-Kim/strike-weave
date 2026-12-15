@@ -33,6 +33,15 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 	return a["kills"] > b["kills"]
 
 
+## list에서 entry와 같은 줄 하나를 뺀 새 목록(없으면 그대로).
+static func without(list: Array, entry: Dictionary) -> Array:
+	var out: Array = list.duplicate(true)
+	var at: int = out.find(entry)
+	if at >= 0:
+		out.remove_at(at)
+	return out
+
+
 ## list(위에서 아래 순서)에 entry를 넣은 새 목록과 순위(0부터, 상위에 못 들면 -1). 원본 list는 바꾸지 않는다.
 static func insert(list: Array, entry: Dictionary, max_count: int = MAX_PER_MODE) -> Dictionary:
 	var out: Array = list.duplicate(true)

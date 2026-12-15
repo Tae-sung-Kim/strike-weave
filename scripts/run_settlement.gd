@@ -17,18 +17,21 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 
 
 ## 판 기록을 남기고 저장한다. 전체 목록(모드)과 무기별 목록(모드#무기) 둘 다에 넣고, 결과(result)에 new_best(전체에서 이전 기록이 있었고 이번이 1등)를 넣는다.
+## previous = 같은 판에서 앞서 남긴 기록(있으면 지우고 새로 넣는다: 단계를 깰 때마다 한 줄을 갱신). 새 기록 줄을 돌려준다(못 남기면 {}).
 ## cleared = 마지막으로 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 한 단계도 못 깬 판(cleared 0)은 기록하지 않는다.
-static func record(result: Dictionary, mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float) -> void:
+static func record(result: Dictionary, mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float, previous: Dictionary = {}) -> Dictionary:
 	result["new_best"] = false
 	if cleared <= 0:
-		return
-	var before: Array = SaveManager.records(mode.display_name)
+		return previous
+	var before: Array = RunRecords.without(SaveManager.records(mode.display_name), previous)
 	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, result["kills"], result["victory"], Time.get_date_string_from_system())
-	var rank: int = SaveManager.add_record(mode.display_name, entry)
-	var weapon_rank: int = SaveManager.add_record(RunRecords.weapon_key(mode.display_name, weapon_id), entry)
+	var weapon_mode: String = RunRecords.weapon_key(mode.display_name, weapon_id)
+	var rank: int = SaveManager.add_record(mode.display_name, entry, previous)
+	var weapon_rank: int = SaveManager.add_record(weapon_mode, entry, previous)
 	result["new_best"] = rank == 0 and not before.is_empty()
-	if (rank >= 0 or weapon_rank >= 0) and not SaveManager.save():
+	if (rank >= 0 or weapon_rank >= 0 or not previous.is_empty()) and not SaveManager.save():
 		push_warning("판 기록 저장 실패")
+	return entry
 
 
 ## 결과 화면 값. tier_before = 정산 전 해금 단계(해금 여부 비교용).
