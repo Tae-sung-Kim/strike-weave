@@ -36,6 +36,8 @@ var _last_clear_time: float = RunRecords.UNKNOWN_TIME
 ## 이 판에서 새로 생기거나 갱신된 단계 기록들 [단계, 시간]과 신기록 여부(결과 창에 보여 준다).
 var _record_hits: Array = []
 var _new_best: bool = false
+## 방금 깬 단계의 기록 결과(단계 클리어 창에 보여 준다).
+var _last_hit: Dictionary = {}
 var _wave_started_at: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
@@ -177,6 +179,11 @@ func _on_wave_cleared(wave_index: int) -> void:
 		_end_run(true)
 		return
 	var run_id: int = _run_id
+	if mode().stage_spec != null and await _offer_stage_clear(run_id):
+		_retry_stage()
+		return
+	if run_id != _run_id:
+		return
 	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
 	await get_tree().create_timer(RUN.wave_break_time, false).timeout
@@ -199,6 +206,28 @@ func _on_wave_cleared(wave_index: int) -> void:
 		_fade.reveal()
 		Events.room_entered.emit(_zone)
 
+
+## 단계를 깬 직후 클리어 시간·기록을 보여 주고 다시 도전할지 고르게 한다(게임이 멈춘 채 기다린다). 다시 도전이면 true.
+func _offer_stage_clear(run_id: int) -> bool:
+	var best: float = _last_clear_time
+	for entry: Dictionary in SaveManager.records(RunRecords.weapon_key(mode().display_name, weapon_id())):
+		if entry["progress"] == _last_cleared:
+			best = entry["time"]
+	_choosing = true
+	get_tree().paused = true
+	Events.stage_clear_offered.emit({"stage": _last_cleared, "time": _last_clear_time, "best": best, "new_record": _last_hit.get("changed", false)})
+	var retry: bool = await Events.stage_clear_chosen
+	if run_id != _run_id:
+		return false
+	_choosing = false
+	get_tree().paused = false
+	return retry
+
+
+## 방금 깬 단계를 처음부터 다시 한다: 이 단계를 시작 단계로 두고 판을 새로 시작한다(지금까지 번 보상은 정산된다).
+func _retry_stage() -> void:
+	SaveManager.set_selected_stage(weapon_id(), _last_cleared)
+	_on_run_abandoned(true)
 
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
 func _on_wave_timed_out(wave_index: int) -> void:
@@ -243,6 +272,7 @@ func _save_record(victory: bool) -> void:
 	if hit["changed"]:
 		_record_hits.append([_last_cleared, _last_clear_time])
 	_new_best = _new_best or hit["new_best"]
+	_last_hit = hit
 
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.

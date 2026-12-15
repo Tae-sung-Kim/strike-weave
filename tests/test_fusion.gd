@@ -303,12 +303,22 @@ func test_weapon_filter_keeps_other_weapons_recipes_out() -> void:
 		assert_true(r.result.weapon_types.has(WeaponData.WeaponType.DEFAULT))
 
 
-func test_fused_skills_never_drop_even_when_unlocked() -> void:
+func test_fused_skills_drop_only_after_being_fused() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	var orig: Dictionary = SaveManager.data.duplicate(true)
-	for r in run.fusions:
+	SaveManager.data = SaveData.defaults()
+	var type: WeaponData.WeaponType = WeaponData.WeaponType.DEFAULT
+	for s in RunLoadout.skill_pool(run, type):
+		assert_false(s.fused, "%s: 조합 전에는 드랍 풀에 없다" % s.id)
+	var sword_fused: Array[SkillData] = []
+	for r in Fusion.for_weapon(run.fusions, type):
+		sword_fused.append(r.result)
 		SaveManager.data["unlocked_skills"].append(String(r.result.id))
-	for type in WeaponData.WeaponType.values():
-		for s in RunLoadout.skill_pool(run, type):
-			assert_false(s.fused, "%s는 드랍 풀에 없다" % s.id)
+	var ids: Array = RunLoadout.skill_pool(run, type).map(func(s: SkillData) -> StringName: return s.id)
+	for s in sword_fused:
+		assert_true(ids.has(s.id), "%s: 조합한 뒤에는 조각이 드랍된다" % s.id)
+	for other in WeaponData.WeaponType.values():
+		if other != type:
+			for s in RunLoadout.skill_pool(run, other):
+				assert_false(sword_fused.has(s), "다른 무기 풀에는 안 나온다")
 	SaveManager.data = orig

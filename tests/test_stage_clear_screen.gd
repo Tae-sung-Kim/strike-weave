@@ -1,0 +1,74 @@
+extends GutTest
+# 단계 클리어 창: 글자 만들기, 단계 모드에서 단계를 깨면 창이 열리고 멈추며, 다시 도전을 고르면 그 단계부터 새로 시작한다.
+
+var _orig_path: String
+var _orig_data: Dictionary
+var _offered: Array[Dictionary] = []
+
+
+func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data.duplicate(true)
+	SaveManager.save_path = "user://zz_test_stage_clear.json"
+	SaveManager.data = SaveData.defaults()
+	RunManager.selected_mode = 0
+	RunManager._wave_index = 0
+	RunManager._start_index = 0
+	gut.process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_offered.clear()
+	Events.stage_clear_offered.connect(_on_offered)
+
+
+func after_each() -> void:
+	Events.stage_clear_offered.disconnect(_on_offered)
+	get_tree().paused = false
+	RunManager._run_id += 1
+	for p in [SaveManager.save_path, SaveManager.save_path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
+
+
+func _on_offered(info: Dictionary) -> void:
+	_offered.append(info)
+
+
+func test_lines_show_stage_time_best_and_new_record() -> void:
+	var info: Dictionary = {"stage": 3, "time": 41.0, "best": 35.0, "new_record": false}
+	var text: Array[String] = StageClearScreen.lines(info, "S%d", "T%s", "B%s", "NEW")
+	assert_eq(text, ["S3", "T0:41", "B0:35"] as Array[String])
+	info["new_record"] = true
+	assert_eq(StageClearScreen.lines(info, "S%d", "T%s", "B%s", "NEW").back(), "NEW")
+
+
+func test_clearing_a_stage_opens_the_window_and_pauses() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	Events.wave_cleared.emit(RunManager._wave_index)
+	await get_tree().process_frame
+	assert_eq(_offered.size(), 1)
+	assert_eq(_offered[0]["stage"], 1)
+	assert_true(get_tree().paused, "고르는 동안 게임이 멈춘다")
+	assert_true(_offered[0]["new_record"], "처음 깬 단계는 기록이 생긴다")
+	Events.stage_clear_chosen.emit(false)
+	await get_tree().process_frame
+	assert_false(get_tree().paused)
+
+
+func test_retry_selects_the_cleared_stage_as_start() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	SaveManager.data["weapon_stages"][RunManager.weapon_id()] = {"unlocked": 5, "selected": 5}
+	RunManager._wave_index = 2
+	RunManager._start_index = 0
+	Events.wave_cleared.emit(2)
+	await get_tree().process_frame
+	Events.stage_clear_chosen.emit(true)
+	await get_tree().process_frame
+	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 3, "방금 깬 3단계부터 다시")

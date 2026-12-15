@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cyo1mndi6n774" path="res://scenes/effects/damage_numbers.gd" id="15_dmgnum"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="98_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="99_result"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stage_clear_screen.tscn" id="100_clear"]
 [ext_resource type="PackedScene" path="res://scenes/arena/pickup.tscn" id="16_pickup"]
 [ext_resource type="Shader" path="res://shaders/arena_floor.gdshader" id="20_floor"]
 [ext_resource type="Shader" path="res://shaders/arena_wall.gdshader" id="21_wall"]
@@ -158,6 +159,8 @@ mouse_filter = 2
 [node name="HUD" parent="." unique_id=2026610821 instance=ExtResource("8_hud")]
 
 [node name="DoorScreen" parent="." instance=ExtResource("97_door")]
+
+[node name="StageClearScreen" parent="." instance=ExtResource("100_clear")]
 
 [node name="ResultScreen" parent="." unique_id=304250781 instance=ExtResource("99_result")]
 

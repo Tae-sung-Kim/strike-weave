@@ -439,3 +439,9 @@ TAG_BLADE,칼날,Blade
 TAG_PIERCE,관통,Pierce
 TAG_SCATTER,산탄,Scatter
 TAG_REBOUND,도탄,Rebound
+STAGE_CLEAR_TITLE,단계 %d 클리어!,Stage %d cleared!
+STAGE_CLEAR_TIME,클리어 시간 %s,Clear time %s
+STAGE_CLEAR_BEST,최고 기록 %s,Best %s
+STAGE_CLEAR_NEW,기록 갱신!,New record!
+STAGE_CLEAR_NEXT,다음 단계,Next stage
+STAGE_CLEAR_RETRY,다시 도전,Try again
