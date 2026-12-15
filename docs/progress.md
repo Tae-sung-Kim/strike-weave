@@ -1966,3 +1966,8 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `scripts/label_pool.gd`(`LabelPool`): `damage_numbers`·`combo_popups`의 라벨 풀 중복을 공용으로.
 - 일부러 안 합친 것: 플레이어/적의 불·독 지형 주기 로직(플레이어는 무적 중 면제, 적은 속성 면역·보스 제외라 조건이 달라 합치면 위험). 각 창의 `_unhandled_input` Esc 닫기(4줄이라 공용 기반 클래스를 만들 만큼 크지 않음).
 - 테스트 +2(GUT 412), verify OK(515). 일시정지 창·결과 창 렌더 확인.
+
+## 보스 지형 타이머 버그 수정(2026-12-15, F5 대기)
+- 감사에서 나온 두 버그: ① `Map.drop_patch`의 6초 타이머가 일시정지 중에도 흘렀다(`create_timer`의 `process_always` 기본값) → `create_timer(seconds, false)`. ② 지형을 깐 뒤 6초 안에 아레나가 사라지면(다시 하기·메인으로) 타이머 콜백이 사라진 아레나를 건드려 오류 → 콜백을 `_expire_patch`로 빼고 `is_instance_valid(a)`로 막음. 함께 사라진 지형 노드를 형 있는 인자(`patch: TerrainPatch`)로 받으면 엔진이 변환 오류를 내서 `patch`는 형 없이 받는다(테스트가 잡음).
+- `tests/test_boss_patch.gd` 4개: 깔고 시간 뒤 사라짐, 지역에 지형이 없으면 안 깖, 아레나가 먼저 사라져도 오류 없음, 일시정지 중엔 시간이 안 감(타이머를 되돌리면 이 테스트가 실패함을 확인).
+- GUT 416, verify OK(516).

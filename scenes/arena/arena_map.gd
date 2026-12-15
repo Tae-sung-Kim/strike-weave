@@ -84,8 +84,15 @@ func drop_patch(at: Vector2, seconds: float) -> void:
 	patch.position = at
 	patch.setup(kind, a.terrain.radius)
 	a.terrain.add_zone(at, kind)
-	# 웨이브가 바뀌어 지도가 지워졌으면 patch는 이미 없다(판정 목록도 그때 새로 채워진다).
-	a.get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		a.terrain.remove_zone(at, kind)
-		if is_instance_valid(patch):
-			patch.queue_free())
+	# 일시정지 중에는 시간이 가지 않게 process_always를 끈다(다른 타이머와 같다).
+	a.get_tree().create_timer(seconds, false).timeout.connect(_expire_patch.bind(at, kind, patch))
+
+
+## 보스 지형 시간이 끝났다. 그 전에 아레나가 사라졌으면(다시 하기·메인으로) 아무것도 하지 않는다. 웨이브가 바뀌어 지도가 지워졌으면 patch는 이미 없다(판정 목록도 그때 새로 채워진다).
+## patch는 형을 안 쓴다(아레나와 같이 사라진 노드를 형 있는 인자로 받으면 엔진이 변환 오류를 낸다).
+func _expire_patch(at: Vector2, kind: TerrainData, patch) -> void:
+	if not is_instance_valid(a):
+		return
+	a.terrain.remove_zone(at, kind)
+	if is_instance_valid(patch):
+		patch.queue_free()
