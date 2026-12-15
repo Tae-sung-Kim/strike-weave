@@ -32,6 +32,9 @@ extends CanvasLayer
 
 
 var _wave_text: String = ""
+## 이 단계의 지금 무기 최고 기록 글자(깬 적 없으면 "--:--")를 웨이브 글자 뒤에 붙인다.
+var _record_text: String = ""
+var _clear_text: String = ""
 ## 언어가 바뀌면 웨이브 글자를 다시 만들려고 둔다(번호, 전체).
 var _wave_numbers: Array[int] = [0, 0]
 ## 웨이브 남은 시간(초). 0 이하면 표시하지 않는다. Arena와 따로 센다(표시용).
@@ -124,7 +127,8 @@ func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
 	_wave_text = _wave_title()
 	_wave_time_left = RunManager.wave_time_limit(wave)
 	_wave_shown_sec = -1
-	wave_label.text = _wave_text
+	_update_record(wave_index + 1)
+	wave_label.text = _with_record(_wave_text)
 
 
 func _wave_title() -> String:
@@ -132,6 +136,24 @@ func _wave_title() -> String:
 		return tr("HUD_STAGE") % _wave_numbers[0]
 	return tr("HUD_WAVE") % _wave_numbers
 
+
+func _with_record(text: String) -> String:
+	return "%s  ·  %s" % [text, _record_text]
+
+
+## 이 단계(번호 stage)의 지금 무기 기록 시간을 읽어 둔다. 한 번도 못 깼으면 "--:--".
+func _update_record(stage: int) -> void:
+	var time: float = RunRecords.UNKNOWN_TIME
+	for entry: Dictionary in SaveManager.records(RunRecords.weapon_key(RunManager.mode().display_name, RunManager.weapon_id())):
+		if entry["progress"] == stage:
+			time = entry["time"]
+	_record_text = tr("HUD_STAGE_RECORD") % RunRecords.time_text(time)
+
+
+## 단계를 깬 직후(RunManager가 기록을 남긴 뒤)에 새 기록 시간으로 글자를 다시 쓴다.
+func _refresh_record(stage: int) -> void:
+	_update_record(stage)
+	wave_label.text = _with_record(_clear_text)
 
 ## 남은 초가 바뀔 때만 글자를 새로 만든다. 마지막 웨이브는 0이 되어도 "0:00"으로 남는다.
 func _tick_wave_time(delta: float) -> void:
@@ -141,13 +163,15 @@ func _tick_wave_time(delta: float) -> void:
 	var sec: int = ceili(_wave_time_left)
 	if sec != _wave_shown_sec:
 		_wave_shown_sec = sec
-		wave_label.text = "%s  %d:%02d" % [_wave_text, floori(sec / 60.0), sec % 60]
+		wave_label.text = _with_record("%s  %d:%02d" % [_wave_text, floori(sec / 60.0), sec % 60])
 
 
 func _on_wave_cleared(wave_index: int) -> void:
 	_wave_time_left = 0.0
 	_wave_shown_sec = 0
-	wave_label.text = tr("HUD_STAGE_CLEAR" if RunManager.mode().stage_spec != null else "HUD_WAVE_CLEAR") % (wave_index + 1)
+	_clear_text = tr("HUD_STAGE_CLEAR" if RunManager.mode().stage_spec != null else "HUD_WAVE_CLEAR") % (wave_index + 1)
+	wave_label.text = _with_record(_clear_text)
+	_refresh_record.call_deferred(wave_index + 1)
 
 
 func _on_skill_used(index: int, cooldown: float) -> void:
@@ -212,5 +236,6 @@ func _punch(label: Label, text: String, old: Tween) -> Tween:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _wave_numbers[0] > 0:
 		_wave_text = _wave_title()
+		_update_record(_wave_numbers[0])
 		_wave_shown_sec = -1
 

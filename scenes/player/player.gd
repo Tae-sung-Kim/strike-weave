@@ -48,7 +48,8 @@ var _pad: PadAim = PadAim.new()
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
-const SHOCK_TINT: Color = Color(1.0, 1.0, 0.45)
+const SHOCK_TINT: Color = Color(1.0, 1.0, 0.1)
+const SHOCK_TINT_DIM: Color = Color(1.0, 0.85, 0.4)
 
 var _shock_left: float = 0.0
 var _shock_timer: float = -1.0
@@ -134,6 +135,12 @@ func _ready() -> void:
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 
 
+## 감전 중에는 몸 전체가 노랗게 깜빡인다(알파는 회피 연출이 쓰므로 건드리지 않는다).
+func _show_shock() -> void:
+	var tint: Color = SHOCK_TINT if _shock_left > 0.0 and int(_shock_left * 20.0) % 2 == 0 else (SHOCK_TINT_DIM if _shock_left > 0.0 else Color.WHITE)
+	visual.modulate = Color(tint.r, tint.g, tint.b, visual.modulate.a)
+
+
 ## 번개 지형 위에서 주기마다 잠깐 감전(경직)한다. 회피 중에는 걸리지 않는다.
 func _update_terrain_shock(delta: float) -> void:
 	var zone: TerrainData = health.terrain.shock_terrain_at(global_position) if health.terrain != null and _dodge_left <= 0.0 else null
@@ -162,7 +169,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_terrain_shock(delta)
 	# 감전 중에는 몸이 노랗게 보여서 경직을 알 수 있다.
-	body.self_modulate = SHOCK_TINT if _shock_left > 0.0 else Color.WHITE
+	_show_shock()
 	if _shock_left > 0.0:
 		_shock_left -= delta
 		velocity = _knockback

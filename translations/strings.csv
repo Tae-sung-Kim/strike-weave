@@ -349,6 +349,7 @@ MENU_STAGE_TITLE,단계,Stage
 STAGE_LABEL,%d단계 / 최대 %d단계,Stage %d / max %d
 HUD_STAGE,단계 %d,Stage %d
 HUD_STAGE_CLEAR,단계 %d 클리어!,Stage %d cleared!
+HUD_STAGE_RECORD,기록 %s,Best %s
 RESULT_STAGE_BODY,"도달 %d단계 (열린 %d단계)\n\n재화 +%s (보유 %s)","Reached stage %d (open %d)\n\nGold +%s (Total %s)"
 MENU_BEST_STAGE,최고 클리어 %d단계,Best cleared: stage %d
 LOOK_PONYTAIL,포니테일,Ponytail
