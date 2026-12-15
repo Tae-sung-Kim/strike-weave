@@ -65,3 +65,11 @@ func test_wind_earth_ice_data() -> void:
 	var tags: Array[StringName] = []
 	tracker.append_tags(tags)
 	assert_true(tags.has(&"cracked"), "균열 상태 태그가 콤보 앞 태그로 붙음")
+
+
+func test_poison_affinity() -> void:
+	var table: ComboTable = load("res://data/skills/combo_table.tres")
+	assert_gt(SkillCombo.affinity_multiplier([&"poison"] as Array[StringName], &"water", table), 1.0, "독 > 물")
+	assert_lt(SkillCombo.affinity_multiplier([&"water"] as Array[StringName], &"poison", table), 1.0, "물 < 독")
+	assert_gt(SkillCombo.affinity_multiplier([&"fire"] as Array[StringName], &"poison", table), 1.0, "불 > 독")
+	assert_lt(SkillCombo.affinity_multiplier([&"poison"] as Array[StringName], &"fire", table), 1.0, "독 < 불")
