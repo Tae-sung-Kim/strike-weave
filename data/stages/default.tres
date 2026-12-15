@@ -343,3 +343,5 @@ script = ExtResource("s_spec")
 bands = Array[ExtResource("s_band")]([SubResource("band3"), SubResource("band7"), SubResource("band12"), SubResource("band20"), SubResource("band30"), SubResource("band39")])
 themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("theme44"), SubResource("theme47"), SubResource("theme50"), SubResource("theme56"), SubResource("theme60")])
 boss_source = ExtResource("s_boss")
+count_growth = 0.12
+max_alive_base = 14

@@ -1893,3 +1893,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 독 지역(`data/zones/poison.tres`, 지역 목록에 추가, 번역 ZONE_POISON), 독 지형(`data/terrain/poison.tres`: 서 있으면 1초마다 독 한 겹(최대 3), 겹 수×최대 체력 1%, 벗어나면 초기화, 독 적·보스 제외, 반대 속성 불): `TerrainData.poison_*`, `TerrainField.poison_terrain_at`, `PlayerHealth._update_poison`, `Enemy._update_poison`(reset에서 초기화).
 - 독 몬스터 2종: 독 돌진형(`poison_charger`), 독침 사수(`poison_shooter`, 불꽃 사수와 같은 공격), 웨이브 3~6(돌진형 2마리)·4~5(사수 2마리)에 추가. 독 속성 얼굴·장식(독 방울 + 사나운 눈썹, EnemyStyle FIERCE).
 - 독 지형 표시: 올라오는 거품·일렁이는 테두리(TerrainPatch). 테스트 +2(GUT 394), verify 486.
+
+## 분열체 색·단계 모드 마릿수(2026-12-15, F5 대기)
+- 분열체 `splitter`/`splitling` 색을 초록에서 분홍(`tint`)으로 바꿨다(독 몬스터와 구분). 단계 모드 `data/stages/default.tres`: `count_growth` 0.06→0.12, `max_alive_base` 10→14(마릿수 증가·동시 수 상향). verify OK(486), GUT 394 통과.
