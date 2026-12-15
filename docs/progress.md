@@ -1903,3 +1903,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## 단계 모드 속성·독 몬스터(2026-12-15, F5 대기)
 - `data/stages/default.tres` 구간에 속성 몬스터 추가: 7~10 불·물·독 돌진형 각 2, 11~15 번개 돌진형 2·독 돌진형 3·독침 사수 2, 16~21 독 돌진형·독침 사수 각 2, 22+ 독 돌진형·독침 사수·물 방울이 각 2. 테마 단계(한 종류 몰아주기)는 그대로. 테스트 +1(GUT 395 예상), 지역 효과가 보이도록 속성 비중을 올림.
+
+## skill_screen.gd 분리(2026-12-15, F5 대기)
+- 497줄이던 `scenes/ui/skill_screen.gd`를 268줄로 줄이고, 오른쪽 칸(조합·강화 탭, 만든 조합 목록)과 줄·카드를 만드는 함수를 `scenes/ui/skill_tab_views.gd`(175+줄, `SkillScreen`을 `s`로 받음)로 옮겼다. 동작은 그대로. 호출하는 쪽이 쓰도록 `_picked`→`picked`, `_refresh`→`refresh`, `_tip`→`tip`, `_label/_button`→`make_label/make_button`, `on_*_pressed`를 공개로 바꿨다. 안 쓰던 `_swatch`·`swatch_size` 삭제. verify OK(487), GUT 395, 스킬 창 렌더(왼쪽 목록, 강화 탭) 확인.
