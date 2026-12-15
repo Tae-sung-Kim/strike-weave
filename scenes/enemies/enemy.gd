@@ -151,7 +151,8 @@ func _physics_process(delta: float) -> void:
 		if data.avoids_hazards and hazards != null:
 			to_target = hazards.steer(global_position, to_target, HAZARD_LOOK_AHEAD)
 		move = attacker.update(delta, to_target, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0) * (terrain.speed_scale_at(global_position, data.element) if terrain != null and not data.is_boss else 1.0))
-	velocity = move + _knockback
+	var push: Vector2 = terrain.push_at(global_position, data.element) if terrain != null and not data.is_boss else Vector2.ZERO
+	velocity = move + _knockback + push
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()
 	if target != null:
@@ -343,6 +344,8 @@ func remember_skill(tags: Array[StringName], time: float) -> void:
 func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0, strength: int = 0) -> void:
 	if _dead:
 		return
+	if terrain != null and not data.is_boss:
+		amount = roundi(amount * terrain.damage_taken_scale_at(global_position, data.element))
 	_knockback = knockback * (1.0 - data.knockback_resist)
 	if effects != null and hit_effect != null:
 		var combo: bool = combo_multiplier > 1.0

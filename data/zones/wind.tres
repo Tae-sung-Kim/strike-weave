@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoomZone" format=3]
+
+[ext_resource type="Script" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Resource" path="res://data/terrain/wind.tres" id="2_t"]
+
+[resource]
+script = ExtResource("1_z")
+display_name = "ZONE_WIND"
+hint = "ZONE_WIND_HINT"
+color = Color(0.55, 1, 0.8, 1)
+terrain = ExtResource("2_t")
+tint = Color(0.8, 1.4, 1.2, 1)
+element = &"wind"
+rune_weight = 2
+enemy_swap_chance = 0.5
+shape_points = PackedVector2Array(110, 24, 530, 24, 616, 180, 530, 336, 110, 336, 24, 180)

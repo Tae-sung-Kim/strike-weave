@@ -22,6 +22,10 @@ const PENALTY_COLOR: Color = Color(1.0, 0.45, 0.35)
 ## 독: 올라오는 거품 개수와 한 번 떠올라 터지는 시간(초).
 @export var bubble_count: int = 6
 @export var bubble_time: float = 1.6
+## 바람: 흐르는 줄 개수와 한 번 흘러 나가는 시간(초). 땅: 갈라진 금 개수.
+@export var wind_streaks: int = 8
+@export var wind_time: float = 1.2
+@export var crack_count: int = 6
 
 var color: Color = Color.WHITE
 var radius: float = 40.0
@@ -132,6 +136,24 @@ func _draw() -> void:
 			for i in ripple_count:
 				var phase: float = fposmod(_t / ripple_time + float(i) / ripple_count, 1.0)
 				draw_arc(Vector2.ZERO, radius * phase, 0.0, TAU, 32, Color(color.r + 0.2, color.g + 0.2, color.b + 0.1, 0.5 * (1.0 - phase)), 1.0)
+		&"wind":
+			_draw_rim(rim, 0.8, 2.5, 3.0)
+			# 바람: 가운데에서 바깥으로 흐르는 짧은 줄(밀어내는 방향을 보여 준다).
+			for i in wind_streaks:
+				var life: float = fposmod(_t / wind_time + float(i) / wind_streaks, 1.0)
+				var dir: Vector2 = Vector2.from_angle(float(i) * TAU / wind_streaks + 0.4 * sin(_t * 0.7))
+				var from: Vector2 = dir * radius * (0.15 + 0.7 * life)
+				draw_line(from, from + dir * radius * 0.16, Color(0.8, 1.0, 0.9, 0.7 * (1.0 - life)), 1.0)
+		&"earth":
+			_draw_rim(rim, 0.5, 14.0, 5.0)
+			# 땅: 갈라진 금(고정)이 떨리듯 어른거린다.
+			var shake: float = 0.4 * sin(_t * 18.0)
+			for k in crack_count:
+				var base: float = float(k) * TAU / crack_count + 0.3
+				var p1: Vector2 = Vector2.from_angle(base) * radius * 0.12
+				var p2: Vector2 = Vector2.from_angle(base + 0.35) * radius * 0.45
+				var p3: Vector2 = Vector2.from_angle(base - 0.25) * radius * 0.8
+				draw_polyline(PackedVector2Array([p1, p2 + Vector2(shake, 0), p3]), Color(0.25, 0.14, 0.06, 0.8), 1.0)
 		&"lightning":
 			_draw_rim(rim, 0.6, 9.0, 9.0)
 			for pts in _sparks:

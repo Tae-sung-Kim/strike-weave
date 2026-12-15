@@ -197,10 +197,11 @@ func _physics_process(delta: float) -> void:
 	var puddle: float = hazards.speed_scale_at(global_position) if hazards != null else 1.0
 	if health.terrain != null:
 		puddle *= health.terrain.speed_scale_at(global_position)
-	velocity = direction * move_speed * _move_scale * puddle + _knockback
+	var push: Vector2 = health.terrain.push_at(global_position) if health.terrain != null and _dodge_left <= 0.0 else Vector2.ZERO
+	velocity = direction * move_speed * _move_scale * puddle + _knockback + push
 	_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 	move_and_slide()
-	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback, move_speed * _move_scale * puddle)
+	var moving: bool = mover.update_blocked(direction, get_real_velocity() - _knockback - push, move_speed * _move_scale * puddle)
 	motion_fx.run_tick(delta, moving)
 	if moving != _is_moving:
 		_is_moving = moving

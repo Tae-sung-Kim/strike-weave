@@ -75,6 +75,8 @@
 [ext_resource type="Resource" uid="uid://lg3nv8g3jbc7" path="res://data/zones/water.tres" id="99_zwater"]
 [ext_resource type="Resource" uid="uid://cfwrai6tm7bqm" path="res://data/zones/lightning.tres" id="100_zlight"]
 [ext_resource type="Resource" path="res://data/zones/poison.tres" id="101_zpoison"]
+[ext_resource type="Resource" path="res://data/zones/earth.tres" id="102_zearth"]
+[ext_resource type="Resource" path="res://data/zones/wind.tres" id="103_zwind"]
 [ext_resource type="Resource" path="res://data/skills/meteor.tres" id="101_meteor"]
 [ext_resource type="Resource" uid="uid://bnw7g77flaqpp" path="res://data/skills/arrow_rain.tres" id="102_arrow_rain"]
 [ext_resource type="Resource" path="res://data/skills/ice_lance.tres" id="103_ice_lance"]
@@ -237,4 +239,4 @@ weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource(
 weapon_unlock_costs = null
 weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2"), ExtResource("76_r3")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])
-zones = Array[ExtResource("97_zscript")]([ExtResource("98_zfire"), ExtResource("99_zwater"), ExtResource("100_zlight"), ExtResource("101_zpoison")])
+zones = Array[ExtResource("97_zscript")]([ExtResource("98_zfire"), ExtResource("99_zwater"), ExtResource("100_zlight"), ExtResource("101_zpoison"), ExtResource("102_zearth"), ExtResource("103_zwind")])

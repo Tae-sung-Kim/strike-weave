@@ -23,3 +23,7 @@ extends Resource
 ## 이 지형 안에 서 있으면 shock_interval초마다 shock_time초 동안 감전(경직)한다(0 = 없음). 같은 속성 적과 보스는 제외.
 @export var shock_interval: float = 0.0
 @export var shock_time: float = 0.3
+## 이 지형에 서 있으면 받는 대미지가 이 비율만큼 늘어난다(땅의 균열, 0 = 없음). 같은 속성 적과 보스는 제외.
+@export_range(0.0, 1.0) var vulnerable: float = 0.0
+## 이 지형 중심에서 바깥으로 밀어내는 속도(px/s, 바람. 0 = 없음). 같은 속성 적과 보스는 제외, 플레이어는 회피 중에는 안 밀린다.
+@export_range(0.0, 200.0) var push: float = 0.0

@@ -102,7 +102,7 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		_invuln_left = miss_invuln_time
 		Events.attack_missed.emit(global_position)
 		return HitResult.MISSED
-	_take_damage(roundi(amount * enemy_power * _terrain_scale(source)), from)
+	_take_damage(roundi(amount * enemy_power * _terrain_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
 	return HitResult.HIT
 
 

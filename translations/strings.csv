@@ -413,3 +413,7 @@ ELEMENT_ACID,산성,Acid
 TAG_SMOG,스모그,Smog
 TAG_SWAMP,늪,Swamp
 TAG_ACID,산성,Acid
+ZONE_EARTH,땅 지역,Earth Zone
+ZONE_EARTH_HINT,땅 바닥이 갈라져 있다. 서 있으면 받는 대미지가 늘어난다.\n땅 룬이 더 잘 나오고 땅 적이 많다.,Cracked ground. Standing in it increases damage taken.\nMore earth runes and earth enemies.
+ZONE_WIND,바람 지역,Wind Zone
+ZONE_WIND_HINT,바람이 분다. 서 있으면 바깥으로 밀려난다.\n바람 룬이 더 잘 나오고 바람 적이 많다.,Gusting ground. Standing in it pushes you outward.\nMore wind runes and wind enemies.

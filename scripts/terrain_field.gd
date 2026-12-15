@@ -74,3 +74,25 @@ func poison_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainD
 	if terrain == null or terrain.poison_percent <= 0.0 or (immune_tag != &"" and immune_tag == terrain.tag):
 		return null
 	return terrain
+
+
+## point에서 받는 대미지 배율(1 = 그대로, 땅 균열이면 1 + vulnerable). immune_tag와 같은 속성이면 1.
+func damage_taken_scale_at(point: Vector2, immune_tag: StringName = &"") -> float:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or terrain.vulnerable <= 0.0 or (immune_tag != &"" and immune_tag == terrain.tag):
+		return 1.0
+	return 1.0 + terrain.vulnerable
+
+
+## point에서 밀리는 속도 벡터(지형 중심에서 바깥쪽, 중심이면 0). immune_tag와 같은 속성이거나 밀지 않는 지형이면 0.
+func push_at(point: Vector2, immune_tag: StringName = &"") -> Vector2:
+	var best: int = -1
+	var best_dist: float = radius
+	for i in centers.size():
+		var d: float = point.distance_to(centers[i])
+		if d <= best_dist:
+			best_dist = d
+			best = i
+	if best < 0 or kinds[best].push <= 0.0 or best_dist < 1.0 or (immune_tag != &"" and immune_tag == kinds[best].tag):
+		return Vector2.ZERO
+	return (point - centers[best]).normalized() * kinds[best].push

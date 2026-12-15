@@ -88,3 +88,34 @@ func test_poison_enemies_and_zone_are_registered() -> void:
 		if e.enemy != null and e.enemy.element == &"poison":
 			found = true
 	assert_true(found, "웨이브에 독 적이 있음")
+
+
+func test_earth_terrain_raises_damage_taken_except_earth() -> void:
+	var earth: TerrainData = load("res://data/terrain/earth.tres")
+	var field: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [earth] as Array[TerrainData], 40.0)
+	assert_almost_eq(field.damage_taken_scale_at(Vector2(10, 0)), 1.0 + earth.vulnerable, 0.001)
+	assert_eq(field.damage_taken_scale_at(Vector2(10, 0), &"earth"), 1.0, "땅 적은 제외")
+	assert_eq(field.damage_taken_scale_at(Vector2(200, 0)), 1.0, "밖")
+	assert_eq(TerrainField.new([Vector2.ZERO] as Array[Vector2], [WATER] as Array[TerrainData], 40.0).damage_taken_scale_at(Vector2(10, 0)), 1.0)
+
+
+func test_wind_terrain_pushes_outward_except_wind() -> void:
+	var wind: TerrainData = load("res://data/terrain/wind.tres")
+	var field: TerrainField = TerrainField.new([Vector2(100, 100)] as Array[Vector2], [wind] as Array[TerrainData], 40.0)
+	var push: Vector2 = field.push_at(Vector2(120, 100))
+	assert_almost_eq(push.length(), wind.push, 0.001)
+	assert_gt(push.x, 0.0, "중심에서 바깥(오른쪽)")
+	assert_eq(field.push_at(Vector2(120, 100), &"wind"), Vector2.ZERO, "바람 적은 제외")
+	assert_eq(field.push_at(Vector2(100, 100)), Vector2.ZERO, "중심은 0")
+	assert_eq(field.push_at(Vector2(300, 100)), Vector2.ZERO, "밖")
+
+
+func test_earth_and_wind_zones_are_registered() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for tag in [&"earth", &"wind"]:
+		var found: bool = false
+		for z in run.zones:
+			if z != null and z.element == tag:
+				found = true
+				assert_eq(z.terrain.tag, tag)
+		assert_true(found, "%s 지역이 지역 목록에 있음" % tag)

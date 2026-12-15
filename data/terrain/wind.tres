@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TerrainData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/terrain_data.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+tag = &"wind"
+opposite = &"earth"
+push = 45.0
+color = Color(0.6, 1, 0.8, 0.16)

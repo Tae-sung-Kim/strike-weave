@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RoomZone" format=3]
+
+[ext_resource type="Script" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Resource" path="res://data/terrain/earth.tres" id="2_t"]
+
+[resource]
+script = ExtResource("1_z")
+display_name = "ZONE_EARTH"
+hint = "ZONE_EARTH_HINT"
+color = Color(0.75, 0.52, 0.28, 1)
+terrain = ExtResource("2_t")
+tint = Color(1.5, 1.1, 0.7, 1)
+element = &"earth"
+rune_weight = 2
+enemy_swap_chance = 0.5
+shape_points = PackedVector2Array(24, 60, 150, 60, 150, 24, 490, 24, 490, 60, 616, 60, 616, 300, 490, 300, 490, 336, 150, 336, 150, 300, 24, 300)
