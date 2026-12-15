@@ -139,16 +139,6 @@ func _loadout_key() -> String:
 	return id if id != "" else "default"
 
 
-## 장착을 바꾸고 바로 저장한다(지금 쓰는 무기의 칸). 저장 실패면 되돌리고 false.
-func set_loadout(entries: Array) -> bool:
-	var before: Dictionary = data["loadouts"].duplicate(true)
-	data["loadouts"][_loadout_key()] = entries.duplicate(true)
-	if not save():
-		data["loadouts"] = before
-		return false
-	return true
-
-
 func get_unlocked_tier() -> int:
 	return data["unlocked_tier"]
 

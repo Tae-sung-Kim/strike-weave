@@ -65,3 +65,10 @@ func test_patch_time_does_not_run_while_paused() -> void:
 	get_tree().paused = false
 	await _wait(0.5)
 	assert_eq(arena.terrain.centers.size(), before, "멈춤을 풀면 시간이 가서 사라짐")
+
+
+func test_telegraph_radius_matches_terrain_radius() -> void:
+	var arena: Arena = load("res://scenes/arena/arena.tscn").instantiate()
+	var attack: EnemyAttack = load("res://data/enemies/boss_patch.tres")
+	assert_eq(attack.slam_radius, arena.terrain_radius, "예고 원과 실제 지형 크기가 같아야 한다")
+	arena.free()

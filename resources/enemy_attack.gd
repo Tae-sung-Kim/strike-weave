@@ -4,7 +4,7 @@ extends Resource
 
 ## RING = 사방으로 ring_count발(투사체 필드 사용), SUMMON = summon_enemy를 summon_count마리 부른다.
 ## BLINK = 준비 시작 때 타깃 자리에 slam_radius 원을 찍고, 끝나면 그 자리로 순간이동해 내려찍는다.
-## PATCH = 준비 시작 때 타깃 자리에 slam_radius 원을 찍고, 끝나면 그 자리에 지역 속성 지형을 patch_time초 동안 깐다(대미지 없음, 효과는 지형이 준다).
+## PATCH = 준비 시작 때 타깃 자리에 slam_radius 원을 찍고, 끝나면 그 자리에 지역 속성 지형을 patch_time초 동안 깐다(대미지 없음, 효과는 지형이 준다). 지형 크기는 Arena의 terrain_radius라서 slam_radius를 그 값과 맞춘다(tests/test_boss_patch.gd가 확인).
 ## SLAM·RING·SUMMON·BLINK는 준비 중 slam_radius 원으로 예고한다(BLINK는 타깃 자리에).
 enum Kind { DASH, SLAM, SHOOT, RING, SUMMON, BLINK, PATCH }
 

@@ -1971,3 +1971,10 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 감사에서 나온 두 버그: ① `Map.drop_patch`의 6초 타이머가 일시정지 중에도 흘렀다(`create_timer`의 `process_always` 기본값) → `create_timer(seconds, false)`. ② 지형을 깐 뒤 6초 안에 아레나가 사라지면(다시 하기·메인으로) 타이머 콜백이 사라진 아레나를 건드려 오류 → 콜백을 `_expire_patch`로 빼고 `is_instance_valid(a)`로 막음. 함께 사라진 지형 노드를 형 있는 인자(`patch: TerrainPatch`)로 받으면 엔진이 변환 오류를 내서 `patch`는 형 없이 받는다(테스트가 잡음).
 - `tests/test_boss_patch.gd` 4개: 깔고 시간 뒤 사라짐, 지역에 지형이 없으면 안 깖, 아레나가 먼저 사라져도 오류 없음, 일시정지 중엔 시간이 안 감(타이머를 되돌리면 이 테스트가 실패함을 확인).
 - GUT 416, verify OK(516).
+
+## 감사 항목 마무리(2026-12-15, F5 대기)
+- 3번: PATCH 예고 원(`slam_radius`)과 실제 지형 크기(`Arena.terrain_radius`)가 어긋나지 않게 `test_telegraph_radius_matches_terrain_radius`로 같은 값을 확인하고 `enemy_attack.gd` 주석에 적음.
+- 5번: 테스트에서만 쓰던 `SaveManager.set_loadout`을 지우고 테스트를 실제로 쓰는 `set_loadout_and_runes`로 바꿈. `StatusTracker.poison_stacks`는 순수 클래스의 상태 확인용 접근자라 남김.
+- 6번(적마다 지형 검색 반복)은 안 함: 지형이 몇 개 안 되고(적 61마리에서 5.4ms 측정) 바꾸려면 지형 함수 5개의 인자를 바꿔야 해서 얻는 것보다 위험이 크다. 적 수가 훨씬 늘 때 다시 본다.
+- 7번(300줄 넘는 큰 파일)은 새 기능과 같이 하기로 한 그대로.
+- GUT 417, verify OK(516).
