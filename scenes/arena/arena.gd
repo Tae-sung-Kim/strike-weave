@@ -1,3 +1,4 @@
+class_name Arena
 extends Node2D
 # 책임: 적 생성, 전투, 클리어 판정. 다음에 무엇을 할지는 RunManager가 정하므로 시그널로만 알린다.
 # RunManager의 wave_started를 받아 스폰하고, 그 웨이브의 적을 모두 잡으면 wave_cleared를 보낸다.
@@ -39,16 +40,18 @@ var _wave_active: bool = false
 var _has_time_limit: bool = false
 var _time_left: float = 0.0
 ## 이번 웨이브에 놓인 장애물·나무·지형 노드(다음 웨이브 시작 때 지운다)와, 계속 쓰는 그림자·지형 판정.
-var _map_nodes: Array[Node] = []
-var _shadows: ShadowField = ShadowField.new()
-var _terrain: TerrainField = TerrainField.new()
-var _hazards: MapHazards
+var map_nodes: Array[Node] = []
+var shadows: ShadowField = ShadowField.new()
+var terrain: TerrainField = TerrainField.new()
+var hazards: MapHazards
 ## 지금 방의 속성 지역(null = 기본 맵). RunManager가 zone_changed로 알린다.
-var _zone: RoomZone
+var zone: RoomZone
 
 ## 이번 방의 모양(3점 미만 = 기본 직사각형)과 전체 크기.
 var _shape: PackedVector2Array = PackedVector2Array()
 var room_walls: RoomWalls
+const Map = preload("res://scenes/arena/arena_map.gd")
+var _map: Map = Map.new(self)
 const ROOM_BOUNDS: Rect2 = Rect2(0, 0, 640, 360)
 ## 장애물·지형·스폰이 벽에서 떨어져야 하는 거리(px).
 const SHAPE_MARGIN: float = 22.0
@@ -70,19 +73,19 @@ func _ready() -> void:
 	_boss_rng.randomize()
 	var kill_bursts: KillBursts = KillBursts.new()
 	add_child(kill_bursts)
-	pool.shadows = _shadows
-	_hazards = MapHazards.new()
-	_hazards.player = player
-	add_child(_hazards)
-	move_child(_hazards, $Floor.get_index() + 1)
-	pool.hazards = _hazards.field
-	pool.terrain = _terrain
-	player.hazards = _hazards.field
+	pool.shadows = shadows
+	hazards = MapHazards.new()
+	hazards.player = player
+	add_child(hazards)
+	move_child(hazards, $Floor.get_index() + 1)
+	pool.hazards = hazards.field
+	pool.terrain = terrain
+	player.hazards = hazards.field
 	player.caster.rain.bounds = spawn_area
-	player.caster.rain.inside = _inside
-	player.health.shadows = _shadows
-	player.caster.terrain = _terrain
-	player.health.terrain = _terrain
+	player.caster.rain.inside = inside
+	player.health.shadows = shadows
+	player.caster.terrain = terrain
+	player.health.terrain = terrain
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
 	pool.power = player.enemy_power
@@ -133,9 +136,9 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 		var boss: EnemyData = BossPick.pick(built[0], wave.boss_alternatives, RunManager.tier().alt_boss_chance, _boss_rng) if not built.is_empty() else null
 		if boss != null:
 			built[0] = boss
-	var zone: RoomZone = RunManager.zone()
-	if zone != null:
-		built = ZoneBias.bias_queue(built, wave, zone.element, zone.enemy_swap_chance, _boss_rng)
+	var room: RoomZone = RunManager.zone()
+	if room != null:
+		built = ZoneBias.bias_queue(built, wave, room.element, room.enemy_swap_chance, _boss_rng)
 	queue.append_array(built)
 	_queue = queue
 	_next = 0
@@ -234,89 +237,27 @@ func _on_loot_dropped(item: Resource, at: Vector2) -> void:
 
 ## 웨이브가 시작될 때 장애물·나무·지형을 지우고 새로 뽑는다(웨이브 사이 쉬는 시간에 바뀐다). 판정 객체는 하나를 계속 써서(남은 적이 쥐고 있어도) 내용만 갈아 끼운다.
 func _rebuild_map(wave: WaveData) -> void:
-	for n in _map_nodes:
+	for n in map_nodes:
 		n.queue_free()
-	_map_nodes.clear()
+	map_nodes.clear()
 	# 방 모양: 지역에 모양이 있고 보스 방이 아니면 모양 밖을 벽으로 막는다.
-	_shape = _zone.shape_points if _zone != null and not wave.is_boss_wave else PackedVector2Array()
+	_shape = zone.shape_points if zone != null and not wave.is_boss_wave else PackedVector2Array()
 	room_walls.set_shape(ROOM_BOUNDS, _shape)
-	_place_obstacles()
-	_place_terrain()
+	_map.place_obstacles()
+	_map.place_terrain()
 	player.caster.rain.clear()
 	var taken: Array[Vector2] = [player.global_position]
-	for n in _map_nodes:
+	for n in map_nodes:
 		taken.append((n as Node2D).position)
-	_hazards.rebuild(obstacles.area, obstacles.center, taken, _inside)
+	hazards.rebuild(obstacles.area, obstacles.center, taken, inside)
 
 
-## 기둥과 나무를 놓는다(무작위 또는 고정 위치). 가운데와 플레이어가 서 있는 자리는 비우고, 나무 그림자는 ShadowField에 넣는다.
-func _place_obstacles() -> void:
-	if obstacles == null:
-		return
-	var pillar_positions: Array[Vector2] = obstacles.positions
-	var tree_positions: Array[Vector2] = obstacles.tree_positions
-	if obstacles.randomize_positions:
-		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-		rng.randomize()
-		var taken: Array[Vector2] = [player.global_position]
-		pillar_positions = ObstaclePlacer.place(rng.randi_range(obstacles.pillar_count, maxi(obstacles.pillar_count, obstacles.pillar_count_max)), obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
-		taken.append_array(pillar_positions)
-		tree_positions = ObstaclePlacer.place(rng.randi_range(obstacles.tree_count, maxi(obstacles.tree_count, obstacles.tree_count_max)), obstacles.area, obstacles.center, obstacles.center_clear, obstacles.min_gap, taken, rng, 30, _inside)
-	if pillar_scene != null:
-		for pos in pillar_positions:
-			var pillar: Pillar = pillar_scene.instantiate() as Pillar
-			add_child(pillar)
-			_map_nodes.append(pillar)
-			pillar.position = pos
-			pillar.setup(obstacles.radius)
-	var centers: Array[Vector2] = []
-	var trees: Array[TreeObstacle] = []
-	if tree_scene != null:
-		for pos in tree_positions:
-			var tree: TreeObstacle = tree_scene.instantiate() as TreeObstacle
-			add_child(tree)
-			_map_nodes.append(tree)
-			tree.position = pos
-			tree.setup(obstacles.tree_radius, obstacles.shadow_offset, obstacles.shadow_radius)
-			trees.append(tree)
-			centers.append(pos + obstacles.shadow_offset)
-	_shadows.set_zones(centers, obstacles.shadow_radius, obstacles.shadow_miss_chance)
-	_hazards.set_trees(trees)
-
-
-## 속성 지형을 무작위로 놓고(바닥에 칠함) TerrainField를 갈아 끼운다. 종류는 돌아가며 쓴다.
-func _place_terrain() -> void:
-	if terrains.is_empty() or obstacles == null:
-		return
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.randomize()
-	# 지형은 장애물·나무 뒤에 놓아 겹치지 않게 한다(지형 위 글자가 가려지지 않게).
-	var taken: Array[Vector2] = [player.global_position]
-	for n in _map_nodes:
-		taken.append((n as Node2D).position)
-	var count: int = rng.randi_range(terrain_count_min, maxi(terrain_count_min, terrain_count_max))
-	var centers: Array[Vector2] = ObstaclePlacer.place(count, obstacles.area.grow_individual(-(terrain_radius - 24.0), 0.0, -(terrain_radius - 24.0), 0.0), obstacles.center, 0.0, terrain_min_gap, taken, rng, 30, _inside)
-	var kinds: Array[TerrainData] = []
-	var first: int = rng.randi() % terrains.size()
-	for i in centers.size():
-		var kind: TerrainData = _zone.terrain if _zone != null and _zone.terrain != null else terrains[(first + i) % terrains.size()]
-		kinds.append(kind)
-		var patch: TerrainPatch = TerrainPatch.new()
-		add_child(patch)
-		_map_nodes.append(patch)
-		# 바닥(Floor) 바로 위, 플레이어·적·장애물 아래에 그린다.
-		move_child(patch, $Floor.get_index() + 1 + i)
-		patch.position = centers[i]
-		patch.setup(kind, terrain_radius)
-	_terrain.set_zones(centers, kinds, terrain_radius)
-
-
-func _inside(p: Vector2) -> bool:
+func inside(p: Vector2) -> bool:
 	return RoomShape.contains(_shape, p, SHAPE_MARGIN)
 
 
 func _on_zone_changed(zone: RoomZone) -> void:
-	_zone = zone
+	zone = zone
 	pool.zone = zone
 	($Floor.material as ShaderMaterial).set_shader_parameter("zone_tint", zone.tint if zone != null else Color.WHITE)
 	# 벽은 바닥보다 약하게 같은 색을 입힌다(지역 느낌만).

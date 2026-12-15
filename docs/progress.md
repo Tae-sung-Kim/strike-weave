@@ -1922,3 +1922,6 @@ n## 2026-12-08 (세이브 초기화 요청)
 - `scripts/run_records.gd`(순수: make·better·insert·clean), 세이브 v22 `records`(모드 `display_name` 키 → 목록, `SaveData.migrate`가 정리), `SaveManager.records/add_record`(얇게), `RunSettlement.record`(정산 때 남기고 저장, 결과에 `new_best`), `RunManager._end_run`에서 호출, `ResultScreen`에 "신기록!"(이전 기록이 있었고 이번이 1등일 때), `RecordScreen`(`record_screen.tscn`, 모드 탭 + 목록) + 메인 메뉴 "기록" 버튼(설정 왼쪽, 방향키 줄에 포함).
 - 이름 겹침 수정(같은 날): `SkillData.shown_tags()`가 룬 속성 태그를 빼서 "번개 사슬 · 마법 번개" 같은 겹침을 없앴다(표시만, 전투 계산 그대로).
 - 테스트 +6(`test_run_records.gd`), verify OK(492), GUT 401. 렌더로 기록 창·메인 메뉴 버튼·결과 화면 신기록 줄 확인.
+
+## arena.gd 분리(2026-12-15, F5 대기)
+- 323줄이던 `scenes/arena/arena.gd`를 263줄로 줄이고, 웨이브마다 바뀌는 지도 놓기(기둥·나무·속성 지형: `place_obstacles`, `place_terrain`)를 `scenes/arena/arena_map.gd`(70줄, `Arena`를 `a`로 받음)로 옮겼다. 동작은 그대로. 이 함수들이 쓰도록 `map_nodes/shadows/hazards/terrain/zone/inside`의 밑줄을 뗐고 `Arena`에 `class_name`을 붙였다. 새 `class_name`이라 `godot --headless --import` 필요(에디터가 켜져 있으면 재시작). verify OK(493), GUT 401, 아레나 렌더(기둥·나무·지형 정상).

@@ -1,0 +1,70 @@
+extends RefCounted
+# 책임: Arena의 웨이브마다 바뀌는 지도(기둥·나무·속성 지형) 놓기. 설정과 상태는 Arena(a)가 가진다.
+
+var a: Arena
+
+
+func _init(arena: Arena) -> void:
+	a = arena
+
+
+## 기둥과 나무를 놓는다(무작위 또는 고정 위치). 가운데와 플레이어가 서 있는 자리는 비우고, 나무 그림자는 ShadowField에 넣는다.
+func place_obstacles() -> void:
+	if a.obstacles == null:
+		return
+	var pillar_positions: Array[Vector2] = a.obstacles.positions
+	var tree_positions: Array[Vector2] = a.obstacles.tree_positions
+	if a.obstacles.randomize_positions:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.randomize()
+		var taken: Array[Vector2] = [a.player.global_position]
+		pillar_positions = ObstaclePlacer.place(rng.randi_range(a.obstacles.pillar_count, maxi(a.obstacles.pillar_count, a.obstacles.pillar_count_max)), a.obstacles.area, a.obstacles.center, a.obstacles.center_clear, a.obstacles.min_gap, taken, rng, 30, a.inside)
+		taken.append_array(pillar_positions)
+		tree_positions = ObstaclePlacer.place(rng.randi_range(a.obstacles.tree_count, maxi(a.obstacles.tree_count, a.obstacles.tree_count_max)), a.obstacles.area, a.obstacles.center, a.obstacles.center_clear, a.obstacles.min_gap, taken, rng, 30, a.inside)
+	if a.pillar_scene != null:
+		for pos in pillar_positions:
+			var pillar: Pillar = a.pillar_scene.instantiate() as Pillar
+			a.add_child(pillar)
+			a.map_nodes.append(pillar)
+			pillar.position = pos
+			pillar.setup(a.obstacles.radius)
+	var centers: Array[Vector2] = []
+	var trees: Array[TreeObstacle] = []
+	if a.tree_scene != null:
+		for pos in tree_positions:
+			var tree: TreeObstacle = a.tree_scene.instantiate() as TreeObstacle
+			a.add_child(tree)
+			a.map_nodes.append(tree)
+			tree.position = pos
+			tree.setup(a.obstacles.tree_radius, a.obstacles.shadow_offset, a.obstacles.shadow_radius)
+			trees.append(tree)
+			centers.append(pos + a.obstacles.shadow_offset)
+	a.shadows.set_zones(centers, a.obstacles.shadow_radius, a.obstacles.shadow_miss_chance)
+	a.hazards.set_trees(trees)
+
+
+## 속성 지형을 무작위로 놓고(바닥에 칠함) TerrainField를 갈아 끼운다. 종류는 돌아가며 쓴다.
+func place_terrain() -> void:
+	if a.terrains.is_empty() or a.obstacles == null:
+		return
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.randomize()
+	# 지형은 장애물·나무 뒤에 놓아 겹치지 않게 한다(지형 위 글자가 가려지지 않게).
+	var taken: Array[Vector2] = [a.player.global_position]
+	for n in a.map_nodes:
+		taken.append((n as Node2D).position)
+	var count: int = rng.randi_range(a.terrain_count_min, maxi(a.terrain_count_min, a.terrain_count_max))
+	var centers: Array[Vector2] = ObstaclePlacer.place(count, a.obstacles.area.grow_individual(-(a.terrain_radius - 24.0), 0.0, -(a.terrain_radius - 24.0), 0.0), a.obstacles.center, 0.0, a.terrain_min_gap, taken, rng, 30, a.inside)
+	var kinds: Array[TerrainData] = []
+	var first: int = rng.randi() % a.terrains.size()
+	for i in centers.size():
+		var kind: TerrainData = a.zone.terrain if a.zone != null and a.zone.terrain != null else a.terrains[(first + i) % a.terrains.size()]
+		kinds.append(kind)
+		var patch: TerrainPatch = TerrainPatch.new()
+		a.add_child(patch)
+		a.map_nodes.append(patch)
+		# 바닥(Floor) 바로 위, 플레이어·적·장애물 아래에 그린다.
+		a.move_child(patch, a.get_node("Floor").get_index() + 1 + i)
+		patch.position = centers[i]
+		patch.setup(kind, a.terrain_radius)
+	a.terrain.set_zones(centers, kinds, a.terrain_radius)
