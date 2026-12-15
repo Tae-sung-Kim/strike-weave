@@ -25,6 +25,64 @@
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="e_lightning_charger"]
 [ext_resource type="Resource" path="res://data/enemies/elite_charger.tres" id="e_elite_charger"]
 [ext_resource type="Resource" path="res://data/enemies/splitling.tres" id="e_splitling"]
+[ext_resource type="Resource" path="res://data/enemies/poison_charger.tres" id="e_poison_charger"]
+[ext_resource type="Resource" path="res://data/enemies/poison_shooter.tres" id="e_poison_shooter"]
+
+[sub_resource type="Resource" id="px1"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_fire_charger")
+count = 2
+
+[sub_resource type="Resource" id="px2"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_charger")
+count = 2
+
+[sub_resource type="Resource" id="px3"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
+[sub_resource type="Resource" id="px4"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_lightning_charger")
+count = 2
+
+[sub_resource type="Resource" id="px5"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 3
+
+[sub_resource type="Resource" id="px6"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 2
+
+[sub_resource type="Resource" id="px7"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
+[sub_resource type="Resource" id="px8"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 2
+
+[sub_resource type="Resource" id="px9"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
+[sub_resource type="Resource" id="px10"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 2
+
+[sub_resource type="Resource" id="px11"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_ringer")
+count = 2
+
 
 [sub_resource type="Resource" id="en1"]
 script = ExtResource("s_entry")
@@ -84,7 +142,7 @@ count = 3
 [sub_resource type="Resource" id="band12"]
 script = ExtResource("s_band")
 from_stage = 7
-entries = Array[ExtResource("s_entry")]([SubResource("en8"), SubResource("en9"), SubResource("en10"), SubResource("en11")])
+entries = Array[ExtResource("s_entry")]([SubResource("en8"), SubResource("en9"), SubResource("en10"), SubResource("en11"), SubResource("px1"), SubResource("px2"), SubResource("px3")])
 
 [sub_resource type="Resource" id="en13"]
 script = ExtResource("s_entry")
@@ -124,7 +182,7 @@ count = 2
 [sub_resource type="Resource" id="band20"]
 script = ExtResource("s_band")
 from_stage = 11
-entries = Array[ExtResource("s_entry")]([SubResource("en13"), SubResource("en14"), SubResource("en15"), SubResource("en16"), SubResource("en17"), SubResource("en18"), SubResource("en19")])
+entries = Array[ExtResource("s_entry")]([SubResource("en13"), SubResource("en14"), SubResource("en15"), SubResource("en16"), SubResource("en17"), SubResource("en18"), SubResource("en19"), SubResource("px4"), SubResource("px5"), SubResource("px6")])
 
 [sub_resource type="Resource" id="en21"]
 script = ExtResource("s_entry")
@@ -174,7 +232,7 @@ count = 3
 [sub_resource type="Resource" id="band30"]
 script = ExtResource("s_band")
 from_stage = 16
-entries = Array[ExtResource("s_entry")]([SubResource("en21"), SubResource("en22"), SubResource("en23"), SubResource("en24"), SubResource("en25"), SubResource("en26"), SubResource("en27"), SubResource("en28"), SubResource("en29")])
+entries = Array[ExtResource("s_entry")]([SubResource("en21"), SubResource("en22"), SubResource("en23"), SubResource("en24"), SubResource("en25"), SubResource("en26"), SubResource("en27"), SubResource("en28"), SubResource("en29"), SubResource("px7"), SubResource("px8")])
 
 [sub_resource type="Resource" id="en31"]
 script = ExtResource("s_entry")
@@ -219,7 +277,7 @@ count = 1
 [sub_resource type="Resource" id="band39"]
 script = ExtResource("s_band")
 from_stage = 22
-entries = Array[ExtResource("s_entry")]([SubResource("en31"), SubResource("en32"), SubResource("en33"), SubResource("en34"), SubResource("en35"), SubResource("en36"), SubResource("en37"), SubResource("en38")])
+entries = Array[ExtResource("s_entry")]([SubResource("en31"), SubResource("en32"), SubResource("en33"), SubResource("en34"), SubResource("en35"), SubResource("en36"), SubResource("en37"), SubResource("en38"), SubResource("px9"), SubResource("px10"), SubResource("px11")])
 
 [sub_resource type="Resource" id="en40"]
 script = ExtResource("s_entry")

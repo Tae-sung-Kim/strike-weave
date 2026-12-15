@@ -92,3 +92,11 @@ func test_every_stage_has_enemies_and_a_time_limit() -> void:
 		assert_gt(w.entries.size(), 0, "단계 %d" % s)
 		for e in w.entries:
 			assert_gt(e.count, 0)
+
+
+func test_poison_enemies_appear_from_stage_7_in_every_band() -> void:
+	for stage in [7, 11, 17, 23]:
+		var has_poison: bool = false
+		for e in StageGen.make(stage, spec).entries:
+			has_poison = has_poison or e.enemy.element == &"poison"
+		assert_true(has_poison, "단계 %d에 독 몬스터가 없다" % stage)
