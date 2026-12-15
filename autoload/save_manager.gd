@@ -12,7 +12,7 @@ var _save_blocked: bool = false
 ## 강화 성공 판정용.
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 재화를 내는 거래(강화·합성·해금).
-var tx = SaveTx.new(self)
+var tx: SaveTx = SaveTx.new(self)
 
 
 func _ready() -> void:

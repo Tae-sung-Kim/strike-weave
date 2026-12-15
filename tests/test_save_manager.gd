@@ -145,3 +145,32 @@ func test_weapon_fusion_needs_stage_clears() -> void:
 	SaveManager.data["weapon_levels"] = {String(r.a.id): r.min_level, String(r.b.id): r.min_level}
 	SaveManager.data["weapon_stages"] = {String(r.a.id): {"unlocked": r.min_stage, "selected": 0}, String(r.b.id): {"unlocked": r.min_stage + 1, "selected": 0}}
 	assert_eq(SaveManager.tx.try_fuse_weapon(r), Fusion.Result.CANNOT, "한 재료가 단계 클리어 부족")
+
+
+func _paid_weapon(cost: int) -> WeaponData:
+	var w: WeaponData = WeaponData.new()
+	w.id = &"zz_paid"
+	w.unlock_cost = cost
+	return w
+
+
+func test_try_unlock_weapon_spends_currency_and_unlocks() -> void:
+	SaveManager.data = SaveData.defaults()
+	var w: WeaponData = _paid_weapon(500)
+	SaveManager.add_currency(499)
+	assert_false(SaveManager.tx.try_unlock_weapon(w), "모자라면 못 산다")
+	assert_eq(SaveManager.get_currency(), 499)
+	SaveManager.add_currency(1)
+	assert_true(SaveManager.tx.try_unlock_weapon(w))
+	assert_eq(SaveManager.get_currency(), 0)
+	assert_eq(SaveManager.unlocked_weapon_ids(), ["zz_paid"])
+	assert_false(SaveManager.tx.try_unlock_weapon(w), "이미 가졌으면 다시 안 된다")
+
+
+func test_try_unlock_weapon_rolls_back_when_save_fails() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(500)
+	SaveManager._save_blocked = true
+	assert_false(SaveManager.tx.try_unlock_weapon(_paid_weapon(500)))
+	assert_eq(SaveManager.get_currency(), 500, "재화 그대로")
+	assert_eq(SaveManager.unlocked_weapon_ids(), [])

@@ -93,6 +93,8 @@ func drop_patch(at: Vector2, seconds: float) -> void:
 func _expire_patch(at: Vector2, kind: TerrainData, patch) -> void:
 	if not is_instance_valid(a):
 		return
+	# 지운 노드가 목록에 남으면 다음 웨이브의 지도 갱신이 지워진 노드를 건드려 오류가 난다.
+	a.map_nodes.erase(patch)
 	a.terrain.remove_zone(at, kind)
 	if is_instance_valid(patch):
 		patch.queue_free()

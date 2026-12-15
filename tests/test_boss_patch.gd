@@ -72,3 +72,13 @@ func test_telegraph_radius_matches_terrain_radius() -> void:
 	var attack: EnemyAttack = load("res://data/enemies/boss_patch.tres")
 	assert_eq(attack.slam_radius, arena.terrain_radius, "예고 원과 실제 지형 크기가 같아야 한다")
 	arena.free()
+
+
+func test_map_rebuild_after_patch_expired_causes_no_error() -> void:
+	var arena: Arena = await _arena()
+	arena._map.drop_patch(Vector2(300, 200), 0.1)
+	await _wait(0.5)
+	for n in arena.map_nodes:
+		assert_true(is_instance_valid(n), "지워진 노드가 목록에 남으면 안 된다")
+	arena._rebuild_map(load("res://data/waves/wave_01.tres"))
+	assert_true(true, "다음 웨이브 지도 갱신이 오류 없이 지나감(GUT가 엔진 오류를 실패로 센다)")
