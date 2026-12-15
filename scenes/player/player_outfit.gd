@@ -6,6 +6,8 @@ extends Node
 ## 몸 도형(Visual/Body). Player 씬에서 연결한다.
 @export var body: Polygon2D
 
+const Detail = preload("res://scenes/enemies/enemy_detail.gd")
+
 var _defaults: Dictionary = {}
 var _extras: Array[Polygon2D] = []
 var _fronts: Array[Polygon2D] = []
@@ -48,6 +50,8 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 				extra_cols.append(part.extra_colors[i] if i < part.extra_colors.size() else Color.WHITE)
 	_show_extras(extra_polys, extra_cols)
 	_show_fronts(looks)
+	# 옷·머리가 바뀌었으니 입체감(그라데이션·빛 선)을 다시 칠한다.
+	Detail.refresh(body, false)
 
 
 func _wear(part: OutfitData) -> void:

@@ -57,6 +57,7 @@ const TerrainFx = preload("res://scenes/enemies/enemy_terrain.gd")
 
 ## 지형 주기 효과(화상·감전·독). Enemy가 들고 있다.
 var _terrain_fx = TerrainFx.new(self)
+const Detail = preload("res://scenes/enemies/enemy_detail.gd")
 var _style: EnemyStyle
 var _dead: bool = false
 ## 플레이어가 이 적의 공격을 막은 시각(초). 다음 스킬 한 번이 반격 보너스를 받는다.
@@ -121,6 +122,7 @@ func reset() -> void:
 	animator.set_accents(data.accent_polygons, data.accent_colors)
 	if _style == null:
 		_style = EnemyStyle.new(animator.body as Node2D)
+		Detail.refresh(animator.body)
 	_style.apply(data.element)
 	_shield.setup(data)
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
