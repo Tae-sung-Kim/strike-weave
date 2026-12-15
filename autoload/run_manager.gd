@@ -100,6 +100,7 @@ func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
 	_ended = true
+	_remember_stage()
 	_grant_reward(false)
 	_go_to(ARENA_SCENE if retry else MENU_SCENE)
 
@@ -226,8 +227,18 @@ func _offer_stage_clear(run_id: int) -> bool:
 
 ## 방금 깬 단계를 처음부터 다시 한다: 이 단계를 시작 단계로 두고 판을 새로 시작한다(지금까지 번 보상은 정산된다).
 func _retry_stage() -> void:
+	if _ended:
+		return
+	_ended = true
 	SaveManager.set_selected_stage(weapon_id(), _last_cleared)
-	_on_run_abandoned(true)
+	_grant_reward(false)
+	_go_to(ARENA_SCENE)
+
+
+## 판이 끝나면(죽음·나가기·다시 하기) 다음에 시작할 단계를 마지막으로 깬 단계의 다음 단계로 정해 둔다(열린 단계까지). 한 단계도 못 깼으면 그대로 둔다. 저장은 뒤따르는 보상 정산이 한다.
+func _remember_stage() -> void:
+	if mode().stage_spec != null and _last_cleared > 0:
+		SaveManager.set_selected_stage(weapon_id(), _last_cleared + 1)
 
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
 func _on_wave_timed_out(wave_index: int) -> void:
@@ -248,6 +259,7 @@ func _end_run(victory: bool) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
+	_remember_stage()
 	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())

@@ -52,8 +52,9 @@ func _build() -> void:
 	box.add_child(buttons)
 	_next = _button("STAGE_CLEAR_NEXT", false)
 	_retry = _button("STAGE_CLEAR_RETRY", true)
-	buttons.add_child(_next)
+	# 다시 도전은 왼쪽, 진행(다음 단계)은 오른쪽.
 	buttons.add_child(_retry)
+	buttons.add_child(_next)
 
 
 func _label(variation: StringName) -> Label:

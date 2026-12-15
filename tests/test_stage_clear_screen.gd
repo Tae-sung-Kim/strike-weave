@@ -72,3 +72,27 @@ func test_retry_selects_the_cleared_stage_as_start() -> void:
 	Events.stage_clear_chosen.emit(true)
 	await get_tree().process_frame
 	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 3, "방금 깬 3단계부터 다시")
+
+
+func _finish_after_clearing(start_selected: int, cleared_stage: int, unlocked: int) -> int:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	var weapon: String = RunManager.weapon_id()
+	SaveManager.data["weapon_stages"][weapon] = {"unlocked": unlocked, "selected": start_selected}
+	RunManager._last_cleared = cleared_stage
+	RunManager._end_run(false)
+	return SaveManager.selected_stage(weapon)
+
+
+func test_after_a_run_the_next_start_is_the_stage_after_the_last_cleared() -> void:
+	assert_eq(await _finish_after_clearing(4, 5, 6), 6, "4에서 시작해 5를 깨고 끝 → 6")
+
+
+func test_run_without_a_clear_keeps_the_chosen_stage() -> void:
+	assert_eq(await _finish_after_clearing(3, 0, 6), 3)
+
+
+func test_next_start_never_passes_the_unlocked_stage() -> void:
+	assert_eq(await _finish_after_clearing(2, 6, 6), 6)
