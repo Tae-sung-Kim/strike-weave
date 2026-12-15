@@ -3,12 +3,12 @@ extends RefCounted
 # 순수 함수: 무기별 단계 진행. entries = {무기id: {"unlocked": 열린 마지막 단계(1~), "selected": 고른 시작 단계(0이면 열린 마지막)}}.
 
 
-## 처음 쓰는 무기의 시작 단계: 가장 깊이 열린 무기 단계의 절반(최소 1).
+## 처음 쓰는 무기의 시작 단계: 가장 깊이 열린 무기 단계의 3분의 1(최소 1, 2026-12-16 사용자 결정).
 static func initial(entries: Dictionary) -> int:
 	var deepest: int = 1
 	for id in entries:
 		deepest = maxi(deepest, int(entries[id].get("unlocked", 1)))
-	return maxi(1, deepest / 2)
+	return maxi(1, deepest / 3)
 
 
 static func unlocked(entries: Dictionary, id: String) -> int:

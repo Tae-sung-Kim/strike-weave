@@ -2,10 +2,10 @@ extends GutTest
 # StageProgress: 무기별 단계 진행(열기·선택·새 무기 시작 단계), 세이브 v18 변환.
 
 
-func test_new_weapon_starts_at_half_of_deepest() -> void:
+func test_new_weapon_starts_at_a_third_of_deepest() -> void:
 	assert_eq(StageProgress.unlocked({}, "sword"), 1)
 	var e: Dictionary = {"sword": {"unlocked": 13, "selected": 0}}
-	assert_eq(StageProgress.unlocked(e, "staff"), 6)
+	assert_eq(StageProgress.unlocked(e, "staff"), 4)
 	assert_eq(StageProgress.unlocked({"sword": {"unlocked": 2, "selected": 0}}, "staff"), 1)
 
 
@@ -35,7 +35,7 @@ func test_weapons_are_independent() -> void:
 	StageProgress.record_clear(e, "sword", 1)
 	StageProgress.record_clear(e, "sword", 2)
 	assert_eq(StageProgress.unlocked(e, "sword"), 3)
-	assert_eq(StageProgress.unlocked(e, "bow"), 1, "새 무기는 깊이의 절반(3/2=1)")
+	assert_eq(StageProgress.unlocked(e, "bow"), 1, "새 무기는 깊이의 3분의 1(3/3=1)")
 
 
 func test_cleared_count() -> void:
@@ -63,3 +63,4 @@ func test_stage_mode_uses_stage_gen_and_never_ends() -> void:
 	assert_false(RunWaves.is_last(mode, run, 5000))
 	assert_true(RunWaves.wave_at(mode, run, 9).is_boss_wave, "10단계는 보스")
 	assert_false(RunWaves.wave_at(mode, run, 0).is_boss_wave)
+
