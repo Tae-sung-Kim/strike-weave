@@ -1881,3 +1881,7 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## 물·번개 지형 효과(2026-12-15, F5 대기)
 - 물 지형: 안에 있으면 이동 30% 느려짐(`TerrainData.slow`, 같은 속성 적·보스 제외, 플레이어는 적용). 번개 지형: 3초마다 0.35초 감전 경직(`shock_interval`/`shock_time`, 적은 StatusEffect SHOCK, 플레이어는 `_shock_left`로 이동·입력 멈춤, 회피 중엔 안 걸림). `TerrainField.speed_scale_at`/`shock_terrain_at`, 테스트 +1.
+- 스킬 칸 막대를 아래로 13px 내림(HUD SkillBar offset_top 277→290).
+- 스킬 칸 막대를 10px 더 내림(SkillBar offset_top 290→300).
+- 스킬 칸 막대 더 내림(offset_top 300→304; 308은 2줄 이름이 화면 끝에 닿아 304로).
+- 스킬 칸 이름이 3줄(속성/◆마력/관통탄)이면 아래가 잘리던 것: `SkillSlotBar._fit_to_bottom`이 가장 긴 이름 높이에 맞춰 막대를 위로 올림(짧으면 hud.tscn 위치 유지, `bottom_margin` 4px).

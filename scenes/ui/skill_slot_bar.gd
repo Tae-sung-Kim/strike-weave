@@ -27,6 +27,8 @@ extends HBoxContainer
 ## 이름 한 줄이 들어갈 폭 = 칸 폭 + (칸 사이 간격 - 이 값). 넘으면 글자를 줄인다.
 @export var name_margin: float = 2.0
 @export var min_name_font: int = 6
+## 이름 글자 아래 끝과 화면 아래 끝 사이 여백(px).
+@export var bottom_margin: float = 4.0
 
 var _shades: Array[ColorRect] = []
 var _time_labels: Array[Label] = []
@@ -39,6 +41,10 @@ var _bag_tween: Tween
 ## 마지막으로 쓴 입력 장치(true = 패드)에 맞춰 키 이름을 보여 준다.
 var _pad: bool = false
 var _last_skills: Array[SkillData] = []
+## 가장 긴(줄이 많은) 이름의 높이. 막대 아래 끝이 화면 밖으로 나가지 않게 위치를 맞춘다.
+var _name_height: float = 0.0
+## hud.tscn에서 정한 원래 위쪽 위치(처음 한 번 기억).
+var _home_top: float = INF
 
 
 func _ready() -> void:
@@ -67,6 +73,8 @@ func _process(delta: float) -> void:
 ## 칸 수는 Player.SKILL_ACTIONS 기준 + 마지막 회피 칸. 빈 칸은 흐리게 그린다.
 func build(skills: Array[SkillData]) -> void:
 	_last_skills = skills
+	if _home_top == INF:
+		_home_top = offset_top
 	# 칸을 다시 만들어도 칸별 남은 쿨타임 표시는 이어 간다(문 선택 뒤).
 	var old_left: Array[float] = _cooldown_left.duplicate()
 	var old_total: Array[float] = _cooldown_total.duplicate()
@@ -75,6 +83,7 @@ func build(skills: Array[SkillData]) -> void:
 	for child in get_children():
 		child.queue_free()
 	_shades.clear()
+	_name_height = 0.0
 	_time_labels.clear()
 	_cooldown_left.clear()
 	_cooldown_total.clear()
@@ -96,6 +105,16 @@ func build(skills: Array[SkillData]) -> void:
 	_bag_label = _time_labels[-1]
 	_bag_label.pivot_offset = slot_size / 2.0
 	_bag_label.text = str(_bag_count)
+	_fit_to_bottom()
+
+
+## 이름이 가장 긴 칸의 아래 끝이 화면 아래 여백(bottom_margin) 안에 들어오도록 막대를 위로 올린다(이름이 3줄이어도 안 잘림). 이름이 짧으면 원래 위치(hud.tscn)를 지킨다.
+func _fit_to_bottom() -> void:
+	var limit: float = get_viewport_rect().size.y - bottom_margin
+	var needed: float = slot_size.y + 2.0 + _name_height
+	var top: float = minf(_home_top, limit - needed)
+	offset_bottom = top + (offset_bottom - offset_top)
+	offset_top = top
 
 
 
@@ -169,6 +188,7 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 		title.size = Vector2(slot_size.x * 3.0, 0.0)
 		title.position = Vector2(-slot_size.x, slot_size.y + 2.0)
 		slot.add_child(title)
+		_name_height = maxf(_name_height, title.get_line_height() * (title.text.count("\n") + 1))
 
 	_shades.append(shade)
 	_time_labels.append(time)
