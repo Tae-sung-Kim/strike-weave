@@ -26,6 +26,8 @@ var shadows: ShadowField
 ## 속성 지형. Arena가 넣는다. 속성 있는 적의 공격에 지형 배율을 곱한다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
+var _poison_left: float = 0.0
+var _poison_stacks: int = 0
 ## 빗나간 뒤 같은 공격이 다시 판정되지 않게 거는 짧은 무적(초).
 @export var miss_invuln_time: float = 0.4
 var _hp: int = 0
@@ -57,6 +59,7 @@ func _physics_process(delta: float) -> void:
 	_invuln_left = maxf(0.0, _invuln_left - delta)
 	_blink_left = maxf(0.0, _blink_left - delta)
 	_update_burn(delta)
+	_update_poison(delta)
 	visual.visible = _blink_left <= 0.0 or fmod(_blink_left, blink_interval * 2.0) < blink_interval
 	if _invuln_left <= 0.0:
 		_check_contact_damage()
@@ -135,6 +138,28 @@ func _update_burn(delta: float) -> void:
 	if _hp <= 0:
 		_die()
 
+
+## 독 지형 위에 서 있으면 주기마다 독이 한 겹 쌓이고 겹 수 × 비율만큼 입는다(벗어나면 겹이 사라진다. 회피 무적 중엔 안 입는다).
+func _update_poison(delta: float) -> void:
+	var zone: TerrainData = terrain.poison_terrain_at(global_position) if terrain != null and _hp > 0 else null
+	if zone == null:
+		_poison_stacks = 0
+		_poison_left = 0.0
+		return
+	if _poison_left <= 0.0:
+		_poison_left = zone.poison_interval
+	_poison_left -= delta
+	if _poison_left > 0.0 or _invuln_left > 0.0:
+		return
+	_poison_left = zone.poison_interval
+	_poison_stacks = mini(_poison_stacks + 1, zone.poison_max_stacks)
+	var amount: int = maxi(1, roundi(max_hp * zone.poison_percent * _poison_stacks))
+	_hp = maxi(0, _hp - amount)
+	Events.player_health_changed.emit(_hp, max_hp)
+	Events.player_hurt.emit(amount)
+	_play_flash()
+	if _hp <= 0:
+		_die()
 
 func _play_flash() -> void:
 	if _flash_tween != null and _flash_tween.is_valid():

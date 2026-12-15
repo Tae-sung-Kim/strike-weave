@@ -52,6 +52,8 @@ var hazards: HazardField
 ## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
+var _poison_left: float = 0.0
+var _poison_stacks: int = 0
 var _shock_left: float = -1.0
 const TERRAIN_SHOCK: StatusEffect = preload("res://data/effects/shock.tres")
 var _style: EnemyStyle
@@ -103,6 +105,8 @@ func reset() -> void:
 	_dead = false
 	_hitstun_left = 0.0
 	_burn_left = 0.0
+	_poison_left = 0.0
+	_poison_stacks = 0
 	_knockback = Vector2.ZERO
 	last_skill_tags = []
 	last_skill_time = -INF
@@ -134,6 +138,9 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		return
 	_update_shock(delta)
+	_update_poison(delta)
+	if _dead:
+		return
 	_update_status(delta)
 	if _dead:
 		return
@@ -234,6 +241,21 @@ func _update_shock(delta: float) -> void:
 		var shock: StatusEffect = TERRAIN_SHOCK.duplicate()
 		shock.duration = zone.shock_time
 		apply_status(shock, 0)
+
+## 독 지형 위에서 주기마다 독이 쌓이며 겹 수 × 비율만큼 피해(보스와 같은 속성 적은 제외, 벗어나면 초기화).
+func _update_poison(delta: float) -> void:
+	var zone: TerrainData = terrain.poison_terrain_at(global_position, data.element) if terrain != null and not data.is_boss else null
+	if zone == null:
+		_poison_stacks = 0
+		_poison_left = 0.0
+		return
+	if _poison_left <= 0.0:
+		_poison_left = zone.poison_interval
+	_poison_left -= delta
+	if _poison_left <= 0.0:
+		_poison_left = zone.poison_interval
+		_poison_stacks = mini(_poison_stacks + 1, zone.poison_max_stacks)
+		_apply_damage(maxi(1, roundi(_max_hp * zone.poison_percent * _poison_stacks)))
 
 ## 불 지형 위에서 주기마다 최대 체력 비율 화상(보스와 같은 속성 적은 제외). 번쩍임만.
 func _update_burn(delta: float) -> void:

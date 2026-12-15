@@ -19,6 +19,9 @@ const PENALTY_COLOR: Color = Color(1.0, 0.45, 0.35)
 @export var spark_count: int = 4
 @export var spark_interval: float = 0.14
 @export var spark_length: float = 0.35
+## 독: 올라오는 거품 개수와 한 번 떠올라 터지는 시간(초).
+@export var bubble_count: int = 6
+@export var bubble_time: float = 1.6
 
 var color: Color = Color.WHITE
 var radius: float = 40.0
@@ -117,6 +120,13 @@ func _draw() -> void:
 			_draw_rim(rim, flame_wobble, flame_speed, 7.0)
 			# 안쪽 따뜻한 빛이 깜빡인다.
 			draw_circle(Vector2.ZERO, radius * 0.6, Color(1, 0.55, 0.15, 0.05 + 0.03 * sin(_t * 7.0)))
+		&"poison":
+			_draw_rim(rim, 1.2, 3.0, 5.0)
+			for i in bubble_count:
+				var life: float = fposmod(_t / bubble_time + float(i) / bubble_count * 1.7, 1.0)
+				var ang: float = float(i) * 2.399 + floorf(_t / bubble_time + float(i) / bubble_count * 1.7) * 1.3
+				var spot: Vector2 = Vector2.from_angle(ang) * radius * (0.25 + 0.55 * fposmod(float(i) * 0.37, 1.0))
+				draw_arc(spot + Vector2(0, -life * 4.0), 1.0 + life * 2.2, 0.0, TAU, 10, Color(0.65, 1.0, 0.3, 0.7 * (1.0 - life)), 1.0)
 		&"water":
 			_draw_rim(rim, water_wobble, 2.0, 2.0)
 			for i in ripple_count:

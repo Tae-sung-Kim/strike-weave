@@ -62,3 +62,29 @@ func test_water_terrain_slows_and_lightning_shocks() -> void:
 	assert_not_null(bolt.shock_terrain_at(Vector2(10, 0)))
 	assert_null(bolt.shock_terrain_at(Vector2(10, 0), &"lightning"), "같은 속성 적은 감전 안 됨")
 	assert_null(water.shock_terrain_at(Vector2(10, 0)), "물 지형엔 감전 없음")
+
+
+func test_poison_terrain_data_and_immunity() -> void:
+	var poison: TerrainData = load("res://data/terrain/poison.tres")
+	var field: TerrainField = TerrainField.new([Vector2.ZERO] as Array[Vector2], [poison] as Array[TerrainData], 40.0)
+	assert_not_null(field.poison_terrain_at(Vector2(10, 0)))
+	assert_null(field.poison_terrain_at(Vector2(10, 0), &"poison"), "독 적은 안 걸림")
+	assert_null(field.poison_terrain_at(Vector2(200, 0)), "밖")
+	assert_null(TerrainField.new([Vector2.ZERO] as Array[Vector2], [WATER] as Array[TerrainData], 40.0).poison_terrain_at(Vector2(10, 0)), "물 지형엔 독 없음")
+	assert_gt(poison.poison_percent, 0.0)
+
+
+func test_poison_enemies_and_zone_are_registered() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var has_zone: bool = false
+	for z in run.zones:
+		if z != null and z.element == &"poison":
+			has_zone = true
+			assert_eq(z.terrain.tag, &"poison")
+	assert_true(has_zone, "독 지역이 지역 목록에 있음")
+	var wave: WaveData = load("res://data/waves/wave_04.tres")
+	var found: bool = false
+	for e in wave.entries:
+		if e.enemy != null and e.enemy.element == &"poison":
+			found = true
+	assert_true(found, "웨이브에 독 적이 있음")

@@ -6,7 +6,7 @@ extends RefCounted
 const FACE_PARTS: Array[String] = ["Mouth", "FangL", "FangR", "Brow", "Shine", "Crack", "HornL", "HornR"]
 const EYE_PARTS: Array[String] = ["Eye", "EyeL", "EyeR", "Pupil", "PupilL", "PupilR", "Shine", "ShineL", "ShineR"]
 const CUTE: Array[StringName] = [&"water", &"wind"]
-const FIERCE: Array[StringName] = [&"fire", &"lightning", &"earth"]
+const FIERCE: Array[StringName] = [&"fire", &"lightning", &"earth", &"poison"]
 const STYLE_NODE: String = "Style"
 
 ## 장식 크기 배율, 후광 반지름·진하기. 화면이 작아(640×360) 장식이 작으면 안 보이므로 크게 잡는다.
@@ -120,6 +120,13 @@ func _build_decor(element: StringName) -> Node2D:
 			_add(group, [Vector2(0.5, -7), Vector2(1.5, -11.5), Vector2(4.5, -10.5), Vector2(5, -6.5)], Color(0.62, 0.58, 0.5))
 			_add(group, [Vector2(-6.4, -5.6), Vector2(-0.8, -2.8), Vector2(-0.8, -4.2), Vector2(-5.8, -7.0)], Color(0.18, 0.12, 0.06))
 			_add(group, [Vector2(6.4, -5.6), Vector2(5.8, -7.0), Vector2(0.8, -4.2), Vector2(0.8, -2.8)], Color(0.18, 0.12, 0.06))
+		&"poison":
+			# 머리 위 독 방울과 얼굴 옆으로 흘러내리는 독 줄기, 사나운 눈썹.
+			_add(group, [Vector2(0, -14.5), Vector2(2.4, -10), Vector2(2.6, -8.2), Vector2(1.2, -6.8), Vector2(-1.2, -6.8), Vector2(-2.6, -8.2), Vector2(-2.4, -10)], Color(0.7, 1.0, 0.3))
+			_add(group, _circle(Vector2(-5.5, -8), 1.4), Color(0.55, 0.95, 0.35))
+			_add(group, _circle(Vector2(5.5, -9.5), 1.0), Color(0.55, 0.95, 0.35))
+			_add(group, [Vector2(-6.4, -5.4), Vector2(-0.8, -2.6), Vector2(-0.8, -4.2), Vector2(-5.6, -6.8)], Color(0.1, 0.2, 0.04))
+			_add(group, [Vector2(6.4, -5.4), Vector2(5.6, -6.8), Vector2(0.8, -4.2), Vector2(0.8, -2.6)], Color(0.1, 0.2, 0.04))
 		&"water":
 			_add(group, [Vector2(0, -14.5), Vector2(2.4, -10), Vector2(2.6, -8.2), Vector2(1.2, -6.8), Vector2(-1.2, -6.8), Vector2(-2.6, -8.2), Vector2(-2.4, -10)], Color(0.85, 0.97, 1.0))
 			_add(group, _circle(Vector2(-5.2, 2.8), 1.6), Color(1.0, 0.6, 0.75, 0.7))

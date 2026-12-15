@@ -66,3 +66,11 @@ func shock_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainDa
 	if terrain == null or terrain.shock_interval <= 0.0 or (immune_tag != &"" and immune_tag == terrain.tag):
 		return null
 	return terrain
+
+
+## point가 독 지형이면 그 지형(아니면 null). immune_tag와 같은 속성이면 null.
+func poison_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainData:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or terrain.poison_percent <= 0.0 or (immune_tag != &"" and immune_tag == terrain.tag):
+		return null
+	return terrain

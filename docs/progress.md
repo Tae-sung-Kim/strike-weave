@@ -1888,3 +1888,8 @@ n## 2026-12-08 (세이브 초기화 요청)
 
 ## 속성 지형 움직임(2026-12-15, F5 대기)
 - `TerrainPatch`: 불 = 불티 파티클 + 일렁이는 테두리·안쪽 빛 깜빡임, 물 = 번져 나가는 물결 3겹 + 출렁이는 테두리, 번개 = 0.14초마다 새로 튀는 꺾인 전기 줄기(노란 빛). 값은 `@export`.
+
+## 독 지역·지형·몬스터(2026-12-15, F5 대기)
+- 독 지역(`data/zones/poison.tres`, 지역 목록에 추가, 번역 ZONE_POISON), 독 지형(`data/terrain/poison.tres`: 서 있으면 1초마다 독 한 겹(최대 3), 겹 수×최대 체력 1%, 벗어나면 초기화, 독 적·보스 제외, 반대 속성 불): `TerrainData.poison_*`, `TerrainField.poison_terrain_at`, `PlayerHealth._update_poison`, `Enemy._update_poison`(reset에서 초기화).
+- 독 몬스터 2종: 독 돌진형(`poison_charger`), 독침 사수(`poison_shooter`, 불꽃 사수와 같은 공격), 웨이브 3~6(돌진형 2마리)·4~5(사수 2마리)에 추가. 독 속성 얼굴·장식(독 방울 + 사나운 눈썹, EnemyStyle FIERCE).
+- 독 지형 표시: 올라오는 거품·일렁이는 테두리(TerrainPatch). 테스트 +2(GUT 394), verify 486.
