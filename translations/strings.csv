@@ -202,6 +202,7 @@ SKILL_STAT_SHARDS,조각,Shards
 SKILL_STAT_COST,강화 비용,Upgrade cost
 SKILL_STAT_RATE,성공률,Success rate
 FUSE_DISCOVERED,만든 조합 %d / %d,Fusions made %d / %d
+FUSE_FUSED_WEAPON_ONLY,"이 무기로 만들 수 있는 조합이 없어요. 스킬 조합은 합성 무기(마검·저격 석궁·마도 홀)에서만 쓸 수 있어요","No fusions for this weapon. Skill fusion is only for fusion weapons (Spellblade, Sniper Crossbow, Arcane Scepter)"
 SKILL_PIERCE_ARROW,관통 화살,Piercing Arrow
 SKILL_EXPLOSIVE_ARROW,폭발 화살,Explosive Arrow
 SKILL_BINDING_ARROW,속박 화살,Binding Arrow

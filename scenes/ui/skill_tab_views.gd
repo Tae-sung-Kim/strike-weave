@@ -168,7 +168,8 @@ func make_discovered(ids: Array) -> VBoxContainer:
 		else:
 			# 아직 못 만들면 재료 태그 하나만 힌트로 보여 준다.
 			chips.add_child(make_slot("???\n%s + ?" % SkillData.tag_name(recipe.tag_a), s.slot_empty_color, s.discovered_chip_size))
-	var header: Label = s.make_label(tr(s.discovered_format) % [made, total], false)
+	var header_text: String = tr(s.discovered_format) % [made, total] if total > 0 else tr("FUSE_FUSED_WEAPON_ONLY")
+	var header: Label = s.make_label(header_text, false)
 	header.add_theme_color_override("font_color", s.header_color)
 	box.add_child(header)
 	box.add_child(chips)
