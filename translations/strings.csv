@@ -404,10 +404,12 @@ RECORDS_EMPTY,아직 기록이 없어요,No records yet
 RECORD_UNIT_STAGE,%d단계,Stage %d
 RECORD_UNIT_BOSS,보스 %d,Boss %d
 RECORD_TIER,시련 %d,Trial %d
-RECORD_ROW,%d위  %s  ·  %s  ·  처치 %d  ·  %s  ·  %s  ·  %s%s,#%d  %s  ·  %s  ·  Kills %d  ·  %s  ·  %s  ·  %s%s
+RECORD_ROW,%s  ·  %s  ·  처치 %d  ·  %s  ·  %s  ·  %s%s,%s  ·  %s  ·  Kills %d  ·  %s  ·  %s  ·  %s%s
 RECORD_ALL_WEAPONS,전체,All
 RECORD_WIN,승리,Victory
 RESULT_NEW_RECORD,신기록!,New record!
+RESULT_RECORD_HIT,기록 갱신: %s · %s,Record set: %s · %s
+RESULT_LAST_CLEAR,마지막으로 깬 단계: %s · %s,Last cleared: %s · %s
 RECORD_TIER_BASE,기본,Normal
 ELEMENT_SMOG,스모그,Smog
 ELEMENT_SWAMP,늪,Swamp

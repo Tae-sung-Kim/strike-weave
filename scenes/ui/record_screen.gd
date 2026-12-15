@@ -70,7 +70,7 @@ func _redraw() -> void:
 		list.add_child(_label(tr("RECORDS_EMPTY"), Color(0.6, 0.6, 0.68)))
 		return
 	for i in records.size():
-		list.add_child(_label(row_text(records[i], i, mode.stage_spec != null), first_color if i == 0 else Color.WHITE))
+		list.add_child(_label(row_text(records[i], mode.stage_spec != null), first_color if i == 0 else Color.WHITE))
 
 
 ## 지금 탭의 기록 목록 키: 전체 탭이면 모드, 무기 탭이면 모드#무기.
@@ -82,11 +82,11 @@ func _list_key(mode: GameMode) -> String:
 
 
 ## 기록 한 줄 글자. 단계 모드는 "깬 단계", 그 밖은 "보스 N"(깬 보스 수), 그 뒤에 그 단계를 깬 시간.
-func row_text(entry: Dictionary, index: int, is_stage_mode: bool) -> String:
+func row_text(entry: Dictionary, is_stage_mode: bool) -> String:
 	var progress: String = tr("RECORD_UNIT_STAGE" if is_stage_mode else "RECORD_UNIT_BOSS") % entry["progress"]
 	var tier: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER") % entry["tier"]
 	var win: String = "  ·  " + tr("RECORD_WIN") if entry["victory"] else ""
-	return tr("RECORD_ROW") % [index + 1, progress, RunRecords.time_text(entry["time"]), entry["kills"], _weapon_name(entry["weapon"]), tier, entry["date"], win]
+	return tr("RECORD_ROW") % [progress, RunRecords.time_text(entry["time"]), entry["kills"], _weapon_name(entry["weapon"]), tier, entry["date"], win]
 
 
 func _weapon_name(id: String) -> String:

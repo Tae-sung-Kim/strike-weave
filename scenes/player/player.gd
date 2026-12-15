@@ -48,6 +48,8 @@ var _pad: PadAim = PadAim.new()
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
+const SHOCK_TINT: Color = Color(1.0, 1.0, 0.45)
+
 var _shock_left: float = 0.0
 var _shock_timer: float = -1.0
 ## 물웅덩이(안에 있으면 느려짐). Arena가 넣는다.
@@ -159,6 +161,8 @@ func _physics_process(delta: float) -> void:
 	var dash: Vector2 = caster.update(delta, aim_angle)
 
 	_update_terrain_shock(delta)
+	# 감전 중에는 몸이 노랗게 보여서 경직을 알 수 있다.
+	body.self_modulate = SHOCK_TINT if _shock_left > 0.0 else Color.WHITE
 	if _shock_left > 0.0:
 		_shock_left -= delta
 		velocity = _knockback

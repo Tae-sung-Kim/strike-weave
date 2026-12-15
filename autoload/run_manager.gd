@@ -33,8 +33,9 @@ var _game_time: float = 0.0
 ## 마지막으로 깬 단계(웨이브 번호+1, 0 = 아직 못 깸)와 그 단계를 깨는 데 걸린 시간, 현재 웨이브가 시작된 시각(기록판용).
 var _last_cleared: int = 0
 var _last_clear_time: float = RunRecords.UNKNOWN_TIME
-## 이 판에서 지금까지 남긴 기록 줄(단계를 깰 때마다 갱신).
-var _run_entry: Dictionary = {}
+## 이 판에서 새로 생기거나 갱신된 단계 기록들 [단계, 시간]과 신기록 여부(결과 창에 보여 준다).
+var _record_hits: Array = []
+var _new_best: bool = false
 var _wave_started_at: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
@@ -115,7 +116,8 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_last_cleared = 0
 	_last_clear_time = RunRecords.UNKNOWN_TIME
-	_run_entry = {}
+	_record_hits = []
+	_new_best = false
 	_drops.clear()
 	_pool = RunLoadout.skill_pool(RUN, weapon_type())
 	_rune_pool = RUN.drop_runes.duplicate()
@@ -169,7 +171,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 		return
 	_last_cleared = _wave_index + 1
 	_last_clear_time = _game_time - _wave_started_at
-	_save_record({"kills": _kills, "victory": false})
+	_save_record(is_last_wave(_wave_index))
 	_record_stage_clear()
 	if is_last_wave(_wave_index):
 		_end_run(true)
@@ -223,7 +225,10 @@ func _end_run(victory: bool) -> void:
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
-	_save_record(result)
+	result["new_best"] = _new_best
+	result["record_hits"] = _record_hits.duplicate()
+	result["record_unit"] = "RECORD_UNIT_STAGE" if mode().stage_spec != null else "RECORD_UNIT_BOSS"
+	result["last_clear"] = [_last_cleared, _last_clear_time]
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
@@ -232,9 +237,12 @@ func _end_run(victory: bool) -> void:
 	Events.run_result_ready.emit(result)
 
 
-## 단계를 깰 때마다 기록을 남기고(죽거나 중간에 나가도 남도록), 끝나면 최종 값으로 같은 줄을 갱신한다.
-func _save_record(result: Dictionary) -> void:
-	_run_entry = RunSettlement.record(result, mode(), weapon_id(), tier_index(), _last_cleared, _last_clear_time, _run_entry)
+## 단계를 깰 때마다 그 단계 기록을 남긴다(이후 죽거나 나가도 남는다).
+func _save_record(victory: bool) -> void:
+	var hit: Dictionary = RunSettlement.record(mode(), weapon_id(), tier_index(), _last_cleared, _last_clear_time, _kills, victory)
+	if hit["changed"]:
+		_record_hits.append([_last_cleared, _last_clear_time])
+	_new_best = _new_best or hit["new_best"]
 
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.

@@ -75,12 +75,26 @@ func _show_count(t: float) -> void:
 	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
 	if _result["tier_unlocked"]:
 		tier_line += "\n" + tr(tier_unlocked_text)
-	var record_line: String = tr(new_record_text) + "\n\n" if _result.get("new_best", false) else ""
+	var record_line: String = record_block()
 	if _result["result_format"] != "":
 		body.text = record_line + tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 		return
 	body.text = record_line + tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 
+
+## 결과 위쪽 기록 글자: 신기록!(있으면), 이번 판에 새로 생기거나 갱신된 단계 기록들, 없으면 마지막으로 깬 단계와 시간. 깬 단계가 없으면 빈 글자.
+func record_block() -> String:
+	var lines: PackedStringArray = []
+	if _result.get("new_best", false):
+		lines.append(tr(new_record_text))
+	var unit: String = _result.get("record_unit", "RECORD_UNIT_STAGE")
+	for hit: Array in _result.get("record_hits", []):
+		lines.append(tr("RESULT_RECORD_HIT") % [tr(unit) % hit[0], RunRecords.time_text(hit[1])])
+	var last: Array = _result.get("last_clear", [0, -1.0])
+	if lines.is_empty() or _result.get("record_hits", []).is_empty():
+		if last[0] > 0:
+			lines.append(tr("RESULT_LAST_CLEAR") % [tr(unit) % last[0], RunRecords.time_text(last[1])])
+	return "\n".join(lines) + "\n\n" if not lines.is_empty() else ""
 
 ## 제목 밑 가로 구분선(다른 창과 같은 모양).
 func _add_title_rule(at: Vector2, width: float) -> void:

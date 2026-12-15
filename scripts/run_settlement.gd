@@ -15,23 +15,21 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 		push_warning("판 결과 저장 실패: 재화가 다음 실행에 남지 않을 수 있다")
 	return reward
 
-
-## 판 기록을 남기고 저장한다. 전체 목록(모드)과 무기별 목록(모드#무기) 둘 다에 넣고, 결과(result)에 new_best(전체에서 이전 기록이 있었고 이번이 1등)를 넣는다.
-## previous = 같은 판에서 앞서 남긴 기록(있으면 지우고 새로 넣는다: 단계를 깰 때마다 한 줄을 갱신). 새 기록 줄을 돌려준다(못 남기면 {}).
-## cleared = 마지막으로 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 한 단계도 못 깬 판(cleared 0)은 기록하지 않는다.
-static func record(result: Dictionary, mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float, previous: Dictionary = {}) -> Dictionary:
-	result["new_best"] = false
+## cleared = 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 돌려주는 값: changed = 기록이 새로 생기거나 갱신됨, new_best = 이전 기록이 있던 모드에서 더 높은 단계를 처음 깼거나 같은 단계를 더 빨리 깸.
+## 단계를 깰 때마다 그 단계 기록을 남기고 저장한다. 전체 목록(모드)과 무기별 목록(모드#무기) 둘 다에서 같은 단계 줄은 가장 빠른 기록으로만 갱신한다.
+## cleared = 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 신기록이면 true: 이전 기록이 있던 모드에서 더 높은 단계를 처음 깼거나 같은 단계를 더 빨리 깼다.
+static func record(mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float, kills: int, victory: bool) -> Dictionary:
+	var none: Dictionary = {"changed": false, "new_best": false}
 	if cleared <= 0:
-		return previous
-	var before: Array = RunRecords.without(SaveManager.records(mode.display_name), previous)
-	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, result["kills"], result["victory"], Time.get_date_string_from_system())
-	var weapon_mode: String = RunRecords.weapon_key(mode.display_name, weapon_id)
-	var rank: int = SaveManager.add_record(mode.display_name, entry, previous)
-	var weapon_rank: int = SaveManager.add_record(weapon_mode, entry, previous)
-	result["new_best"] = rank == 0 and not before.is_empty()
-	if (rank >= 0 or weapon_rank >= 0 or not previous.is_empty()) and not SaveManager.save():
+		return none
+	var before: Array = SaveManager.records(mode.display_name)
+	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, kills, victory, Time.get_date_string_from_system())
+	var overall: Dictionary = SaveManager.add_record(mode.display_name, entry)
+	var by_weapon: Dictionary = SaveManager.add_record(RunRecords.weapon_key(mode.display_name, weapon_id), entry)
+	if (overall["changed"] or by_weapon["changed"]) and not SaveManager.save():
 		push_warning("판 기록 저장 실패")
-	return entry
+	var higher: bool = before.is_empty() or cleared > before[0]["progress"]
+	return {"changed": overall["changed"] or by_weapon["changed"], "new_best": overall["changed"] and not before.is_empty() and (overall["replaced"] or higher)}
 
 
 ## 결과 화면 값. tier_before = 정산 전 해금 단계(해금 여부 비교용).
