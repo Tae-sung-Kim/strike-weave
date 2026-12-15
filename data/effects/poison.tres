@@ -8,5 +8,5 @@ kind = 6
 duration = 4.0
 tag = &"poison"
 tick_interval = 0.5
-tick_ratio = 0.08
+tick_ratio = 0.06
 max_stacks = 5

@@ -46,7 +46,7 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
-	var amount: int = DamageCalc.calculate(caster.damage, skill.damage_multiplier * caster.boost.damage_mult * caster.weapon.damage_scale * caster.weapon.trait_multiplier(tags, caster.bonus_trait) * caster.focus.multiplier(enemy, skill, caster.weapon, caster.bonus_focus_max, RunManager.game_time()), multiplier)
+	var amount: int = DamageCalc.calculate(caster.damage, skill.damage_multiplier * (caster.combo_table.no_rune_damage_scale if skill.element == null and not tags.is_empty() else 1.0) * caster.boost.damage_mult * caster.weapon.damage_scale * caster.weapon.trait_multiplier(tags, caster.bonus_trait) * caster.focus.multiplier(enemy, skill, caster.weapon, caster.bonus_focus_max, RunManager.game_time()), multiplier)
 	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
 	if caster.terrain != null:
 		amount = maxi(1, roundi(amount * caster.terrain.multiplier_at(caster.global_position, tags)))
