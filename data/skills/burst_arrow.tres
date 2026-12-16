@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/heavy_arrow.tscn" id="2_proj"]
 [ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
 [ext_resource type="Resource" path="res://data/skills/options/ignite.tres" id="92_b"]
 
@@ -21,7 +21,7 @@ hit_strength = 1
 cooldown = 7.0
 unlock_cost = 300
 options = Array[ExtResource("89_optscript")]([ExtResource("92_b")])
-effect_color = Color(1, 0.6, 0.25, 1)
+effect_color = Color(1, 0.45, 0.25, 1)
 projectile_scene = ExtResource("2_proj")
 projectile_speed = 440.0
 projectile_range = 300.0

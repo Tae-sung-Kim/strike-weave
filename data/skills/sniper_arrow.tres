@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="SkillData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
-[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/heavy_arrow.tscn" id="2_proj"]
 [ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
 
 [resource]
@@ -19,7 +19,7 @@ knockback = 40.0
 cooldown = 6.0
 unlock_cost = 320
 options = Array[ExtResource("89_optscript")]([])
-effect_color = Color(0.75, 0.9, 0.5, 1)
+effect_color = Color(1, 0.95, 0.85, 1)
 projectile_scene = ExtResource("2_proj")
 projectile_speed = 560.0
 projectile_range = 520.0

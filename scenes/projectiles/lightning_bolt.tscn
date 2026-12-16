@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/projectiles/projectile.gd" id="1_proj"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(16, 5)
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="LightningBolt" type="Area2D"]
+collision_layer = 8
+collision_mask = 38
+monitorable = false
+script = ExtResource("1_proj")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+material = SubResource("add")
+color = Color(1, 1, 1, 0.3)
+polygon = PackedVector2Array(-16, -1, -8, -6, -2, -1, 5, -6, 14, 0, 5, 6, -2, 1, -8, 6)
+
+[node name="Bolt" type="Line2D" parent="Visual"]
+points = PackedVector2Array(-14, 2, -8, -3, -3, 2, 3, -3, 9, 1, 14, 0)
+width = 2.0
+default_color = Color(1, 1, 1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/projectiles/projectile.gd" id="1_proj"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(26, 4)
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="HeavyArrow" type="Area2D"]
+collision_layer = 8
+collision_mask = 38
+monitorable = false
+script = ExtResource("1_proj")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Streak" type="Polygon2D" parent="Visual"]
+material = SubResource("add")
+color = Color(1, 1, 1, 0.45)
+polygon = PackedVector2Array(-34, 0, -8, -3.5, 12, -2, 12, 2, -8, 3.5)
+
+[node name="Shaft" type="Polygon2D" parent="Visual"]
+color = Color(0.9, 0.85, 0.75, 1)
+polygon = PackedVector2Array(-22, -1, 8, -1, 8, 1, -22, 1)
+
+[node name="Fletch" type="Polygon2D" parent="Visual"]
+color = Color(1, 1, 1, 0.9)
+polygon = PackedVector2Array(-24, -3.5, -16, -1, -16, 1, -24, 3.5, -21, 0)
+
+[node name="Head" type="Polygon2D" parent="Visual"]
+color = Color(1, 1, 1, 1)
+polygon = PackedVector2Array(15, 0, 7, -3.5, 9, 0, 7, 3.5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")

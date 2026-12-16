@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/projectiles/projectile.gd" id="1_proj"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(18, 4)
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="IceShard" type="Area2D"]
+collision_layer = 8
+collision_mask = 38
+monitorable = false
+script = ExtResource("1_proj")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Glow" type="Polygon2D" parent="Visual"]
+material = SubResource("add")
+color = Color(1, 1, 1, 0.3)
+polygon = PackedVector2Array(-22, 0, -4, -4.5, 12, 0, -4, 4.5)
+
+[node name="Shard" type="Polygon2D" parent="Visual"]
+color = Color(1, 1, 1, 0.95)
+polygon = PackedVector2Array(-14, 0, -3, -3, 13, 0, -3, 3)
+
+[node name="Edge" type="Polygon2D" parent="Visual"]
+color = Color(1, 1, 1, 0.6)
+polygon = PackedVector2Array(-3, -3, 13, 0, -3, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("shape")
