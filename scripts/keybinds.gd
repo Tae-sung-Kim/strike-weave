@@ -4,12 +4,35 @@ extends RefCounted
 # 입력 값(code) 하나로 키와 마우스 버튼을 모두 나타낸다: 양수 = 키보드 키(physical_keycode, 자판 위치), 음수 = 마우스 버튼(-button_index). 0 = 없음.
 # 이동(move_to, 기본 좌클릭)도 바꿀 수 있어서 좌클릭을 다른 동작에 주면 이동이 쓰던 입력과 맞바꾼다(이동이 항상 어딘가에 남는다). 휠은 쓸 수 없다. 일시정지(Esc)는 취소 키이기도 해서 바꾸지 않는다. 이동·조준은 마우스, 패드는 따로.
 
-const ACTIONS: Array[StringName] = [&"move_to", &"attack", &"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5", &"dodge"]
+const ACTIONS: Array[StringName] = [&"move_to", &"attack", &"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5", &"dodge", &"move_up", &"move_down", &"move_left", &"move_right"]
+## 방향 이동 키(키보드 이동). 기본은 비어 있다(패드 스틱만). 기존 방향 이동 입력(move_*)에 키를 더한다.
+const DIRECTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
+
+## 조작 방식 프리셋. 마우스 = 프로젝트 기본(빈 값), 키보드 = 이동 WASD + 평타 좌클릭 + 스킬 1~5 + 회피 Space + 클릭 이동은 우클릭.
+## 값은 입력(code): 키는 자판 위치(physical_keycode), 마우스 버튼은 음수. 모두 서로 다른 입력이어야 한다(테스트가 확인).
+const PRESET_MOUSE: StringName = &"mouse"
+const PRESET_KEYBOARD: StringName = &"keyboard"
+const PRESET_CUSTOM: StringName = &"custom"
+const PRESETS: Array[StringName] = [PRESET_MOUSE, PRESET_KEYBOARD, PRESET_CUSTOM]
 ## 쓸 수 있는 마우스 버튼(좌클릭, 우클릭, 가운데, 옆 버튼 둘). 휠은 못 쓴다.
 const MOUSE_BUTTONS: Array[int] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 
 ## 프로젝트에 정해진 기본 입력(처음 apply 때 Input Map에서 읽어 둔다).
 static var _defaults: Dictionary = {}
+
+
+## 조작 방식 프리셋의 binds. 마우스 방식 = 비어 있음(기본). 모르는 이름은 마우스 방식.
+static func preset(name: StringName) -> Dictionary:
+	if name != PRESET_KEYBOARD:
+		return {}
+	return {"move_to": -MOUSE_BUTTON_RIGHT, "attack": -MOUSE_BUTTON_LEFT, "skill_1": KEY_1, "skill_2": KEY_2, "skill_3": KEY_3, "skill_4": KEY_4, "skill_5": KEY_5, "dodge": KEY_SPACE, "move_up": KEY_W, "move_down": KEY_S, "move_left": KEY_A, "move_right": KEY_D}
+
+
+## binds가 어느 프리셋인가(둘 다 아니면 직접 설정).
+static func current_preset(binds: Dictionary) -> StringName:
+	if binds.is_empty():
+		return PRESET_MOUSE
+	return PRESET_KEYBOARD if binds == clean(preset(PRESET_KEYBOARD)) else PRESET_CUSTOM
 
 
 ## 쓸 수 있는 값인가: 키보드 키(양수) 또는 허용한 마우스 버튼(음수).
@@ -48,8 +71,10 @@ static func conflict(binds: Dictionary, action: StringName, code: int) -> String
 static func assign(binds: Dictionary, action: StringName, code: int) -> Dictionary:
 	if not is_valid(code):
 		return binds.duplicate()
-	var out: Dictionary = binds.duplicate()
 	var other: StringName = conflict(binds, action, code)
+	if other != &"" and code_of(binds, action) == 0:
+		return binds.duplicate()  # 입력이 없는 동작(방향 키)은 맞바꿀 입력이 없어 다른 동작의 입력을 못 가져간다.
+	var out: Dictionary = binds.duplicate()
 	if other != &"":
 		out[String(other)] = code_of(binds, action)
 	out[String(action)] = code
@@ -96,12 +121,13 @@ static func apply(binds: Dictionary) -> void:
 	_ensure_defaults()
 	for action in ACTIONS:
 		var code: int = code_of(binds, action)
-		if not is_valid(code) or _current_code(action) == code:
+		if _current_code(action) == code:
 			continue
 		for event in InputMap.action_get_events(action):
 			if event is InputEventKey or event is InputEventMouseButton:
 				InputMap.action_erase_event(action, event)
-		InputMap.action_add_event(action, _event(code))
+		if is_valid(code):  # 0 = 입력 없음(방향 키 기본)
+			InputMap.action_add_event(action, _event(code))
 
 
 static func _event(code: int) -> InputEvent:

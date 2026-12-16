@@ -526,3 +526,14 @@ TUT_SKIP,건너뛰기,Skip
 KEY_MOUSE_3,휠 클릭,MMB
 KEY_MOUSE_8,마우스 뒤 버튼,Mouse Back
 KEY_MOUSE_9,마우스 앞 버튼,Mouse Forward
+KEY_PRESET,조작 방식,Control scheme
+KEY_PRESET_MOUSE,마우스 이동 (좌클릭 이동 · Q W E R F),Mouse (click to move · Q W E R F)
+KEY_PRESET_KEYBOARD,키보드 이동 (WASD · 스킬 1~5),Keyboard (WASD · skills 1-5)
+KEY_PRESET_CUSTOM,직접 설정,Custom
+KEY_NONE,없음,None
+KEY_TAKEN,%s 동작이 이미 쓰고 있어요. 그 동작의 키를 먼저 바꾸세요,Already used by %s. Change that action first
+KEYACT_MOVE_UP,위로 이동,Move up
+KEYACT_MOVE_DOWN,아래로 이동,Move down
+KEYACT_MOVE_LEFT,왼쪽 이동,Move left
+KEYACT_MOVE_RIGHT,오른쪽 이동,Move right
+TUT_MOVE_KEYS,%s: 이동 (마우스로 조준),%s: Move (aim with the mouse)

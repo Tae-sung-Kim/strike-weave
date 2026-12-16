@@ -53,7 +53,7 @@ func _input(event: InputEvent) -> void:
 	if _panel == null or not event.is_pressed() or event.is_echo():
 		return
 	var action: StringName = &""
-	if event.is_action(&"move_to"):
+	if event.is_action(&"move_to") or Keybinds.DIRECTIONS.any(func(a: StringName) -> bool: return event.is_action(a)):
 		action = TutorialSteps.MOVE
 	elif event.is_action(&"attack"):
 		action = TutorialSteps.ATTACK
@@ -81,7 +81,14 @@ func _show_step() -> void:
 	var action: StringName = TutorialSteps.ORDER[_step]
 	match action:
 		TutorialSteps.MOVE:
-			_label.text = tr("TUT_MOVE") % InputHint.text(&"move_to", false)
+			var keyboard: bool = Keybinds.code_of(SaveManager.get_setting("keybinds"), &"move_up") != 0
+			if keyboard:
+				var dirs: PackedStringArray = []
+				for dir in [&"move_up", &"move_left", &"move_down", &"move_right"]:
+					dirs.append(InputHint.text(dir, false))
+				_label.text = tr("TUT_MOVE_KEYS") % "/".join(dirs)
+			else:
+				_label.text = tr("TUT_MOVE") % InputHint.text(&"move_to", false)
 		TutorialSteps.ATTACK:
 			_label.text = tr("TUT_ATTACK") % InputHint.text(&"attack", false)
 		TutorialSteps.SKILL:

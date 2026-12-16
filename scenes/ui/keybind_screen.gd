@@ -5,12 +5,13 @@ extends CanvasLayer
 
 signal closed
 
-@export var panel_width: float = 230.0
+@export var panel_width: float = 400.0
 
 var _rows: Dictionary = {}
 var _waiting: StringName = &""
 var _note: Label
 var _first: Button
+var _preset: OptionButton
 
 
 func _ready() -> void:
@@ -34,20 +35,28 @@ func _ready() -> void:
 	title.text = tr("KEY_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	var preset_row: HBoxContainer = HBoxContainer.new()
+	var preset_label: Label = Label.new()
+	preset_label.text = tr("KEY_PRESET")
+	preset_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preset_row.add_child(preset_label)
+	_preset = OptionButton.new()
+	for key in ["KEY_PRESET_MOUSE", "KEY_PRESET_KEYBOARD", "KEY_PRESET_CUSTOM"]:
+		_preset.add_item(tr(key))
+	_preset.item_selected.connect(_on_preset_selected)
+	preset_row.add_child(_preset)
+	box.add_child(preset_row)
+	var columns: HBoxContainer = HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 16)
+	box.add_child(columns)
+	var left: VBoxContainer = VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var right: VBoxContainer = VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(left)
+	columns.add_child(right)
 	for action in Keybinds.ACTIONS:
-		var row: HBoxContainer = HBoxContainer.new()
-		var label: Label = Label.new()
-		label.text = tr("KEYACT_" + String(action).to_upper())
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		var button: Button = Button.new()
-		button.custom_minimum_size = Vector2(80, 0)
-		button.pressed.connect(_start_waiting.bind(action))
-		row.add_child(button)
-		box.add_child(row)
-		_rows[action] = button
-		if _first == null:
-			_first = button
+		_add_row(right if Keybinds.DIRECTIONS.has(action) else left, action)
 	_note = Label.new()
 	_note.add_theme_font_size_override("font_size", 9)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -64,6 +73,23 @@ func _ready() -> void:
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
 	box.add_child(buttons)
+
+
+## 동작 하나의 행(이름 + 현재 입력 버튼)을 parent에 더한다.
+func _add_row(parent: Control, action: StringName) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	var label: Label = Label.new()
+	label.text = tr("KEYACT_" + String(action).to_upper())
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var button: Button = Button.new()
+	button.custom_minimum_size = Vector2(80, 0)
+	button.pressed.connect(_start_waiting.bind(action))
+	row.add_child(button)
+	parent.add_child(row)
+	_rows[action] = button
+	if _first == null:
+		_first = button
 
 
 func open() -> void:
@@ -90,6 +116,7 @@ func _binds() -> Dictionary:
 
 func _refresh() -> void:
 	var binds: Dictionary = _binds()
+	_preset.select(Keybinds.PRESETS.find(Keybinds.current_preset(binds)))
 	for action in _rows:
 		var button: Button = _rows[action]
 		button.text = tr("KEY_PRESS") if action == _waiting else _code_text(Keybinds.code_of(binds, action))
@@ -99,7 +126,7 @@ func _refresh() -> void:
 func _code_text(code: int) -> String:
 	if code < 0:
 		return tr("KEY_MOUSE_%d" % -code)
-	return OS.get_keycode_string(code as Key) if code > 0 else "?"
+	return OS.get_keycode_string(code as Key) if code > 0 else tr("KEY_NONE")
 
 
 func _start_waiting(action: StringName) -> void:
@@ -136,9 +163,22 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var binds: Dictionary = _binds()
 	var other: StringName = Keybinds.conflict(binds, _waiting, code)
-	SaveManager.set_setting("keybinds", Keybinds.assign(binds, _waiting, code))
-	_note.text = tr("KEY_SWAPPED") % tr("KEYACT_" + String(other).to_upper()) if other != &"" else tr("KEY_HINT")
+	var other_name: String = tr("KEYACT_" + String(other).to_upper())
+	if other != &"" and Keybinds.code_of(binds, _waiting) == 0:
+		_note.text = tr("KEY_TAKEN") % other_name
+	else:
+		SaveManager.set_setting("keybinds", Keybinds.assign(binds, _waiting, code))
+		_note.text = tr("KEY_SWAPPED") % other_name if other != &"" else tr("KEY_HINT")
 	_waiting = &""
+	_refresh()
+
+
+## 조작 방식을 고르면 그 프리셋의 키 설정으로 한 번에 바뀐다("직접 설정"은 지금 값을 유지).
+func _on_preset_selected(index: int) -> void:
+	if Keybinds.PRESETS[index] != Keybinds.PRESET_CUSTOM:
+		SaveManager.set_setting("keybinds", Keybinds.preset(Keybinds.PRESETS[index]))
+		_note.text = tr("KEY_HINT")
+		_waiting = &""
 	_refresh()
 
 

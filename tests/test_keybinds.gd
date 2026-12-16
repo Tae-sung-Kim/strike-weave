@@ -91,3 +91,33 @@ func test_left_click_on_attack_moves_movement_to_the_other_input() -> void:
 	Keybinds.apply(b)
 	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"attack"))
 	assert_false(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"move_to"))
+
+
+func test_keyboard_preset_is_valid_unique_and_recognized() -> void:
+	var p: Dictionary = Keybinds.preset(Keybinds.PRESET_KEYBOARD)
+	assert_eq(p.size(), Keybinds.ACTIONS.size(), "모든 동작에 값이 있다")
+	assert_eq(Keybinds.clean(p), p, "값이 모두 쓸 수 있고 서로 다르다")
+	assert_eq(Keybinds.current_preset(p), Keybinds.PRESET_KEYBOARD)
+	assert_eq(Keybinds.current_preset({}), Keybinds.PRESET_MOUSE)
+	assert_eq(Keybinds.current_preset(Keybinds.assign(p, &"skill_1", KEY_Z)), Keybinds.PRESET_CUSTOM)
+	assert_eq(Keybinds.preset(&"nonsense"), {}, "모르는 이름은 마우스 방식")
+
+
+func test_keyboard_preset_makes_wasd_move_and_mouse_click_attack() -> void:
+	Keybinds.apply(Keybinds.preset(Keybinds.PRESET_KEYBOARD))
+	var k: InputEventKey = InputEventKey.new()
+	k.physical_keycode = KEY_W
+	k.pressed = true
+	assert_true(InputMap.event_is_action(k, &"move_up"))
+	assert_false(InputMap.event_is_action(k, &"skill_2"), "W는 더 이상 스킬이 아니다")
+	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"attack"))
+	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_RIGHT), &"move_to"))
+	Keybinds.apply({})
+	assert_false(InputMap.event_is_action(k, &"move_up"), "마우스 방식으로 돌리면 방향 키가 빠진다")
+	assert_true(InputMap.event_is_action(k, &"skill_2"))
+
+
+func test_direction_without_a_key_cannot_take_another_actions_key() -> void:
+	assert_eq(Keybinds.default_code(&"move_up"), 0)
+	assert_eq(Keybinds.assign({}, &"move_up", Keybinds.default_code(&"skill_2")), {}, "맞바꿀 입력이 없어 거절")
+	assert_eq(Keybinds.assign({}, &"move_up", KEY_I), {"move_up": KEY_I as int})

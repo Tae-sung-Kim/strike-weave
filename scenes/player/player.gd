@@ -259,7 +259,9 @@ func _tick_timers(delta: float) -> void:
 func _start_dodge() -> void:
 	# 패드는 스틱 방향(없으면 가까운 적 반대쪽)으로, 마우스는 무기별 기본 방향(조준 기준)으로 피한다.
 	var pad_dir: Vector2 = _pad.dodge_direction(global_position)
-	_dodge_dir = pad_dir if pad_dir != Vector2.ZERO else DodgeRule.direction(weapon.dodge_kind, aim_angle)
+	# 방향 키(키보드 이동)를 누르고 있으면 그 방향으로, 아니면 커서 방향(무기별).
+	var held: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	_dodge_dir = pad_dir if pad_dir != Vector2.ZERO else (held.normalized() if held != Vector2.ZERO else DodgeRule.direction(weapon.dodge_kind, aim_angle))
 	motion_fx.start_dodge(_dodge_dir)
 	_end_leap()
 	_dodge_left = dodge_time
