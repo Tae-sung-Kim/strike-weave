@@ -22,3 +22,5 @@ effect_color = Color(0.9, 0.4, 0.9, 0.8)
 cast_sfx = &"sword_swing"
 hit_sfx = &"sword_hit"
 unlock_cost = 300
+slash_half_angle_deg = 55.0
+slash_apex = 0.5

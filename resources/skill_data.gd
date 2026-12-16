@@ -49,6 +49,12 @@ enum Motion { SWING, THRUST }
 ## 칸에 끼운 속성 룬(불 베기 = 베기 + 불). 비우면 무속성. 칸의 복사본에서 바꿔 끼운다(with_element).
 @export var element: ElementData
 
+## 베기·찌르기 부채꼴의 반각(도). 0 = 기본(무기 계열 기본값).
+@export var slash_half_angle_deg: float = 0.0
+## 부채꼴 안쪽 꼭짓점 위치(0~0.9, 날 끝이 뾰족해짐). -1 = 기본.
+@export var slash_apex: float = -1.0
+## 회전 베기에서 칼날 수(2 이상이면 별 모양, 0 = 원).
+@export var spin_blades: int = 0
 @export_group("Slam")
 ## 들어 올리는 시간(초). 이 뒤에 맞는다. 회피로 끊긴다.
 @export var hit_delay: float = 0.0

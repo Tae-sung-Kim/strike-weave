@@ -48,12 +48,8 @@ var _pad: PadAim = PadAim.new()
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
-const SHOCK_TINT: Color = Color(1.0, 1.0, 0.1)
-const SHOCK_TINT_DIM: Color = Color(1.0, 0.85, 0.4)
-
-var _shock_left: float = 0.0
+var _shock: PlayerShock = PlayerShock.new()
 var _shock_fx: ShockFx
-var _shock_timer: float = -1.0
 ## 물웅덩이(안에 있으면 느려짐). Arena가 넣는다.
 var hazards: HazardField
 var _attack_scale: float = 1.0
@@ -139,26 +135,6 @@ func _ready() -> void:
 	Events.skill_slots_changed.connect(_on_skill_slots_changed)
 
 
-## 감전 중에는 몸 전체가 노랗게 깜빡인다(알파는 회피 연출이 쓰므로 건드리지 않는다).
-func _show_shock() -> void:
-	var tint: Color = SHOCK_TINT if _shock_left > 0.0 and int(_shock_left * 20.0) % 2 == 0 else (SHOCK_TINT_DIM if _shock_left > 0.0 else Color.WHITE)
-	visual.modulate = Color(tint.r, tint.g, tint.b, visual.modulate.a)
-	_shock_fx.tick(_shock_left > 0.0, get_physics_process_delta_time())
-
-
-## 번개 지형 위에서 주기마다 잠깐 감전(경직)한다. 회피 중에는 걸리지 않는다.
-func _update_terrain_shock(delta: float) -> void:
-	var zone: TerrainData = health.terrain.shock_terrain_at(global_position) if health.terrain != null and _dodge_left <= 0.0 else null
-	if zone == null:
-		_shock_timer = -1.0
-		return
-	if _shock_timer < 0.0:
-		_shock_timer = zone.shock_interval
-	_shock_timer -= delta
-	if _shock_timer <= 0.0:
-		_shock_timer = zone.shock_interval
-		_shock_left = zone.shock_time
-
 func _physics_process(delta: float) -> void:
 	if _dead:
 		return
@@ -172,11 +148,12 @@ func _physics_process(delta: float) -> void:
 	# 돌진 베기 중에는 미끄러지기만 한다(회피로 끊을 수 있다).
 	var dash: Vector2 = caster.update(delta, aim_angle)
 
-	_update_terrain_shock(delta)
-	# 감전 중에는 몸이 노랗게 보여서 경직을 알 수 있다.
-	_show_shock()
-	if _shock_left > 0.0:
-		_shock_left -= delta
+	# 번개 지형 위에서 주기마다 감전(경직), 회피 중에는 걸리지 않는다. 감전 중에는 몸이 노랗게 깜빡인다.
+	_shock.update(delta, health.terrain.shock_terrain_at(global_position) if health.terrain != null and _dodge_left <= 0.0 else null)
+	visual.modulate = _shock.tint(visual.modulate.a)
+	_shock_fx.tick(_shock.is_shocked(), delta)
+	if _shock.is_shocked():
+		_shock.tick(delta)
 		velocity = _knockback
 		_knockback = _knockback.move_toward(Vector2.ZERO, hurt_knockback_decay * delta)
 		move_and_slide()

@@ -24,3 +24,5 @@ extends Resource
 @export_range(1.0, 2.0) var native_size_scale: float = 1.15
 ## 이 속성 지역의 보스가 돌림에 더하는 전용 공격(boss_variant가 복사본에만 넣는다). 비우면 없음.
 @export var boss_attack: EnemyAttack
+## boss_attack 말고도 더하는 전용 공격들(속성마다 다른 패턴).
+@export var boss_attacks_extra: Array[EnemyAttack] = []

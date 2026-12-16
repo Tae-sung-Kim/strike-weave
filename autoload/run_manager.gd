@@ -30,14 +30,9 @@ var _choosing: bool = false
 var _menu_paused: bool = false
 ## 게임 시간(초). 멈춘 동안(일시정지·문 선택) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
 var _game_time: float = 0.0
-## 마지막으로 깬 단계(웨이브 번호+1, 0 = 아직 못 깸)와 그 단계를 깨는 데 걸린 시간, 현재 웨이브가 시작된 시각(기록판용).
-var _last_cleared: int = 0
-var _last_clear_time: float = RunRecords.UNKNOWN_TIME
-## 이 판에서 새로 생기거나 갱신된 단계 기록들 [단계, 시간]과 신기록 여부(결과 창에 보여 준다).
-var _record_hits: Array = []
-var _new_best: bool = false
-## 방금 깬 단계의 기록 결과(단계 클리어 창에 보여 준다).
-var _last_hit: Dictionary = {}
+## 이 판의 기록 장부(깬 단계·클리어 시간·갱신된 기록·신기록).
+var _ledger: RunLedger = RunLedger.new()
+## 현재 웨이브가 시작된 게임 시각(클리어 시간 계산용).
 var _wave_started_at: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
@@ -100,7 +95,7 @@ func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
 	_ended = true
-	_remember_stage()
+	_ledger.remember_stage(mode(), weapon_id())
 	_grant_reward(false)
 	_go_to(ARENA_SCENE if retry else MENU_SCENE)
 
@@ -117,10 +112,7 @@ func _on_arena_ready() -> void:
 	_tier_at_start = SaveManager.get_unlocked_tier()
 	_stage_bonus = 0
 	_kills = 0
-	_last_cleared = 0
-	_last_clear_time = RunRecords.UNKNOWN_TIME
-	_record_hits = []
-	_new_best = false
+	_ledger.reset()
 	_drops.clear()
 	_pool = RunLoadout.skill_pool(RUN, weapon_type())
 	_rune_pool = RUN.drop_runes.duplicate()
@@ -172,9 +164,7 @@ func _on_loot_picked(item: Resource) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
-	_last_cleared = _wave_index + 1
-	_last_clear_time = _game_time - _wave_started_at
-	_save_record(is_last_wave(_wave_index))
+	_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, _game_time - _wave_started_at, _kills, is_last_wave(_wave_index))
 	_record_stage_clear()
 	if is_last_wave(_wave_index):
 		_end_run(true)
@@ -210,13 +200,9 @@ func _on_wave_cleared(wave_index: int) -> void:
 
 ## 단계를 깬 직후 클리어 시간·기록을 보여 주고 다시 도전할지 고르게 한다(게임이 멈춘 채 기다린다). 다시 도전이면 true.
 func _offer_stage_clear(run_id: int) -> bool:
-	var best: float = _last_clear_time
-	for entry: Dictionary in SaveManager.records(RunRecords.weapon_key(mode().display_name, weapon_id())):
-		if entry["progress"] == _last_cleared:
-			best = entry["time"]
 	_choosing = true
 	get_tree().paused = true
-	Events.stage_clear_offered.emit({"stage": _last_cleared, "time": _last_clear_time, "best": best, "new_record": _last_hit.get("changed", false)})
+	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false)})
 	var retry: bool = await Events.stage_clear_chosen
 	if run_id != _run_id:
 		return false
@@ -230,15 +216,11 @@ func _retry_stage() -> void:
 	if _ended:
 		return
 	_ended = true
-	SaveManager.set_selected_stage(weapon_id(), _last_cleared)
+	SaveManager.set_selected_stage(weapon_id(), _ledger.last_cleared)
 	_grant_reward(false)
 	_go_to(ARENA_SCENE)
 
 
-## 판이 끝나면(죽음·나가기·다시 하기) 다음에 시작할 단계를 마지막으로 깬 단계의 다음 단계로 정해 둔다(열린 단계까지). 한 단계도 못 깼으면 그대로 둔다. 저장은 뒤따르는 보상 정산이 한다.
-func _remember_stage() -> void:
-	if mode().stage_spec != null and _last_cleared > 0:
-		SaveManager.set_selected_stage(weapon_id(), _last_cleared + 1)
 
 ## 시간이 끝나면 쉬지 않고 바로 다음 웨이브. 남은 적은 Arena가 그대로 둔다. 마지막 웨이브는 다 잡을 때까지 계속.
 func _on_wave_timed_out(wave_index: int) -> void:
@@ -259,32 +241,20 @@ func _end_run(victory: bool) -> void:
 	_run_id += 1
 	get_tree().paused = false
 	Events.run_ended.emit(victory)
-	_remember_stage()
+	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
-	result["new_best"] = _new_best
-	result["record_hits"] = _record_hits.duplicate()
-	result["record_unit"] = "RECORD_UNIT_STAGE" if mode().stage_spec != null else "RECORD_UNIT_BOSS"
-	result["last_clear"] = [_last_cleared, _last_clear_time]
+	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
 		return
 	get_tree().paused = true
 	Events.run_result_ready.emit(result)
-
-
-## 단계를 깰 때마다 그 단계 기록을 남긴다(이후 죽거나 나가도 남는다).
-func _save_record(victory: bool) -> void:
-	var hit: Dictionary = RunSettlement.record(mode(), weapon_id(), tier_index(), _last_cleared, _last_clear_time, _kills, victory)
-	if hit["changed"]:
-		_record_hits.append([_last_cleared, _last_clear_time])
-	_new_best = _new_best or hit["new_best"]
-	_last_hit = hit
 
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.

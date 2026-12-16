@@ -96,3 +96,11 @@ func test_every_weapon_has_at_least_five_new_base_skills_and_ids_are_unique() ->
 				base[t] = base.get(t, 0) + 1
 	for t in WeaponData.WeaponType.values():
 		assert_gte(base.get(t, 0), 8 if t >= WeaponData.WeaponType.BATTLE_MAGE else 12, "무기 %d 기본 스킬 수" % t)
+
+
+func test_new_melee_skills_have_their_own_shapes() -> void:
+	var narrow: SkillData = load("res://data/skills/breaker_thrust.tres")
+	var wide: SkillData = load("res://data/skills/cross_slash.tres")
+	assert_lt(narrow.slash_half_angle_deg, wide.slash_half_angle_deg, "찌르기는 좁고 십자 베기는 넓다")
+	assert_gt((load("res://data/skills/blade_dance.tres") as SkillData).spin_blades, 1)
+	assert_eq((load("res://data/skills/slash.tres") as SkillData).slash_half_angle_deg, 0.0, "기존 스킬은 기본 모양")

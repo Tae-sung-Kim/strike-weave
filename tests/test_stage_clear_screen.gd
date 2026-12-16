@@ -81,7 +81,7 @@ func _finish_after_clearing(start_selected: int, cleared_stage: int, unlocked: i
 		await get_tree().process_frame
 	var weapon: String = RunManager.weapon_id()
 	SaveManager.data["weapon_stages"][weapon] = {"unlocked": unlocked, "selected": start_selected}
-	RunManager._last_cleared = cleared_stage
+	RunManager._ledger.last_cleared = cleared_stage
 	RunManager._end_run(false)
 	return SaveManager.selected_stage(weapon)
 

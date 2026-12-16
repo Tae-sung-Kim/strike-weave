@@ -27,3 +27,4 @@ cast_sfx = &"wave_shot"
 hit_sfx = &"sword_hit"
 pierce_count = 4
 unlock_cost = 300
+slash_half_angle_deg = 100.0

@@ -24,3 +24,4 @@ effect_color = Color(1, 0.45, 0.55, 0.7)
 cast_sfx = &"spin"
 hit_sfx = &"sword_hit"
 damage_multiplier = 0.9
+spin_blades = 6

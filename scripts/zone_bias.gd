@@ -50,5 +50,6 @@ static func boss_variant(boss: EnemyData, zone: RoomZone, tint_mix: float = 0.45
 		if cycle.is_empty() and boss.attack != null:
 			cycle.append(boss.attack)
 		cycle.append(zone.boss_attack)
+		cycle.append_array(zone.boss_attacks_extra)
 		copy.attack_cycle = cycle
 	return copy

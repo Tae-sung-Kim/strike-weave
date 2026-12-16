@@ -1,7 +1,9 @@
 [gd_resource type="Resource" script_class="RoomZone" format=3 uid="uid://lg3nv8g3jbc7"]
 
 [ext_resource type="Script" uid="uid://b3agvdx6vwl2x" path="res://resources/room_zone.gd" id="1_z"]
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="z_script"]
 [ext_resource type="Resource" path="res://data/enemies/boss_patch.tres" id="z_patch"]
+[ext_resource type="Resource" path="res://data/enemies/boss_water_fan.tres" id="z_extra"]
 [ext_resource type="Resource" path="res://data/terrain/water.tres" id="2_t"]
 
 [resource]
@@ -16,3 +18,4 @@ rune_weight = 2
 enemy_swap_chance = 0.5
 shape_points = PackedVector2Array(120, 24, 520, 24, 590, 60, 616, 120, 616, 240, 590, 300, 520, 336, 120, 336, 50, 300, 24, 240, 24, 120, 50, 60)
 boss_attack = ExtResource("z_patch")
+boss_attacks_extra = Array[ExtResource("z_script")]([ExtResource("z_extra")])

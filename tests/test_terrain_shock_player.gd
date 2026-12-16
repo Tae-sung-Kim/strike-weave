@@ -13,13 +13,13 @@ func test_player_is_shocked_and_tinted_on_lightning_terrain() -> void:
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < zone.shock_interval * 1000.0 + 1500.0:
 		await get_tree().physics_frame
-		if p._shock_left > 0.0:
+		if p._shock.left > 0.0:
 			shocked = true
 			assert_lt(p.visual.modulate.b, 0.5, "노란색(파랑이 빠짐)")
 			break
 	assert_true(shocked, "주기 안에 감전한다")
 	p.health.terrain = null
-	p._shock_left = 0.0
+	p._shock.left = 0.0
 	await get_tree().physics_frame
 	assert_eq(p.visual.modulate, Color.WHITE, "끝나면 원래 색")
 

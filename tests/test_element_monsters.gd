@@ -76,10 +76,10 @@ func test_relaunch_is_shorter_and_capped_then_lands_with_stun() -> void:
 	e.apply_status(air, 10)
 	var first: float = e._status.time_left(StatusEffect.Kind.AIRBORNE)
 	e._status.update(0.3)
-	e._air_elapsed = 0.3
+	e._juggle.elapsed = 0.3
 	e.apply_status(air, 10)
 	assert_lt(e._status.time_left(StatusEffect.Kind.AIRBORNE), first)
-	e._air_elapsed = air.air_max_total
+	e._juggle.elapsed = air.air_max_total
 	e._status.update(5.0)
 	e.apply_status(air, 10)
 	assert_false(e._status.has(StatusEffect.Kind.AIRBORNE), "한도를 넘으면 더 못 띄움")

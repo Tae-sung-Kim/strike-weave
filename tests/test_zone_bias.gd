@@ -75,7 +75,7 @@ func test_boss_variant_adds_zone_attack_to_cycle_only_on_the_copy() -> void:
 	var base_size: int = boss.attack_cycle.size()
 	var zone: RoomZone = load("res://data/zones/poison.tres")
 	var v: EnemyData = ZoneBias.boss_variant(boss, zone)
-	assert_eq(v.attack_cycle.size(), base_size + 1)
+	assert_eq(v.attack_cycle.size(), base_size + 1 + zone.boss_attacks_extra.size())
 	assert_eq(v.attack_cycle[base_size].kind, EnemyAttack.Kind.PATCH)
 	assert_eq(boss.attack_cycle.size(), base_size, "원본은 그대로")
 	for name in ["fire", "water", "lightning", "poison", "earth", "wind"]:
@@ -89,3 +89,16 @@ func test_terrain_field_add_and_remove_zone() -> void:
 	assert_eq(field.terrain_at(Vector2(20, 10)), fire)
 	field.remove_zone(Vector2(10, 10), fire)
 	assert_null(field.terrain_at(Vector2(20, 10)))
+
+
+func test_each_element_boss_has_its_own_extra_attack() -> void:
+	var kinds: Dictionary = {}
+	for name in ["fire", "water", "lightning", "poison", "earth", "wind"]:
+		var zone: RoomZone = load("res://data/zones/%s.tres" % name)
+		assert_eq(zone.boss_attacks_extra.size(), 1, name)
+		kinds[zone.boss_attacks_extra[0].resource_path] = true
+	assert_eq(kinds.size(), 6, "속성마다 다른 패턴")
+	var boss: EnemyData = load("res://data/enemies/boss.tres")
+	var fire: RoomZone = load("res://data/zones/fire.tres")
+	var v: EnemyData = ZoneBias.boss_variant(boss, fire)
+	assert_eq(v.attack_cycle.size(), boss.attack_cycle.size() + 2, "지형 떨구기 + 속성 패턴")

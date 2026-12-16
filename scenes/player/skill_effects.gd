@@ -126,7 +126,7 @@ func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 	_side = -_side
 	var swing: float = deg_to_rad(swing_angle_deg) * _side
 	var excl: bool = skill.is_exclusive()
-	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(exclusive_half_angle_deg if excl else slash_half_angle_deg), slash_segments, exclusive_apex if excl else 0.0), -swing)
+	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(skill.slash_half_angle_deg if skill.slash_half_angle_deg > 0.0 else (exclusive_half_angle_deg if excl else slash_half_angle_deg)), slash_segments, skill.slash_apex if skill.slash_apex >= 0.0 else (exclusive_apex if excl else 0.0)), -swing)
 	_slash_tween.tween_property(slash_effect, "rotation", swing, skill.motion_time * swing_time_ratio)
 	if skill.motion == SkillData.Motion.THRUST:
 		_thrust(skill.motion_time)
@@ -139,7 +139,7 @@ func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 
 ## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
 func play_spin(skill: SkillData) -> void:
-	_start_effect(skill, _make_blades(skill.area, exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() else _make_fan(skill.area, PI, spin_segments), 0.0)
+	_start_effect(skill, _make_blades(skill.area, skill.spin_blades if skill.spin_blades > 1 else exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() or skill.spin_blades > 1 else _make_fan(skill.area, PI, spin_segments), 0.0)
 	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
 	_hand_motion(0.0, TAU, skill.motion_time)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
