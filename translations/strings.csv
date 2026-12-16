@@ -538,3 +538,5 @@ KEYACT_MOVE_LEFT,왼쪽 이동,Move left
 KEYACT_MOVE_RIGHT,오른쪽 이동,Move right
 TUT_MOVE_KEYS,%s: 이동 (마우스로 조준),%s: Move (aim with the mouse)
 KEY_PRESS_PAD,버튼…,Button…
+SET_TUTORIAL_REPLAY,첫 판 안내 다시 보기,Replay tutorial
+SET_TUTORIAL_QUEUED,다음 판에 안내가 나와요,Shown next run

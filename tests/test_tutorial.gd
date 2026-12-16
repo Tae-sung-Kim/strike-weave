@@ -60,3 +60,14 @@ func test_no_skills_step_tells_how_to_equip() -> void:
 	hint._step = 2
 	hint._show_step()
 	assert_eq(hint._label.text, tr("TUT_NO_SKILL"))
+
+
+func test_settings_replay_button_turns_tutorial_back_on() -> void:
+	var menu: SettingsMenu = load("res://scenes/ui/settings_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	SaveManager.set_setting("tutorial_done", true)
+	menu.open()
+	assert_false(menu._tutorial_button.disabled)
+	menu._tutorial_button.pressed.emit()
+	assert_false(SaveManager.get_setting("tutorial_done"))
+	assert_true(menu._tutorial_button.disabled)

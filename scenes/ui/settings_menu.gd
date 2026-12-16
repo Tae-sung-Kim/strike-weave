@@ -16,6 +16,7 @@ signal closed
 @onready var close_button: Button = $Root/Panel/Close
 
 var _keys: KeybindScreen
+var _tutorial_button: Button
 
 
 func _ready() -> void:
@@ -41,6 +42,14 @@ func _ready() -> void:
 	add_child(_keys)
 	_keys.closed.connect(controls_button.grab_focus)
 	controls_button.pressed.connect(_keys.open)
+	# 첫 판 안내 다시 보기: 다음 판 시작 때 안내가 다시 나오게 tutorial_done을 끈다.
+	_tutorial_button = Button.new()
+	_tutorial_button.custom_minimum_size = controls_button.custom_minimum_size
+	_tutorial_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_tutorial_button.add_theme_font_size_override("font_size", 11)
+	_tutorial_button.pressed.connect(_on_tutorial_replay)
+	$Root/Panel.add_child(_tutorial_button)
+	$Root/Panel.move_child(_tutorial_button, controls_button.get_index() + 1)
 
 
 func open() -> void:
@@ -52,8 +61,16 @@ func open() -> void:
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
+	_tutorial_button.disabled = not SaveManager.get_setting("tutorial_done")
+	_tutorial_button.text = tr("SET_TUTORIAL_REPLAY") if not _tutorial_button.disabled else tr("SET_TUTORIAL_QUEUED")
 	show()
 	shake_check.grab_focus()
+
+
+func _on_tutorial_replay() -> void:
+	SaveManager.set_setting("tutorial_done", false)
+	_tutorial_button.disabled = true
+	_tutorial_button.text = tr("SET_TUTORIAL_QUEUED")
 
 
 func close() -> void:
