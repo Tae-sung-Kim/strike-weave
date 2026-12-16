@@ -128,3 +128,12 @@ func test_custom_preset_item_cannot_be_picked_by_hand() -> void:
 	add_child_autofree(screen)
 	assert_true(screen._preset.is_item_disabled(Keybinds.PRESETS.find(Keybinds.PRESET_CUSTOM)))
 	assert_false(screen._preset.is_item_disabled(0))
+
+
+func test_pad_column_follows_connected_pads() -> void:
+	var screen: KeybindScreen = load("res://scenes/ui/keybind_screen.tscn").instantiate()
+	add_child_autofree(screen)
+	screen.open()
+	var shown: bool = not Input.get_connected_joypads().is_empty()
+	for action in screen._pad_rows:
+		assert_eq(screen._pad_rows[action].visible, shown)

@@ -49,6 +49,7 @@ func _ready() -> void:
 	# "직접 설정"은 하나씩 바꾸면 자동으로 표시되는 상태라 직접 고를 수 없다.
 	_preset.set_item_disabled(Keybinds.PRESETS.find(Keybinds.PRESET_CUSTOM), true)
 	_preset.item_selected.connect(_on_preset_selected)
+	Input.joy_connection_changed.connect(func(_id: int, _connected: bool) -> void: _show_pad_column())
 	preset_row.add_child(_preset)
 	box.add_child(preset_row)
 	var columns: HBoxContainer = HBoxContainer.new()
@@ -80,6 +81,17 @@ func _ready() -> void:
 	box.add_child(buttons)
 
 
+## 패드 버튼 열은 패드가 연결돼 있을 때만 보인다(연결/해제에 따라 바뀐다).
+func _show_pad_column() -> void:
+	var connected: bool = not Input.get_connected_joypads().is_empty()
+	for action in _pad_rows:
+		_pad_rows[action].visible = connected
+	if not connected and _waiting_pad:
+		_waiting = &""
+		_waiting_pad = false
+		_refresh()
+
+
 ## 동작 하나의 행(이름 + 현재 입력 버튼)을 parent에 더한다.
 func _add_row(parent: Control, action: StringName) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
@@ -106,6 +118,7 @@ func _add_row(parent: Control, action: StringName) -> void:
 func open() -> void:
 	_waiting = &""
 	_waiting_pad = false
+	_show_pad_column()
 	_note.text = tr("KEY_HINT")
 	_refresh()
 	show()
