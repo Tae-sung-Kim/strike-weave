@@ -170,10 +170,16 @@ static func stringify(data: Dictionary) -> String:
 	return JSON.stringify(data, "\t")
 
 
-## JSON 숫자는 float로 읽힌다. 숫자가 아니거나 음수면 0.
+## 손으로 고친 파일이 터뜨리지 못하게 정수 값의 상한.
+const MAX_VALUE: int = 999_999_999
+
+
+## JSON 숫자는 float로 읽힌다. 숫자가 아니거나 음수, NaN이면 0, 너무 크면 MAX_VALUE.
 static func _non_negative_int(value: Variant) -> int:
-	if value is int or value is float:
-		return maxi(0, int(value))
+	if value is int:
+		return clampi(value, 0, MAX_VALUE)
+	if value is float and not is_nan(value):
+		return int(clampf(value, 0.0, float(MAX_VALUE)))
 	return 0
 
 

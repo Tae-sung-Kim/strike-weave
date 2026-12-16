@@ -128,3 +128,13 @@ func test_migrate_v18_drops_endless_keys() -> void:
 	var out: Dictionary = SaveData.migrate(old)
 	assert_false(out.has("endless_unlocked"))
 	assert_false(out.has("best_endless_wave"))
+
+
+func test_hand_edited_huge_or_broken_numbers_are_clamped() -> void:
+	var out: Dictionary = SaveData.migrate({"currency": 1.0e30, "stash": {"runes": {"fire": 9.9e20, "water": -5, "wind": "lots"}, "shards": {"x": NAN}}})
+	assert_eq(out["currency"], SaveData.MAX_VALUE)
+	assert_eq(out["stash"]["runes"]["fire"], SaveData.MAX_VALUE)
+	assert_false(out["stash"]["runes"].has("water"), "음수는 버린다")
+	assert_false(out["stash"]["runes"].has("wind"), "숫자가 아니면 버린다")
+	assert_eq(SaveData.migrate({"currency": -50})["currency"], 0)
+	assert_eq(SaveData.migrate({"currency": "abc"})["currency"], 0)

@@ -88,7 +88,7 @@ func add_drops(items: Array) -> void:
 
 func add_stash(kind: String, id: StringName, amount: int) -> void:
 	var counts: Dictionary = data["stash"][kind]
-	var total: int = counts.get(String(id), 0) + amount
+	var total: int = mini(counts.get(String(id), 0) + amount, SaveData.MAX_VALUE)
 	if total > 0:
 		counts[String(id)] = total
 	else:
@@ -212,7 +212,7 @@ func get_currency() -> int:
 
 
 func add_currency(amount: int) -> void:
-	data["currency"] = maxi(0, data["currency"] + amount)
+	data["currency"] = clampi(data["currency"] + amount, 0, SaveData.MAX_VALUE)
 
 
 ## 장착과 룬 보관 개수를 한 번에 바꾸고 저장한다(룬을 박거나 부술 때). 저장 실패면 되돌리고 false.
