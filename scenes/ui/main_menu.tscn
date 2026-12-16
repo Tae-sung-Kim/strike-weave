@@ -158,6 +158,17 @@ theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 33
 horizontal_alignment = 1
 
+[node name="Tagline" type="Label" parent="."]
+layout_mode = 0
+offset_top = 52.0
+offset_right = 640.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.82, 0.8, 0.9, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1
+
 [node name="Currency" type="Label" parent="." unique_id=1866661272]
 layout_mode = 0
 offset_left = 220.0
