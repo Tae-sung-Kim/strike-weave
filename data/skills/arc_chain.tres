@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
+[ext_resource type="Script" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/shock_hit.tres" id="91_a"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"arc_chain"
+weapon_types = Array[int]([1])
+display_name = "SKILL_ARC_CHAIN"
+range_type = 1
+tags = Array[StringName]([&"magic"])
+damage_multiplier = 0.8
+area = 8.0
+knockback = 30.0
+cooldown = 6.0
+unlock_cost = 320
+options = Array[ExtResource("89_optscript")]([ExtResource("91_a")])
+effect_color = Color(1, 0.95, 0.35, 1)
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 300.0
+projectile_range = 260.0
+chain_count = 5
+chain_range = 90.0
+chain_falloff = 0.85
+cast_sfx = &"magic_cast"
+hit_sfx = &"zap"

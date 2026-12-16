@@ -16,3 +16,4 @@ effects = Array[ExtResource("3_effscript")]([ExtResource("4_a")])
 hit_effect = ExtResource("9_hit")
 knockback_add = 180.0
 fused = true
+components = Array[StringName]([&"earth", &"wind"])

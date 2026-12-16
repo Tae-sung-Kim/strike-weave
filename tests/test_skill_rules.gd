@@ -81,3 +81,18 @@ func test_unlock_price_is_capped() -> void:
 		many.append("s%d" % i)
 	assert_eq(SkillUnlock.price(s, many, 0.1, 2.5), 250, "상한 2.5배")
 	assert_eq(SkillUnlock.price(s, many, 0.1), 500, "상한 없으면 계속 오름")
+
+
+func test_every_weapon_has_at_least_five_new_base_skills_and_ids_are_unique() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var ids: Dictionary = {}
+	var base: Dictionary = {}
+	for s in run.skill_pool:
+		assert_false(ids.has(s.id), "id 중복 %s" % s.id)
+		ids[s.id] = true
+		assert_ne(tr(s.display_name), s.display_name, "%s 이름 번역" % s.id)
+		if not s.fused:
+			for t in s.weapon_types:
+				base[t] = base.get(t, 0) + 1
+	for t in WeaponData.WeaponType.values():
+		assert_gte(base.get(t, 0), 8 if t >= WeaponData.WeaponType.BATTLE_MAGE else 12, "무기 %d 기본 스킬 수" % t)

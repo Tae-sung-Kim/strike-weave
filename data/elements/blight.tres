@@ -16,3 +16,4 @@ effects = Array[ExtResource("3_effscript")]([ExtResource("4_a"), ExtResource("5_
 hit_effect = ExtResource("9_hit")
 
 fused = true
+components = Array[StringName]([&"poison", &"earth"])

@@ -445,3 +445,54 @@ STAGE_CLEAR_BEST,최고 기록 %s,Best %s
 STAGE_CLEAR_NEW,기록 갱신!,New record!
 STAGE_CLEAR_NEXT,다음 단계,Next stage
 STAGE_CLEAR_RETRY,다시 도전,Try again
+REACTION_FLARE,발화,Flare
+REACTION_FIREDAMP,폭연,Firedamp
+REACTION_SHATTER,파쇄,Shatter
+REACTION_COLD_SNAP,한풍,Cold Snap
+REACTION_CONDUCT,전도,Conduction
+REACTION_THUNDERHEAD,뇌풍,Thunder Gale
+REACTION_GROUNDING,접지,Grounding
+REACTION_OVERHEAT,과열,Overheat
+REACTION_ERUPTION,분출,Eruption
+REACTION_EROSION,침식,Erosion
+REACTION_FAULT_ARC,균열 방전,Fault Arc
+REACTION_DUST_BURST,먼지 폭풍,Dust Burst
+REACTION_SEEPAGE,스며듦,Seepage
+REACTION_TOXIC_BLAST,독 폭발,Toxic Blast
+REACTION_TOXIC_SPREAD,독 확산,Toxic Spread
+REACTION_CATALYZE,촉진,Catalyze
+REACTION_FIRE_WHIRL,불꽃 회오리,Fire Whirl
+REACTION_STORM_CLOUD,뇌운,Storm Cloud
+REACTION_SLEET,진눈깨비,Sleet
+REACTION_SAND_WHIRL,모래 회오리,Sand Whirl
+REACTION_TOXIC_FOG,독안개,Toxic Fog
+SKILL_CROSS_SLASH,십자 베기,Cross Slash
+SKILL_BREAKER_THRUST,파쇄 찌르기,Breaker Thrust
+SKILL_BLADE_DANCE,칼춤,Blade Dance
+SKILL_IRON_SMASH,철퇴 강타,Iron Smash
+SKILL_SKY_CLEAVE,하늘 가르기,Sky Cleave
+SKILL_TRIPLE_BOLT,삼연 마탄,Triple Bolt
+SKILL_FROST_SPIKE,서리 가시,Frost Spike
+SKILL_ARC_CHAIN,번개 사슬,Arc Chain
+SKILL_COMET,혜성,Comet
+SKILL_MANA_PULSE,마력 파동,Mana Pulse
+SKILL_TRIPLE_SHOT,오연사,Quintet Shot
+SKILL_SNIPER_ARROW,저격 화살,Sniper Arrow
+SKILL_HAIL_OF_ARROWS,화살 폭풍,Hail of Arrows
+SKILL_BURST_ARROW,폭열 화살,Burst Arrow
+SKILL_VENOM_VOLLEY,독 쌍발,Venom Volley
+SKILL_BLADE_BARRAGE,검기 연발,Blade Barrage
+SKILL_ARCANE_CLEAVE,마력 가르기,Arcane Cleave
+SKILL_PHASE_STRIKE,위상 일격,Phase Strike
+SKILL_AURA_RING,검기 고리,Aura Ring
+SKILL_MANA_EDGE,마력 칼날,Mana Edge
+SKILL_CHARGED_SHOT,충전 사격,Charged Shot
+SKILL_TWIN_SHOT,쌍발 사격,Twin Shot
+SKILL_ARCANE_SNIPE,마력 저격,Arcane Snipe
+SKILL_SHRAPNEL,파편탄,Shrapnel
+SKILL_STARFALL,별똥비,Starfall
+SKILL_ECHO_BOLT,메아리 탄,Echo Bolt
+SKILL_PHANTOM_PIERCE,환영 관통,Phantom Pierce
+SKILL_SPIRIT_RING,영혼 고리,Spirit Ring
+SKILL_GHOST_VOLLEY,유령 연발,Ghost Volley
+SKILL_REBOUND_STORM,도탄 폭풍,Rebound Storm

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_qvs20"]
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/skills/options/shock_hit.tres" id="71_shock_hit"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"iron_smash"
+weapon_types = Array[int]([0])
+display_name = "SKILL_IRON_SMASH"
+action = 4
+tags = Array[StringName]([&"smash", &"area"])
+damage_multiplier = 2.6
+area = 30.0
+motion_time = 0.35
+knockback = 380.0
+hit_strength = 1
+cooldown = 7.0
+unlock_cost = 340
+options = Array[ExtResource("89_optscript")]([ExtResource("71_shock_hit")])
+effect_color = Color(1, 0.75, 0.45, 0.7)
+hit_delay = 0.15
+hit_offset = 24.0
+cast_sfx = &"slam"

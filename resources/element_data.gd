@@ -9,6 +9,8 @@ extends Resource
 @export var tag: StringName
 ## true면 합성으로 만든 룬(이름 앞에 ★).
 @export var fused: bool = false
+## 조합 룬이 재료로 가진 기본 속성 태그들(예: 마그마 = 불·땅). 속성 연계(순서 콤보·상성·상태 반응)에서 이 태그들도 가진 것으로 친다.
+@export var components: Array[StringName] = []
 ## 베기·투사체·폭발 색. 스킬 effect_color 대신 쓴다.
 @export var color: Color = Color(1, 1, 1, 0.8)
 ## 맞힐 때 더 거는 상태 효과(화상·빙결·감전 등).

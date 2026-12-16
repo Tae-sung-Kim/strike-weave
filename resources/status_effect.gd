@@ -2,8 +2,8 @@ class_name StatusEffect
 extends Resource
 # 상태 효과 하나(스킬이 맞힐 때 건다). 수치는 .tres에서만 고친다. 다시 걸리면 시간만 처음으로(겹치지 않음).
 
-## BLEED·BURN = 주기마다 대미지(표시만 다름), CHILL = 이동·공격 느려짐, SHOCK = 경직(이동·공격이 멈춤), AIRBORNE = 공중에 뜸(경직 + 몸이 떴다 떨어짐), CRACK = 균열(표시 태그만, 콤보 규칙이 받는 대미지를 올린다), POISON = 독(주기 대미지, 맞힐 때마다 한 겹씩 쌓여 겹 수만큼 대미지가 늘어남. 다시 걸리면 시간 갱신). 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
-enum Kind { BLEED, CHILL, BURN, SHOCK, AIRBORNE, CRACK, POISON }
+## BLEED·BURN = 주기마다 대미지(표시만 다름), CHILL = 이동·공격 느려짐, SHOCK = 경직(이동·공격이 멈춤), AIRBORNE = 공중에 뜸(경직 + 몸이 떴다 떨어짐), CRACK = 균열(표시 태그만, 콤보 규칙이 받는 대미지를 올린다), POISON = 독(주기 대미지, 맞힐 때마다 한 겹씩 쌓여 겹 수만큼 대미지가 늘어남. 다시 걸리면 시간 갱신), MARK = 표시만(태그만 붙는 상태, 바람의 기류 등. 속성 반응이 읽는다). 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
+enum Kind { BLEED, CHILL, BURN, SHOCK, AIRBORNE, CRACK, POISON, MARK }
 
 @export var kind: Kind = Kind.BLEED
 @export var duration: float = 3.0

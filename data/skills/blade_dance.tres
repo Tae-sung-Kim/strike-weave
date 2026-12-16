@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://drda022i4afr0" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Script" uid="uid://v1x1pvctmq5b" path="res://resources/status_effect.gd" id="1_vfufl"]
+[ext_resource type="Script" uid="uid://dhx53psyonhtd" path="res://resources/skill_option.gd" id="89_optscript"]
+[ext_resource type="Resource" path="res://data/skills/options/bleed.tres" id="92_bleed"]
+
+[ext_resource type="Resource" path="res://data/skills/options/shock_hit.tres" id="71_shock_hit"]
+
+[resource]
+script = ExtResource("1_skill")
+weapon_types = Array[int]([0])
+id = &"blade_dance"
+display_name = "SKILL_BLADE_DANCE"
+action = 2
+tags = Array[StringName]([&"slash", &"area"])
+area = 36.0
+motion_time = 0.45
+knockback = 180.0
+cooldown = 5.0
+unlock_cost = 320
+options = Array[ExtResource("89_optscript")]([ExtResource("92_bleed"), ExtResource("71_shock_hit")])
+effect_color = Color(0.75, 0.6, 1, 0.6)
+cast_sfx = &"spin"
+hit_sfx = &"sword_hit"
+damage_multiplier = 0.9

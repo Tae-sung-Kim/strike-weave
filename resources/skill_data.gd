@@ -110,11 +110,15 @@ func multi_allowed() -> bool:
 	return combo_multi and (action == Action.STRIKE or action == Action.SPIN or action == Action.RAIN)
 
 
-## 콤보·상성 계산에 쓰는 태그: 스킬 태그 + 속성 태그. 맞힐 때만 부른다(매 프레임 아님).
+## 콤보·상성·반응 계산에 쓰는 태그: 스킬 태그 + 속성 태그 + (조합 룬이면) 재료 속성 태그. 맞힐 때만 부른다(매 프레임 아님).
 func combo_tags() -> Array[StringName]:
 	var result: Array[StringName] = tags.duplicate()
 	if element != null and element.tag != &"" and not result.has(element.tag):
 		result.append(element.tag)
+	if element != null:
+		for part in element.components:
+			if not result.has(part):
+				result.append(part)
 	return result
 
 

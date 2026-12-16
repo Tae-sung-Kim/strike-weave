@@ -142,6 +142,36 @@
 [ext_resource type="Resource" path="res://data/accessories/bracelet_dodge.tres" id="310_acc_bracelet_dodge"]
 [ext_resource type="Resource" path="res://data/accessories/bracelet_swift.tres" id="311_acc_bracelet_swift"]
 [ext_resource type="Resource" path="res://data/accessories/bracelet_power.tres" id="312_acc_bracelet_power"]
+[ext_resource type="Resource" path="res://data/skills/cross_slash.tres" id="n_cross_slash"]
+[ext_resource type="Resource" path="res://data/skills/breaker_thrust.tres" id="n_breaker_thrust"]
+[ext_resource type="Resource" path="res://data/skills/blade_dance.tres" id="n_blade_dance"]
+[ext_resource type="Resource" path="res://data/skills/iron_smash.tres" id="n_iron_smash"]
+[ext_resource type="Resource" path="res://data/skills/sky_cleave.tres" id="n_sky_cleave"]
+[ext_resource type="Resource" path="res://data/skills/triple_bolt.tres" id="n_triple_bolt"]
+[ext_resource type="Resource" path="res://data/skills/frost_spike.tres" id="n_frost_spike"]
+[ext_resource type="Resource" path="res://data/skills/arc_chain.tres" id="n_arc_chain"]
+[ext_resource type="Resource" path="res://data/skills/comet.tres" id="n_comet"]
+[ext_resource type="Resource" path="res://data/skills/mana_pulse.tres" id="n_mana_pulse"]
+[ext_resource type="Resource" path="res://data/skills/triple_shot.tres" id="n_triple_shot"]
+[ext_resource type="Resource" path="res://data/skills/sniper_arrow.tres" id="n_sniper_arrow"]
+[ext_resource type="Resource" path="res://data/skills/hail_of_arrows.tres" id="n_hail_of_arrows"]
+[ext_resource type="Resource" path="res://data/skills/burst_arrow.tres" id="n_burst_arrow"]
+[ext_resource type="Resource" path="res://data/skills/venom_volley.tres" id="n_venom_volley"]
+[ext_resource type="Resource" path="res://data/skills/blade_barrage.tres" id="n_blade_barrage"]
+[ext_resource type="Resource" path="res://data/skills/arcane_cleave.tres" id="n_arcane_cleave"]
+[ext_resource type="Resource" path="res://data/skills/phase_strike.tres" id="n_phase_strike"]
+[ext_resource type="Resource" path="res://data/skills/aura_ring.tres" id="n_aura_ring"]
+[ext_resource type="Resource" path="res://data/skills/mana_edge.tres" id="n_mana_edge"]
+[ext_resource type="Resource" path="res://data/skills/charged_shot.tres" id="n_charged_shot"]
+[ext_resource type="Resource" path="res://data/skills/twin_shot.tres" id="n_twin_shot"]
+[ext_resource type="Resource" path="res://data/skills/arcane_snipe.tres" id="n_arcane_snipe"]
+[ext_resource type="Resource" path="res://data/skills/shrapnel.tres" id="n_shrapnel"]
+[ext_resource type="Resource" path="res://data/skills/starfall.tres" id="n_starfall"]
+[ext_resource type="Resource" path="res://data/skills/echo_bolt.tres" id="n_echo_bolt"]
+[ext_resource type="Resource" path="res://data/skills/phantom_pierce.tres" id="n_phantom_pierce"]
+[ext_resource type="Resource" path="res://data/skills/spirit_ring.tres" id="n_spirit_ring"]
+[ext_resource type="Resource" path="res://data/skills/ghost_volley.tres" id="n_ghost_volley"]
+[ext_resource type="Resource" path="res://data/skills/rebound_storm.tres" id="n_rebound_storm"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -282,7 +312,7 @@ looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("
 accessories = Array[ExtResource("script_acc")]([ExtResource("301_acc_earring_swift"), ExtResource("302_acc_earring_quick"), ExtResource("303_acc_earring_focus"), ExtResource("304_acc_earring_dodge"), ExtResource("305_acc_ring_power"), ExtResource("306_acc_ring_quick"), ExtResource("307_acc_ring_focus"), ExtResource("308_acc_ring_life"), ExtResource("309_acc_bracelet_life"), ExtResource("310_acc_bracelet_dodge"), ExtResource("311_acc_bracelet_swift"), ExtResource("312_acc_bracelet_power")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])
-skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex")])
+skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource("8_thrust"), ExtResource("10_dash"), ExtResource("11_spin"), ExtResource("17_slam"), ExtResource("12_guard"), ExtResource("13_wave"), ExtResource("14_dagger"), ExtResource("15_bolt"), ExtResource("16_pierce"), ExtResource("18_leap"), ExtResource("19_launch"), ExtResource("95_pierce_arrow"), ExtResource("96_explosive_arrow"), ExtResource("97_binding_arrow"), ExtResource("98_barrier"), ExtResource("99_burst"), ExtResource("101_meteor"), ExtResource("102_arrow_rain"), ExtResource("103_ice_lance"), ExtResource("104_arcane_burst"), ExtResource("105_poison_arrow"), ExtResource("106_volley"), ExtResource("107_chain"), ExtResource("108_retreat"), ExtResource("120_spellblade_slash"), ExtResource("121_spell_wave"), ExtResource("122_void_dash"), ExtResource("123_arcane_pierce_shot"), ExtResource("124_arcane_scatter"), ExtResource("125_arcane_arrow_rain"), ExtResource("126_phantom_blades"), ExtResource("127_arcane_ricochet"), ExtResource("128_phantom_vortex"), ExtResource("n_cross_slash"), ExtResource("n_breaker_thrust"), ExtResource("n_blade_dance"), ExtResource("n_iron_smash"), ExtResource("n_sky_cleave"), ExtResource("n_triple_bolt"), ExtResource("n_frost_spike"), ExtResource("n_arc_chain"), ExtResource("n_comet"), ExtResource("n_mana_pulse"), ExtResource("n_triple_shot"), ExtResource("n_sniper_arrow"), ExtResource("n_hail_of_arrows"), ExtResource("n_burst_arrow"), ExtResource("n_venom_volley"), ExtResource("n_blade_barrage"), ExtResource("n_arcane_cleave"), ExtResource("n_phase_strike"), ExtResource("n_aura_ring"), ExtResource("n_mana_edge"), ExtResource("n_charged_shot"), ExtResource("n_twin_shot"), ExtResource("n_arcane_snipe"), ExtResource("n_shrapnel"), ExtResource("n_starfall"), ExtResource("n_echo_bolt"), ExtResource("n_phantom_pierce"), ExtResource("n_spirit_ring"), ExtResource("n_ghost_volley"), ExtResource("n_rebound_storm")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth"), ExtResource("90_poison")])
 fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13"), SubResource("fu14"), SubResource("fu15"), SubResource("fu16"), SubResource("fu17"), SubResource("fu18"), SubResource("fu19")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma"), ExtResource("75_smog"), ExtResource("76_swamp"), ExtResource("77_acid"), ExtResource("78_blight"), ExtResource("79_miasma"), ExtResource("80_sand")])

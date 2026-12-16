@@ -282,15 +282,14 @@ func test_each_weapon_has_two_fusions_made_only_from_its_own_skills() -> void:
 		for s in run.skill_pool:
 			if s.weapon_types.has(type) and not s.fused:
 				own.append(s)
-		assert_eq(own.size(), 3, "자기 기본 스킬 3개")
+		assert_eq(own.size(), 8, "자기 기본 스킬 8개(처음 3개 + 새 5개)")
 		var found: Dictionary = {}
 		for i in own.size():
 			for j in range(i + 1, own.size()):
 				var r: FusionRecipe = Fusion.find(own[i], own[j], recipes)
-				assert_not_null(r, "%s + %s" % [own[i].id, own[j].id])
 				if r != null:
 					found[r.result.id] = true
-		assert_eq(found.size(), 2, "두 조합이 모두 만들어질 수 있다")
+		assert_eq(found.size(), 2, "두 조합이 모두 자기 스킬끼리 만들어질 수 있다")
 		for r in recipes:
 			assert_true(r.result.fused and r.result.weapon_types.has(type))
 

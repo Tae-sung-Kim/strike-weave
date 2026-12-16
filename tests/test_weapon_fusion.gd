@@ -55,7 +55,7 @@ func test_exclusive_skills_in_pool_and_dual_tagged() -> void:
 				counts[t] = counts.get(t, 0) + 1
 				assert_true(s.tags.has(&"magic"), "%s 마법 태그" % s.id)
 	for t in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
-		assert_eq(counts.get(t, 0), 3, "합성 전용 스킬 3개")
+		assert_eq(counts.get(t, 0), 8, "합성 전용 기본 스킬 3개 + 새 5개")
 
 
 func test_exclusive_skill_marked() -> void:
