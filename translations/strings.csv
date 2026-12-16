@@ -497,3 +497,29 @@ SKILL_SPIRIT_RING,영혼 고리,Spirit Ring
 SKILL_GHOST_VOLLEY,유령 연발,Ghost Volley
 SKILL_REBOUND_STORM,도탄 폭풍,Rebound Storm
 MENU_TAGLINE,뒤엉킨 속성을 엮어 가장 깊은 곳까지 간다,Weave the tangled elements and reach the deepest depths
+SET_CONTROLS,조작 설정,Controls
+KEY_TITLE,조작 설정,Controls
+KEY_HINT,바꿀 항목을 누른 뒤 새 키를 누르세요. Esc = 취소,Click an action then press a new key. Esc = cancel
+KEY_WAITING,새 키를 누르세요… (Esc = 취소),Press a new key… (Esc = cancel)
+KEY_PRESS,키 입력…,Press a key…
+KEY_RESET,기본값,Defaults
+KEY_SWAPPED,%s 키와 서로 바꿨어요,Swapped keys with %s
+KEYACT_ATTACK,평타,Attack
+KEYACT_SKILL_1,스킬 1,Skill 1
+KEYACT_SKILL_2,스킬 2,Skill 2
+KEYACT_SKILL_3,스킬 3,Skill 3
+KEYACT_SKILL_4,스킬 4,Skill 4
+KEYACT_SKILL_5,스킬 5,Skill 5
+KEYACT_DODGE,회피,Dodge
+KEY_TAKEN,%s 키로 이미 쓰고 있어서 쓸 수 없어요,Already used by %s
+SET_COLORBLIND,색약 모드,Color-blind mode
+SET_CB_OFF,끔,Off
+SET_CB_PROTAN,적색약(적색 약함),Protanopia (red-weak)
+SET_CB_DEUTAN,녹색약(녹색 약함),Deuteranopia (green-weak)
+SET_CB_TRITAN,청색약(청색 약함),Tritanopia (blue-weak)
+TUT_MOVE,%s: 누른 곳으로 이동 (누르고 있으면 따라가요),%s: Move to the cursor (hold to keep following)
+TUT_ATTACK,%s: 평타 (누르고 있으면 연속),%s: Basic attack (hold to repeat)
+TUT_SKILL,%s: 스킬 (쿨타임 있음). 같은 적을 이어 맞히면 콤보로 더 아파요!,%s: Skills (on cooldown). Hit the same enemy in a row for combo damage!
+TUT_NO_SKILL,스킬이 비어 있어요. 메인 메뉴의 '스킬 장착'에서 스킬을 장착하세요,No skills equipped. Equip some from 'Loadout' in the main menu
+TUT_DODGE,%s: 회피 (잠깐 무적)로 공격을 피하세요,%s: Dodge (brief invulnerability) to avoid attacks
+TUT_SKIP,건너뛰기,Skip

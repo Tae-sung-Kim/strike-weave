@@ -11,7 +11,11 @@ signal closed
 @onready var fullscreen_check: CheckButton = $Root/Panel/Fullscreen
 @onready var volume_slider: HSlider = $Root/Panel/Volume/Slider
 @onready var language_option: OptionButton = $Root/Panel/Language/Option
+@onready var controls_button: Button = $Root/Panel/Controls
+@onready var colorblind_option: OptionButton = $Root/Panel/Colorblind/Option
 @onready var close_button: Button = $Root/Panel/Close
+
+var _keys: KeybindScreen
 
 
 func _ready() -> void:
@@ -29,7 +33,14 @@ func _ready() -> void:
 	for code in GameSettings.LANGUAGES:
 		language_option.add_item("LANG_" + (code.to_upper() if code != "" else "AUTO"))
 	language_option.item_selected.connect(_on_language_selected)
+	for key in ["SET_CB_OFF", "SET_CB_PROTAN", "SET_CB_DEUTAN", "SET_CB_TRITAN"]:
+		colorblind_option.add_item(key)
+	colorblind_option.item_selected.connect(_on_colorblind_selected)
 	close_button.pressed.connect(close)
+	_keys = (load("res://scenes/ui/keybind_screen.tscn") as PackedScene).instantiate()
+	add_child(_keys)
+	_keys.closed.connect(controls_button.grab_focus)
+	controls_button.pressed.connect(_keys.open)
 
 
 func open() -> void:
@@ -40,6 +51,7 @@ func open() -> void:
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
+	colorblind_option.select(SaveManager.get_setting("colorblind"))
 	show()
 	shake_check.grab_focus()
 
@@ -54,6 +66,8 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _keys.visible:
+		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -69,3 +83,7 @@ func _on_volume_changed(value: float) -> void:
 
 func _on_language_selected(index: int) -> void:
 	SaveManager.set_setting("language", GameSettings.LANGUAGES[index])
+
+
+func _on_colorblind_selected(index: int) -> void:
+	SaveManager.set_setting("colorblind", index)

@@ -26,17 +26,17 @@ color = Color(0, 0, 0, 0.75)
 [node name="Back" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_left = 218.0
-offset_top = 68.0
+offset_top = 40.0
 offset_right = 422.0
-offset_bottom = 332.0
+offset_bottom = 352.0
 color = Color(0.1, 0.1, 0.13, 1)
 
 [node name="Panel" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 230.0
-offset_top = 78.0
+offset_top = 48.0
 offset_right = 410.0
-offset_bottom = 322.0
+offset_bottom = 344.0
 theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="Root/Panel"]
@@ -96,6 +96,27 @@ custom_minimum_size = Vector2(120, 18)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
+
+[node name="Colorblind" type="HBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Root/Panel/Colorblind"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "SET_COLORBLIND"
+
+[node name="Option" type="OptionButton" parent="Root/Panel/Colorblind"]
+custom_minimum_size = Vector2(120, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="Controls" type="Button" parent="Root/Panel"]
+custom_minimum_size = Vector2(72, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 11
+text = "SET_CONTROLS"
 
 [node name="Close" type="Button" parent="Root/Panel"]
 custom_minimum_size = Vector2(72, 24)

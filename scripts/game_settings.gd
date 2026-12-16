@@ -16,5 +16,6 @@ static func apply(settings: Dictionary) -> void:
 	var volume: float = settings["volume"]
 	AudioServer.set_bus_mute(MASTER_BUS, volume <= 0.0)
 	AudioServer.set_bus_volume_db(MASTER_BUS, linear_to_db(maxf(volume, 0.0001)))
+	Keybinds.apply(settings["keybinds"])
 	var language: String = settings["language"]
 	TranslationServer.set_locale(language if language != "" else OS.get_locale_language())

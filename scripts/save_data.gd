@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 23
+const VERSION: int = 24
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": ""}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": {}, "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate()}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": {}, "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -42,7 +42,7 @@ static func migrate(data: Dictionary) -> Dictionary:
 				unlocked.append(id)
 	out["unlocked_skills"] = unlocked
 	# v3 → v4: settings(흔들림·히트스톱·전체 화면·음량). 없거나 이상한 값은 기본값, 음량은 0~1로 자른다.
-	var settings: Dictionary = DEFAULT_SETTINGS.duplicate()
+	var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 	var raw_settings: Variant = out.get("settings", {})
 	if raw_settings is Dictionary:
 		for key in ["shake", "hitstop", "kill_fx", "fullscreen"]:
@@ -55,6 +55,13 @@ static func migrate(data: Dictionary) -> Dictionary:
 		var language: Variant = raw_settings.get("language")
 		if language is String and GameSettings.LANGUAGES.has(language):
 			settings["language"] = language
+		# v23 → v24: keybinds(액션 → 키), colorblind(0 끔 · 1 적색약 · 2 녹색약 · 3 청색약), tutorial_done(첫 판 안내를 마쳤는가).
+		settings["keybinds"] = Keybinds.clean(raw_settings.get("keybinds"))
+		var cb: Variant = raw_settings.get("colorblind")
+		if cb is int or cb is float:
+			settings["colorblind"] = clampi(int(cb), 0, 3)
+		if raw_settings.get("tutorial_done") is bool:
+			settings["tutorial_done"] = raw_settings["tutorial_done"]
 	out["settings"] = settings
 	# v5 → v6: stash(판에서 모은 룬 개수, 스킬 조각 개수). 문자열 id → 0 이상 정수만 남긴다. (옛 unlocked_runes는 v14에서 지움: 룬은 보관함 소비 체계라 안 쓴다)
 	out.erase("unlocked_runes")

@@ -15,8 +15,13 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var tx: SaveTx = SaveTx.new(self)
 
 
+var _filter: ColorblindFilter = ColorblindFilter.new()
+
+
 func _ready() -> void:
 	load_save()
+	add_child(_filter)
+	_filter.set_mode(data["settings"]["colorblind"])
 	GameSettings.apply(data["settings"])
 
 
@@ -205,6 +210,7 @@ func get_setting(key: String) -> Variant:
 func set_setting(key: String, value: Variant) -> void:
 	data["settings"][key] = value
 	GameSettings.apply(data["settings"])
+	_filter.set_mode(data["settings"]["colorblind"])
 
 
 func get_currency() -> int:
