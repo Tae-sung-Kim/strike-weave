@@ -29,3 +29,4 @@ rain_arrow = true
 combo_extra_count = 3
 combo_area_scale = 1.15
 combo_damage_scale = 0.8
+rain_style = 2

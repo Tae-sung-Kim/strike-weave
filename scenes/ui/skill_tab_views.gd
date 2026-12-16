@@ -191,9 +191,8 @@ func make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContaine
 		row.add_child(status)
 	else:
 		var name_label: Label = s.make_label(text, true)
-		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-		name_label.clip_text = true
-		name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.custom_minimum_size.x = 150.0
 		name_label.tooltip_text = SkillInfo.text(skill, null) + ("\n" + sub if sub != "" else "")
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.add_child(name_label)

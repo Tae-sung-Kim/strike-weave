@@ -29,7 +29,7 @@ func cast(skill: SkillData, from: Vector2, target: Vector2, count: int, radius: 
 	var center: Vector2 = _clamp(from + (target - from).limit_length(skill.rain_range))
 	for i in count:
 		var pos: Vector2 = center if i == 0 else _scatter(center, skill.rain_scatter)
-		drop(pos, radius, skill.rain_delay + i * skill.rain_interval, skill.color(), on_impact, skill.rain_arrow)
+		drop(pos, radius, skill.rain_delay + i * skill.rain_interval, skill.color(), on_impact, skill.rain_arrow, skill.rain_style)
 
 
 func _clamp(p: Vector2) -> Vector2:
@@ -45,8 +45,8 @@ func _scatter(center: Vector2, spread: float) -> Vector2:
 
 
 ## 낙하 하나를 예약한다. delay초 뒤 on_impact(pos)를 부르고 충격 표시를 낸다.
-func drop(pos: Vector2, radius: float, delay: float, color: Color, on_impact: Callable, arrow: bool = false) -> void:
-	_marks.append({"pos": pos, "radius": radius, "delay": delay, "left": delay, "color": color, "arrow": arrow, "hit": false, "age": 0.0, "on_impact": on_impact})
+func drop(pos: Vector2, radius: float, delay: float, color: Color, on_impact: Callable, arrow: bool = false, style: int = 0) -> void:
+	_marks.append({"pos": pos, "radius": radius, "delay": delay, "left": delay, "color": color, "arrow": arrow, "style": style, "hit": false, "age": 0.0, "on_impact": on_impact})
 	set_physics_process(true)
 
 
@@ -105,13 +105,13 @@ func _draw() -> void:
 			if mark["arrow"]:
 				_draw_arrow(rock, color)
 			else:
-				draw_circle(rock, rock_radius + 2.0 * p, color.lightened(0.3))
-				draw_line(rock, rock + Vector2(0.0, -10.0 * (1.0 - p)), Color(color, 0.6), 2.0)
+				_draw_falling(mark["style"], pos, rock, p, color)
 		else:
 			var t: float = clampf(mark["age"] / impact_flash_time, 0.0, 1.0)
 			if mark["arrow"]:
 				_draw_arrow(pos, Color(color, 1.0 - t))
 			else:
+				_draw_burst(mark["style"], pos, radius, t, color)
 				draw_circle(pos, radius * (0.7 + 0.5 * t), Color(color.lightened(0.4), (1.0 - t) * 0.7))
 			draw_arc(pos, radius * (0.9 + 0.7 * t), 0.0, TAU, 28, Color(1, 1, 1, (1.0 - t) * 0.9), 2.0)
 	for r in _rings:
@@ -119,3 +119,39 @@ func _draw() -> void:
 			continue
 		var t: float = r["age"] / ring_time
 		draw_arc(r["pos"], lerpf(ring_start, ring_end, t), 0.0, TAU, 24, Color((r["color"] as Color).lightened(0.5), 1.0 - t), 2.0)
+
+
+## 떨어지는 중인 물체. 기본 = 돌, 혜성 = 비스듬히 긴 꼬리가 달린 큰 불덩이, 별 = 반짝이는 4갈래 별.
+func _draw_falling(style: int, pos: Vector2, head: Vector2, p: float, color: Color) -> void:
+	match style:
+		SkillData.RainStyle.COMET:
+			var dir: Vector2 = (head - pos).normalized() if head != pos else Vector2.UP
+			for i in 6:
+				var back: Vector2 = head + dir * float(i) * 6.0 + Vector2(float(i) * 3.0, 0.0)
+				draw_circle(back, (rock_radius + 3.0) * (1.0 - float(i) / 7.0), Color(color, 0.55 - float(i) * 0.08))
+			draw_circle(head, rock_radius + 3.0 + 2.0 * p, color.lightened(0.5))
+			draw_circle(head, rock_radius, Color(1, 1, 0.9, 0.95))
+		SkillData.RainStyle.STAR:
+			_draw_star(head, rock_radius + 3.0 + 2.0 * p, color.lightened(0.5), 0.0)
+			draw_line(head, head + Vector2(0.0, -12.0 * (1.0 - p)), Color(color, 0.5), 1.0)
+		_:
+			draw_circle(head, rock_radius + 2.0 * p, color.lightened(0.3))
+			draw_line(head, head + Vector2(0.0, -10.0 * (1.0 - p)), Color(color, 0.6), 2.0)
+
+
+## 부딪힌 자리의 연출. 혜성 = 불꽃이 사방으로 튀고, 별 = 별빛 가시가 퍼진다. 기본은 호출한 쪽이 그린다.
+func _draw_burst(style: int, pos: Vector2, radius: float, t: float, color: Color) -> void:
+	var fade: float = 1.0 - t
+	if style == SkillData.RainStyle.COMET:
+		for i in 8:
+			var d: Vector2 = Vector2.from_angle(TAU * float(i) / 8.0 + 0.3)
+			draw_line(pos + d * radius * 0.4, pos + d * radius * (0.7 + 0.6 * t), Color(color.lightened(0.3), fade), 2.0)
+	elif style == SkillData.RainStyle.STAR:
+		_draw_star(pos, radius * (0.5 + 0.5 * t), Color(color.lightened(0.5), fade * 0.9), PI / 4.0)
+
+
+func _draw_star(center: Vector2, size: float, color: Color, angle: float) -> void:
+	var pts: PackedVector2Array = []
+	for i in 8:
+		pts.append(center + Vector2.from_angle(angle + TAU * float(i) / 8.0 - PI / 2.0) * (size if i % 2 == 0 else size * 0.3))
+	draw_colored_polygon(pts, color)

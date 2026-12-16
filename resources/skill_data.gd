@@ -13,6 +13,7 @@ enum RangeType { MELEE, RANGED }
 ## RAIN = 커서 쪽에 rain_count개가 시간차로 떨어져 반지름 area 원으로 터진다(Rain 항목).
 ## LEAP = 돌진처럼 커서 쪽으로 dash_distance를 날아가며(몸은 jump_height만큼 포물선) 착지 때 내 주변 반지름 area 원을 친다.
 enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP, RAIN }
+enum RainStyle { ROCK, COMET, STAR }
 ## 칼 모션. 회전·내려찍기·막기는 action으로 정해진다.
 enum Motion { SWING, THRUST }
 
@@ -204,6 +205,8 @@ func usable_with(weapon_type: WeaponData.WeaponType) -> bool:
 @export var rain_range: float = 240.0
 ## true면 돌 대신 화살이 내려온다(화살비). false면 돌(운석).
 @export var rain_arrow: bool = false
+## 낙하 모양: ROCK = 둥근 돌(기본), COMET = 큰 불덩이와 긴 꼬리, STAR = 반짝이는 별.
+@export var rain_style: RainStyle = RainStyle.ROCK
 @export_group("Combo Boost")
 ## 콤보 강화 때 같은 스킬이 여러 번 나갈 수 있는가(근접은 연타, 원거리는 부채꼴, 낙하는 개수). 막기·도약·돌진·내려찍기는 항상 한 번.
 @export var combo_multi: bool = true

@@ -104,3 +104,9 @@ func test_new_melee_skills_have_their_own_shapes() -> void:
 	assert_lt(narrow.slash_half_angle_deg, wide.slash_half_angle_deg, "찌르기는 좁고 십자 베기는 넓다")
 	assert_gt((load("res://data/skills/blade_dance.tres") as SkillData).spin_blades, 1)
 	assert_eq((load("res://data/skills/slash.tres") as SkillData).slash_half_angle_deg, 0.0, "기존 스킬은 기본 모양")
+
+
+func test_fall_skills_have_their_own_styles() -> void:
+	assert_eq((load("res://data/skills/comet.tres") as SkillData).rain_style, SkillData.RainStyle.COMET)
+	assert_eq((load("res://data/skills/starfall.tres") as SkillData).rain_style, SkillData.RainStyle.STAR)
+	assert_eq((load("res://data/skills/meteor.tres") as SkillData).rain_style, SkillData.RainStyle.ROCK, "기존 스킬은 기본 돌")
