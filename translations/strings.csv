@@ -504,6 +504,7 @@ KEY_WAITING,새 키를 누르세요… (Esc = 취소),Press a new key… (Esc = 
 KEY_PRESS,키 입력…,Press a key…
 KEY_RESET,기본값,Defaults
 KEY_SWAPPED,%s 키와 서로 바꿨어요,Swapped keys with %s
+KEYACT_MOVE_TO,이동,Move
 KEYACT_ATTACK,평타,Attack
 KEYACT_SKILL_1,스킬 1,Skill 1
 KEYACT_SKILL_2,스킬 2,Skill 2

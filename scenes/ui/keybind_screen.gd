@@ -108,7 +108,7 @@ func _start_waiting(action: StringName) -> void:
 	_refresh()
 
 
-## 키 또는 마우스 버튼(우클릭·가운데·옆 버튼) 하나를 받으면 그 액션에 준다. Esc(pause 액션)는 취소. 좌클릭(이동)·휠·키 반복 입력은 무시한다.
+## 키 또는 마우스 버튼(좌·우클릭·가운데·옆 버튼) 하나를 받으면 그 액션에 준다. Esc(pause 액션)는 취소. 휠·키 반복 입력은 무시한다. 대기 중에 좌클릭하면 좌클릭이 입력된다(이동이 쓰던 입력과 맞바꾼다).
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return

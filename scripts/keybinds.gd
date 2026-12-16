@@ -2,11 +2,11 @@ class_name Keybinds
 extends RefCounted
 # 책임: 키 설정. 바꿀 수 있는 액션 목록, 저장 값 정리, 충돌 검사, Input Map에 적용.
 # 입력 값(code) 하나로 키와 마우스 버튼을 모두 나타낸다: 양수 = 키보드 키(physical_keycode, 자판 위치), 음수 = 마우스 버튼(-button_index). 0 = 없음.
-# 좌클릭(이동)과 휠은 쓸 수 없다. 일시정지(Esc)는 취소 키이기도 해서 바꾸지 않는다. 이동·조준은 마우스, 패드는 따로.
+# 이동(move_to, 기본 좌클릭)도 바꿀 수 있어서 좌클릭을 다른 동작에 주면 이동이 쓰던 입력과 맞바꾼다(이동이 항상 어딘가에 남는다). 휠은 쓸 수 없다. 일시정지(Esc)는 취소 키이기도 해서 바꾸지 않는다. 이동·조준은 마우스, 패드는 따로.
 
-const ACTIONS: Array[StringName] = [&"attack", &"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5", &"dodge"]
-## 쓸 수 있는 마우스 버튼(우클릭, 가운데, 옆 버튼 둘).
-const MOUSE_BUTTONS: Array[int] = [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
+const ACTIONS: Array[StringName] = [&"move_to", &"attack", &"skill_1", &"skill_2", &"skill_3", &"skill_4", &"skill_5", &"dodge"]
+## 쓸 수 있는 마우스 버튼(좌클릭, 우클릭, 가운데, 옆 버튼 둘). 휠은 못 쓴다.
+const MOUSE_BUTTONS: Array[int] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 
 ## 프로젝트에 정해진 기본 입력(처음 apply 때 Input Map에서 읽어 둔다).
 static var _defaults: Dictionary = {}

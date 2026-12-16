@@ -6,7 +6,7 @@ func after_each() -> void:
 
 func test_clean_keeps_only_valid_unique_actions() -> void:
 	var out: Dictionary = Keybinds.clean({"attack": 70.0, "skill_1": 70, "skill_2": -1, "pause": 80, "skill_3": "x", "dodge": -3})
-	assert_eq(out, {"attack": 70, "dodge": -3}, "같은 키 둘째, 좌클릭, 문자열, 바꿀 수 없는 액션은 버리고 가운데 클릭은 허용")
+	assert_eq(out, {"attack": 70, "skill_2": -1, "dodge": -3}, "같은 키 둘째, 문자열, 바꿀 수 없는 액션은 버린다")
 	assert_eq(Keybinds.clean("junk"), {})
 
 
@@ -59,9 +59,9 @@ func test_save_migrate_cleans_keybinds_and_new_settings() -> void:
 func test_mouse_buttons_are_bindable_and_left_click_is_not() -> void:
 	assert_eq(Keybinds.default_code(&"dodge"), -MOUSE_BUTTON_RIGHT, "회피 기본은 우클릭")
 	assert_true(Keybinds.is_valid(-MOUSE_BUTTON_MIDDLE))
-	assert_false(Keybinds.is_valid(-MOUSE_BUTTON_LEFT), "좌클릭은 이동")
+	assert_true(Keybinds.is_valid(-MOUSE_BUTTON_LEFT), "좌클릭도 할당 가능")
+	assert_eq(Keybinds.default_code(&"move_to"), -MOUSE_BUTTON_LEFT)
 	assert_false(Keybinds.is_valid(-MOUSE_BUTTON_WHEEL_UP))
-	assert_eq(Keybinds.assign({}, &"skill_1", -MOUSE_BUTTON_LEFT), {})
 	# 회피를 키로, 스킬 1을 우클릭으로: 우클릭이 회피에서 빠진다.
 	var b: Dictionary = Keybinds.assign({}, &"dodge", KEY_SPACE)
 	b = Keybinds.assign(b, &"skill_1", -MOUSE_BUTTON_RIGHT)
@@ -82,3 +82,12 @@ func _mouse(index: int) -> InputEventMouseButton:
 	e.button_index = index as MouseButton
 	e.pressed = true
 	return e
+
+
+func test_left_click_on_attack_moves_movement_to_the_other_input() -> void:
+	var b: Dictionary = Keybinds.assign({}, &"attack", -MOUSE_BUTTON_LEFT)
+	assert_eq(Keybinds.code_of(b, &"attack"), -MOUSE_BUTTON_LEFT)
+	assert_eq(Keybinds.code_of(b, &"move_to"), Keybinds.default_code(&"attack"), "이동이 평타가 쓰던 Space를 받는다")
+	Keybinds.apply(b)
+	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"attack"))
+	assert_false(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"move_to"))
