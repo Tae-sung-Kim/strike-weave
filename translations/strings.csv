@@ -511,7 +511,6 @@ KEYACT_SKILL_3,스킬 3,Skill 3
 KEYACT_SKILL_4,스킬 4,Skill 4
 KEYACT_SKILL_5,스킬 5,Skill 5
 KEYACT_DODGE,회피,Dodge
-KEY_TAKEN,%s 키로 이미 쓰고 있어서 쓸 수 없어요,Already used by %s
 SET_COLORBLIND,색약 모드,Color-blind mode
 SET_CB_OFF,끔,Off
 SET_CB_PROTAN,적색약(적색 약함),Protanopia (red-weak)
@@ -523,3 +522,6 @@ TUT_SKILL,%s: 스킬 (쿨타임 있음). 같은 적을 이어 맞히면 콤보�
 TUT_NO_SKILL,스킬이 비어 있어요. 메인 메뉴의 '스킬 장착'에서 스킬을 장착하세요,No skills equipped. Equip some from 'Loadout' in the main menu
 TUT_DODGE,%s: 회피 (잠깐 무적)로 공격을 피하세요,%s: Dodge (brief invulnerability) to avoid attacks
 TUT_SKIP,건너뛰기,Skip
+KEY_MOUSE_3,휠 클릭,MMB
+KEY_MOUSE_8,마우스 뒤 버튼,Mouse Back
+KEY_MOUSE_9,마우스 앞 버튼,Mouse Forward

@@ -97,7 +97,7 @@ res://
 ### 입력
 - 입력은 Input Map 액션 이름으로만 처리한다: `move_to`(좌클릭), `attack`(Space, 누르고 있으면 연속), `dodge`(우클릭), `pause`(Esc), 스킬 칸 `skill_1`~`skill_5`(Q/W/E/R/F, 최대 5칸).
 - 키 코드(`KEY_W`, `MOUSE_BUTTON_LEFT`)를 코드에 직접 쓰지 않는다.
-- 키 설정(`scripts/keybinds.gd`, `scenes/ui/keybind_screen.gd`): 평타·스킬 1~5·회피만 바꿀 수 있다(회피는 우클릭에 키를 더한다). 값은 설정 `keybinds`에 저장하고 Input Map에 덮어쓴다. Esc(`pause`)는 고정.
+- 키 설정(`scripts/keybinds.gd`, `scenes/ui/keybind_screen.gd`): 평타·스킬 1~5·회피만 바꿀 수 있다(키 또는 우클릭·가운데 클릭·옆 버튼. 좌클릭은 이동이라 못 쓴다). 값은 설정 `keybinds`에 저장하고 Input Map에 덮어쓴다. Esc(`pause`)는 고정.
 
 ### 세이브
 - 파일 접근은 `SaveManager`만 한다. 경로는 `user://save.json`.

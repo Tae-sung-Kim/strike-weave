@@ -92,7 +92,14 @@ func _refresh() -> void:
 	var binds: Dictionary = _binds()
 	for action in _rows:
 		var button: Button = _rows[action]
-		button.text = tr("KEY_PRESS") if action == _waiting else (OS.get_keycode_string(Keybinds.code_of(binds, action) as Key) if Keybinds.code_of(binds, action) > 0 else InputHint.text(action, false))
+		button.text = tr("KEY_PRESS") if action == _waiting else _code_text(Keybinds.code_of(binds, action))
+
+
+## 키는 키 이름, 마우스 버튼은 번역된 버튼 이름.
+func _code_text(code: int) -> String:
+	if code < 0:
+		return tr("KEY_MOUSE_%d" % -code)
+	return OS.get_keycode_string(code as Key) if code > 0 else "?"
 
 
 func _start_waiting(action: StringName) -> void:
@@ -101,7 +108,7 @@ func _start_waiting(action: StringName) -> void:
 	_refresh()
 
 
-## 키 하나를 받으면 그 액션에 준다. Esc(pause 액션)는 취소. 키보드 키만 받고 눌린 채 반복되는 입력은 무시한다.
+## 키 또는 마우스 버튼(우클릭·가운데·옆 버튼) 하나를 받으면 그 액션에 준다. Esc(pause 액션)는 취소. 좌클릭(이동)·휠·키 반복 입력은 무시한다.
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -111,23 +118,26 @@ func _input(event: InputEvent) -> void:
 		return
 	if _waiting == &"":
 		return
+	var code: int = 0
 	var key: InputEventKey = event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if key != null and key.pressed and not key.echo:
+		if event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			_waiting = &""
+			_note.text = tr("KEY_HINT")
+			_refresh()
+			return
+		code = key.physical_keycode
+	elif mouse != null and mouse.pressed and Keybinds.MOUSE_BUTTONS.has(mouse.button_index):
+		code = -mouse.button_index
+	if code == 0:
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed("pause"):
-		_waiting = &""
-		_note.text = tr("KEY_HINT")
-		_refresh()
-		return
-	var code: int = key.physical_keycode
 	var binds: Dictionary = _binds()
 	var other: StringName = Keybinds.conflict(binds, _waiting, code)
-	var taken: bool = other != &"" and Keybinds.code_of(binds, _waiting) <= 0
-	if not taken:
-		SaveManager.set_setting("keybinds", Keybinds.assign(binds, _waiting, code))
-	var other_name: String = tr("KEYACT_" + String(other).to_upper())
-	_note.text = tr("KEY_TAKEN") % other_name if taken else (tr("KEY_SWAPPED") % other_name if other != &"" else tr("KEY_HINT"))
+	SaveManager.set_setting("keybinds", Keybinds.assign(binds, _waiting, code))
+	_note.text = tr("KEY_SWAPPED") % tr("KEYACT_" + String(other).to_upper()) if other != &"" else tr("KEY_HINT")
 	_waiting = &""
 	_refresh()
 

@@ -5,8 +5,8 @@ func after_each() -> void:
 
 
 func test_clean_keeps_only_valid_unique_actions() -> void:
-	var out: Dictionary = Keybinds.clean({"attack": 70.0, "skill_1": 70, "skill_2": -3, "pause": 80, "skill_3": "x", "dodge": 81})
-	assert_eq(out, {"attack": 70, "dodge": 81}, "같은 키 둘째, 음수, 문자열, 바꿀 수 없는 액션은 버린다")
+	var out: Dictionary = Keybinds.clean({"attack": 70.0, "skill_1": 70, "skill_2": -1, "pause": 80, "skill_3": "x", "dodge": -3})
+	assert_eq(out, {"attack": 70, "dodge": -3}, "같은 키 둘째, 좌클릭, 문자열, 바꿀 수 없는 액션은 버리고 가운데 클릭은 허용")
 	assert_eq(Keybinds.clean("junk"), {})
 
 
@@ -56,8 +56,29 @@ func test_save_migrate_cleans_keybinds_and_new_settings() -> void:
 	assert_eq(SaveData.migrate({})["settings"]["keybinds"], {})
 
 
-func test_action_without_a_key_cannot_take_another_actions_key() -> void:
-	assert_eq(Keybinds.default_code(&"dodge"), 0, "회피 기본은 마우스 우클릭(키 없음)")
+func test_mouse_buttons_are_bindable_and_left_click_is_not() -> void:
+	assert_eq(Keybinds.default_code(&"dodge"), -MOUSE_BUTTON_RIGHT, "회피 기본은 우클릭")
+	assert_true(Keybinds.is_valid(-MOUSE_BUTTON_MIDDLE))
+	assert_false(Keybinds.is_valid(-MOUSE_BUTTON_LEFT), "좌클릭은 이동")
+	assert_false(Keybinds.is_valid(-MOUSE_BUTTON_WHEEL_UP))
+	assert_eq(Keybinds.assign({}, &"skill_1", -MOUSE_BUTTON_LEFT), {})
+	# 회피를 키로, 스킬 1을 우클릭으로: 우클릭이 회피에서 빠진다.
+	var b: Dictionary = Keybinds.assign({}, &"dodge", KEY_SPACE)
+	b = Keybinds.assign(b, &"skill_1", -MOUSE_BUTTON_RIGHT)
+	Keybinds.apply(b)
+	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_RIGHT), &"skill_1"))
+	assert_false(InputMap.event_is_action(_mouse(MOUSE_BUTTON_RIGHT), &"dodge"))
+
+
+func test_dodge_can_swap_with_a_key_action_and_return_to_right_click() -> void:
 	var w: int = Keybinds.default_code(&"skill_2")
-	assert_eq(Keybinds.assign({}, &"dodge", w), {}, "맞바꿀 키가 없어 거절")
-	assert_eq(Keybinds.assign({}, &"dodge", 99999), {"dodge": 99999}, "안 쓰는 키는 추가로 받는다")
+	var swapped: Dictionary = Keybinds.assign({}, &"dodge", w)
+	assert_eq(Keybinds.code_of(swapped, &"skill_2"), -MOUSE_BUTTON_RIGHT, "회피가 쓰던 우클릭을 스킬 2가 받는다")
+	assert_eq(Keybinds.assign(swapped, &"dodge", -MOUSE_BUTTON_RIGHT), {}, "우클릭으로 되돌리면 저장 값이 비어 있다")
+
+
+func _mouse(index: int) -> InputEventMouseButton:
+	var e: InputEventMouseButton = InputEventMouseButton.new()
+	e.button_index = index as MouseButton
+	e.pressed = true
+	return e
