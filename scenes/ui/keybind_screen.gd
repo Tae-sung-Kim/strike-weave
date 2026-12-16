@@ -5,9 +5,12 @@ extends CanvasLayer
 
 signal closed
 
-@export var panel_width: float = 400.0
+@export var panel_width: float = 500.0
 
 var _rows: Dictionary = {}
+var _pad_rows: Dictionary = {}
+## 입력을 기다리는 중인 행이 패드 열인가.
+var _waiting_pad: bool = false
 var _waiting: StringName = &""
 var _note: Label
 var _first: Button
@@ -43,6 +46,8 @@ func _ready() -> void:
 	_preset = OptionButton.new()
 	for key in ["KEY_PRESET_MOUSE", "KEY_PRESET_KEYBOARD", "KEY_PRESET_CUSTOM"]:
 		_preset.add_item(tr(key))
+	# "직접 설정"은 하나씩 바꾸면 자동으로 표시되는 상태라 직접 고를 수 없다.
+	_preset.set_item_disabled(Keybinds.PRESETS.find(Keybinds.PRESET_CUSTOM), true)
 	_preset.item_selected.connect(_on_preset_selected)
 	preset_row.add_child(_preset)
 	box.add_child(preset_row)
@@ -86,6 +91,12 @@ func _add_row(parent: Control, action: StringName) -> void:
 	button.custom_minimum_size = Vector2(80, 0)
 	button.pressed.connect(_start_waiting.bind(action))
 	row.add_child(button)
+	if Padbinds.ACTIONS.has(action):
+		var pad_button: Button = Button.new()
+		pad_button.custom_minimum_size = Vector2(56, 0)
+		pad_button.pressed.connect(_start_waiting.bind(action, true))
+		row.add_child(pad_button)
+		_pad_rows[action] = pad_button
 	parent.add_child(row)
 	_rows[action] = button
 	if _first == null:
@@ -94,6 +105,7 @@ func _add_row(parent: Control, action: StringName) -> void:
 
 func open() -> void:
 	_waiting = &""
+	_waiting_pad = false
 	_note.text = tr("KEY_HINT")
 	_refresh()
 	show()
@@ -119,7 +131,20 @@ func _refresh() -> void:
 	_preset.select(Keybinds.PRESETS.find(Keybinds.current_preset(binds)))
 	for action in _rows:
 		var button: Button = _rows[action]
-		button.text = tr("KEY_PRESS") if action == _waiting else _code_text(Keybinds.code_of(binds, action))
+		button.text = tr("KEY_PRESS") if action == _waiting and not _waiting_pad else _code_text(Keybinds.code_of(binds, action))
+	var pad_binds: Dictionary = SaveManager.get_setting("padbinds")
+	for action in _pad_rows:
+		var pad_button: Button = _pad_rows[action]
+		pad_button.text = tr("KEY_PRESS_PAD") if action == _waiting and _waiting_pad else _pad_text(Padbinds.code_of(pad_binds, action))
+
+
+## 패드 버튼 이름(PlayStation 패드면 ×○□△). 트리거는 L2/R2(Xbox는 LT/RT).
+func _pad_text(code: int) -> String:
+	var ps: bool = InputHint.is_playstation(InputHint.joy_name())
+	if code >= Padbinds.TRIGGER_BASE:
+		var left: bool = code == Padbinds.TRIGGER_BASE + JOY_AXIS_TRIGGER_LEFT
+		return ("L2" if left else "R2") if ps else ("LT" if left else "RT")
+	return (InputHint.PS_BUTTONS if ps else InputHint.XBOX_BUTTONS).get(code, "?")
 
 
 ## 키는 키 이름, 마우스 버튼은 번역된 버튼 이름.
@@ -129,8 +154,9 @@ func _code_text(code: int) -> String:
 	return OS.get_keycode_string(code as Key) if code > 0 else tr("KEY_NONE")
 
 
-func _start_waiting(action: StringName) -> void:
+func _start_waiting(action: StringName, pad: bool = false) -> void:
 	_waiting = action
+	_waiting_pad = pad
 	_note.text = tr("KEY_WAITING")
 	_refresh()
 
@@ -144,6 +170,9 @@ func _input(event: InputEvent) -> void:
 		close()
 		return
 	if _waiting == &"":
+		return
+	if _waiting_pad:
+		_input_pad(event)
 		return
 	var code: int = 0
 	var key: InputEventKey = event as InputEventKey
@@ -170,6 +199,28 @@ func _input(event: InputEvent) -> void:
 		SaveManager.set_setting("keybinds", Keybinds.assign(binds, _waiting, code))
 		_note.text = tr("KEY_SWAPPED") % other_name if other != &"" else tr("KEY_HINT")
 	_waiting = &""
+	_waiting_pad = false
+	_refresh()
+
+
+## 패드 열: 버튼 하나(또는 트리거)를 받으면 그 동작에 준다. Esc·Start(pause)는 취소, 쓸 수 없는 버튼은 무시한다.
+func _input_pad(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_waiting = &""
+		_note.text = tr("KEY_HINT")
+		_refresh()
+		return
+	var code: int = Padbinds.code_from_event(event)
+	if not Padbinds.is_valid(code):
+		return
+	get_viewport().set_input_as_handled()
+	var pad_binds: Dictionary = SaveManager.get_setting("padbinds")
+	var other: StringName = Padbinds.conflict(pad_binds, _waiting, code)
+	SaveManager.set_setting("padbinds", Padbinds.assign(pad_binds, _waiting, code))
+	_note.text = tr("KEY_SWAPPED") % tr("KEYACT_" + String(other).to_upper()) if other != &"" else tr("KEY_HINT")
+	_waiting = &""
+	_waiting_pad = false
 	_refresh()
 
 
@@ -184,6 +235,8 @@ func _on_preset_selected(index: int) -> void:
 
 func _on_reset() -> void:
 	SaveManager.set_setting("keybinds", {})
+	SaveManager.set_setting("padbinds", {})
+	_waiting_pad = false
 	_note.text = tr("KEY_HINT")
 	_waiting = &""
 	_refresh()

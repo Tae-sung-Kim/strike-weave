@@ -121,3 +121,10 @@ func test_direction_without_a_key_cannot_take_another_actions_key() -> void:
 	assert_eq(Keybinds.default_code(&"move_up"), 0)
 	assert_eq(Keybinds.assign({}, &"move_up", Keybinds.default_code(&"skill_2")), {}, "맞바꿀 입력이 없어 거절")
 	assert_eq(Keybinds.assign({}, &"move_up", KEY_I), {"move_up": KEY_I as int})
+
+
+func test_custom_preset_item_cannot_be_picked_by_hand() -> void:
+	var screen: KeybindScreen = load("res://scenes/ui/keybind_screen.tscn").instantiate()
+	add_child_autofree(screen)
+	assert_true(screen._preset.is_item_disabled(Keybinds.PRESETS.find(Keybinds.PRESET_CUSTOM)))
+	assert_false(screen._preset.is_item_disabled(0))

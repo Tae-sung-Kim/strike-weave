@@ -3,8 +3,8 @@ extends RefCounted
 # 순수 함수: 화면에 보여 줄 입력 이름. 키보드면 키 글자, 패드면 버튼 이름(Xbox 배치, PlayStation 패드면 ×○□△).
 # 액션 이름만 받아 Input Map에서 읽으므로 키를 바꿔도 표시가 따라간다.
 
-const XBOX_BUTTONS: Dictionary = {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 9: "LB", 10: "RB", 11: "↑", 12: "↓", 13: "←", 14: "→"}
-const PS_BUTTONS: Dictionary = {0: "×", 1: "○", 2: "□", 3: "△", 4: "Share", 6: "Options", 9: "L1", 10: "R1", 11: "↑", 12: "↓", 13: "←", 14: "→"}
+const XBOX_BUTTONS: Dictionary = {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "LS", 8: "RS", 9: "LB", 10: "RB", 11: "↑", 12: "↓", 13: "←", 14: "→"}
+const PS_BUTTONS: Dictionary = {0: "×", 1: "○", 2: "□", 3: "△", 4: "Share", 6: "Options", 7: "L3", 8: "R3", 9: "L1", 10: "R1", 11: "↑", 12: "↓", 13: "←", 14: "→"}
 const PS_WORDS: Array[String] = ["playstation", "ps3", "ps4", "ps5", "dualshock", "dualsense", "sony"]
 
 

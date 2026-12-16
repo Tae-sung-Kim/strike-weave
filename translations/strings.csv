@@ -499,7 +499,7 @@ SKILL_REBOUND_STORM,도탄 폭풍,Rebound Storm
 MENU_TAGLINE,뒤엉킨 속성을 엮어 가장 깊은 곳까지 간다,Weave the tangled elements and reach the deepest depths
 SET_CONTROLS,조작 설정,Controls
 KEY_TITLE,조작 설정,Controls
-KEY_HINT,바꿀 항목을 누른 뒤 새 키를 누르세요. Esc = 취소,Click an action then press a new key. Esc = cancel
+KEY_HINT,바꿀 항목을 누른 뒤 새 입력을 누르세요. 큰 버튼 = 키보드·마우스 / 작은 버튼 = 패드. Esc·Start = 취소,Click an action then press a new input. Big button = keyboard/mouse / small = gamepad. Esc/Start = cancel
 KEY_WAITING,새 키를 누르세요… (Esc = 취소),Press a new key… (Esc = cancel)
 KEY_PRESS,키 입력…,Press a key…
 KEY_RESET,기본값,Defaults
@@ -537,3 +537,4 @@ KEYACT_MOVE_DOWN,아래로 이동,Move down
 KEYACT_MOVE_LEFT,왼쪽 이동,Move left
 KEYACT_MOVE_RIGHT,오른쪽 이동,Move right
 TUT_MOVE_KEYS,%s: 이동 (마우스로 조준),%s: Move (aim with the mouse)
+KEY_PRESS_PAD,버튼…,Button…

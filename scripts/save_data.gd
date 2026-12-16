@@ -3,9 +3,9 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 24
+const VERSION: int = 25
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "colorblind": 0, "tutorial_done": false}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
@@ -57,6 +57,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 			settings["language"] = language
 		# v23 → v24: keybinds(액션 → 키), colorblind(0 끔 · 1 적색약 · 2 녹색약 · 3 청색약), tutorial_done(첫 판 안내를 마쳤는가).
 		settings["keybinds"] = Keybinds.clean(raw_settings.get("keybinds"))
+		# v24 → v25: padbinds(패드 동작 → 버튼 번호).
+		settings["padbinds"] = Padbinds.clean(raw_settings.get("padbinds"))
 		var cb: Variant = raw_settings.get("colorblind")
 		if cb is int or cb is float:
 			settings["colorblind"] = clampi(int(cb), 0, 3)

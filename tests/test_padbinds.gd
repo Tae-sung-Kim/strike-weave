@@ -1,0 +1,71 @@
+extends GutTest
+
+func after_each() -> void:
+	Padbinds.apply({})
+
+
+func test_defaults_match_the_project_pad_layout() -> void:
+	assert_eq(Padbinds.default_code(&"attack"), Padbinds.TRIGGER_BASE + JOY_AXIS_TRIGGER_RIGHT)
+	assert_eq(Padbinds.default_code(&"dodge"), JOY_BUTTON_RIGHT_SHOULDER)
+	assert_eq(Padbinds.default_code(&"skill_1"), JOY_BUTTON_X)
+
+
+func test_clean_keeps_valid_unique_inputs_only() -> void:
+	var out: Dictionary = Padbinds.clean({"attack": 3.0, "skill_1": 3, "skill_2": 6, "skill_3": 4, "skill_4": "x", "pause": 2, "dodge": 104})
+	assert_eq(out, {"attack": 3, "dodge": 104}, "중복·Start(6)·Back(4)·문자열·고정 동작은 버린다")
+	assert_eq(Padbinds.clean(5), {})
+
+
+func test_assign_swaps_with_the_action_using_that_input() -> void:
+	var b: Dictionary = Padbinds.assign({}, &"skill_1", JOY_BUTTON_A)
+	assert_eq(Padbinds.code_of(b, &"skill_1"), JOY_BUTTON_A)
+	assert_eq(Padbinds.code_of(b, &"skill_4"), JOY_BUTTON_X, "skill_4가 쓰던 A를 skill_1이 가져가고 skill_4는 X를 받는다")
+	assert_eq(Padbinds.assign(b, &"skill_1", JOY_BUTTON_X), {}, "원래대로 되돌리면 저장 값이 비어 있다")
+	assert_eq(Padbinds.assign({}, &"skill_1", 6), {}, "Start는 쓸 수 없다")
+
+
+func test_apply_replaces_pad_events_and_keeps_keyboard_ones() -> void:
+	var keys_before: int = 0
+	for e in InputMap.action_get_events(&"skill_1"):
+		if e is InputEventKey:
+			keys_before += 1
+	Padbinds.apply({"skill_1": JOY_BUTTON_DPAD_UP})
+	var pad_events: int = 0
+	var keys: int = 0
+	for e in InputMap.action_get_events(&"skill_1"):
+		if e is InputEventJoypadButton:
+			pad_events += 1
+			assert_eq((e as InputEventJoypadButton).button_index, JOY_BUTTON_DPAD_UP)
+		if e is InputEventKey:
+			keys += 1
+	assert_eq(pad_events, 1)
+	assert_eq(keys, keys_before)
+	Padbinds.apply({"attack": JOY_BUTTON_A})
+	for e in InputMap.action_get_events(&"attack"):
+		assert_false(e is InputEventJoypadMotion, "트리거 입력은 빠진다")
+	Padbinds.apply({})
+	var restored: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	restored.axis = JOY_AXIS_TRIGGER_RIGHT
+	restored.axis_value = 1.0
+	assert_true(InputMap.event_is_action(restored, &"attack"), "기본으로 복구")
+
+
+func test_code_from_event_reads_buttons_and_pulled_triggers() -> void:
+	var b: InputEventJoypadButton = InputEventJoypadButton.new()
+	b.button_index = JOY_BUTTON_Y
+	b.pressed = true
+	assert_eq(Padbinds.code_from_event(b), JOY_BUTTON_Y)
+	var t: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	t.axis = JOY_AXIS_TRIGGER_LEFT
+	t.axis_value = 0.9
+	assert_eq(Padbinds.code_from_event(t), Padbinds.TRIGGER_BASE + JOY_AXIS_TRIGGER_LEFT)
+	t.axis_value = 0.3
+	assert_eq(Padbinds.code_from_event(t), -1, "살짝 당긴 것은 무시")
+	t.axis = JOY_AXIS_LEFT_X
+	t.axis_value = 1.0
+	assert_eq(Padbinds.code_from_event(t), -1, "스틱은 무시")
+
+
+func test_save_migrate_cleans_padbinds() -> void:
+	assert_eq(SaveData.migrate({"settings": {"padbinds": {"dodge": 104, "skill_2": 99}}})["settings"]["padbinds"], {"dodge": 104})
+	assert_eq(SaveData.migrate({})["settings"]["padbinds"], {})
