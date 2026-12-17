@@ -7,6 +7,10 @@ signal closed
 
 ## 설정 창 패널의 가장 좁은 폭.
 @export var panel_min_width: float = 180.0
+## 틀이 내용 바깥으로 나오는 폭(px).
+@export var back_pad: float = 12.0
+## 아래 단추 폭(px).
+@export var button_width: float = 110.0
 
 @onready var shake_check: CheckButton = $Root/Panel/Shake
 @onready var hitstop_check: CheckButton = $Root/Panel/Hitstop
@@ -20,6 +24,8 @@ signal closed
 
 var _keys: KeybindScreen
 var _tutorial_button: Button
+## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
+var _row_labels: Array[Label] = []
 
 
 func _ready() -> void:
@@ -53,6 +59,7 @@ func _ready() -> void:
 	_tutorial_button.pressed.connect(_on_tutorial_replay)
 	$Root/Panel.add_child(_tutorial_button)
 	$Root/Panel.move_child(_tutorial_button, controls_button.get_index() + 1)
+	_decorate()
 
 
 func open() -> void:
@@ -70,15 +77,78 @@ func open() -> void:
 	shake_check.grab_focus()
 
 
-## 패널 폭을 내용(언어마다 글자 길이가 다르다)에 맞춰 가운데에 둔다. 기본 폭 이상.
+## 패널 크기를 내용(언어마다 글자 길이가 다르다)에 맞춰 화면 가운데에 둔다. 기본 폭 이상.
 func _fit_width() -> void:
 	var panel: Control = $Root/Panel
 	var back: Control = $Root/Back
-	var width: float = maxf(panel_min_width, panel.get_combined_minimum_size().x)
+	# 줄 이름 칸 폭을 가장 긴 글자에 맞춰 입력 칸 시작 위치를 나란히 한다.
+	var label_width: float = 0.0
+	for label in _row_labels:
+		label.custom_minimum_size.x = 0.0
+		label_width = maxf(label_width, label.get_combined_minimum_size().x)
+	for label in _row_labels:
+		label.custom_minimum_size.x = label_width
+	var size: Vector2 = panel.get_combined_minimum_size()
+	var width: float = maxf(panel_min_width, size.x)
 	panel.offset_left = 320.0 - width / 2.0
 	panel.offset_right = 320.0 + width / 2.0
-	back.offset_left = panel.offset_left - 12.0
-	back.offset_right = panel.offset_right + 12.0
+	panel.offset_top = 180.0 - size.y / 2.0
+	panel.offset_bottom = 180.0 + size.y / 2.0
+	back.offset_left = panel.offset_left - back_pad
+	back.offset_right = panel.offset_right + back_pad
+	back.offset_top = panel.offset_top - back_pad
+	back.offset_bottom = panel.offset_bottom + back_pad
+
+
+## 꾸미기(.tscn은 그대로): 둥근 테두리 틀, 켜고 끄는 항목 카드, 음량·언어·색약 카드, 안내 다시 보기와 조작 설정을 한 줄로.
+func _decorate() -> void:
+	var back: ColorRect = $Root/Back
+	var panel: VBoxContainer = $Root/Panel
+	back.color = Color(0, 0, 0, 0)
+	var frame: Panel = Panel.new()
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", _card_style(Color(0.075, 0.075, 0.11), Color(0.55, 0.45, 0.28), 2, 8, 0))
+	back.add_child(frame)
+	var toggles: VBoxContainer = _card(panel, 2)
+	for check in [shake_check, hitstop_check, kill_fx_check, fullscreen_check]:
+		check.reparent(toggles)
+	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
+	var rows: VBoxContainer = _card(panel, 3)
+	rows.add_theme_constant_override("separation", 8)
+	for row in [$Root/Panel/Volume, $Root/Panel/Language, $Root/Panel/Colorblind]:
+		row.reparent(rows)
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 8)
+	panel.add_child(buttons)
+	panel.move_child(buttons, 4)
+	for button in [controls_button, _tutorial_button]:
+		button.reparent(buttons)
+		button.custom_minimum_size = Vector2(button_width, 26.0)
+	close_button.custom_minimum_size = Vector2(button_width, 26.0)
+
+
+## 둥근 카드 안에 세로 상자를 만들어 panel의 index 자리에 끼운다. 안쪽 상자를 돌려준다.
+func _card(panel: VBoxContainer, index: int) -> VBoxContainer:
+	var card: PanelContainer = PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _card_style(Color(0.115, 0.115, 0.16), Color(0.3, 0.28, 0.38), 1, 5, 8))
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	card.add_child(box)
+	panel.add_child(card)
+	panel.move_child(card, index)
+	return box
+
+
+func _card_style(fill: Color, border: Color, border_width: int, radius: int, margin: float) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(radius)
+	style.set_content_margin_all(margin)
+	return style
 
 
 func _on_tutorial_replay() -> void:

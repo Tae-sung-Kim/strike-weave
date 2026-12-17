@@ -16,6 +16,10 @@ extends CanvasLayer
 @export var new_record_text: String = "RESULT_NEW_RECORD"
 
 @export var body_line_spacing: int = 6
+## 본문 상자가 있을 수 있는 영역(제목 줄 아래 ~ 단추 위)의 위쪽 y와 높이, 상자 최소 높이.
+@export var body_area_top: float = 90.0
+@export var body_area_height: float = 186.0
+@export var body_min_height: float = 90.0
 @export var button_width: float = 92.0
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
@@ -23,6 +27,7 @@ extends CanvasLayer
 @export var count_time: float = 0.8
 
 var _pop_tween: Tween
+var _body_back: Panel
 var _count_tween: Tween
 var _result: Dictionary = {}
 ## 세는 동안 매 프레임 번역하지 않게 한 번 받아 둔다.
@@ -71,6 +76,7 @@ func _decorate() -> void:
 	back.position = Vector2(body.position.x - 4.0, body.position.y - 4.0)
 	back.size = Vector2(body.size.x + 8.0, body.size.y + 8.0)
 	root.add_child(back)
+	_body_back = back
 	root.move_child(back, body.get_index())
 	body.add_theme_constant_override("line_spacing", body_line_spacing)
 	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -94,6 +100,11 @@ func _count_up() -> void:
 
 
 func _show_count(t: float) -> void:
+	_show_count_text(t)
+	_fit_body.call_deferred()
+
+
+func _show_count_text(t: float) -> void:
 	var reward: int = roundi(_result["reward"] * t)
 	var base_currency: int = _result["currency"] - _result["reward"]
 	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
@@ -104,6 +115,17 @@ func _show_count(t: float) -> void:
 		body.text = record_line + tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 		return
 	body.text = record_line + tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
+
+
+## 안쪽 상자를 글자 높이에 맞추고 제목 줄과 단추 사이 가운데에 둔다(빈 칸이 크게 남지 않게).
+func _fit_body() -> void:
+	if _body_back == null:
+		return
+	var height: float = clampf(body.get_minimum_size().y + 28.0, body_min_height, body_area_height)
+	_body_back.size = Vector2(body.size.x + 8.0, height)
+	_body_back.position = Vector2(body.position.x - 4.0, body_area_top + (body_area_height - height) / 2.0)
+	body.position.y = _body_back.position.y + 4.0
+	body.size.y = height - 8.0
 
 
 ## 결과 위쪽 기록 글자: 신기록!(있으면), 이번 판에 새로 생기거나 갱신된 단계 기록들, 없으면 마지막으로 깬 단계와 시간. 깬 단계가 없으면 빈 글자.
