@@ -496,7 +496,7 @@ SKILL_PHANTOM_PIERCE,환영 관통,Phantom Pierce
 SKILL_SPIRIT_RING,영혼 고리,Spirit Ring
 SKILL_GHOST_VOLLEY,유령 연발,Ghost Volley
 SKILL_REBOUND_STORM,도탄 폭풍,Rebound Storm
-MENU_TAGLINE,스킬 순서를 이어 콤보를 터뜨리며 끝없는 던전을 내려가는 액션 로그라이트,An action roguelike about chaining skills into combos and delving ever deeper
+MENU_TAGLINE,스킬과 속성의 순서를 이어 콤보를 터뜨리며 끝없는 던전을 내려가는 액션 로그라이트,An action roguelike about chaining skills and elements in the right order to delve ever deeper
 SET_CONTROLS,조작 설정,Controls
 KEY_TITLE,조작 설정,Controls
 KEY_HINT,바꿀 항목을 누른 뒤 새 입력을 누르세요. 큰 버튼 = 키보드·마우스 / 작은 버튼 = 패드. Esc·Start = 취소,Click an action then press a new input. Big button = keyboard/mouse / small = gamepad. Esc/Start = cancel
@@ -556,3 +556,4 @@ TIER_LABEL_RUSH,각성 %d단계 (보스 +%d%%),Awakening %d (Bosses +%d%%)
 RESULT_TIER_RUSH,각성 %d단계,Awakening %d
 MENU_TIER_TITLE_RUSH,각성,Awakening
 RECORD_TIER_RUSH,각성 %d,Awakening %d
+TIER_BASE_RUSH,기본,Normal

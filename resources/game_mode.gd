@@ -19,6 +19,8 @@ extends Resource
 @export var random_zone: bool = false
 ## false면 맵에 속성 지형(버프·너프 장판)을 놓지 않는다(보스만 상대하는 모드용).
 @export var map_terrain: bool = true
+## 0보다 크면 난이도 단계마다 적 강함을 단계 × 이 값으로 정한다(0.1이면 기본 0%, 1단계 +10%, 2단계 +20%...). 0이면 난이도 데이터(DifficultyData.power_bonus)를 쓴다.
+@export var tier_power_step: float = 0.0
 ## 결과 화면 제목(번역 키). 비면 승리·패배 제목. 값이 있으면 금색.
 @export var end_text: String = ""
 
@@ -27,6 +29,11 @@ extends Resource
 
 
 ## 끝이 없는 모드인가(단계 모드).
+## 난이도 단계(tier)에서 적 강함 보너스(0.25 = +25%).
+func power_bonus(tier: int, data: DifficultyData) -> float:
+	return tier * tier_power_step if tier_power_step > 0.0 else data.power_bonus
+
+
 func open_ended() -> bool:
 	return stage_spec != null
 

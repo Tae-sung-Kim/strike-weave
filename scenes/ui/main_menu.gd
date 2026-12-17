@@ -156,7 +156,7 @@ func _change_tier(step: int) -> void:
 ## 열린 단계 안에서만 고른다. 첫 단계는 "기본", 그 위는 "시련 N단계 (적 +n%)".
 func _refresh_tier() -> void:
 	var tier: int = SaveManager.get_selected_tier()
-	var bonus: int = roundi(tier_run.difficulties[tier].power_bonus * 100.0) if tier < tier_run.difficulties.size() else 0
+	var bonus: int = roundi(RunManager.mode().power_bonus(tier, tier_run.difficulties[tier]) * 100.0) if tier < tier_run.difficulties.size() else 0
 	var rush: bool = RunManager.mode().stage_spec == null
 	($Buttons/TierTitle as Label).text = "MENU_TIER_TITLE_RUSH" if rush else "MENU_TIER_TITLE"
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
