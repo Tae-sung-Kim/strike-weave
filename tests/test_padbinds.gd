@@ -95,3 +95,14 @@ func test_next_wave_resets_cooldowns() -> void:
 	Events.wave_started.emit(1, 5, null)
 	assert_eq(p._cooldowns, [0.0, 0.0] as Array[float])
 	assert_eq(p._dodge_cooldown_left, 0.0)
+
+
+func test_clear_cooldowns_wipes_slot_visuals() -> void:
+	var bar: SkillSlotBar = load("res://scenes/ui/skill_slot_bar.tscn").instantiate() if ResourceLoader.exists("res://scenes/ui/skill_slot_bar.tscn") else SkillSlotBar.new()
+	add_child_autofree(bar)
+	bar.build([] as Array[SkillData])
+	bar.start_cooldown(0, 5.0)
+	await get_tree().process_frame
+	bar.clear_cooldowns()
+	assert_eq(bar._time_labels[0].text, "")
+	assert_eq(bar._shades[0].size.y, 0.0)

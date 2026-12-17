@@ -5,6 +5,9 @@ extends CanvasLayer
 
 signal closed
 
+## 설정 창 패널의 가장 좁은 폭.
+@export var panel_min_width: float = 180.0
+
 @onready var shake_check: CheckButton = $Root/Panel/Shake
 @onready var hitstop_check: CheckButton = $Root/Panel/Hitstop
 @onready var kill_fx_check: CheckButton = $Root/Panel/KillFx
@@ -62,8 +65,20 @@ func open() -> void:
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
 	_tutorial_button.text = "SET_TUTORIAL_REPLAY" if SaveManager.get_setting("tutorial_done") else "SET_TUTORIAL_QUEUED"
+	_fit_width()
 	show()
 	shake_check.grab_focus()
+
+
+## 패널 폭을 내용(언어마다 글자 길이가 다르다)에 맞춰 가운데에 둔다. 기본 폭 이상.
+func _fit_width() -> void:
+	var panel: Control = $Root/Panel
+	var back: Control = $Root/Back
+	var width: float = maxf(panel_min_width, panel.get_combined_minimum_size().x)
+	panel.offset_left = 320.0 - width / 2.0
+	panel.offset_right = 320.0 + width / 2.0
+	back.offset_left = panel.offset_left - 12.0
+	back.offset_right = panel.offset_right + 12.0
 
 
 func _on_tutorial_replay() -> void:
@@ -102,3 +117,8 @@ func _on_language_selected(index: int) -> void:
 
 func _on_colorblind_selected(index: int) -> void:
 	SaveManager.set_setting("colorblind", index)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_fit_width.call_deferred()

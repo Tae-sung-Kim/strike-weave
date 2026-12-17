@@ -131,6 +131,10 @@ func _add_caption(text: String) -> void:
 ## 모든 칸(회피 포함)의 쿨타임 표시를 지운다.
 func clear_cooldowns() -> void:
 	_cooldown_left.fill(0.0)
+	for i in _cooldown_left.size():
+		_shades[i].size.y = 0.0
+		_time_labels[i].text = ""
+		_shown_steps[i] = 0
 
 
 func start_cooldown(index: int, cooldown: float) -> void:

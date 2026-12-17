@@ -15,6 +15,8 @@ extends CanvasLayer
 ## 판 기록 1등(신기록)일 때 본문 맨 위 줄.
 @export var new_record_text: String = "RESULT_NEW_RECORD"
 
+@export var body_line_spacing: int = 6
+@export var button_width: float = 92.0
 @export var pop_time: float = 0.18
 @export var pop_from_scale: float = 0.9
 ## 숫자가 0부터 세어 올라가는 시간(초, 팝 뒤에 시작).
@@ -35,6 +37,7 @@ var _body_template: String = ""
 
 func _ready() -> void:
 	_add_title_rule(Vector2(220, 80), 200.0)
+	_decorate()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.run_result_ready.connect(_on_run_result_ready)
@@ -53,6 +56,27 @@ func _on_run_result_ready(result: Dictionary) -> void:
 	_pop_in()
 	_count_up()
 	retry_button.grab_focus()
+
+
+## 본문을 어두운 안쪽 상자에 넣고 줄 간격을 넓혀 읽기 쉽게 하며, 단추를 조금 키운다(.tscn은 그대로).
+func _decorate() -> void:
+	var back: Panel = Panel.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.09, 0.9)
+	style.border_color = Color(0.45, 0.38, 0.25, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	back.add_theme_stylebox_override("panel", style)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	back.position = Vector2(body.position.x - 4.0, body.position.y - 4.0)
+	back.size = Vector2(body.size.x + 8.0, body.size.y + 8.0)
+	root.add_child(back)
+	root.move_child(back, body.get_index())
+	body.add_theme_constant_override("line_spacing", body_line_spacing)
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for button: Button in [retry_button, menu_button]:
+		button.custom_minimum_size = Vector2(button_width, 28.0)
 
 
 ## 패널이 작고 흐리게 시작해 커지며 나타난다(멈춤 중에도 돈다).
