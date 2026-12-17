@@ -548,3 +548,7 @@ HELP_KEY_ATTACK,%s 평타(누르고 있으면 연속) · 마우스로 조준,%s:
 HELP_KEY_SKILLS,%s 스킬 · %s 일시정지,%s: skills · %s: pause
 HUD_BOSS,보스 %d/%d,Boss %d/%d
 HUD_BOSS_CLEAR,보스 %d 처치!,Boss %d defeated!
+ENEMY_RUSH_FAN,부채꼴 수문장,Fan Warden
+ENEMY_RUSH_DASH,돌진 수문장,Charging Warden
+ENEMY_RUSH_SUMMON,소환 수문장,Summoning Warden
+ENEMY_RUSH_NOVA,폭발 군주,Nova Lord

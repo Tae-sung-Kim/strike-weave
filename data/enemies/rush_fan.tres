@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_boss.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://resources/enemy_attack.gd" id="3_attack_script"]
+[ext_resource type="Resource" path="res://data/enemies/boss2_fan.tres" id="c_boss2_fan"]
+[ext_resource type="Resource" path="res://data/enemies/boss_ring.tres" id="c_boss_ring"]
+[ext_resource type="Resource" path="res://data/enemies/boss_blink.tres" id="c_boss_blink"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"rush_fan"
+display_name = "ENEMY_RUSH_FAN"
+max_hp = 800
+move_speed = 22.0
+contact_damage = 0
+scene = ExtResource("2_scene")
+attack_cycle = Array[ExtResource("3_attack_script")]([ExtResource("c_boss2_fan"), ExtResource("c_boss_ring")])
+knockback_resist = 0.95
+tint = Color(0.95, 0.75, 0.45, 1)
+visual_scale = 3.2
+is_elite = true
+drop_chance = 0.0
+is_boss = true
+phase_thresholds = PackedFloat32Array(0.66, 0.33)
+phase_speed_step = 0.2
+phase_attacks = Array[ExtResource("3_attack_script")]([ExtResource("c_boss_blink")])
+death_sfx = &"boss_die"

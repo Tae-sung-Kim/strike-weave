@@ -6,10 +6,10 @@
 [ext_resource type="Script" uid="uid://d1y0r1oy0jhea" path="res://resources/enemy_data.gd" id="3_tdg1l"]
 [ext_resource type="Resource" path="res://data/enemies/boss.tres" id="e_base"]
 [ext_resource type="Resource" path="res://data/enemies/boss_chain.tres" id="e_chain"]
-[ext_resource type="Resource" path="res://data/enemies/boss_dash.tres" id="e_dash"]
-[ext_resource type="Resource" path="res://data/enemies/boss_fan.tres" id="e_fan"]
-[ext_resource type="Resource" path="res://data/enemies/boss2_nova.tres" id="e_nova"]
-[ext_resource type="Resource" path="res://data/enemies/boss_summon.tres" id="e_summon"]
+[ext_resource type="Resource" path="res://data/enemies/rush_dash.tres" id="e_dash"]
+[ext_resource type="Resource" path="res://data/enemies/rush_fan.tres" id="e_fan"]
+[ext_resource type="Resource" path="res://data/enemies/rush_nova.tres" id="e_nova"]
+[ext_resource type="Resource" path="res://data/enemies/rush_summon.tres" id="e_summon"]
 
 [sub_resource type="Resource" id="entry_base"]
 script = ExtResource("3_entry")
