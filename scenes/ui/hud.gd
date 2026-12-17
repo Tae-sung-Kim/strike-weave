@@ -83,6 +83,7 @@ func _ready() -> void:
 	Events.bag_changed.connect(func(items: Array) -> void: skill_bar.set_bag_count(items.size()))
 	Events.skill_used.connect(_on_skill_used)
 	Events.dodge_used.connect(_on_dodge_used)
+	Events.cooldowns_reset.connect(skill_bar.clear_cooldowns)
 	Events.boss_health_changed.connect(_on_boss_health_changed)
 	Events.combo_landed.connect(_on_combo_landed)
 	_combo = ComboCounter.new(combo_table.chain_time)

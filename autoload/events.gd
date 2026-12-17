@@ -64,6 +64,8 @@ signal skill_slots_changed(skills: Array[SkillData])
 signal skill_used(index: int, cooldown: float)
 ## 회피를 썼다(HUD 쿨타임 표시용).
 signal dodge_used(cooldown: float)
+## 다음 단계(웨이브)가 시작돼 스킬·회피 쿨타임을 모두 초기화했다.
+signal cooldowns_reset
 ## 지팡이 집중: 쌓인 횟수, 다음 타격에 붙는 보너스(0.14 = +14%), 이 시간(초) 안에 못 맞히면 초기화.
 signal focus_changed(count: int, bonus: float, hold_time: float)
 ## 이번 판에 지금까지 쌓인 보상 재화(승리 보너스 제외). 처치·웨이브 시작마다 알린다.

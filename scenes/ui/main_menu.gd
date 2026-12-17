@@ -18,6 +18,8 @@ extends Control
 @export var row_gap: float = 8.0
 @export var row_pad: float = 4.0
 @export var row_min_width: float = 50.0
+## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
+@export var top_margin: float = 6.0
 
 @onready var title: Label = $Title
 @onready var tagline: Label = $Tagline
@@ -45,6 +47,7 @@ var _tier_focus: Button
 var _stage_focus: Button
 var _best_label: Label
 var _stage_ready: bool = false
+var _version_label: Label
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var record_screen: RecordScreen = $RecordScreen
@@ -59,11 +62,13 @@ var _stage_ready: bool = false
 
 func _ready() -> void:
 	_layout_row.call_deferred()
+	_layout_top.call_deferred()
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
 	tagline.text = "MENU_TAGLINE"
 	var version: Label = Label.new()
-	version.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
+	_version_label = version
+	_show_version()
 	version.add_theme_font_size_override("font_size", 9)
 	version.modulate = Color(1, 1, 1, 0.5)
 	version.position = Vector2(34, 32)
@@ -239,6 +244,24 @@ func _layout_row() -> void:
 		x += widths[i] + row_gap
 
 
+## 오른쪽 위 버튼(기록·설정·종료)을 화면 오른쪽 끝에 붙여 늘어놓는다(영어로 글자가 길어져도 제목과 겹치지 않게).
+func _show_version() -> void:
+	_version_label.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
+
+
+func _layout_top() -> void:
+	var top: Array[Button] = [records_button, settings_button, quit_button]
+	var origin: float = records_button.get_parent().global_position.x
+	var x: float = get_viewport_rect().size.x - top_margin - origin
+	for i in range(top.size() - 1, -1, -1):
+		var w: float = maxf(top[i].get_combined_minimum_size().x + row_pad, row_min_width)
+		top[i].offset_right = x
+		top[i].offset_left = x - w
+		x -= w + 4.0
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_layout_row.call_deferred()
+		_layout_top.call_deferred()
+		_show_version()

@@ -84,3 +84,14 @@ func test_keyboard_move_preset_auto_aims_when_mouse_is_still() -> void:
 	var target: Vector2 = aim.point(Vector2.ZERO, mouse, 0.0)
 	SaveManager.set_setting("keybinds", {})
 	assert_eq(target, Vector2(100, 0), "키보드 이동 방식 + 마우스 정지: 가까운 적")
+
+
+func test_next_wave_resets_cooldowns() -> void:
+	var p: Player = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(p)
+	p._cooldowns.resize(2)
+	p._cooldowns.fill(5.0)
+	p._dodge_cooldown_left = 3.0
+	Events.wave_started.emit(1, 5, null)
+	assert_eq(p._cooldowns, [0.0, 0.0] as Array[float])
+	assert_eq(p._dodge_cooldown_left, 0.0)

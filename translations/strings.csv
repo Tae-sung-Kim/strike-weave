@@ -528,7 +528,7 @@ KEY_MOUSE_8,마우스 뒤 버튼,Mouse Back
 KEY_MOUSE_9,마우스 앞 버튼,Mouse Forward
 KEY_PRESET,조작 방식,Control scheme
 KEY_PRESET_MOUSE,마우스 이동 (좌클릭 이동 · Q W E R F),Mouse (click to move · Q W E R F)
-KEY_PRESET_KEYBOARD,키보드 이동 (WASD · 스킬 1~5),Keyboard (WASD · skills 1-5)
+KEY_PRESET_KEYBOARD,키보드 이동 (WASD · 평타 J · 스킬 1~5),Keyboard (WASD · attack J · skills 1-5)
 KEY_PRESET_CUSTOM,직접 설정,Custom
 KEY_NONE,없음,None
 KEY_TAKEN,%s 동작이 이미 쓰고 있어요. 그 동작의 키를 먼저 바꾸세요,Already used by %s. Change that action first

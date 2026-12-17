@@ -8,7 +8,7 @@ const ACTIONS: Array[StringName] = [&"move_to", &"attack", &"skill_1", &"skill_2
 ## 방향 이동 키(키보드 이동). 기본은 비어 있다(패드 스틱만). 기존 방향 이동 입력(move_*)에 키를 더한다.
 const DIRECTIONS: Array[StringName] = [&"move_up", &"move_down", &"move_left", &"move_right"]
 
-## 조작 방식 프리셋. 마우스 = 프로젝트 기본(빈 값), 키보드 = 이동 WASD + 평타 좌클릭 + 스킬 1~5 + 회피 Space + 클릭 이동은 우클릭.
+## 조작 방식 프리셋. 마우스 = 프로젝트 기본(빈 값), 키보드 = 이동 WASD + 평타 J + 스킬 1~5 + 회피 Space, 마우스 버튼은 안 쓴다(클릭 이동 없음, 조준은 자동/마우스).
 ## 값은 입력(code): 키는 자판 위치(physical_keycode), 마우스 버튼은 음수. 모두 서로 다른 입력이어야 한다(테스트가 확인).
 const PRESET_MOUSE: StringName = &"mouse"
 const PRESET_KEYBOARD: StringName = &"keyboard"
@@ -25,7 +25,7 @@ static var _defaults: Dictionary = {}
 static func preset(name: StringName) -> Dictionary:
 	if name != PRESET_KEYBOARD:
 		return {}
-	return {"move_to": -MOUSE_BUTTON_RIGHT, "attack": -MOUSE_BUTTON_LEFT, "skill_1": KEY_1, "skill_2": KEY_2, "skill_3": KEY_3, "skill_4": KEY_4, "skill_5": KEY_5, "dodge": KEY_SPACE, "move_up": KEY_W, "move_down": KEY_S, "move_left": KEY_A, "move_right": KEY_D}
+	return {"move_to": 0, "attack": KEY_J, "skill_1": KEY_1, "skill_2": KEY_2, "skill_3": KEY_3, "skill_4": KEY_4, "skill_5": KEY_5, "dodge": KEY_SPACE, "move_up": KEY_W, "move_down": KEY_S, "move_left": KEY_A, "move_right": KEY_D}
 
 
 ## binds가 어느 프리셋인가(둘 다 아니면 직접 설정).
@@ -48,7 +48,7 @@ static func clean(raw: Variant) -> Dictionary:
 	var used: Dictionary = {}
 	for action in ACTIONS:
 		var code: Variant = raw.get(String(action))
-		if (code is int or code is float) and is_valid(int(code)) and not used.has(int(code)):
+		if (code is int or code is float) and (is_valid(int(code)) or (int(code) == 0 and action == &"move_to")) and not used.has(int(code)):
 			out[String(action)] = int(code)
 			used[int(code)] = true
 	return out

@@ -88,6 +88,7 @@ var _pivot_y: float = 0.0
 
 func _ready() -> void:
 	add_child(_pad)
+	Events.wave_started.connect(_on_wave_started_reset_cooldowns)
 	_shock_fx = ShockFx.new()
 	_shock_fx.position = Vector2(0, -6)
 	$Visual.add_child(_shock_fx)
@@ -277,6 +278,13 @@ func _start_dodge() -> void:
 	_visual_tween.tween_property(visual, "position:y", 0.0, dodge_time * dodge_squash_ratio)
 	_visual_tween.parallel().tween_property(visual, "scale", DodgeRule.squash(weapon.dodge_kind, dodge_squash), dodge_time * dodge_squash_ratio)
 	_visual_tween.parallel().tween_property(visual, "modulate:a", DodgeRule.alpha(weapon.dodge_kind, dodge_alpha), dodge_time * dodge_squash_ratio)
+
+
+## 다음 단계가 시작되면 스킬·회피 쿨타임을 모두 초기화한다.
+func _on_wave_started_reset_cooldowns(_wave_index: int, _total: int, _wave: WaveData) -> void:
+	_cooldowns.fill(0.0)
+	_dodge_cooldown_left = 0.0
+	Events.cooldowns_reset.emit()
 
 
 func _end_dodge() -> void:

@@ -110,8 +110,12 @@ func test_keyboard_preset_makes_wasd_move_and_mouse_click_attack() -> void:
 	k.pressed = true
 	assert_true(InputMap.event_is_action(k, &"move_up"))
 	assert_false(InputMap.event_is_action(k, &"skill_2"), "W는 더 이상 스킬이 아니다")
-	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"attack"))
-	assert_true(InputMap.event_is_action(_mouse(MOUSE_BUTTON_RIGHT), &"move_to"))
+	var j: InputEventKey = InputEventKey.new()
+	j.physical_keycode = KEY_J
+	j.pressed = true
+	assert_true(InputMap.event_is_action(j, &"attack"))
+	assert_false(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"move_to"), "키보드 방식은 클릭 이동을 쓰지 않는다")
+	assert_false(InputMap.event_is_action(_mouse(MOUSE_BUTTON_LEFT), &"attack"))
 	Keybinds.apply({})
 	assert_false(InputMap.event_is_action(k, &"move_up"), "마우스 방식으로 돌리면 방향 키가 빠진다")
 	assert_true(InputMap.event_is_action(k, &"skill_2"))

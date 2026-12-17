@@ -128,6 +128,11 @@ func _add_caption(text: String) -> void:
 	get_child(-1).add_child(caption)
 
 ## index = 스킬 칸 번호. 회피는 Player.SKILL_ACTIONS.size().
+## 모든 칸(회피 포함)의 쿨타임 표시를 지운다.
+func clear_cooldowns() -> void:
+	_cooldown_left.fill(0.0)
+
+
 func start_cooldown(index: int, cooldown: float) -> void:
 	if index >= _cooldown_left.size() or cooldown <= 0.0:
 		return
