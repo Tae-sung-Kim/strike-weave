@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 25
+const VERSION: int = 26
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
@@ -170,6 +170,11 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out.erase("best_endless_wave")
 	# v21 → v22: records(모드 키 → 상위 판 기록 목록).
 	out["records"] = RunRecords.clean(out.get("records", {}))
+	# v25 → v26: 보스 러시 기록 시간이 보스별 시간에서 판 전체 시간으로 바뀌었다. 옛 기록은 비교가 안 되니 버린다.
+	if int(data.get("version", 0)) < 26:
+		for key in out["records"].keys():
+			if str(key).begins_with("MODE_BOSS_RUSH"):
+				out["records"].erase(key)
 	# v22 → v23: 기록에 time(깬 단계 시간)과 무기별 목록("모드#무기")이 생겼다. 위 정리가 time 없는 옛 기록을 시간 모름으로 채운다.
 	out["version"] = VERSION
 	return out

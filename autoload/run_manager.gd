@@ -34,6 +34,8 @@ var _game_time: float = 0.0
 var _ledger: RunLedger = RunLedger.new()
 ## 현재 웨이브가 시작된 게임 시각(클리어 시간 계산용).
 var _wave_started_at: float = 0.0
+## 이 판을 시작한 시각(보스 러시는 판 전체 시간으로 기록한다).
+var _run_started_at: float = 0.0
 ## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
 var _zone: RoomZone
 
@@ -112,6 +114,7 @@ func _on_arena_ready() -> void:
 	_tier_at_start = SaveManager.get_unlocked_tier()
 	_stage_bonus = 0
 	_kills = 0
+	_run_started_at = _game_time
 	_ledger.reset()
 	_drops.clear()
 	_pool = RunLoadout.skill_pool(RUN, weapon_type())
@@ -123,6 +126,11 @@ func _on_arena_ready() -> void:
 	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
 	_set_zone(_random_zone())
 	_start_wave()
+
+
+## 기록에 남길 클리어 시간: 단계 모드는 그 단계에 걸린 시간, 보스 러시는 판을 시작한 뒤 지금까지 전체 시간.
+func clear_time() -> float:
+	return _game_time - (_wave_started_at if mode().stage_spec != null else _run_started_at)
 
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외).
@@ -164,7 +172,7 @@ func _on_loot_picked(item: Resource) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
-	_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, _game_time - _wave_started_at, _kills, is_last_wave(_wave_index))
+	_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, clear_time(), _kills, is_last_wave(_wave_index))
 	_record_stage_clear()
 	if is_last_wave(_wave_index):
 		_end_run(true)

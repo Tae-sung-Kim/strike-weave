@@ -138,3 +138,13 @@ func test_hand_edited_huge_or_broken_numbers_are_clamped() -> void:
 	assert_false(out["stash"]["runes"].has("wind"), "숫자가 아니면 버린다")
 	assert_eq(SaveData.migrate({"currency": -50})["currency"], 0)
 	assert_eq(SaveData.migrate({"currency": "abc"})["currency"], 0)
+
+
+func test_migrate_v25_drops_boss_rush_records_only() -> void:
+	var row: Dictionary = RunRecords.make("default", 0, 1, 5.0, 3, false, "2026-01-01")
+	var old: Dictionary = {"version": 25, "records": {"MODE_BOSS_RUSH#default": [row], "MODE_STAGE#default": [row]}}
+	var out: Dictionary = SaveData.migrate(old)
+	assert_false(out["records"].has("MODE_BOSS_RUSH#default"))
+	assert_true(out["records"].has("MODE_STAGE#default"))
+	var fresh: Dictionary = SaveData.migrate({"version": SaveData.VERSION, "records": {"MODE_BOSS_RUSH#default": [row]}})
+	assert_true(fresh["records"].has("MODE_BOSS_RUSH#default"))

@@ -20,6 +20,8 @@ extends Control
 @export var row_min_width: float = 50.0
 ## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
 @export var top_margin: float = 6.0
+## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
+@export var stage_row_height: float = 28.0
 
 @onready var title: Label = $Title
 @onready var tagline: Label = $Tagline
@@ -48,6 +50,8 @@ var _stage_focus: Button
 var _best_label: Label
 var _stage_ready: bool = false
 var _version_label: Label
+## 단계 줄 때문에 움직이는 노드들의 처음 세로 위치(노드 → [top, bottom]).
+var _row_bases: Dictionary = {}
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var record_screen: RecordScreen = $RecordScreen
@@ -63,6 +67,8 @@ var _version_label: Label
 func _ready() -> void:
 	UiSkin.frame($Buttons/Backdrop, 8, 1)
 	UiSkin.frame($Buttons/Card, 5, 1)
+	_style_start_button()
+	_remember_row_bases()
 	_layout_row.call_deferred()
 	_layout_top.call_deferred()
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
@@ -215,6 +221,7 @@ func _change_stage(step: int) -> void:
 
 func _refresh_stage() -> void:
 	var on: bool = RunManager.mode().stage_spec != null
+	_shift_rows(0.0 if on else -stage_row_height)
 	for c in [stage_title, stage_prev, stage_label, stage_next, _stage_focus]:
 		c.visible = on
 	if not on:
@@ -267,3 +274,35 @@ func _notification(what: int) -> void:
 		_layout_row.call_deferred()
 		_layout_top.call_deferred()
 		_show_version()
+
+
+## 시작 버튼을 금빛으로 눈에 띄게 한다(모양은 코드로, 글자는 번역 키 그대로).
+func _style_start_button() -> void:
+	var gold: Color = Color(0.85, 0.68, 0.3)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.set_corner_radius_all(5)
+		style.set_border_width_all(2)
+		style.border_color = gold if state != "pressed" else gold.darkened(0.3)
+		style.bg_color = Color(0.36, 0.26, 0.1) if state == "normal" else Color(0.5, 0.37, 0.14) if state != "pressed" else Color(0.28, 0.2, 0.08)
+		if state == "focus":
+			style.bg_color = Color(0.46, 0.34, 0.13)
+			style.border_color = Color(1, 0.9, 0.55)
+		start_button.add_theme_stylebox_override(state, style)
+	start_button.add_theme_color_override("font_color", Color(1, 0.93, 0.7))
+	start_button.add_theme_color_override("font_hover_color", Color(1, 1, 0.85))
+
+
+func _remember_row_bases() -> void:
+	for n in [$Buttons/Backdrop, $Buttons/Card, weapon_button, look_button, equip_button, skills_button, rune_button]:
+		_row_bases[n] = [n.offset_top, n.offset_bottom]
+
+
+## 단계 줄이 없는 모드에서는 비는 자리만큼 카드 아래쪽·아래 버튼·바깥 틀을 끌어올린다.
+func _shift_rows(shift: float) -> void:
+	for n: Control in _row_bases:
+		var base: Array = _row_bases[n]
+		var is_frame: bool = n.name == "Backdrop" or n.name == "Card"
+		n.offset_bottom = base[1] + shift
+		if not is_frame:
+			n.offset_top = base[0] + shift
