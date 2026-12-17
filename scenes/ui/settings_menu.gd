@@ -122,3 +122,6 @@ func _on_colorblind_selected(index: int) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_fit_width.call_deferred()
+		# 글자가 바뀐 뒤 최소 폭이 다시 계산되는 다음 프레임에도 한 번 더 맞춘다.
+		if not get_tree().process_frame.is_connected(_fit_width):
+			get_tree().process_frame.connect(_fit_width, CONNECT_ONE_SHOT)
