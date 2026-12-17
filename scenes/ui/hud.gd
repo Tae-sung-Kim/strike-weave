@@ -64,6 +64,7 @@ var _flash_tween: Tween
 
 
 func _ready() -> void:
+	wave_label.minimum_size_changed.connect(_fit_wave_panel)
 	var focus: FocusIndicator = FocusIndicator.new()
 	focus.position = Vector2(460, 56)
 	focus.size = Vector2(172, 14)
@@ -240,3 +241,12 @@ func _notification(what: int) -> void:
 		_update_record(_wave_numbers[0])
 		_wave_shown_sec = -1
 
+
+
+## 단계 표시 상자를 글자 길이에 맞춰 가운데 기준으로 늘이고 줄인다(8px 단위로 맞춰 초 숫자가 바뀔 때 떨리지 않게).
+func _fit_wave_panel() -> void:
+	var panel: Control = wave_label.get_parent()
+	var width: float = ceilf((wave_label.get_minimum_size().x + 24.0) / 8.0) * 8.0
+	var center: float = (panel.offset_left + panel.offset_right) / 2.0
+	panel.offset_left = center - width / 2.0
+	panel.offset_right = center + width / 2.0

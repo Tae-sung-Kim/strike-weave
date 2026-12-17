@@ -7,6 +7,8 @@ extends Node2D
 @export var spawn_area: Rect2 = Rect2(24, 24, 592, 312)
 ## 플레이어와 이만큼(px) 이상 떨어진 곳에서만 나온다.
 @export var spawn_min_distance: float = 140.0
+## 기둥·나무 중심에서 이만큼 안쪽은 스폰 자리에서 뺀다.
+@export var spawn_obstacle_clear: float = 40.0
 ## 거리 조건을 맞는 지점을 찾는 시도 횟수. 다 실패하면 시도한 지점 중 가장 먼 곳.
 @export var spawn_tries: int = 8
 ## 마지막 적이 죽은 뒤 클리어를 알리기까지 기다리는 시간(초). 사망 연출이 끝나고 선택 창이 뜨게 Enemy.death_time보다 길게.
@@ -211,6 +213,8 @@ func _pick_spawn_point() -> Vector2:
 	var best_dist: float = -1.0
 	for i in spawn_tries:
 		var p: Vector2 = _random_edge_point()
+		if _near_obstacle(p):
+			continue
 		var d: float = p.distance_to(player.global_position)
 		if d >= spawn_min_distance:
 			return p
@@ -218,6 +222,15 @@ func _pick_spawn_point() -> Vector2:
 			best = p
 			best_dist = d
 	return best
+
+
+## 기둥·나무에 파묻히는 자리인가(적이 끼지 않게 스폰 자리에서 뺀다).
+func _near_obstacle(p: Vector2) -> bool:
+	for n in map_nodes:
+		if n is Pillar or n is TreeObstacle:
+			if (n as Node2D).position.distance_to(p) < spawn_obstacle_clear:
+				return true
+	return false
 
 
 func _random_edge_point() -> Vector2:

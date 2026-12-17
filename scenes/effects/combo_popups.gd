@@ -31,6 +31,12 @@ extends Node2D
 @export var reaction_suffix: String = "!"
 
 var _labels: LabelPool = LabelPool.new()
+## 떠 있는 글자들(새 글자가 같은 자리에 겹치지 않게 위로 밀 때 쓴다).
+var _active: Array[Label] = []
+## 겹치는 것으로 보는 거리(가로, 세로)와 한 칸 밀 높이.
+@export var stack_near: Vector2 = Vector2(70.0, 14.0)
+@export var stack_step: float = 14.0
+@export var stack_max: int = 5
 
 
 func _ready() -> void:
@@ -47,13 +53,14 @@ func _on_combo_landed(multiplier: float, at: Vector2) -> void:
 		label.text = tr(bonus_word if bonus else penalty_word)
 	label.modulate = (big_color if multiplier >= big_multiplier else bonus_color) if bonus else penalty_color
 	label.add_theme_font_size_override("font_size", font_size_for(multiplier))
-	label.position = at + popup_offset
+	label.position = _free_spot(at + popup_offset)
 	label.pivot_offset = label.get_minimum_size() / 2.0
 	label.scale = Vector2.ONE * punch_scale
 	var tween: Tween = label.create_tween()
 	tween.tween_property(label, "scale", Vector2.ONE, punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "position:y", label.position.y - popup_rise, popup_time)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time).set_delay(punch_time)
+	_active.append(label)
 	tween.tween_callback(_release.bind(label))
 
 
@@ -69,6 +76,7 @@ func _acquire() -> Label:
 
 
 func _release(label: Label) -> void:
+	_active.erase(label)
 	_labels.release(label)
 
 
@@ -77,11 +85,26 @@ func _on_reaction_triggered(reaction_name: String, at: Vector2, color: Color) ->
 	label.text = reaction_name + reaction_suffix
 	label.modulate = color
 	label.add_theme_font_size_override("font_size", max_font_size)
-	label.position = at + reaction_offset
+	label.position = _free_spot(at + reaction_offset)
 	label.pivot_offset = label.get_minimum_size() / 2.0
 	label.scale = Vector2.ONE * punch_scale
 	var tween: Tween = label.create_tween()
 	tween.tween_property(label, "scale", Vector2.ONE, punch_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(label, "position:y", label.position.y - popup_rise, popup_time)
 	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time).set_delay(punch_time)
+	_active.append(label)
 	tween.tween_callback(_release.bind(label))
+
+
+## 가까이 이미 떠 있는 글자가 있으면 그 위로 한 칸씩 올려, 반응 이름과 배율이 서로 가리지 않게 한다.
+func _free_spot(pos: Vector2) -> Vector2:
+	for i in stack_max:
+		var taken: bool = false
+		for other in _active:
+			if absf(other.position.x - pos.x) < stack_near.x and absf(other.position.y - pos.y) < stack_near.y:
+				taken = true
+				break
+		if not taken:
+			break
+		pos.y -= stack_step
+	return pos
