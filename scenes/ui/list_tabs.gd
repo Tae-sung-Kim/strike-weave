@@ -43,6 +43,7 @@ func select(index: int) -> void:
 ## 탭 하나의 모양: 칸 테두리, 위쪽 띠 두께(top)만 다르게.
 func _tab_style(bg: Color, border: Color, top: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = bg
 	style.set_border_width_all(1)
 	style.border_width_top = top

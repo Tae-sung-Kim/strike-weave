@@ -80,6 +80,7 @@ var tip: TipBar
 
 
 func _ready() -> void:
+	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)
 	_space_out()

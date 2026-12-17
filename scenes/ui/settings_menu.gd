@@ -23,7 +23,7 @@ signal closed
 @onready var close_button: Button = $Root/Panel/Close
 
 var _keys: KeybindScreen
-var _tutorial_button: Button
+var _tutorial_button: CheckButton
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
 
@@ -51,14 +51,13 @@ func _ready() -> void:
 	add_child(_keys)
 	_keys.closed.connect(controls_button.grab_focus)
 	controls_button.pressed.connect(_keys.open)
-	# 첫 판 안내 다시 보기: 다음 판 시작 때 안내가 다시 나오게 tutorial_done을 끈다.
-	_tutorial_button = Button.new()
-	_tutorial_button.custom_minimum_size = controls_button.custom_minimum_size
-	_tutorial_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# 첫 판 안내 다시 보기: 켜면 다음 판에 안내가 나오고(tutorial_done 꺼짐), 끄면 안 나온다. 다른 켜고 끄는 항목과 같다.
+	_tutorial_button = CheckButton.new()
+	_tutorial_button.text = "SET_TUTORIAL_REPLAY"
+	_tutorial_button.custom_minimum_size = shake_check.custom_minimum_size
 	_tutorial_button.add_theme_font_size_override("font_size", 11)
-	_tutorial_button.pressed.connect(_on_tutorial_replay)
+	_tutorial_button.toggled.connect(_on_tutorial_toggled)
 	$Root/Panel.add_child(_tutorial_button)
-	$Root/Panel.move_child(_tutorial_button, controls_button.get_index() + 1)
 	_decorate()
 
 
@@ -71,8 +70,8 @@ func open() -> void:
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
-	_tutorial_button.text = "SET_TUTORIAL_REPLAY" if SaveManager.get_setting("tutorial_done") else "SET_TUTORIAL_QUEUED"
-	_fit_width()
+	_tutorial_button.set_pressed_no_signal(not SaveManager.get_setting("tutorial_done"))
+	_refit()
 	show()
 	shake_check.grab_focus()
 
@@ -111,7 +110,7 @@ func _decorate() -> void:
 	frame.add_theme_stylebox_override("panel", _card_style(Color(0.075, 0.075, 0.11), Color(0.55, 0.45, 0.28), 2, 8, 0))
 	back.add_child(frame)
 	var toggles: VBoxContainer = _card(panel, 2)
-	for check in [shake_check, hitstop_check, kill_fx_check, fullscreen_check]:
+	for check in [shake_check, hitstop_check, kill_fx_check, fullscreen_check, _tutorial_button]:
 		check.reparent(toggles)
 	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
 	var rows: VBoxContainer = _card(panel, 3)
@@ -123,9 +122,8 @@ func _decorate() -> void:
 	buttons.add_theme_constant_override("separation", 8)
 	panel.add_child(buttons)
 	panel.move_child(buttons, 4)
-	for button in [controls_button, _tutorial_button]:
-		button.reparent(buttons)
-		button.custom_minimum_size = Vector2(button_width, 26.0)
+	controls_button.reparent(buttons)
+	controls_button.custom_minimum_size = Vector2(button_width, 26.0)
 	close_button.custom_minimum_size = Vector2(button_width, 26.0)
 
 
@@ -143,6 +141,7 @@ func _card(panel: VBoxContainer, index: int) -> VBoxContainer:
 
 func _card_style(fill: Color, border: Color, border_width: int, radius: int, margin: float) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(border_width)
@@ -151,9 +150,8 @@ func _card_style(fill: Color, border: Color, border_width: int, radius: int, mar
 	return style
 
 
-func _on_tutorial_replay() -> void:
-	SaveManager.set_setting("tutorial_done", false)
-	_tutorial_button.text = "SET_TUTORIAL_QUEUED"
+func _on_tutorial_toggled(on: bool) -> void:
+	SaveManager.set_setting("tutorial_done", not on)
 
 
 func close() -> void:
@@ -189,9 +187,13 @@ func _on_colorblind_selected(index: int) -> void:
 	SaveManager.set_setting("colorblind", index)
 
 
+## 지금 한 번, 그리고 글자 최소 폭이 다시 계산된 다음 프레임에 한 번 더 크기를 맞춘다.
+func _refit() -> void:
+	_fit_width()
+	if not get_tree().process_frame.is_connected(_fit_width):
+		get_tree().process_frame.connect(_fit_width, CONNECT_ONE_SHOT)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_fit_width.call_deferred()
-		# 글자가 바뀐 뒤 최소 폭이 다시 계산되는 다음 프레임에도 한 번 더 맞춘다.
-		if not get_tree().process_frame.is_connected(_fit_width):
-			get_tree().process_frame.connect(_fit_width, CONNECT_ONE_SHOT)
+		_refit()

@@ -542,3 +542,4 @@ SET_TUTORIAL_REPLAY,첫 판 안내 다시 보기,Replay tutorial
 SET_TUTORIAL_QUEUED,다음 판에 안내가 나와요,Shown next run
 KEY_COL_KEYS,키보드·마우스,Key / Mouse
 KEY_COL_PAD,패드,Gamepad
+RECORD_KILLS,처치 %d,Kills %d

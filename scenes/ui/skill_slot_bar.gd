@@ -148,6 +148,7 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 	var slot: Panel = Panel.new()
 	slot.custom_minimum_size = slot_size
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = color.darkened(fill_darken) if skill != null else Color(color, color.a * 0.6)
 	style.set_border_width_all(1)
 	style.border_width_bottom = 2

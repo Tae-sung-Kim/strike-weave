@@ -20,6 +20,7 @@ func _ready() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom_minimum_size = Vector2(0, min_height)
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(0.1, 0.11, 0.16, 0.95)
 	style.border_color = Color(0.32, 0.38, 0.55)
 	style.set_border_width_all(1)

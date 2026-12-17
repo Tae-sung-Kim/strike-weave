@@ -42,6 +42,7 @@ var _viewed: WeaponData
 
 
 func _ready() -> void:
+	UiSkin.frame($Root/Back)
 	hide()
 	detail.run = run
 	# 닫기는 강화·장착 버튼 줄 오른쪽에 둬서 세로 공간을 아낀다(단계 보너스 목록이 길어져도 덜 가려지게).
@@ -157,6 +158,7 @@ func _add_card(w: WeaponData, unlocked: Array, current: WeaponData) -> void:
 	button.clip_text = true
 	if w == _viewed:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.set_corner_radius_all(4)
 		style.bg_color = viewed_bg
 		style.border_color = name_color
 		style.set_border_width_all(2)

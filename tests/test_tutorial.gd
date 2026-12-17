@@ -67,7 +67,8 @@ func test_settings_replay_button_turns_tutorial_back_on() -> void:
 	add_child_autofree(menu)
 	SaveManager.set_setting("tutorial_done", true)
 	menu.open()
-	assert_eq(menu._tutorial_button.text, "SET_TUTORIAL_REPLAY")
-	menu._tutorial_button.pressed.emit()
+	assert_false(menu._tutorial_button.button_pressed, "끝낸 상태 = 꺼짐")
+	menu._tutorial_button.button_pressed = true
 	assert_false(SaveManager.get_setting("tutorial_done"))
-	assert_eq(menu._tutorial_button.text, "SET_TUTORIAL_QUEUED")
+	menu._tutorial_button.button_pressed = false
+	assert_true(SaveManager.get_setting("tutorial_done"), "다시 끄면 안내를 안 본다")

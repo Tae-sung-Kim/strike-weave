@@ -141,6 +141,7 @@ func _key_text(action: StringName) -> String:
 ## 테두리 색 칸 스타일(고른 칸·끼워진 스킬은 굵은 금색, 룬은 룬 색).
 func _box_style(bg: Color, border: Color, width: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = bg
 	style.border_color = border
 	style.set_border_width_all(width)

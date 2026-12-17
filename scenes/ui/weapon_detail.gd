@@ -165,6 +165,7 @@ func _add_row(grid: GridContainer, title: String, value: String, color: Color) -
 ## 상세 칸 뼈대를 코드로 만든다: 이름 줄 + 강화 칸 + 구분선 + 능력치 + "다음 강화" 상자.
 func _build() -> void:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(0.14, 0.16, 0.22)
 	style.border_color = Color(0.32, 0.38, 0.55)
 	style.set_border_width_all(1)

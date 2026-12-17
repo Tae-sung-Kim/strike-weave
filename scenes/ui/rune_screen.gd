@@ -47,6 +47,7 @@ var _message_color: Color = Color.WHITE
 
 
 func _ready() -> void:
+	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)
 	_build_frame()
@@ -142,6 +143,7 @@ func _make_box(text: String, color: Color, min_size: Vector2, border: int, stron
 	var box: PanelContainer = PanelContainer.new()
 	box.custom_minimum_size = min_size
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(color, 0.18 if strong else 0.07)
 	style.border_color = color if strong else Color(color, 0.4)
 	style.set_border_width_all(border)
@@ -186,6 +188,7 @@ func _label(text: String, expand: bool) -> Label:
 func _wrap_card(row: Control, ready: bool) -> PanelContainer:
 	var card: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = card_color
 	style.border_color = card_border
 	style.set_border_width_all(1)
@@ -200,12 +203,14 @@ func _wrap_card(row: Control, ready: bool) -> PanelContainer:
 func _style_fuse_button(button: Button) -> void:
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
+		style.set_corner_radius_all(4)
 		style.bg_color = button_color.lightened(0.15) if state == "hover" else button_color
 		style.border_color = ready_color.darkened(0.2)
 		style.set_border_width_all(1)
 		style.set_content_margin_all(4)
 		button.add_theme_stylebox_override(state, style)
 	var off: StyleBoxFlat = StyleBoxFlat.new()
+	off.set_corner_radius_all(4)
 	off.bg_color = Color(0.12, 0.12, 0.15)
 	off.border_color = Color(0.25, 0.25, 0.3)
 	off.set_border_width_all(1)

@@ -67,6 +67,7 @@ func _on_run_result_ready(result: Dictionary) -> void:
 func _decorate() -> void:
 	var back: Panel = Panel.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(0.06, 0.06, 0.09, 0.9)
 	style.border_color = Color(0.45, 0.38, 0.25, 0.8)
 	style.set_border_width_all(1)

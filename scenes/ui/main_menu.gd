@@ -61,6 +61,8 @@ var _version_label: Label
 
 
 func _ready() -> void:
+	UiSkin.frame($Buttons/Backdrop, 8, 1)
+	UiSkin.frame($Buttons/Card, 5, 1)
 	_layout_row.call_deferred()
 	_layout_top.call_deferred()
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.

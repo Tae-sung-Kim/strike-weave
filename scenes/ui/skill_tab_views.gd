@@ -57,6 +57,7 @@ func make_slot(text: String, color: Color, min_size: Vector2 = Vector2.ZERO) -> 
 	var slot: PanelContainer = PanelContainer.new()
 	slot.custom_minimum_size = s.slot_size if min_size == Vector2.ZERO else min_size
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(0.06, 0.06, 0.09)
 	style.border_color = color
 	style.set_border_width_all(1)
@@ -134,6 +135,7 @@ func _stat_row(grid: GridContainer, key: String, value: String) -> void:
 func _wrap_panel(content: Control) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = Color(0.14, 0.16, 0.22)
 	style.border_color = Color(0.32, 0.38, 0.55)
 	style.set_border_width_all(1)
@@ -233,6 +235,7 @@ func make_card(skill: SkillData, text: String) -> Button:
 ## 고른 카드를 밝은 배경과 굵은 금색 테두리로 구분한다.
 func _selected_style() -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = s.selected_color
 	style.border_color = s.header_color
 	style.set_border_width_all(2)

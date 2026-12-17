@@ -10,6 +10,7 @@ const BADGE_BORDER: Color = Color(0.86, 0.68, 0.32)
 
 static func box_style(bg: Color = BOX_BG, border: Color = BOX_BORDER) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = bg
 	style.set_border_width_all(1)
 	style.border_color = border

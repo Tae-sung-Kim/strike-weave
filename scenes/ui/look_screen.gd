@@ -38,6 +38,7 @@ var _pending_weapon: WeaponData
 
 
 func _ready() -> void:
+	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)
 	_apply_button.pressed.connect(_apply)
@@ -193,6 +194,7 @@ func _make_choice(look: LookData, group: ButtonGroup) -> Button:
 	button.button_group = group
 	button.set_meta("look", look)
 	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
 	style.bg_color = selected_color
 	style.border_color = selected_border
 	style.set_border_width_all(2)
