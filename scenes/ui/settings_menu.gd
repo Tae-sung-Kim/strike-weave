@@ -114,7 +114,7 @@ func _decorate() -> void:
 		check.reparent(toggles)
 	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
 	var rows: VBoxContainer = _card(panel, 3)
-	rows.add_theme_constant_override("separation", 8)
+	rows.add_theme_constant_override("separation", 5)
 	for row in [$Root/Panel/Volume, $Root/Panel/Language, $Root/Panel/Colorblind]:
 		row.reparent(rows)
 	var buttons: HBoxContainer = HBoxContainer.new()
@@ -123,16 +123,16 @@ func _decorate() -> void:
 	panel.add_child(buttons)
 	panel.move_child(buttons, 4)
 	controls_button.reparent(buttons)
-	controls_button.custom_minimum_size = Vector2(button_width, 26.0)
-	close_button.custom_minimum_size = Vector2(button_width, 26.0)
+	controls_button.custom_minimum_size = Vector2(button_width, 24.0)
+	close_button.custom_minimum_size = Vector2(button_width, 24.0)
 
 
 ## 둥근 카드 안에 세로 상자를 만들어 panel의 index 자리에 끼운다. 안쪽 상자를 돌려준다.
 func _card(panel: VBoxContainer, index: int) -> VBoxContainer:
 	var card: PanelContainer = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _card_style(Color(0.115, 0.115, 0.16), Color(0.3, 0.28, 0.38), 1, 5, 8))
+	card.add_theme_stylebox_override("panel", _card_style(Color(0.115, 0.115, 0.16), Color(0.3, 0.28, 0.38), 1, 5, 5))
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 2)
 	card.add_child(box)
 	panel.add_child(card)
 	panel.move_child(card, index)
