@@ -157,7 +157,9 @@ func _change_tier(step: int) -> void:
 func _refresh_tier() -> void:
 	var tier: int = SaveManager.get_selected_tier()
 	var bonus: int = roundi(tier_run.difficulties[tier].power_bonus * 100.0) if tier < tier_run.difficulties.size() else 0
-	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format) % [tier, bonus]
+	var rush: bool = RunManager.mode().stage_spec == null
+	($Buttons/TierTitle as Label).text = "MENU_TIER_TITLE_RUSH" if rush else "MENU_TIER_TITLE"
+	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier()
 
@@ -173,6 +175,7 @@ func _change_mode(step: int) -> void:
 
 func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
+	_refresh_tier()
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	var next: int = RunManager.selected_mode + 1
 	mode_next.disabled = next >= RunManager.MODES.size()
@@ -289,6 +292,7 @@ func _style_start_button() -> void:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.set_corner_radius_all(5)
 		style.set_border_width_all(2)
+		style.border_width_bottom = 4
 		style.border_color = gold if state != "pressed" else gold.darkened(0.3)
 		style.bg_color = Color(0.36, 0.26, 0.1) if state == "normal" else Color(0.5, 0.37, 0.14) if state != "pressed" else Color(0.28, 0.2, 0.08)
 		if state == "focus":
@@ -320,9 +324,9 @@ func _decorate() -> void:
 	add_child(_currency_chip)
 	move_child(_currency_chip, currency_label.get_index())
 	for label: Label in [mode_label, tier_label, stage_label]:
-		var stripe: Panel = _pill(Color(1, 1, 1, 0.045), Color(1, 1, 1, 0.0), 4, 0)
-		stripe.position = Vector2(8.0, label.position.y - 2.0)
-		stripe.size = Vector2(344.0, label.size.y + 4.0)
+		var stripe: Panel = _pill(Color(0, 0, 0, 0.32), Color(1, 1, 1, 0.07), 5, 1)
+		stripe.position = Vector2(76.0, label.position.y - 1.0)
+		stripe.size = Vector2(276.0, label.size.y + 2.0)
 		$Buttons.add_child(stripe)
 		$Buttons.move_child(stripe, $Buttons/Card.get_index() + 1)
 		_stripes.append(stripe)
@@ -349,6 +353,6 @@ func _fit_currency_chip() -> void:
 	currency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	currency_label.position.x = 220.0
 	currency_label.size.x = 200.0
-	_currency_chip.position = Vector2(320.0 - text_size.x / 2.0 - 12.0, currency_label.position.y - 2.0)
-	_currency_chip.size = Vector2(text_size.x + 24.0, text_size.y + 4.0)
+	_currency_chip.position = Vector2(320.0 - text_size.x / 2.0 - 14.0, currency_label.position.y - 4.0)
+	_currency_chip.size = Vector2(text_size.x + 28.0, text_size.y + 8.0)
 

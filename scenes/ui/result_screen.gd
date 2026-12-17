@@ -108,7 +108,7 @@ func _show_count(t: float) -> void:
 func _show_count_text(t: float) -> void:
 	var reward: int = roundi(_result["reward"] * t)
 	var base_currency: int = _result["currency"] - _result["reward"]
-	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format) % _result["tier"]
+	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format if RunManager.mode().stage_spec != null else tier_format + "_RUSH") % _result["tier"]
 	if _result["tier_unlocked"]:
 		tier_line += "\n" + tr(tier_unlocked_text)
 	var record_line: String = record_block()

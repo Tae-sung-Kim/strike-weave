@@ -552,3 +552,7 @@ ENEMY_RUSH_FAN,부채꼴 수문장,Fan Warden
 ENEMY_RUSH_DASH,돌진 수문장,Charging Warden
 ENEMY_RUSH_SUMMON,소환 수문장,Summoning Warden
 ENEMY_RUSH_NOVA,폭발 군주,Nova Lord
+TIER_LABEL_RUSH,각성 %d단계 (보스 +%d%%),Awakening %d (Bosses +%d%%)
+RESULT_TIER_RUSH,각성 %d단계,Awakening %d
+MENU_TIER_TITLE_RUSH,각성,Awakening
+RECORD_TIER_RUSH,각성 %d,Awakening %d

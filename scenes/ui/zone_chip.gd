@@ -4,7 +4,7 @@ extends PanelContainer
 
 ## 이름표가 가운데 맞출 x와 위쪽 y(웨이브 표시 판 아래 가장자리에 붙인다).
 @export var center_x: float = 320.0
-@export var top_y: float = 30.0
+@export var top_y: float = 31.0
 @export var pop_time: float = 0.25
 
 var _label: Label = Label.new()
@@ -42,10 +42,10 @@ func show_zone(zone: RoomZone) -> void:
 	style.bg_color = Color(zone.color.darkened(0.7), 0.92)
 	style.border_color = zone.color
 	style.set_border_width_all(1)
-	style.content_margin_left = 6
-	style.content_margin_right = 6
-	style.content_margin_top = 1
-	style.content_margin_bottom = 2
+	style.content_margin_left = 8
+	style.content_margin_right = 8
+	style.content_margin_top = 3
+	style.content_margin_bottom = 4
 	add_theme_stylebox_override("panel", style)
 	# 크기는 다음 프레임에 정해지므로 가운데 맞춤을 미룬다. 지역이 바뀔 때 살짝 튄다.
 	reset_size()

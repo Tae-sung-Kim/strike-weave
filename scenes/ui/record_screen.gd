@@ -92,7 +92,7 @@ func _row_card(rank: int, entry: Dictionary, is_stage_mode: bool) -> PanelContai
 	row.add_theme_constant_override("separation", 10)
 	card.add_child(row)
 	var progress: String = tr("RECORD_UNIT_STAGE" if is_stage_mode else "RECORD_UNIT_BOSS") % entry["progress"]
-	var tier_text: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER") % entry["tier"]
+	var tier_text: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER" if is_stage_mode else "RECORD_TIER_RUSH") % entry["tier"]
 	var medal: Color = first_color if rank == 0 else Color(0.6, 0.6, 0.68)
 	row.add_child(_cell("#%d" % (rank + 1), 26.0, medal))
 	row.add_child(_cell(progress, 62.0, win_color if entry["victory"] else Color.WHITE))
@@ -126,7 +126,7 @@ func _list_key(mode: GameMode) -> String:
 ## 기록 한 줄 글자. 단계 모드는 "깬 단계", 그 밖은 "보스 N"(깬 보스 수), 그 뒤에 그 단계를 깬 시간.
 func row_text(entry: Dictionary, is_stage_mode: bool) -> String:
 	var progress: String = tr("RECORD_UNIT_STAGE" if is_stage_mode else "RECORD_UNIT_BOSS") % entry["progress"]
-	var tier: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER") % entry["tier"]
+	var tier: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER" if is_stage_mode else "RECORD_TIER_RUSH") % entry["tier"]
 	var win: String = "  ·  " + tr("RECORD_WIN") if entry["victory"] else ""
 	return tr("RECORD_ROW") % [progress, RunRecords.time_text(entry["time"]), entry["kills"], _weapon_name(entry["weapon"]), tier, entry["date"], win]
 
