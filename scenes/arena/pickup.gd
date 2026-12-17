@@ -80,7 +80,7 @@ func _item_name() -> String:
 	if item is SkillData:
 		return tr("PICKUP_SKILL") % (item as SkillData).title()
 	if item is AccessoryData:
-		return tr("PICKUP_ACCESSORY") % (item as AccessoryData).name_text()
+		return tr("PICKUP_ACCESSORY") % (item as AccessoryData).label_text()
 	return tr("PICKUP_RUNE") % (item as ElementData).name_text()
 
 

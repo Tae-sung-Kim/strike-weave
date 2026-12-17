@@ -16,6 +16,13 @@ enum Slot { EARRING, RING, BRACELET }
 @export var values: PackedFloat32Array = PackedFloat32Array()
 ## 바닥 아이템·목록에서 쓰는 색.
 @export var color: Color = Color(1, 0.85, 0.3)
+## true면 보스 러시 보스만 떨어뜨리는 "보스 전리품"(단계 모드에서는 안 나온다). 목록에서 금빛 표식이 붙는다.
+@export var boss_trophy: bool = false
+
+
+## 이름 앞에 보스 전리품 표식을 붙인 글자(목록·줍기 알림용).
+func label_text() -> String:
+	return TranslationServer.translate("ACC_TROPHY_TAG") % name_text() if boss_trophy else name_text()
 
 
 func name_text() -> String:

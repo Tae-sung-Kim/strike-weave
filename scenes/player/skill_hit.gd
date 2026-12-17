@@ -51,6 +51,9 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	if caster.terrain != null:
 		amount = maxi(1, roundi(amount * caster.terrain.multiplier_at(caster.global_position, tags)))
 	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
+	# 보스 전리품 장신구: 보스에게 더 세게.
+	if enemy.data.is_boss and caster.bonus_boss_damage > 0.0:
+		amount = roundi(amount * (1.0 + caster.bonus_boss_damage))
 	var shield: float = enemy.shield_scale(from, tags)
 	if shield < 1.0:
 		amount = maxi(1, roundi(amount * shield))

@@ -557,3 +557,10 @@ RESULT_TIER_RUSH,각성 %d단계,Awakening %d
 MENU_TIER_TITLE_RUSH,각성,Awakening
 RECORD_TIER_RUSH,각성 %d,Awakening %d
 TIER_BASE_RUSH,기본,Normal
+ACC_TROPHY_TAG,[보스 전리품] %s,[Boss Trophy] %s
+ACC_TROPHY_EARRING,처단자의 귀걸이,Slayer's Earring
+ACC_TROPHY_RING,수호의 반지,Warding Ring
+ACC_TROPHY_BRACELET,포식의 팔찌,Feasting Bracelet
+ACC_STAT_BOSS_DAMAGE,보스에게 주는 대미지 +%s%%,Damage to bosses +%s%%
+ACC_STAT_BOSS_GUARD,보스에게 받는 대미지 -%s%%,Damage from bosses -%s%%
+ACC_STAT_BOSS_HEAL,보스 처치 시 체력 %s%% 회복,Heal %s%% HP on boss kill

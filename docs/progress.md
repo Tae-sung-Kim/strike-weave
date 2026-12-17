@@ -2107,3 +2107,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 2026-12-17: 지역 칩·재화 알약 글자와 테두리 여백 추가, 메인 선택 줄을 값 칸 안쪽 어두운 알약으로, 시작 버튼 아랫면 두껍게, 메뉴 5px 내림. 보스 러시 난이도 이름을 '각성 N단계(보스 +n%)'로(TIER_LABEL_RUSH 등, 메인·결과·기록). 단계 모드는 시련 그대로.
 - 2026-12-17: 에이전트 모델: godot-docs=haiku, godot-reviewer=sonnet. 보스 러시 각성 보너스 = (단계+1)×10%(GameMode.tier_power_step, 기본 +10%~각성 4단계 +50%), 단계 모드는 난이도 데이터 그대로(tests/test_tier_power.gd).
 - 2026-12-17: 보스 러시 각성 보너스를 단계×10%로 고침(기본 0%, 1단계 +10% … 4단계 +40%). 메인 문구에 속성 순서 추가(MENU_TAGLINE).
+- 2026-12-17: 보스 전리품 추가: AccessoryData.boss_trophy, 장신구 3종(trophy_earring_slayer 보스 대미지, trophy_ring_ward 보스 피해 감소, trophy_bracelet_feast 보스 처치 회복), GameMode.boss_trophies·trophy_base/step/max_chance(보스 러시 0.2%+0.4%×각성, 최대 5%, 한 판 기준 → Loot.per_try로 보스 수만큼 나눠 굴림). 단계 모드 드롭에서 전리품 제외. 목록·줍기 글자에 [보스 전리품] 표식. tests/test_boss_trophy.gd, test_accessory 개수 15.

@@ -12,6 +12,12 @@ const MAX_HP: StringName = &"max_hp"
 const CHAIN_TIME: StringName = &"chain_time"
 ## 회피 쿨타임을 줄이는 비율.
 const DODGE_CD: StringName = &"dodge_cooldown"
+## 보스에게 주는 대미지에 더하는 비율(보스 전리품).
+const BOSS_DAMAGE: StringName = &"boss_damage"
+## 보스에게 받는 대미지를 줄이는 비율(보스 전리품).
+const BOSS_GUARD: StringName = &"boss_guard"
+## 보스를 잡을 때 최대 체력의 이 비율만큼 회복(보스 전리품).
+const BOSS_HEAL: StringName = &"boss_heal"
 
 ## 세이브 `equipped_accessories`의 부위 키(AccessoryData.Slot 순서).
 const KEYS: Array[String] = ["earring", "ring", "bracelet"]

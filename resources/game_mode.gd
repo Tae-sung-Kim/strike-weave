@@ -21,6 +21,17 @@ extends Resource
 @export var map_terrain: bool = true
 ## 0보다 크면 난이도 단계마다 적 강함을 단계 × 이 값으로 정한다(0.1이면 기본 0%, 1단계 +10%, 2단계 +20%...). 0이면 난이도 데이터(DifficultyData.power_bonus)를 쓴다.
 @export var tier_power_step: float = 0.0
+## true면 보스를 잡을 때 보스 전리품(AccessoryData.boss_trophy)을 trophy_run_chance(난이도 단계)로 굴린다. 일반 장신구 드롭은 없다.
+@export var boss_trophies: bool = false
+## 보스 전리품이 한 판(보스를 모두 잡았을 때) 동안 나올 확률 = 기본 + 난이도 단계 × 오름폭, 최대값에서 멈춘다(0.002 = 0.2%). 난이도가 끝없이 늘어도 최대값을 넘지 않는다.
+@export var trophy_base_chance: float = 0.0
+@export var trophy_step_chance: float = 0.0
+@export var trophy_max_chance: float = 0.0
+
+
+## 난이도 단계(tier)에서 보스 전리품이 한 판 동안 나올 확률.
+func trophy_run_chance(tier: int) -> float:
+	return minf(trophy_max_chance, trophy_base_chance + maxi(0, tier) * trophy_step_chance) if boss_trophies else 0.0
 ## 결과 화면 제목(번역 키). 비면 승리·패배 제목. 값이 있으면 금색.
 @export var end_text: String = ""
 

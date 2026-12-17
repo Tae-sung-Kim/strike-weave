@@ -25,3 +25,19 @@ static func roll(chance: float, skills: Array[SkillData], owned_ids: Dictionary,
 ## 장신구 중 하나(같은 확률). 없으면 null.
 static func pick_accessory(accessories: Array[AccessoryData], rng: RandomNumberGenerator) -> AccessoryData:
 	return accessories[rng.randi_range(0, accessories.size() - 1)] if not accessories.is_empty() else null
+
+
+## 여러 번 굴려 한 번이라도 나올 확률이 run_chance가 되게 하는 한 번당 확률(tries번 굴릴 때).
+static func per_try(run_chance: float, tries: int) -> float:
+	if run_chance <= 0.0 or tries <= 0:
+		return 0.0
+	return 1.0 - pow(1.0 - clampf(run_chance, 0.0, 1.0), 1.0 / tries)
+
+
+## 보스 전리품만(trophy = true) 또는 일반 장신구만(false) 고른다.
+static func accessories_of(accessories: Array[AccessoryData], trophy: bool) -> Array[AccessoryData]:
+	var out: Array[AccessoryData] = []
+	for a in accessories:
+		if a != null and a.boss_trophy == trophy:
+			out.append(a)
+	return out

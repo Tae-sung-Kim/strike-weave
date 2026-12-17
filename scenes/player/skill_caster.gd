@@ -32,6 +32,8 @@ var combo_table: ComboTable
 ## 무기 강화 단계 보너스(WeaponBonus). Player가 판 시작 때 채운다.
 var bonus_chain_time: float = 0.0
 var bonus_trait: float = 0.0
+## 보스에게 주는 대미지 보너스(장신구, 0.1 = +10%).
+var bonus_boss_damage: float = 0.0
 var bonus_focus_max: float = 0.0
 var hit_mask: int = 2
 ## RAIN 낙하 지점: 커서 월드 좌표(Player가 매 프레임 넣음). 영역·방 모양 판정은 rain(SkillRain)에 Arena가 넣는다.

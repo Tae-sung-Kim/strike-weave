@@ -100,7 +100,7 @@ func _refresh() -> void:
 			if acc.slot == slot and owned.has(String(acc.id)):
 				list.append(acc)
 				var level: int = owned[String(acc.id)]
-				pick.add_item(tr("ACC_ITEM") % [acc.name_text(), level, AccessoryBonus.describe(acc, level)])
+				pick.add_item(tr("ACC_ITEM") % [acc.label_text(), level, AccessoryBonus.describe(acc, level)])
 				if String(acc.id) == current:
 					pick.select(list.size())
 		_items[slot] = list

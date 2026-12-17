@@ -21,6 +21,9 @@ signal died()
 
 ## 적 강함 배율(무기 강화와 같은 비율). 접촉·내려찍기·투사체 모든 적 공격이 take_hit을 거친다. Player가 넣는다.
 var enemy_power: float = 1.0
+## 보스에게 받는 대미지 감소 비율과 보스를 잡을 때 회복 비율(보스 전리품 장신구).
+var boss_guard: float = 0.0
+var boss_heal: float = 0.0
 ## 나무 그림자(빗나감 판정). Arena가 넣는다. 비어 있으면 그림자 없음.
 var shadows: ShadowField
 ## 속성 지형. Arena가 넣는다. 속성 있는 적의 공격에 지형 배율을 곱한다.
@@ -53,6 +56,7 @@ func _ready() -> void:
 	# 다음 프레임에 알린다: 다른 노드(HUD)의 _ready가 아직 연결 전일 수 있다.
 	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
 	Events.player_heal_granted.connect(_on_heal_granted)
+	Events.enemy_died.connect(_on_enemy_died_boss_heal)
 
 
 func _physics_process(delta: float) -> void:
@@ -102,7 +106,7 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		_invuln_left = miss_invuln_time
 		Events.attack_missed.emit(global_position)
 		return HitResult.MISSED
-	_take_damage(roundi(amount * enemy_power * _terrain_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
+	_take_damage(roundi(amount * enemy_power * _boss_scale(source) * _terrain_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
 	return HitResult.HIT
 
 
@@ -196,3 +200,13 @@ func _terrain_scale(source: Enemy) -> float:
 	if terrain == null or source == null or source.data.element == &"":
 		return 1.0
 	return terrain.multiplier_at(source.global_position, [source.data.element] as Array[StringName])
+
+
+## 보스에게 맞으면 boss_guard만큼 덜 아프다.
+func _boss_scale(source: Enemy) -> float:
+	return 1.0 - clampf(boss_guard, 0.0, 0.9) if source != null and source.data.is_boss else 1.0
+
+
+func _on_enemy_died_boss_heal(data: EnemyData, _at: Vector2) -> void:
+	if boss_heal > 0.0 and data != null and data.is_boss:
+		Events.player_heal_granted.emit(boss_heal)

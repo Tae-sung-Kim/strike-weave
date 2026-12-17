@@ -28,7 +28,7 @@ func _acc(id: String) -> AccessoryData:
 
 
 func test_data_is_complete() -> void:
-	assert_eq(_run.accessories.size(), 12)
+	assert_eq(_run.accessories.size(), 15)
 	var per_slot: Array = [0, 0, 0]
 	var ids: Dictionary = {}
 	for acc in _run.accessories:
@@ -40,7 +40,7 @@ func test_data_is_complete() -> void:
 		for lv in range(2, acc.max_level() + 1):
 			assert_gt(acc.value_at(lv), acc.value_at(lv - 1), "레벨이 오르면 값도 오른다: %s" % acc.id)
 		assert_ne(tr(acc.display_name), acc.display_name, "번역 키 없음: %s" % acc.display_name)
-	assert_eq(per_slot, [4, 4, 4])
+	assert_eq(per_slot, [5, 5, 5])
 
 
 func test_value_at_clamps() -> void:
