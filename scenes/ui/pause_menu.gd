@@ -148,7 +148,7 @@ func _refresh_skill_list() -> void:
 		_skill_box.remove_child(child)
 		child.queue_free()
 	var head: Label = Label.new()
-	head.text = tr("PAUSE_SKILLS")
+	head.text = "PAUSE_SKILLS"
 	head.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
 	_skill_box.add_child(head)
 	var joy: String = InputHint.joy_name()

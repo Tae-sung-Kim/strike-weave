@@ -262,9 +262,9 @@ func _apply() -> void:
 ## 글자 번역과 고르는 중인 값 표시를 새로 한다.
 func _refresh() -> void:
 	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
-	_apply_button.text = tr("EQUIP_APPLY")
-	_tab_look.text = tr("ACC_TAB_LOOK")
-	_tab_gear.text = tr("ACC_TAB_GEAR")
+	_apply_button.text = "EQUIP_APPLY"
+	_tab_look.text = "ACC_TAB_LOOK"
+	_tab_gear.text = "ACC_TAB_GEAR"
 	_refresh_weapons()
 	for slot in _choices.size():
 		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))

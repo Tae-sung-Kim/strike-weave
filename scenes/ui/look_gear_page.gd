@@ -89,11 +89,11 @@ func _refresh() -> void:
 		if child is Label and child.has_meta("slot"):
 			child.text = tr("ACC_SLOT_" + AccessoryBonus.KEYS[child.get_meta("slot")].to_upper())
 		elif child is Label and child.has_meta("effects_title"):
-			child.text = tr("ACC_TOTAL_TITLE")
+			child.text = "ACC_TOTAL_TITLE"
 	for slot in _dropdowns.size():
 		var pick: OptionButton = _dropdowns[slot]
 		pick.clear()
-		pick.add_item(tr("ACC_NONE"))
+		pick.add_item("ACC_NONE")
 		var list: Array = []
 		var current: String = String(_pending.get(AccessoryBonus.KEYS[slot], ""))
 		for acc in run.accessories:

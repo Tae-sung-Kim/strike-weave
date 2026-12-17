@@ -61,7 +61,7 @@ func _ready() -> void:
 	_layout_row.call_deferred()
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
-	tagline.text = tr("MENU_TAGLINE")
+	tagline.text = "MENU_TAGLINE"
 	var version: Label = Label.new()
 	version.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
 	version.add_theme_font_size_override("font_size", 9)

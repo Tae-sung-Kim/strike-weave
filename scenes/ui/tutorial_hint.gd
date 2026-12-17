@@ -32,7 +32,7 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_label)
 	var skip: Button = Button.new()
-	skip.text = tr("TUT_SKIP")
+	skip.text = "TUT_SKIP"
 	skip.focus_mode = Control.FOCUS_NONE
 	skip.add_theme_font_size_override("font_size", 9)
 	skip.pressed.connect(_finish)

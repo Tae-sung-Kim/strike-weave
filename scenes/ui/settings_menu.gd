@@ -61,16 +61,14 @@ func open() -> void:
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
-	_tutorial_button.disabled = not SaveManager.get_setting("tutorial_done")
-	_tutorial_button.text = tr("SET_TUTORIAL_REPLAY") if not _tutorial_button.disabled else tr("SET_TUTORIAL_QUEUED")
+	_tutorial_button.text = "SET_TUTORIAL_REPLAY" if SaveManager.get_setting("tutorial_done") else "SET_TUTORIAL_QUEUED"
 	show()
 	shake_check.grab_focus()
 
 
 func _on_tutorial_replay() -> void:
 	SaveManager.set_setting("tutorial_done", false)
-	_tutorial_button.disabled = true
-	_tutorial_button.text = tr("SET_TUTORIAL_QUEUED")
+	_tutorial_button.text = "SET_TUTORIAL_QUEUED"
 
 
 func close() -> void:

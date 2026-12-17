@@ -7,8 +7,12 @@ signal closed
 
 @export var panel_width: float = 500.0
 
+## 패드 열 색조(키보드·마우스 열과 한눈에 구분).
+const PAD_TINT: Color = Color(0.65, 0.85, 1.0)
+
 var _rows: Dictionary = {}
 var _pad_rows: Dictionary = {}
+var _pad_header: Label
 ## 입력을 기다리는 중인 행이 패드 열인가.
 var _waiting_pad: bool = false
 var _waiting: StringName = &""
@@ -35,17 +39,17 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 4)
 	panel.add_child(box)
 	var title: Label = Label.new()
-	title.text = tr("KEY_TITLE")
+	title.text = "KEY_TITLE"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var preset_row: HBoxContainer = HBoxContainer.new()
 	var preset_label: Label = Label.new()
-	preset_label.text = tr("KEY_PRESET")
+	preset_label.text = "KEY_PRESET"
 	preset_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	preset_row.add_child(preset_label)
 	_preset = OptionButton.new()
 	for key in ["KEY_PRESET_MOUSE", "KEY_PRESET_KEYBOARD", "KEY_PRESET_CUSTOM"]:
-		_preset.add_item(tr(key))
+		_preset.add_item(key)
 	# "직접 설정"은 하나씩 바꾸면 자동으로 표시되는 상태라 직접 고를 수 없다.
 	_preset.set_item_disabled(Keybinds.PRESETS.find(Keybinds.PRESET_CUSTOM), true)
 	_preset.item_selected.connect(_on_preset_selected)
@@ -57,6 +61,7 @@ func _ready() -> void:
 	box.add_child(columns)
 	var left: VBoxContainer = VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(_header_row())
 	var right: VBoxContainer = VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(left)
@@ -71,19 +76,43 @@ func _ready() -> void:
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	var reset: Button = Button.new()
-	reset.text = tr("KEY_RESET")
+	reset.text = "KEY_RESET"
 	reset.pressed.connect(_on_reset)
 	buttons.add_child(reset)
 	var close_button: Button = Button.new()
-	close_button.text = tr("CLOSE")
+	close_button.text = "CLOSE"
 	close_button.pressed.connect(close)
 	buttons.add_child(close_button)
 	box.add_child(buttons)
 
 
+## 열 제목 줄: 키보드·마우스 열과 패드 열(패드 열은 패드가 연결됐을 때만)을 구분한다.
+func _header_row() -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+	var keys: Label = _header_label("KEY_COL_KEYS", 80.0)
+	row.add_child(keys)
+	_pad_header = _header_label("KEY_COL_PAD", 56.0)
+	_pad_header.modulate = PAD_TINT
+	row.add_child(_pad_header)
+	return row
+
+
+func _header_label(key: String, width: float) -> Label:
+	var label: Label = Label.new()
+	label.text = key
+	label.custom_minimum_size = Vector2(width, 0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 9)
+	return label
+
+
 ## 패드 버튼 열은 패드가 연결돼 있을 때만 보인다(연결/해제에 따라 바뀐다).
 func _show_pad_column() -> void:
 	var connected: bool = not Input.get_connected_joypads().is_empty()
+	_pad_header.visible = connected
 	for action in _pad_rows:
 		_pad_rows[action].visible = connected
 	if not connected and _waiting_pad:
@@ -96,7 +125,7 @@ func _show_pad_column() -> void:
 func _add_row(parent: Control, action: StringName) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	var label: Label = Label.new()
-	label.text = tr("KEYACT_" + String(action).to_upper())
+	label.text = "KEYACT_" + String(action).to_upper()
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	var button: Button = Button.new()
@@ -106,6 +135,7 @@ func _add_row(parent: Control, action: StringName) -> void:
 	if Padbinds.ACTIONS.has(action):
 		var pad_button: Button = Button.new()
 		pad_button.custom_minimum_size = Vector2(56, 0)
+		pad_button.modulate = PAD_TINT
 		pad_button.pressed.connect(_start_waiting.bind(action, true))
 		row.add_child(pad_button)
 		_pad_rows[action] = pad_button
@@ -119,7 +149,7 @@ func open() -> void:
 	_waiting = &""
 	_waiting_pad = false
 	_show_pad_column()
-	_note.text = tr("KEY_HINT")
+	_note.text = "KEY_HINT"
 	_refresh()
 	show()
 	_first.grab_focus()
@@ -170,7 +200,7 @@ func _code_text(code: int) -> String:
 func _start_waiting(action: StringName, pad: bool = false) -> void:
 	_waiting = action
 	_waiting_pad = pad
-	_note.text = tr("KEY_WAITING")
+	_note.text = "KEY_WAITING"
 	_refresh()
 
 
@@ -194,7 +224,7 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
 			_waiting = &""
-			_note.text = tr("KEY_HINT")
+			_note.text = "KEY_HINT"
 			_refresh()
 			return
 		code = key.physical_keycode
@@ -221,7 +251,7 @@ func _input_pad(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		_waiting = &""
-		_note.text = tr("KEY_HINT")
+		_note.text = "KEY_HINT"
 		_refresh()
 		return
 	var code: int = Padbinds.code_from_event(event)
@@ -241,7 +271,7 @@ func _input_pad(event: InputEvent) -> void:
 func _on_preset_selected(index: int) -> void:
 	if Keybinds.PRESETS[index] != Keybinds.PRESET_CUSTOM:
 		SaveManager.set_setting("keybinds", Keybinds.preset(Keybinds.PRESETS[index]))
-		_note.text = tr("KEY_HINT")
+		_note.text = "KEY_HINT"
 		_waiting = &""
 	_refresh()
 
@@ -250,6 +280,6 @@ func _on_reset() -> void:
 	SaveManager.set_setting("keybinds", {})
 	SaveManager.set_setting("padbinds", {})
 	_waiting_pad = false
-	_note.text = tr("KEY_HINT")
+	_note.text = "KEY_HINT"
 	_waiting = &""
 	_refresh()

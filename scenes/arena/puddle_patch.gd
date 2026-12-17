@@ -13,7 +13,7 @@ func setup(data: HazardData) -> void:
 	warn_color = data.warn_color
 	if get_child_count() == 0:
 		var label: Label = Label.new()
-		label.text = tr("HAZARD_SLOW")
+		label.text = "HAZARD_SLOW"
 		label.add_theme_font_size_override("font_size", 8)
 		label.add_theme_color_override("font_color", warn_color)
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))

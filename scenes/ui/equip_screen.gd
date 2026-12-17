@@ -222,11 +222,11 @@ func _build_footer() -> void:
 	panel.add_child(footer)
 	panel.move_child(footer, close_button.get_index())
 	_apply_button = Button.new()
-	_apply_button.text = tr(apply_text)
+	_apply_button.text = apply_text
 	_apply_button.custom_minimum_size = close_button.custom_minimum_size
 	_apply_button.pressed.connect(_on_apply_pressed)
 	close_button.reparent(footer)
-	close_button.text = tr(cancel_text)
+	close_button.text = cancel_text
 	footer.add_child(_apply_button)
 	footer.move_child(_apply_button, 0)
 

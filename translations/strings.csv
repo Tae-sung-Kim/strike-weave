@@ -496,7 +496,7 @@ SKILL_PHANTOM_PIERCE,환영 관통,Phantom Pierce
 SKILL_SPIRIT_RING,영혼 고리,Spirit Ring
 SKILL_GHOST_VOLLEY,유령 연발,Ghost Volley
 SKILL_REBOUND_STORM,도탄 폭풍,Rebound Storm
-MENU_TAGLINE,뒤엉킨 속성을 엮어 가장 깊은 곳까지 간다,Weave the tangled elements and reach the deepest depths
+MENU_TAGLINE,속성이 뒤엉킨 세계 — 스킬을 엮어 콤보를 만들고 가장 깊은 곳까지 내려가라,A world of tangled elements — weave skills into combos and descend as deep as you can
 SET_CONTROLS,조작 설정,Controls
 KEY_TITLE,조작 설정,Controls
 KEY_HINT,바꿀 항목을 누른 뒤 새 입력을 누르세요. 큰 버튼 = 키보드·마우스 / 작은 버튼 = 패드. Esc·Start = 취소,Click an action then press a new input. Big button = keyboard/mouse / small = gamepad. Esc/Start = cancel
@@ -540,3 +540,5 @@ TUT_MOVE_KEYS,%s: 이동 (마우스로 조준),%s: Move (aim with the mouse)
 KEY_PRESS_PAD,버튼…,Button…
 SET_TUTORIAL_REPLAY,첫 판 안내 다시 보기,Replay tutorial
 SET_TUTORIAL_QUEUED,다음 판에 안내가 나와요,Shown next run
+KEY_COL_KEYS,키보드·마우스,Key / Mouse
+KEY_COL_PAD,패드,Gamepad

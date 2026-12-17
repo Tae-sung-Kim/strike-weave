@@ -69,3 +69,18 @@ func test_code_from_event_reads_buttons_and_pulled_triggers() -> void:
 func test_save_migrate_cleans_padbinds() -> void:
 	assert_eq(SaveData.migrate({"settings": {"padbinds": {"dodge": 104, "skill_2": 99}}})["settings"]["padbinds"], {"dodge": 104})
 	assert_eq(SaveData.migrate({})["settings"]["padbinds"], {})
+
+
+func test_keyboard_move_preset_auto_aims_when_mouse_is_still() -> void:
+	var aim: PadAim = PadAim.new()
+	add_child_autofree(aim)
+	var enemy: Enemy = load("res://scenes/enemies/enemy.tscn").instantiate()
+	enemy.data = load("res://data/enemies/charger.tres")
+	add_child_autofree(enemy)
+	enemy.global_position = Vector2(100, 0)
+	var mouse: Vector2 = Vector2(0, 200)
+	assert_eq(aim.point(Vector2.ZERO, mouse, 0.0), mouse, "마우스 방식: 마우스 조준")
+	SaveManager.set_setting("keybinds", Keybinds.preset(Keybinds.PRESET_KEYBOARD))
+	var target: Vector2 = aim.point(Vector2.ZERO, mouse, 0.0)
+	SaveManager.set_setting("keybinds", {})
+	assert_eq(target, Vector2(100, 0), "키보드 이동 방식 + 마우스 정지: 가까운 적")

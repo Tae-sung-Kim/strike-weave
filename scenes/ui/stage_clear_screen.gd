@@ -90,8 +90,8 @@ func _on_offered(info: Dictionary) -> void:
 	_title.text = text[0]
 	_info.text = "\n".join(text.slice(1))
 	_info.add_theme_color_override("font_color", new_record_color if info["new_record"] else Color.WHITE)
-	_next.text = tr("STAGE_CLEAR_NEXT")
-	_retry.text = tr("STAGE_CLEAR_RETRY")
+	_next.text = "STAGE_CLEAR_NEXT"
+	_retry.text = "STAGE_CLEAR_RETRY"
 	show()
 	_next.grab_focus()
 

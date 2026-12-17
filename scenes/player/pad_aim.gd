@@ -1,6 +1,6 @@
 class_name PadAim
 extends Node
-# 책임: 게임패드 조준. 마지막에 쓴 장치(패드/마우스)를 기억하고, 패드면 오른쪽 스틱 각도(놓으면 마지막 각도 유지)로 조준점을 만든다. 스틱을 건드리지 않으면 가까운 적을 자동 조준한다.
+# 책임: 게임패드 조준(키보드 이동 방식이면 마우스가 가만히 있을 때 자동 조준도). 마지막에 쓴 장치(패드/마우스)를 기억하고, 패드면 오른쪽 스틱 각도(놓으면 마지막 각도 유지)로 조준점을 만든다. 스틱을 건드리지 않으면 가까운 적을 자동 조준한다.
 
 ## 패드 조준점을 플레이어에서 이 거리(px)에 둔다(비·폭발 같은 지점 스킬용).
 @export var aim_distance: float = 90.0
@@ -8,14 +8,19 @@ extends Node
 @export_range(0.1, 1.0) var activate_threshold: float = 0.5
 ## 패드로 조준할 때 이 거리(px) 안의 가장 가까운 적을 자동으로 겨눈다(오른쪽 스틱을 기울이면 그 방향이 우선).
 @export var auto_range: float = 360.0
+## 키보드 이동 방식(방향 키 설정)이면 마우스를 이 시간(초)보다 오래 안 움직였을 때 가까운 적을 자동으로 겨눈다. 마우스를 움직이면 다시 마우스 조준.
+@export var mouse_hold_time: float = 1.2
 
 var active: bool = false
 var _angle: float = 0.0
 var _was_active: bool = false
+var _mouse_moved_msec: int = -1000000
 
 
 func _input(event: InputEvent) -> void:
 	var next: bool = active
+	if event is InputEventMouseMotion and event.relative.length() > 1.0:
+		_mouse_moved_msec = Time.get_ticks_msec()
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) >= activate_threshold):
 		next = true
 	elif event is InputEventKey or event is InputEventMouseButton or (event is InputEventMouseMotion and event.relative.length() > 1.0):
@@ -29,7 +34,7 @@ func _input(event: InputEvent) -> void:
 func point(from: Vector2, mouse: Vector2, last_angle: float) -> Vector2:
 	if not active:
 		_was_active = false
-		return mouse
+		return _keyboard_auto_point(from, mouse)
 	if not _was_active:
 		_was_active = true
 		_angle = last_angle
@@ -43,6 +48,16 @@ func point(from: Vector2, mouse: Vector2, last_angle: float) -> Vector2:
 		_angle = (target - from).angle()
 		return target
 	return from + Vector2.from_angle(_angle) * aim_distance
+
+
+## 키보드 이동 방식에서 마우스가 가만히 있으면 가까운 적을 겨눈다(적이 없으면 마우스). 그 밖에는 마우스.
+func _keyboard_auto_point(from: Vector2, mouse: Vector2) -> Vector2:
+	if Keybinds.code_of(SaveManager.get_setting("keybinds"), &"move_up") == 0:
+		return mouse
+	if Time.get_ticks_msec() - _mouse_moved_msec < int(mouse_hold_time * 1000.0):
+		return mouse
+	var target: Variant = nearest_point(from, _enemy_points(), auto_range)
+	return target if target != null else mouse
 
 
 func _enemy_points() -> Array[Vector2]:
