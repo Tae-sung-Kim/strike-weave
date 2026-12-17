@@ -38,13 +38,10 @@ func show_zone(zone: RoomZone) -> void:
 	_gem.color = zone.color.lightened(0.2)
 	_gem.queue_redraw()
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(7)
 	style.bg_color = Color(zone.color.darkened(0.7), 0.92)
 	style.border_color = zone.color
 	style.set_border_width_all(1)
-	style.border_width_top = 0
-	style.corner_radius_bottom_left = 5
-	style.corner_radius_bottom_right = 5
 	style.content_margin_left = 6
 	style.content_margin_right = 6
 	style.content_margin_top = 1

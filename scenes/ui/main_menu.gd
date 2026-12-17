@@ -52,6 +52,8 @@ var _stage_ready: bool = false
 var _version_label: Label
 ## 단계 줄 때문에 움직이는 노드들의 처음 세로 위치(노드 → [top, bottom]).
 var _row_bases: Dictionary = {}
+var _stripes: Array[Panel] = []
+var _currency_chip: Panel
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var record_screen: RecordScreen = $RecordScreen
@@ -68,6 +70,7 @@ func _ready() -> void:
 	UiSkin.frame($Buttons/Backdrop, 8, 1)
 	UiSkin.frame($Buttons/Card, 5, 1)
 	_style_start_button()
+	_decorate()
 	_remember_row_bases()
 	_layout_row.call_deferred()
 	_layout_top.call_deferred()
@@ -128,6 +131,7 @@ func _refresh() -> void:
 	if _best_label != null:
 		_best_label.text = tr("MENU_BEST_STAGE") % SaveManager.best_stage_cleared()
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
+	_fit_currency_chip.call_deferred()
 	_refresh_tier()
 	_refresh_mode()
 	# 무기·외형이 바뀌었을 수 있어 무대의 캐릭터를 다시 세운다(처음 한 번은 무대가 이미 세웠다).
@@ -224,6 +228,8 @@ func _refresh_stage() -> void:
 	_shift_rows(0.0 if on else -stage_row_height)
 	for c in [stage_title, stage_prev, stage_label, stage_next, _stage_focus]:
 		c.visible = on
+	if _stripes.size() == 3:
+		_stripes[2].visible = on
 	if not on:
 		_link_focus()
 		return
@@ -287,7 +293,7 @@ func _style_start_button() -> void:
 		style.bg_color = Color(0.36, 0.26, 0.1) if state == "normal" else Color(0.5, 0.37, 0.14) if state != "pressed" else Color(0.28, 0.2, 0.08)
 		if state == "focus":
 			style.bg_color = Color(0.46, 0.34, 0.13)
-			style.border_color = Color(1, 0.9, 0.55)
+			style.border_color = Color(1, 0.85, 0.45)
 		start_button.add_theme_stylebox_override(state, style)
 	start_button.add_theme_color_override("font_color", Color(1, 0.93, 0.7))
 	start_button.add_theme_color_override("font_hover_color", Color(1, 1, 0.85))
@@ -306,3 +312,43 @@ func _shift_rows(shift: float) -> void:
 		n.offset_bottom = base[1] + shift
 		if not is_frame:
 			n.offset_top = base[0] + shift
+
+
+## 메인 화면 꾸밈(코드): 재화 알약, 모드·난이도·단계 줄 바탕띠, 시작 버튼 아래 구분선.
+func _decorate() -> void:
+	_currency_chip = _pill(Color(0.1, 0.09, 0.07, 0.85), Color(0.7, 0.55, 0.25, 0.8))
+	add_child(_currency_chip)
+	move_child(_currency_chip, currency_label.get_index())
+	for label: Label in [mode_label, tier_label, stage_label]:
+		var stripe: Panel = _pill(Color(1, 1, 1, 0.045), Color(1, 1, 1, 0.0), 4, 0)
+		stripe.position = Vector2(8.0, label.position.y - 2.0)
+		stripe.size = Vector2(344.0, label.size.y + 4.0)
+		$Buttons.add_child(stripe)
+		$Buttons.move_child(stripe, $Buttons/Card.get_index() + 1)
+		_stripes.append(stripe)
+	_fit_currency_chip()
+
+
+func _pill(fill: Color, border: Color, radius: int = 9, border_width: int = 1) -> Panel:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(radius)
+	var panel: Panel = Panel.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
+
+
+## 재화 글자를 화면 가운데로 옮기고 그 뒤에 알약 바탕을 글자 폭에 맞춘다.
+func _fit_currency_chip() -> void:
+	if _currency_chip == null:
+		return
+	var text_size: Vector2 = currency_label.get_minimum_size()
+	currency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	currency_label.position.x = 220.0
+	currency_label.size.x = 200.0
+	_currency_chip.position = Vector2(320.0 - text_size.x / 2.0 - 12.0, currency_label.position.y - 2.0)
+	_currency_chip.size = Vector2(text_size.x + 24.0, text_size.y + 4.0)
+
