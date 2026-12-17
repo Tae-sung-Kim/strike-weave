@@ -132,17 +132,39 @@ func _refresh_help() -> void:
 		lines.append(tr("HELP_PAD_BUTTONS") % [InputHint.text(&"attack", true, joy), InputHint.text(&"dodge", true, joy), " ".join(skills), InputHint.text(&"pause", true, joy)])
 		lines.append(tr("HELP_PAD_MENU") % [InputHint.text(&"ui_accept", true, joy), InputHint.text(&"ui_cancel", true, joy)])
 	else:
-		lines.append(tr("HELP_MOVE"))
-		lines.append(tr("HELP_ATTACK"))
-		lines.append(tr("HELP_SKILLS"))
+		var skill_keys: PackedStringArray = []
+		for action in Player.SKILL_ACTIONS:
+			skill_keys.append(_key(InputHint.text(action, false)))
+		lines.append(tr("HELP_KEY_MOVE") % [_move_keys(), _key(InputHint.text(&"dodge", false))])
+		lines.append(tr("HELP_KEY_ATTACK") % _key(InputHint.text(&"attack", false)))
+		lines.append(tr("HELP_KEY_SKILLS") % [" ".join(skill_keys), _key(InputHint.text(&"pause", false).replace("Escape", "Esc"))])
 	for text in lines:
-		var line: Label = Label.new()
+		var line: RichTextLabel = RichTextLabel.new()
+		line.bbcode_enabled = true
+		line.fit_content = true
+		line.scroll_active = false
+		line.autowrap_mode = TextServer.AUTOWRAP_OFF
+		line.add_theme_font_size_override("normal_font_size", 10)
 		line.text = text
-		line.add_theme_font_size_override("font_size", 10)
 		_help_lines.add_child(line)
 
 
-## 칸마다 "키 이름" 줄과 흐린 "태그 · 쿨타임" 줄.
+## 키 이름을 금색으로 강조하는 글자(BBCode).
+func _key(name: String) -> String:
+	return "[color=#ffd987]%s[/color]" % name
+
+
+## 이동 안내용 키: 방향 키를 설정했으면 위·왼쪽·아래·오른쪽 키, 아니면 클릭 이동 입력.
+func _move_keys() -> String:
+	if Keybinds.code_of(SaveManager.get_setting("keybinds"), &"move_up") != 0:
+		var dirs: PackedStringArray = []
+		for action in [&"move_up", &"move_left", &"move_down", &"move_right"]:
+			dirs.append(InputHint.text(action, false))
+		return _key("/".join(dirs))
+	return _key(InputHint.text(&"move_to", false))
+
+
+## 칸마다 키 이름 칩, 속성 색 막대, 이름, 흐린 "태그 · 쿨타임" 줄.
 func _refresh_skill_list() -> void:
 	for child in _skill_box.get_children():
 		_skill_box.remove_child(child)
@@ -151,16 +173,41 @@ func _refresh_skill_list() -> void:
 	head.text = "PAUSE_SKILLS"
 	head.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
 	_skill_box.add_child(head)
+	_skill_box.add_child(HSeparator.new())
 	var joy: String = InputHint.joy_name()
 	for i in Player.SKILL_ACTIONS.size():
 		var skill: SkillData = _skills[i] if i < _skills.size() else null
-		var name_label: Label = Label.new()
-		name_label.text = "%s  %s" % [InputHint.text(Player.SKILL_ACTIONS[i], _pad, joy), skill.title() if skill != null else tr("PAUSE_EMPTY_SLOT")]
-		name_label.add_theme_font_size_override("font_size", 11)
-		_skill_box.add_child(name_label)
-		if skill != null:
-			var info: Label = Label.new()
-			info.text = "%s · %s" % [skill.tag_text(" · "), tr("DETAIL_SECONDS") % skill.cooldown]
-			info.add_theme_font_size_override("font_size", 9)
-			info.add_theme_color_override("font_color", Color(0.6, 0.62, 0.7))
-			_skill_box.add_child(info)
+		_skill_box.add_child(_skill_row(InputHint.text(Player.SKILL_ACTIONS[i], _pad, joy), skill))
+
+
+## 칸 하나: 키 이름 + 속성 색 막대 + 이름 + 흐린 정보 줄. 빈 칸은 흐리게.
+func _skill_row(key_name: String, skill: SkillData) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var key: Label = Label.new()
+	key.text = key_name
+	key.custom_minimum_size = Vector2(26, 0)
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	key.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
+	row.add_child(key)
+	var bar: ColorRect = ColorRect.new()
+	bar.custom_minimum_size = Vector2(3, 0)
+	bar.color = skill.color() if skill != null else Color(0.3, 0.3, 0.38)
+	row.add_child(bar)
+	var text: VBoxContainer = VBoxContainer.new()
+	text.add_theme_constant_override("separation", 0)
+	var name_label: Label = Label.new()
+	name_label.text = skill.title() if skill != null else tr("PAUSE_EMPTY_SLOT")
+	name_label.add_theme_font_size_override("font_size", 11)
+	if skill == null:
+		name_label.modulate = Color(1, 1, 1, 0.45)
+	text.add_child(name_label)
+	if skill != null:
+		var info: Label = Label.new()
+		info.text = "%s · %s" % [skill.tag_text(" · "), tr("DETAIL_SECONDS") % skill.cooldown]
+		info.add_theme_font_size_override("font_size", 9)
+		info.add_theme_color_override("font_color", Color(0.6, 0.62, 0.7))
+		text.add_child(info)
+	row.add_child(text)
+	return row

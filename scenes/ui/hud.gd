@@ -135,7 +135,7 @@ func _on_wave_started(wave_index: int, total: int, wave: WaveData) -> void:
 func _wave_title() -> String:
 	if RunManager.mode().stage_spec != null:
 		return tr("HUD_STAGE") % _wave_numbers[0]
-	return tr("HUD_WAVE") % _wave_numbers
+	return tr("HUD_BOSS") % _wave_numbers
 
 
 func _with_record(text: String) -> String:
@@ -170,7 +170,7 @@ func _tick_wave_time(delta: float) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	_wave_time_left = 0.0
 	_wave_shown_sec = 0
-	_clear_text = tr("HUD_STAGE_CLEAR" if RunManager.mode().stage_spec != null else "HUD_WAVE_CLEAR") % (wave_index + 1)
+	_clear_text = tr("HUD_STAGE_CLEAR" if RunManager.mode().stage_spec != null else "HUD_BOSS_CLEAR") % (wave_index + 1)
 	wave_label.text = _with_record(_clear_text)
 	_refresh_record.call_deferred(wave_index + 1)
 
