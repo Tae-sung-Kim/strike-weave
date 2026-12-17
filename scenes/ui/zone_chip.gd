@@ -4,7 +4,7 @@ extends PanelContainer
 
 ## 이름표가 가운데 맞출 x와 위쪽 y(웨이브 표시 판 아래 가장자리에 붙인다).
 @export var center_x: float = 320.0
-@export var top_y: float = 29.0
+@export var top_y: float = 34.0
 @export var pop_time: float = 0.25
 
 var _label: Label = Label.new()

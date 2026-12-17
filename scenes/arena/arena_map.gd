@@ -47,6 +47,9 @@ func place_obstacles() -> void:
 func place_terrain() -> void:
 	if a.terrains.is_empty() or a.obstacles == null:
 		return
+	if not RunManager.mode().map_terrain:
+		a.terrain.set_zones([], [] as Array[TerrainData], a.terrain_radius)
+		return
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	# 지형은 장애물·나무 뒤에 놓아 겹치지 않게 한다(지형 위 글자가 가려지지 않게).

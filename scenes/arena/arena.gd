@@ -263,9 +263,9 @@ func inside(p: Vector2) -> bool:
 	return RoomShape.contains(_shape, p, SHAPE_MARGIN)
 
 
-func _on_zone_changed(zone: RoomZone) -> void:
-	zone = zone
-	pool.zone = zone
-	($Floor.material as ShaderMaterial).set_shader_parameter("zone_tint", zone.tint if zone != null else Color.WHITE)
+func _on_zone_changed(new_zone: RoomZone) -> void:
+	zone = new_zone
+	pool.zone = new_zone
+	($Floor.material as ShaderMaterial).set_shader_parameter("zone_tint", new_zone.tint if new_zone != null else Color.WHITE)
 	# 벽은 바닥보다 약하게 같은 색을 입힌다(지역 느낌만).
-	room_walls.modulate = Color.WHITE.lerp(zone.tint, wall_tint_mix) if zone != null else Color.WHITE
+	room_walls.modulate = Color.WHITE.lerp(new_zone.tint, wall_tint_mix) if new_zone != null else Color.WHITE

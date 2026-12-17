@@ -17,6 +17,8 @@ extends Resource
 @export var door_choice: bool = false
 ## true면 문 선택 없이 방마다 속성 지역이 무작위로 바뀐다(문 선택이 꺼져 있을 때만 쓴다).
 @export var random_zone: bool = false
+## false면 맵에 속성 지형(버프·너프 장판)을 놓지 않는다(보스만 상대하는 모드용).
+@export var map_terrain: bool = true
 ## 결과 화면 제목(번역 키). 비면 승리·패배 제목. 값이 있으면 금색.
 @export var end_text: String = ""
 

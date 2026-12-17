@@ -109,9 +109,9 @@ script = ExtResource("3_slots")
 [node name="BossBar" type="ProgressBar" parent="."]
 visible = false
 offset_left = 170.0
-offset_top = 52.0
+offset_top = 60.0
 offset_right = 470.0
-offset_bottom = 60.0
+offset_bottom = 68.0
 theme_override_styles/background = SubResource("StyleBoxFlat_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_boss")
 value = 100.0

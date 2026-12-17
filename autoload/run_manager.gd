@@ -190,7 +190,8 @@ func _on_wave_cleared(wave_index: int) -> void:
 		await _fade.cover()
 		if run_id != _run_id:
 			return
-	_wave_index += 1
+	# 같은 웨이브의 클리어가 겹쳐 처리돼도 웨이브가 건너뛰지 않게 더하지 않고 값으로 정한다.
+	_wave_index = wave_index + 1
 	_start_wave()
 	if new_room:
 		get_tree().paused = false
