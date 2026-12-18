@@ -2121,3 +2121,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 다음 할 일: 보스 러시 전용 스킬(조각 방식, 계획 승인부터), 각성 단계 확장 여부, 메인 화면 추가 꾸밈 방향, itch.io 올리기.
 - 막힌 점: 보스 전리품은 확률이 낮아 플레이로 드롭 확인이 어려움(테스트로만 확인). 지역 방 모양·지형이 버그 수정으로 처음 실제로 켜져 단계 모드 체감이 달라졌을 수 있음(플레이 확인 필요).
 - 2026-12-18: 보스 전리품 스킬 2종(execution_lance 처형의 창, sovereign_fall 군주의 낙뢰, 모든 무기 공용, 이름 앞 ◈). SkillData.trophy_shards(5) — 재화 구매 불가, 조각 다 모으면 SaveManager.add_drops에서 자동 해금(조각 소모). RunData.trophy_skills, LoadoutSetup.all_skills·스킬 창 목록에 포함(스킬 창은 '조각 n/5' 표시). GameMode.shard_base/step/max_chance(보스 러시 3%+2%×각성, 최대 15%, 한 판 기준). tests/test_trophy_skill.gd, test_loadout_setup 공용 스킬 검사에서 전리품 제외. save_manager 308줄.
+- 2026-12-18: 바닥 아이템 모양을 종류별로 구분(scenes/arena/pickup_look.gd): 룬 = 길쭉한 육각 수정+결, 스킬 조각 = 구슬+흰 별 표식, 장신구 = 반지+보석. 보스 전리품은 금빛 빛기둥·숨쉬는 후광·도는 빛살 4줄·반짝이(CPUParticles2D, 가산 혼합), 주울 때 금빛 고리 퍼짐·큰 금색 글자. tests/test_pickup_look.gd.

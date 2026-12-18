@@ -27,7 +27,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
-## 놓는다. 룬 = 속성 색 마름모, 스킬 = 스킬 색 네모(같은 도형을 45도 돌림).
+## 놓는다. 종류마다 모양이 다르다: 룬 = 길쭉한 수정, 스킬 조각 = 둥근 구슬(가운데 고리), 장신구 = 보석 박힌 반지.
+## 보스 전리품(장신구·스킬)은 금빛 후광·빛기둥·반짝이가 더해진다(PickupLook).
 func setup(dropped: Resource, at: Vector2) -> void:
 	item = dropped
 	global_position = at
@@ -40,10 +41,18 @@ func setup(dropped: Resource, at: Vector2) -> void:
 	else:
 		gem.color = (item as ElementData).color
 	gem.color.a = 1.0
-	gem.rotation = PI / 4.0 if skill != null else (PI / 8.0 if accessory != null else 0.0)
+	var kind: PickupLook.Kind = PickupLook.Kind.SKILL if skill != null else (PickupLook.Kind.ACCESSORY if accessory != null else PickupLook.Kind.RUNE)
+	PickupLook.shape(gem, kind)
+	if is_trophy():
+		PickupLook.add_trophy_fx(visual, gem)
 	_bob = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 	_bob.tween_property(gem, "position:y", -bob_height, bob_time / 2.0).from(0.0)
 	_bob.tween_property(gem, "position:y", 0.0, bob_time / 2.0)
+
+
+## 보스 전리품(보스 러시 전용 장신구·스킬 조각)인가.
+func is_trophy() -> bool:
+	return (item is AccessoryData and (item as AccessoryData).boss_trophy) or (item is SkillData and (item as SkillData).is_trophy())
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -64,12 +73,14 @@ func collect() -> void:
 	Events.loot_picked.emit(item)
 	var label: Label = Label.new()
 	label.text = _item_name()
-	label.add_theme_font_size_override("font_size", text_size)
-	label.add_theme_color_override("font_color", gem.color)
+	label.add_theme_font_size_override("font_size", text_size + (3 if is_trophy() else 0))
+	label.add_theme_color_override("font_color", PickupLook.TROPHY_GOLD if is_trophy() else gem.color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 3)
 	add_child(label)
 	label.position = Vector2(-label.get_combined_minimum_size().x / 2.0, -text_rise)
+	if is_trophy():
+		PickupLook.burst(self)
 	var t: Tween = create_tween().set_parallel()
 	t.tween_property(label, "position:y", -text_rise * 2.0, text_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_property(label, "modulate:a", 0.0, text_time).set_ease(Tween.EASE_IN)
