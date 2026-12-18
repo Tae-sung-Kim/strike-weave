@@ -2141,3 +2141,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 2026-12-18: 메인 화면 보스 실루엣: 보스 러시는 최종 보스, 보스 색(tint)을 어둡게 입혀 구분(보스 6종이 몸 씬 enemy_boss.tscn 하나를 같이 써서 모양만으로는 같아 보임).
 - 2026-12-18: 보스 러시 각성 보스 변종: 각성 4~6 절반, 7+ 전부 속성 변종(기존 ZoneBias.boss_variant 재사용, AwakenBoss.zone_for로 단계·웨이브 번호에 따라 정함). 메인 화면 보스 러시 실루엣은 고른 각성의 최종 보스 변종 색. 가이드 GUIDE_AWAKEN_BOSS 추가. 테스트 test_awaken_boss.gd.
 - 2026-12-18: 옛 세이브 백업 17개 + 임시 json 2개 삭제(save.json만 남김). 보스 러시 보상 각성마다 +5%(GameMode.tier_reward_step 0.05, 각성 10 = ×1.5; 이전엔 각성 1~4가 시련 배율 1.3~2.2를 그대로 씀). 보스 러시 적 강함 = 무기 강화 보정 + 각성 보너스(이전엔 곱함). 보스 전리품(장신구·전리품 스킬 조각)을 주우면 업적 알림 자리에 '보스 전리품 획득!' 알림(AchievementToast.show_trophy). 회피 잔상은 원래 있었음(PlayerMotionFx 고스트).
+- 2026-12-18: 새 보스 몸 3종(코드 도형): 떠다니는 눈(rush_fan·rush_nova), 뿔 짐승(rush_dash·rush_summon), 갑옷 거인(boss_chain). 왕관 왕은 boss.tres. 공격·수치는 그대로. 메인 화면 보스 러시 실루엣이 이제 눈 모양(최종 보스 nova). 테스트 test_menu_boss에 몸 4종 이상 확인.

@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy.tscn" id="1_base"]
+[ext_resource type="Script" path="res://scenes/effects/blink.gd" id="2_blink"]
+[ext_resource type="Script" path="res://scenes/effects/sway.gd" id="3_sway"]
+[ext_resource type="Script" path="res://scenes/effects/gem_sparkle.gd" id="4_gem"]
+
+[node name="Enemy" instance=ExtResource("1_base")]
+
+
+[node name="Body" parent="Visual" index="1"]
+color = Color(0.8, 0.8, 0.8, 1)
+polygon = PackedVector2Array(-7, -11, 7, -11, 8.5, -8, 8.5, 2, 7.5, 9, 4, 10.5, -4, 10.5, -7.5, 9, -8.5, 2, -8.5, -8)
+
+[node name="Outline" parent="Visual/Body" index="0"]
+polygon = PackedVector2Array(-7, -11, 7, -11, 8.5, -8, 8.5, 2, 7.5, 9, 4, 10.5, -4, 10.5, -7.5, 9, -8.5, 2, -8.5, -8)
+
+[node name="PauldronL" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.55, 0.55, 0.62, 1)
+polygon = PackedVector2Array(-7, -6, -11, -7.5, -14.5, -5, -15, -0.5, -12, 0.5, -8, -1.5)
+
+[node name="PauldronR" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.55, 0.55, 0.62, 1)
+polygon = PackedVector2Array(7, -6, 11, -7.5, 14.5, -5, 15, -0.5, 12, 0.5, 8, -1.5)
+
+[node name="SpikeL" type="Polygon2D" parent="Visual/Body"]
+show_behind_parent = true
+use_parent_material = true
+color = Color(0.4, 0.4, 0.46, 1)
+polygon = PackedVector2Array(-12, -6.5, -14, -12, -10, -7)
+
+[node name="SpikeR" type="Polygon2D" parent="Visual/Body"]
+show_behind_parent = true
+use_parent_material = true
+color = Color(0.4, 0.4, 0.46, 1)
+polygon = PackedVector2Array(12, -6.5, 14, -12, 10, -7)
+
+[node name="Plume" type="Polygon2D" parent="Visual/Body"]
+script = ExtResource("3_sway")
+angle_deg = 8.0
+speed = 3.0
+show_behind_parent = true
+position = Vector2(0, -11)
+use_parent_material = true
+color = Color(0.75, 0.15, 0.15, 1)
+polygon = PackedVector2Array(-1.5, 0, 1.5, 0, 3, -4, 1, -8, -1, -5.5, -2.5, -7, -2, -3)
+
+[node name="Shade" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.62, 0.62, 0.62, 1)
+polygon = PackedVector2Array(8.5, 2, 7.5, 9, 4, 10.5, -4, 10.5, -7.5, 9, -8.5, 2, -4, 5, 4, 5)
+
+[node name="Visor" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.08, 0.08, 0.1, 1)
+polygon = PackedVector2Array(-6, -6.5, 6, -6.5, 5.5, -3.5, -5.5, -3.5)
+
+[node name="Ridge" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.95, 0.95, 1, 1)
+polygon = PackedVector2Array(-0.6, -11, 0.6, -11, 0.6, -6.5, -0.6, -6.5)
+
+[node name="Plate" type="Polygon2D" parent="Visual/Body"]
+use_parent_material = true
+color = Color(0.5, 0.5, 0.56, 1)
+polygon = PackedVector2Array(-5, -1.5, 5, -1.5, 4.5, 5, 0, 7.5, -4.5, 5)
+
+[node name="Gem" type="Polygon2D" parent="Visual/Body"]
+script = ExtResource("4_gem")
+use_parent_material = true
+color = Color(0.3, 0.8, 1, 1)
+polygon = PackedVector2Array(0, 0, 1.8, 2.2, 0, 4.4, -1.8, 2.2)
+
+[node name="Eyes" type="Node2D" parent="Visual/Body"]
+position = Vector2(0, -5)
+script = ExtResource("2_blink")
+use_parent_material = true
+
+[node name="EyeL" type="Polygon2D" parent="Visual/Body/Eyes"]
+use_parent_material = true
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(-4.5, -0.7, -1.5, -0.7, -1.5, 0.7, -4.5, 0.7)
+
+[node name="EyeR" type="Polygon2D" parent="Visual/Body/Eyes"]
+use_parent_material = true
+color = Color(1, 0.85, 0.3, 1)
+polygon = PackedVector2Array(1.5, -0.7, 4.5, -0.7, 4.5, 0.7, 1.5, 0.7)
