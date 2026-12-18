@@ -25,6 +25,7 @@ signal closed
 var _keys: KeybindScreen
 var _tutorial_button: CheckButton
 var _numbers_button: CheckButton
+var _dodge_button: CheckButton
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
 
@@ -60,6 +61,13 @@ func _ready() -> void:
 	_numbers_button.add_theme_font_size_override("font_size", 11)
 	_numbers_button.toggled.connect(_on_toggled.bind("damage_numbers"))
 	$Root/Panel.add_child(_numbers_button)
+	# 완벽 회피 연출(슬로모·확대): 끄면 글자만 남는다.
+	_dodge_button = CheckButton.new()
+	_dodge_button.text = "SET_DODGE_FX"
+	_dodge_button.custom_minimum_size = shake_check.custom_minimum_size
+	_dodge_button.add_theme_font_size_override("font_size", 11)
+	_dodge_button.toggled.connect(_on_toggled.bind("dodge_fx"))
+	$Root/Panel.add_child(_dodge_button)
 	_tutorial_button = CheckButton.new()
 	_tutorial_button.text = "SET_TUTORIAL_REPLAY"
 	_tutorial_button.custom_minimum_size = shake_check.custom_minimum_size
@@ -75,6 +83,7 @@ func open() -> void:
 	hitstop_check.set_pressed_no_signal(SaveManager.get_setting("hitstop"))
 	kill_fx_check.set_pressed_no_signal(SaveManager.get_setting("kill_fx"))
 	_numbers_button.set_pressed_no_signal(SaveManager.get_setting("damage_numbers"))
+	_dodge_button.set_pressed_no_signal(SaveManager.get_setting("dodge_fx"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
@@ -119,7 +128,7 @@ func _decorate() -> void:
 	frame.add_theme_stylebox_override("panel", _card_style(Color(0.075, 0.075, 0.11), Color(0.55, 0.45, 0.28), 2, 8, 0))
 	back.add_child(frame)
 	var toggles: VBoxContainer = _card(panel, 2)
-	for check in [shake_check, hitstop_check, kill_fx_check, _numbers_button, fullscreen_check, _tutorial_button]:
+	for check in [shake_check, hitstop_check, kill_fx_check, _dodge_button, _numbers_button, fullscreen_check, _tutorial_button]:
 		check.reparent(toggles)
 	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
 	var rows: VBoxContainer = _card(panel, 3)

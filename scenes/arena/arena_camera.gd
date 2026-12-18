@@ -109,9 +109,9 @@ func _on_wave_cleared(_wave_index: int) -> void:
 	_slow_end = maxf(_slow_end, _now() + Feel.config.slowmo_duration)
 
 
-## 완벽 회피: 잠깐 느려지고 살짝 확대(처치 연출 설정과 상관없이, 타이밍 보상이라 늘 켠다).
+## 완벽 회피: 잠깐 느려지고 살짝 확대(설정 "완벽 회피 연출"로 끈다. 꺼도 "완벽 회피!" 글자는 나온다).
 func _on_perfect_dodge(_at: Vector2) -> void:
-	if Feel.config.perfect_dodge_slowmo <= 0.0:
+	if Feel.config.perfect_dodge_slowmo <= 0.0 or not SaveManager.get_setting("dodge_fx"):
 		return
 	_slow_end = maxf(_slow_end, _now() + Feel.config.perfect_dodge_slowmo)
 	_punch()

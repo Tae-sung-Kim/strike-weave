@@ -721,3 +721,4 @@ ACH_DODGE_100,날렵한 몸놀림,Nimble
 ACH_DODGE_100_DESC,완벽 회피 %s번,Perfect dodge %s times
 ACH_DODGE_1000,그림자 걸음,Shadow Step
 ACH_DODGE_1000_DESC,완벽 회피 %s번,Perfect dodge %s times
+SET_DODGE_FX,완벽 회피 연출(슬로모),Perfect dodge effect (slow-mo)
