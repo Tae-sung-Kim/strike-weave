@@ -210,14 +210,26 @@ func _refresh_list() -> void:
 		var uid: int = int(it["uid"])
 		var def: AccessoryData = AccessoryBonus.find(run.accessories, it["id"])
 		var worn: bool = SaveManager.acc.is_equipped(uid) or _pending.values().has(uid)
+		# 줄 전체가 조합 선택 칸: 누르면 금빛 테두리로 골라진다(장착 중은 못 고름). 앞에 코드로 그린 부위 아이콘.
+		var card: PanelContainer = PanelContainer.new()
+		card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid)))
+		# 카드를 덮는 투명 버튼(PanelContainer가 자식을 모두 카드 크기로 펼친다). 판매 버튼은 그 위에 있어 따로 눌린다.
+		var hit: Button = Button.new()
+		hit.flat = true
+		hit.focus_mode = Control.FOCUS_NONE
+		hit.disabled = worn
+		hit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		hit.pressed.connect(_on_row_pressed.bind(uid, card))
+		card.add_child(hit)
 		var row: HBoxContainer = HBoxContainer.new()
-		# 고르는 칸은 글자 없이 두고, 이름·수치는 줄바꿈되는 Label로(긴 옵션 글자가 창을 넘지 않게).
-		var check: CheckBox = CheckBox.new()
-		check.disabled = worn
-		check.button_pressed = _picked.has(uid)
-		check.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		check.toggled.connect(_on_check.bind(uid))
-		row.add_child(check)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(row)
+		var icon: AccessoryIcon = AccessoryIcon.new()
+		icon.setup(def)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		if worn:
+			icon.modulate = Color(1, 1, 1, 0.5)
+		row.add_child(icon)
 		var text: Label = Label.new()
 		text.text = AccessoryBonus.item_text(def, it) + (" " + tr("ACC_WORN_TAG") if worn else "")
 		text.add_theme_font_size_override("font_size", row_font_size)
@@ -233,9 +245,28 @@ func _refresh_list() -> void:
 		sell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		sell.pressed.connect(_on_sell.bind(uid))
 		row.add_child(sell)
-		_list.add_child(row)
+		_list.add_child(card)
 	_fuse_button.text = tr("ACC_FUSE") % [_picked.size(), rules.fuse_count, rules.fuse_cost]
 	_fuse_button.disabled = not SaveManager.acc.can_fuse(_picked, run.accessories)
+
+
+func _row_style(picked: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.85, 0.68, 0.3, 0.16) if picked else Color(1, 1, 1, 0.03)
+	style.border_color = PickupLook.TROPHY_GOLD if picked else Color(1, 1, 1, 0.0)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 3
+	style.content_margin_right = 3
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	return style
+
+
+## 줄을 누르면 조합 재료로 고르거나 뺀다.
+func _on_row_pressed(uid: int, card: PanelContainer) -> void:
+	_on_check(not _picked.has(uid), uid)
+	card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid)))
 
 
 func _on_check(on: bool, uid: int) -> void:
