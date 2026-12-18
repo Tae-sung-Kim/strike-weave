@@ -59,7 +59,6 @@ var _version_label: Label
 var _row_bases: Dictionary = {}
 var _stripes: Array[Panel] = []
 var _currency_chip: Panel
-var _shown_boss: EnemyData
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var guide_button: Button = $Buttons/Guide
@@ -165,6 +164,7 @@ func _change_tier(step: int) -> void:
 	SaveManager.set_selected_tier(SaveManager.get_selected_tier(RunManager.mode()) + step, RunManager.mode())
 	SaveManager.save()
 	_refresh_tier()
+	_show_boss()
 
 
 ## 열린 단계 안에서만 고른다. 첫 단계는 "기본", 그 위는 "시련 N단계 (적 +n%)".
@@ -199,12 +199,18 @@ func _refresh_mode() -> void:
 
 ## 뒤 실루엣 = 단계 모드는 시작 단계에서 처음 만날 보스, 보스 러시는 최종 보스. 보스들이 몸을 같이 쓰므로 보스 색을 어둡게 입혀 구분한다(바뀌었을 때만 다시 세운다).
 func _show_boss() -> void:
-	var boss: EnemyData = StageGen.next_boss(RunManager.mode(), SaveManager.selected_stage(RunManager.weapon_id()))
-	if boss == null or boss.scene == null or boss == _shown_boss:
+	var mode: GameMode = RunManager.mode()
+	var boss: EnemyData = StageGen.next_boss(mode, SaveManager.selected_stage(RunManager.weapon_id()))
+	if boss != null and mode.stage_spec == null:
+		# 보스 러시: 고른 각성 단계의 최종 보스 변종(색이 속성 쪽으로 바뀐다).
+		boss = ZoneBias.boss_variant(boss, AwakenBoss.zone_for(mode, SaveManager.get_selected_tier(mode), mode.waves.size() - 1, RunManager.RUN.zones))
+	if boss == null or boss.scene == null:
 		return
-	_shown_boss = boss
+	var tint: Color = Color(boss.tint.darkened(silhouette_darken), silhouette_alpha)
+	if stage.figures[0] == boss.scene and stage.tints[0].is_equal_approx(tint):
+		return
 	stage.figures[0] = boss.scene
-	stage.tints[0] = Color(boss.tint.darkened(silhouette_darken), silhouette_alpha)
+	stage.tints[0] = tint
 	stage.rebuild()
 
 

@@ -23,6 +23,9 @@ extends Resource
 @export var tier_power_step: float = 0.0
 ## 0보다 크면 이 모드만의 단계 수(0 = 기본, 그 위 = 각성 1~). 단계 진행은 모드별로 따로 저장되고, 판을 승리로 끝내면 다음 단계가 열린다. 0이면 RunData.difficulties를 단계 모드와 같이 쓴다.
 @export var tier_count: int = 0
+## 각성 보스 변종(AwakenBoss): 이 단계부터 보스 절반이, full_from 단계부터 모든 보스가 속성 변종(RunData.zones의 속성)으로 나온다. 0이면 끔.
+@export var awaken_mixed_from: int = 0
+@export var awaken_full_from: int = 0
 ## true면 보스를 잡을 때 보스 전리품(AccessoryData.boss_trophy)을 trophy_run_chance(난이도 단계)로 굴린다. 일반 장신구 드롭은 없다.
 @export var boss_trophies: bool = false
 ## 보스 전리품이 한 판(보스를 모두 잡았을 때) 동안 나올 확률 = 기본 + 난이도 단계 × 오름폭, 최대값에서 멈춘다(0.002 = 0.2%). 난이도가 끝없이 늘어도 최대값을 넘지 않는다.

@@ -140,7 +140,9 @@ func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 		if boss != null:
 			built[0] = boss
 		if not built.is_empty():
-			built[0] = ZoneBias.boss_variant(built[0], RunManager.zone())
+			# 지역이 없으면(보스 러시) 각성 단계가 정한 속성 변종.
+			var zone: RoomZone = RunManager.zone() if RunManager.zone() != null else AwakenBoss.zone_for(RunManager.mode(), RunManager.tier_index(), wave_index, RunManager.RUN.zones)
+			built[0] = ZoneBias.boss_variant(built[0], zone)
 	var room: RoomZone = RunManager.zone()
 	if room != null:
 		built = ZoneBias.bias_queue(built, wave, room.element, room.enemy_swap_chance, _boss_rng)
