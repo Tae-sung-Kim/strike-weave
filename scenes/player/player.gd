@@ -119,7 +119,8 @@ func _ready() -> void:
 	dodge_cooldown = weapon.dodge_cooldown * (1.0 - AccessoryBonus.total(gear, owned, worn, AccessoryBonus.DODGE_CD))
 	health.set_max_hp(roundi(health.max_hp * (1.0 + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MAX_HP))))
 	dodge_invuln_time = weapon.dodge_invuln_time
-	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) * (1.0 + RunManager.mode().power_bonus(RunManager.tier_index(), RunManager.tier()))
+	# 무기 강화 보정과 시련·각성 보너스는 곱하지 않고 더한다(둘 다 높을 때 적이 지나치게 세지지 않게).
+	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) + RunManager.mode().power_bonus(RunManager.tier_index(), RunManager.tier())
 	health.enemy_power = enemy_power
 	weapon_visual.apply_shape(weapon)
 	outfit.apply(weapon.outfit, RunManager.look())

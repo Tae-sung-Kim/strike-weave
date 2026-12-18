@@ -1,12 +1,13 @@
 class_name AchievementToast
 extends CanvasLayer
-# 책임: 업적 달성 알림. 화면 위 가운데에 뱃지 + "업적 달성" + 이름을 잠깐 띄운다(전투를 멈추지 않는다). 여러 개면 차례로.
+# 책임: 업적 달성·보스 전리품 획득 알림. 화면 위 가운데에 뱃지 + "업적 달성" + 이름을 잠깐 띄운다(전투를 멈추지 않는다). 여러 개면 차례로.
 
 @export var show_time: float = 2.6
 @export var slide: float = 14.0
 @export var top_y: float = 40.0
 
-var _queue: Array[AchievementData] = []
+## [AchievementData, 윗줄 번역 키]
+var _queue: Array = []
 var _busy: bool = false
 var _panel: PanelContainer
 var _badge: AchievementBadge
@@ -51,7 +52,17 @@ func _ready() -> void:
 
 
 func show_achievement(def: AchievementData) -> void:
-	_queue.append(def)
+	_queue.append([def, "ACH_UNLOCKED"])
+	if not _busy:
+		_next()
+
+
+## 보스 전리품(장신구·스킬 조각)을 주웠을 때 같은 자리에 금빛으로 알린다. name = 번역 키.
+func show_trophy(name: String) -> void:
+	var def: AchievementData = AchievementData.new()
+	def.category = AchievementData.Category.COLLECT
+	def.display_name = name
+	_queue.append([def, "TROPHY_PICKED"])
 	if not _busy:
 		_next()
 
@@ -62,7 +73,9 @@ func _next() -> void:
 		_panel.visible = false
 		return
 	_busy = true
-	var def: AchievementData = _queue.pop_front()
+	var entry: Array = _queue.pop_front()
+	var def: AchievementData = entry[0]
+	_title.text = entry[1]
 	_badge.setup(def, true)
 	_name.text = tr(def.display_name)
 	_panel.reset_size()

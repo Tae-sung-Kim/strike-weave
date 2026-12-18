@@ -87,6 +87,7 @@ grants_tier = false
 map_terrain = false
 tier_power_step = 0.1
 tier_count = 11
+tier_reward_step = 0.05
 awaken_mixed_from = 4
 awaken_full_from = 7
 boss_trophies = true

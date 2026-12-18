@@ -12,6 +12,6 @@ static func reward(kills: int, cleared_waves: int, victory: bool, run: RunData) 
 
 
 ## 판 보상 전체: 기본 보상, 거기에 시련·모드 배율.
-static func total(kills: int, cleared: int, victory: bool, run: RunData, mode: GameMode, tier: DifficultyData) -> int:
+static func total(kills: int, cleared: int, victory: bool, run: RunData, mode: GameMode, tier: DifficultyData, tier_index: int = 0) -> int:
 	var base: int = reward(kills, cleared, victory, run)
-	return roundi(base * tier.reward_scale * mode.reward_scale)
+	return roundi(base * mode.reward_scale_for(tier_index, tier) * mode.reward_scale)

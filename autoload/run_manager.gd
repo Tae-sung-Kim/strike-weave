@@ -135,7 +135,7 @@ func clear_time() -> float:
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외).
 func pending_reward() -> int:
-	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier()) + _stage_bonus
+	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier(), tier_index()) + _stage_bonus
 
 
 func _start_wave() -> void:

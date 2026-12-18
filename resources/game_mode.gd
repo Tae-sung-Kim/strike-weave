@@ -21,6 +21,8 @@ extends Resource
 @export var map_terrain: bool = true
 ## 0보다 크면 난이도 단계마다 적 강함을 단계 × 이 값으로 정한다(0.1이면 기본 0%, 1단계 +10%, 2단계 +20%...). 0이면 난이도 데이터(DifficultyData.power_bonus)를 쓴다.
 @export var tier_power_step: float = 0.0
+## 0보다 크면 단계마다 판 보상을 단계 × 이 값만큼 더한다(0.05면 각성 10 = ×1.5). 0이면 난이도 데이터(DifficultyData.reward_scale). 보스 수가 늘어도 보상이 크게 뛰지 않게 완만하게 둔다.
+@export var tier_reward_step: float = 0.0
 ## 0보다 크면 이 모드만의 단계 수(0 = 기본, 그 위 = 각성 1~). 단계 진행은 모드별로 따로 저장되고, 판을 승리로 끝내면 다음 단계가 열린다. 0이면 RunData.difficulties를 단계 모드와 같이 쓴다.
 @export var tier_count: int = 0
 ## 각성 보스 변종(AwakenBoss): 이 단계부터 보스 절반이, full_from 단계부터 모든 보스가 속성 변종(RunData.zones의 속성)으로 나온다. 0이면 끔.
@@ -58,6 +60,11 @@ func trophy_run_chance(tier: int) -> float:
 func power_bonus(tier: int, data: DifficultyData) -> float:
 	# data는 단계 모드 난이도 목록에서 가져온다. 각성처럼 목록보다 단계가 많으면 부르는 쪽이 마지막 것을 넘긴다.
 	return tier * tier_power_step if tier_power_step > 0.0 else data.power_bonus
+
+
+## 난이도 단계(tier)의 판 보상 배율.
+func reward_scale_for(tier: int, data: DifficultyData) -> float:
+	return 1.0 + tier * tier_reward_step if tier_reward_step > 0.0 else data.reward_scale
 
 
 func open_ended() -> bool:

@@ -209,3 +209,14 @@ func test_perfect_dodge_only_when_attack_would_hit_during_dodge() -> void:
 	hp.start_dodge_window(0.2)
 	assert_eq(got.size(), 1, "공격이 없으면 그냥 회피")
 	Events.perfect_dodge.disconnect(on_dodge)
+
+
+func test_trophy_pickup_shows_toast() -> void:
+	var trophy: AccessoryData = AccessoryData.new()
+	trophy.boss_trophy = true
+	trophy.display_name = "X"
+	var before: int = Achievements._toast._queue.size() + (1 if Achievements._toast._busy else 0)
+	Achievements._on_loot_picked(AccessoryData.new())
+	Achievements._on_loot_picked(trophy)
+	var after: int = Achievements._toast._queue.size() + (1 if Achievements._toast._busy else 0)
+	assert_eq(after, before + 1, "전리품만 알림")

@@ -33,6 +33,7 @@ func _ready() -> void:
 	Events.player_health_changed.connect(func(current: int, max_hp: int) -> void: _hp_ratio = float(current) / maxf(1.0, max_hp))
 	Events.skill_used.connect(func(_index: int, _cd: float) -> void: _skill_in_wave = true)
 	Events.perfect_dodge.connect(_on_perfect_dodge)
+	Events.loot_picked.connect(_on_loot_picked)
 
 
 ## 총 플레이 시간(메뉴 포함, 창이 켜져 있는 동안). 저장은 다른 저장 때 함께 된다.
@@ -159,6 +160,15 @@ func _on_wave_started(_index: int, _total: int, _wave: WaveData) -> void:
 func _on_wave_cleared(_index: int) -> void:
 	if not _skill_in_wave:
 		_bump(AchievementRules.BASIC_ONLY, 1.0)
+
+
+## 보스 전리품(장신구 또는 전리품 스킬 조각)을 주우면 알림.
+func _on_loot_picked(item: Resource) -> void:
+	var acc: AccessoryData = item as AccessoryData
+	if acc != null and acc.boss_trophy:
+		_toast.show_trophy(acc.display_name)
+	elif item is SkillData and RunManager.RUN.trophy_skills.has(item):
+		_toast.show_trophy((item as SkillData).display_name)
 
 
 ## 완벽 회피 횟수(누적). 드물어서 바로 달성을 확인한다.

@@ -723,3 +723,4 @@ ACH_DODGE_1000,그림자 걸음,Shadow Step
 ACH_DODGE_1000_DESC,완벽 회피 %s번,Perfect dodge %s times
 SET_DODGE_FX,완벽 회피 연출(슬로모),Perfect dodge effect (slow-mo)
 GUIDE_AWAKEN_BOSS,"각성 %d부터 보스 절반, 각성 %d부터 모든 보스가 속성 변종(속성 공격 추가)으로 나와요. 각성마다 조합이 바뀌어요.","From awakening %d half the bosses, and from awakening %d every boss, appear as elemental variants with extra attacks. The lineup changes each awakening."
+TROPHY_PICKED,보스 전리품 획득!,Boss trophy found!

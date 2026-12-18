@@ -33,3 +33,12 @@ func test_total_applies_mode_tier_and_bonuses() -> void:
 	assert_eq(RunReward.total(10, 2, false, run, mode, tier), 30)
 	mode.reward_scale = 2.0
 	assert_eq(RunReward.total(10, 2, true, run, mode, tier), 160)
+
+
+func test_rush_reward_grows_slowly_per_awakening() -> void:
+	var rush: GameMode = load("res://data/modes/boss_rush.tres")
+	var top: DifficultyData = RunManager.RUN.difficulties[-1]
+	assert_eq(rush.reward_scale_for(0, top), 1.0, "각성 단계로 정하므로 난이도 데이터 배율은 안 씀")
+	assert_almost_eq(rush.reward_scale_for(10, top), 1.5, 0.001, "각성 10 = ×1.5")
+	var stage: GameMode = load("res://data/modes/stage.tres")
+	assert_eq(stage.reward_scale_for(4, top), top.reward_scale, "단계 모드는 그대로")
