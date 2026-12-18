@@ -18,12 +18,26 @@ const WEAPONS: String = "weapons"
 const EARLY_FALL: String = "early_fall"
 
 
+## 업적이 보는 기록 값. 보스 러시 시간은 min_tier 이상 각성 기록 중 가장 빠른 것(각성별 기록 rush_time_<각성>).
+static func stat_value(def: AchievementData, stats: Dictionary) -> float:
+	if String(def.stat) != RUSH_TIME:
+		return float(stats.get(String(def.stat), 0.0))
+	var best: float = 0.0
+	for key in stats:
+		var k: String = String(key)
+		if k.begins_with(RUSH_TIME + "_") and int(k.get_slice("_", 2)) >= def.min_tier:
+			var t: float = float(stats[key])
+			if t > 0.0 and (best <= 0.0 or t < best):
+				best = t
+	return best
+
+
 static func target_of(def: AchievementData, totals: Dictionary) -> float:
 	return def.target if def.target > 0.0 else float(totals.get(String(def.stat), 1))
 
 
 static func is_done(def: AchievementData, stats: Dictionary, totals: Dictionary) -> bool:
-	var value: float = float(stats.get(String(def.stat), 0.0))
+	var value: float = stat_value(def, stats)
 	var goal: float = target_of(def, totals)
 	if def.lower_is_better:
 		return value > 0.0 and value <= goal
@@ -32,7 +46,7 @@ static func is_done(def: AchievementData, stats: Dictionary, totals: Dictionary)
 
 ## 0~1. 낮을수록 좋은 기록은 달성 전 0(기록 없음) 또는 목표 ÷ 기록.
 static func progress(def: AchievementData, stats: Dictionary, totals: Dictionary) -> float:
-	var value: float = float(stats.get(String(def.stat), 0.0))
+	var value: float = stat_value(def, stats)
 	var goal: float = target_of(def, totals)
 	if def.lower_is_better:
 		return 0.0 if value <= 0.0 else clampf(goal / value, 0.0, 1.0)
@@ -51,7 +65,7 @@ static func value_text(stat: String, value: float) -> String:
 
 ## "지금 / 목표" 글자. 낮을수록 좋은 기록은 기록이 없으면 "-".
 static func progress_text(def: AchievementData, stats: Dictionary, totals: Dictionary) -> String:
-	var value: float = float(stats.get(String(def.stat), 0.0))
+	var value: float = stat_value(def, stats)
 	var now: String = "-" if def.lower_is_better and value <= 0.0 else value_text(String(def.stat), value)
 	return "%s / %s" % [now, value_text(String(def.stat), target_of(def, totals))]
 
@@ -63,8 +77,10 @@ static func after_run(stats: Dictionary, rush: bool, stage_mode: bool, victory: 
 	if rush and victory:
 		out[RUSH_CLEARS] = int(out.get(RUSH_CLEARS, 0)) + 1
 		out[RUSH_TIER] = maxi(int(out.get(RUSH_TIER, 0)), tier)
-		var best: float = float(out.get(RUSH_TIME, 0.0))
-		out[RUSH_TIME] = clear_time if best <= 0.0 else minf(best, clear_time)
+		# 각성마다 따로 가장 빠른 기록(시간 업적은 정해진 각성 이상 기록만 본다).
+		var key: String = "%s_%d" % [RUSH_TIME, tier]
+		var best: float = float(out.get(key, 0.0))
+		out[key] = clear_time if best <= 0.0 else minf(best, clear_time)
 	if stage_mode and not victory and stage_index == 0:
 		out[EARLY_FALL] = 1
 	return out

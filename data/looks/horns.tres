@@ -9,4 +9,4 @@ slot = 2
 display_name = "LOOK_HORNS"
 front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.0, -3.4, -4.6, -6.6, -4.2, -7.2, -1.6, -3.8), PackedVector2Array(3.0, -3.4, 4.6, -6.6, 4.2, -7.2, 1.6, -3.8)])
 front_colors = PackedColorArray(0.35, 0.12, 0.15, 1, 0.35, 0.12, 0.15, 1)
-achievement = &"rush_10min"
+achievement = &"rush_time_a10"

@@ -17,5 +17,7 @@ enum Category { PROGRESS, RECORD, COMBO, COLLECT, SECRET }
 @export var target: float = 1.0
 ## true면 낮을수록 좋다(클리어 시간). 기록이 없으면(0) 미달성.
 @export var lower_is_better: bool = false
+## 보스 러시 시간 업적: 이 각성 이상에서 낸 기록만 센다(0 = 아무 각성). 기본 난이도로 빨리 깨는 것과 구분한다.
+@export var min_tier: int = 0
 ## true면 달성 전에는 이름·설명을 숨긴다.
 @export var hidden: bool = false

@@ -630,14 +630,8 @@ ACH_STAGE_50,심연의 정복자,Abyss Conqueror
 ACH_STAGE_50_DESC,단계 모드 %s단계 돌파,Clear stage %s in Stage Mode
 ACH_RUSH_CLEAR,보스 사냥꾼,Boss Hunter
 ACH_RUSH_CLEAR_DESC,보스 러시 첫 클리어,Clear Boss Rush once
-ACH_AWAKEN_5,각성한 자,Awakened
-ACH_AWAKEN_5_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 ACH_AWAKEN_10,각성의 끝,Peak of Awakening
 ACH_AWAKEN_10_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
-ACH_RUSH_15MIN,빠른 사냥,Swift Hunt
-ACH_RUSH_15MIN_DESC,보스 러시를 %s 안에 클리어,Clear Boss Rush within %s
-ACH_RUSH_10MIN,번개 같은 사냥,Lightning Hunt
-ACH_RUSH_10MIN_DESC,보스 러시를 %s 안에 클리어,Clear Boss Rush within %s
 ACH_KILLS_300,쓸어버리기,Sweeper
 ACH_KILLS_300_DESC,한 판에 적 %s마리 처치,Defeat %s enemies in one run
 ACH_KILLS_1000,학살자,Slaughterer
@@ -663,3 +657,13 @@ ACH_EARLY_FALL_DESC,단계 모드 첫 단계에서 쓰러지기,Fall on the very
 LOOK_CROWN,각성의 왕관,Crown of Awakening
 LOOK_LAUREL,심연의 월계관,Abyss Laurel
 LOOK_HORNS,사냥꾼의 뿔,Hunter's Horns
+ACH_AWAKEN_3,눈뜨는 힘,Stirring Power
+ACH_AWAKEN_3_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
+ACH_AWAKEN_6,각성한 자,Awakened
+ACH_AWAKEN_6_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
+ACH_RUSH_TIME_A3,빠른 사냥,Swift Hunt
+ACH_RUSH_TIME_A3_DESC,각성 3 이상 보스 러시를 %s 안에 클리어,Clear Boss Rush at Awakening 3+ within %s
+ACH_RUSH_TIME_A6,질풍 같은 사냥,Gale Hunt
+ACH_RUSH_TIME_A6_DESC,각성 6 이상 보스 러시를 %s 안에 클리어,Clear Boss Rush at Awakening 6+ within %s
+ACH_RUSH_TIME_A10,번개 같은 사냥,Lightning Hunt
+ACH_RUSH_TIME_A10_DESC,각성 10 보스 러시를 %s 안에 클리어,Clear Boss Rush at Awakening 10 within %s
