@@ -1,7 +1,6 @@
 class_name ComboPopups
 extends Node2D
 # 책임: 콤보 배율 글자(Events.combo_landed)와 속성 반응 이름을 맞은 자리에 띄운다. 배율이 클수록 조금 크고, 나타날 때 툭 튄다. Label은 풀로 다시 쓴다.
-# 범위 공격으로 여러 적이 한꺼번에 맞아도 화면이 글자로 덮이지 않게: 가까이 같은 글자가 떠 있으면 새로 띄우지 않고, 떠 있는 개수에 한도를 둔다.
 # Arena의 자식, 원점(0, 0)에 둔다(자식 position = 월드 좌표).
 
 ## true = 배율 숫자(회색 박스, 밸런스 확인용), false = 단어(출시용).
@@ -40,10 +39,6 @@ var _active: Array[Label] = []
 @export var stack_near: Vector2 = Vector2(70.0, 14.0)
 @export var stack_step: float = 14.0
 @export var stack_max: int = 5
-## 같은 글자를 하나로 보는 거리: 이 안에 같은 글자가 떠 있으면 새로 띄우지 않는다.
-@export var merge_near: float = 56.0
-## 한꺼번에 떠 있는 글자 최대 개수(넘으면 새 글자를 건너뛴다).
-@export var max_active: int = 10
 
 
 func _ready() -> void:
@@ -55,7 +50,7 @@ func _on_combo_landed(multiplier: float, at: Vector2) -> void:
 	var bonus: bool = multiplier > 1.0
 	var text: String = "×%.1f" % multiplier if show_multiplier_numbers else tr(bonus_word if bonus else penalty_word)
 	var color: Color = (big_color if multiplier >= big_multiplier else bonus_color) if bonus else penalty_color
-	_pop(text, at + popup_offset, color, font_size_for(multiplier), max_active)
+	_pop(text, at + popup_offset, color, font_size_for(multiplier))
 
 
 func font_size_for(multiplier: float) -> int:
@@ -75,14 +70,11 @@ func _release(label: Label) -> void:
 
 
 func _on_reaction_triggered(reaction_name: String, at: Vector2, color: Color) -> void:
-	# 반응 이름은 드물고 중요해서 배율 글자 한도를 넘어도 띄운다(한도의 두 배까지).
-	_pop(reaction_name + reaction_suffix, at + reaction_offset, color, reaction_font_size, max_active * 2)
+	_pop(reaction_name + reaction_suffix, at + reaction_offset, color, reaction_font_size)
 
 
-## 글자 하나를 띄운다. 가까이 같은 글자가 떠 있거나 한도가 차면 건너뛴다(띄웠으면 true).
-func _pop(text: String, pos: Vector2, color: Color, font_size: int, limit: int) -> bool:
-	if _active.size() >= limit or _has_same(text, pos):
-		return false
+## 글자 하나를 띄운다(가까이 떠 있는 글자가 있으면 그 위로 쌓는다).
+func _pop(text: String, pos: Vector2, color: Color, font_size: int) -> void:
 	var label: Label = _acquire()
 	label.text = text
 	label.modulate = color
@@ -96,14 +88,6 @@ func _pop(text: String, pos: Vector2, color: Color, font_size: int, limit: int) 
 	tween.parallel().tween_property(label, "modulate:a", 0.0, popup_time).set_delay(punch_time)
 	_active.append(label)
 	tween.tween_callback(_release.bind(label))
-	return true
-
-
-func _has_same(text: String, pos: Vector2) -> bool:
-	for other in _active:
-		if other.text == text and other.position.distance_to(pos) < merge_near + popup_rise:
-			return true
-	return false
 
 
 ## 가까이 이미 떠 있는 글자가 있으면 그 위로 한 칸씩 올려, 반응 이름과 배율이 서로 가리지 않게 한다.
