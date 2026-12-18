@@ -245,6 +245,51 @@ target = 100.0
 
 [sub_resource type="Resource" id="a27"]
 script = ExtResource("2_ach")
+id = &"no_hit_boss"
+display_name = "ACH_NO_HIT_BOSS"
+description = "ACH_NO_HIT_BOSS_DESC"
+category = 5
+stat = &"no_hit_boss"
+target = 1.0
+
+[sub_resource type="Resource" id="a28"]
+script = ExtResource("2_ach")
+id = &"low_hp_boss"
+display_name = "ACH_LOW_HP_BOSS"
+description = "ACH_LOW_HP_BOSS_DESC"
+category = 5
+stat = &"low_hp_boss"
+target = 1.0
+
+[sub_resource type="Resource" id="a29"]
+script = ExtResource("2_ach")
+id = &"run_reactions_50"
+display_name = "ACH_RUN_REACTIONS_50"
+description = "ACH_RUN_REACTIONS_50_DESC"
+category = 5
+stat = &"run_reactions"
+target = 50.0
+
+[sub_resource type="Resource" id="a30"]
+script = ExtResource("2_ach")
+id = &"dodge_100"
+display_name = "ACH_DODGE_100"
+description = "ACH_DODGE_100_DESC"
+category = 5
+stat = &"dodges"
+target = 100.0
+
+[sub_resource type="Resource" id="a31"]
+script = ExtResource("2_ach")
+id = &"dodge_1000"
+display_name = "ACH_DODGE_1000"
+description = "ACH_DODGE_1000_DESC"
+category = 5
+stat = &"dodges"
+target = 1000.0
+
+[sub_resource type="Resource" id="a32"]
+script = ExtResource("2_ach")
 id = &"mult_2"
 display_name = "ACH_MULT_2"
 description = "ACH_MULT_2_DESC"
@@ -252,7 +297,7 @@ category = 2
 stat = &"best_mult"
 target = 2.0
 
-[sub_resource type="Resource" id="a28"]
+[sub_resource type="Resource" id="a33"]
 script = ExtResource("2_ach")
 id = &"mult_3"
 display_name = "ACH_MULT_3"
@@ -261,7 +306,7 @@ category = 2
 stat = &"best_mult"
 target = 3.0
 
-[sub_resource type="Resource" id="a29"]
+[sub_resource type="Resource" id="a34"]
 script = ExtResource("2_ach")
 id = &"reactions_10"
 display_name = "ACH_REACTIONS_10"
@@ -270,7 +315,7 @@ category = 2
 stat = &"reactions"
 target = 10.0
 
-[sub_resource type="Resource" id="a30"]
+[sub_resource type="Resource" id="a35"]
 script = ExtResource("2_ach")
 id = &"reactions_all"
 display_name = "ACH_REACTIONS_ALL"
@@ -279,7 +324,7 @@ category = 2
 stat = &"reactions"
 target = 0.0
 
-[sub_resource type="Resource" id="a31"]
+[sub_resource type="Resource" id="a36"]
 script = ExtResource("2_ach")
 id = &"boost_max"
 display_name = "ACH_BOOST_MAX"
@@ -288,7 +333,7 @@ category = 2
 stat = &"boost"
 target = 2.0
 
-[sub_resource type="Resource" id="a32"]
+[sub_resource type="Resource" id="a37"]
 script = ExtResource("2_ach")
 id = &"trophy_accs"
 display_name = "ACH_TROPHY_ACCS"
@@ -297,7 +342,7 @@ category = 3
 stat = &"trophy_accs"
 target = 0.0
 
-[sub_resource type="Resource" id="a33"]
+[sub_resource type="Resource" id="a38"]
 script = ExtResource("2_ach")
 id = &"trophy_skill"
 display_name = "ACH_TROPHY_SKILL"
@@ -306,7 +351,7 @@ category = 3
 stat = &"trophy_skills"
 target = 1.0
 
-[sub_resource type="Resource" id="a34"]
+[sub_resource type="Resource" id="a39"]
 script = ExtResource("2_ach")
 id = &"weapons_all"
 display_name = "ACH_WEAPONS_ALL"
@@ -315,7 +360,7 @@ category = 3
 stat = &"weapons"
 target = 0.0
 
-[sub_resource type="Resource" id="a35"]
+[sub_resource type="Resource" id="a40"]
 script = ExtResource("2_ach")
 id = &"fuse_1"
 display_name = "ACH_FUSE_1"
@@ -324,7 +369,7 @@ category = 3
 stat = &"fusions"
 target = 1.0
 
-[sub_resource type="Resource" id="a36"]
+[sub_resource type="Resource" id="a41"]
 script = ExtResource("2_ach")
 id = &"fuse_10"
 display_name = "ACH_FUSE_10"
@@ -333,7 +378,7 @@ category = 3
 stat = &"fusions"
 target = 10.0
 
-[sub_resource type="Resource" id="a37"]
+[sub_resource type="Resource" id="a42"]
 script = ExtResource("2_ach")
 id = &"two_options"
 display_name = "ACH_TWO_OPTIONS"
@@ -342,7 +387,7 @@ category = 3
 stat = &"two_options"
 target = 1.0
 
-[sub_resource type="Resource" id="a38"]
+[sub_resource type="Resource" id="a43"]
 script = ExtResource("2_ach")
 id = &"storage_full"
 display_name = "ACH_STORAGE_FULL"
@@ -351,7 +396,7 @@ category = 3
 stat = &"storage"
 target = 0.0
 
-[sub_resource type="Resource" id="a39"]
+[sub_resource type="Resource" id="a44"]
 script = ExtResource("2_ach")
 id = &"early_fall"
 display_name = "ACH_EARLY_FALL"
@@ -361,6 +406,26 @@ stat = &"early_fall"
 target = 1.0
 hidden = true
 
+[sub_resource type="Resource" id="a45"]
+script = ExtResource("2_ach")
+id = &"basic_only"
+display_name = "ACH_BASIC_ONLY"
+description = "ACH_BASIC_ONLY_DESC"
+category = 4
+stat = &"basic_only"
+target = 1.0
+hidden = true
+
+[sub_resource type="Resource" id="a46"]
+script = ExtResource("2_ach")
+id = &"no_gear_rush"
+display_name = "ACH_NO_GEAR_RUSH"
+description = "ACH_NO_GEAR_RUSH_DESC"
+category = 4
+stat = &"no_gear_rush"
+target = 1.0
+hidden = true
+
 [resource]
 script = ExtResource("1_list")
-items = Array[ExtResource("2_ach")]([SubResource("a1"),SubResource("a2"),SubResource("a3"),SubResource("a4"),SubResource("a5"),SubResource("a6"),SubResource("a7"),SubResource("a8"),SubResource("a9"),SubResource("a10"),SubResource("a11"),SubResource("a12"),SubResource("a13"),SubResource("a14"),SubResource("a15"),SubResource("a16"),SubResource("a17"),SubResource("a18"),SubResource("a19"),SubResource("a20"),SubResource("a21"),SubResource("a22"),SubResource("a23"),SubResource("a24"),SubResource("a25"),SubResource("a26"),SubResource("a27"),SubResource("a28"),SubResource("a29"),SubResource("a30"),SubResource("a31"),SubResource("a32"),SubResource("a33"),SubResource("a34"),SubResource("a35"),SubResource("a36"),SubResource("a37"),SubResource("a38"),SubResource("a39")])
+items = Array[ExtResource("2_ach")]([SubResource("a1"),SubResource("a2"),SubResource("a3"),SubResource("a4"),SubResource("a5"),SubResource("a6"),SubResource("a7"),SubResource("a8"),SubResource("a9"),SubResource("a10"),SubResource("a11"),SubResource("a12"),SubResource("a13"),SubResource("a14"),SubResource("a15"),SubResource("a16"),SubResource("a17"),SubResource("a18"),SubResource("a19"),SubResource("a20"),SubResource("a21"),SubResource("a22"),SubResource("a23"),SubResource("a24"),SubResource("a25"),SubResource("a26"),SubResource("a27"),SubResource("a28"),SubResource("a29"),SubResource("a30"),SubResource("a31"),SubResource("a32"),SubResource("a33"),SubResource("a34"),SubResource("a35"),SubResource("a36"),SubResource("a37"),SubResource("a38"),SubResource("a39"),SubResource("a40"),SubResource("a41"),SubResource("a42"),SubResource("a43"),SubResource("a44"),SubResource("a45"),SubResource("a46")])

@@ -704,3 +704,17 @@ ACH_TWO_OPTIONS,행운의 장신구,Lucky Trinket
 ACH_TWO_OPTIONS_DESC,추가 옵션 2개짜리 장신구 얻기,Own an accessory with 2 extra options
 ACH_STORAGE_FULL,보물 창고,Treasure Vault
 ACH_STORAGE_FULL_DESC,장신구 %s개 보관하기,Store %s accessories
+ACH_NO_HIT_BOSS,무결점,Flawless
+ACH_NO_HIT_BOSS_DESC,보스 웨이브에서 한 대도 안 맞고 보스 처치,Defeat a boss without taking a hit in its wave
+ACH_LOW_HP_BOSS,기사회생,Last Stand
+ACH_LOW_HP_BOSS_DESC,체력 10% 이하로 보스 처치,Defeat a boss with 10% HP or less
+ACH_RUN_REACTIONS_50,원소 폭풍,Elemental Storm
+ACH_RUN_REACTIONS_50_DESC,한 판에 속성 반응 %s번 터뜨리기,Trigger %s reactions in one run
+ACH_DODGE_100,날렵한 몸놀림,Nimble
+ACH_DODGE_100_DESC,누적 회피 %s번,Dodge %s times in total
+ACH_DODGE_1000,그림자 걸음,Shadow Step
+ACH_DODGE_1000_DESC,누적 회피 %s번,Dodge %s times in total
+ACH_BASIC_ONLY,맨손의 미학,Bare Basics
+ACH_BASIC_ONLY_DESC,스킬 없이 평타만으로 웨이브 하나 클리어,Clear a wave using only basic attacks
+ACH_NO_GEAR_RUSH,맨몸의 사냥꾼,Unadorned Hunter
+ACH_NO_GEAR_RUSH_DESC,장신구 없이 보스 러시 클리어,Clear Boss Rush with no accessories equipped

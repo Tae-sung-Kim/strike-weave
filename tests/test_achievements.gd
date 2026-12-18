@@ -121,8 +121,8 @@ func test_cumulative_stats_tracked() -> void:
 	SaveManager.add_currency(500)
 	SaveManager.add_currency(-200)
 	assert_eq(Achievements.stats()["earned"], 500.0, "쓴 재화는 빼지 않는다")
-	Events.enemy_died.emit(null, Vector2.ZERO)
-	Events.enemy_died.emit(null, Vector2.ZERO)
+	Achievements._on_enemy_died(null, Vector2.ZERO)
+	Achievements._on_enemy_died(null, Vector2.ZERO)
 	assert_eq(Achievements.stats()["total_kills"], 2.0)
 	Achievements._process(1.5)
 	assert_almost_eq(float(Achievements.stats()["play_time"]), 1.5, 0.001)
@@ -146,3 +146,47 @@ func test_play_time_text() -> void:
 	TranslationServer.set_locale("ko")
 	assert_eq(AchievementRules.value_text(AchievementRules.PLAY_TIME, 5400.0), "1.5시간")
 	TranslationServer.set_locale(before)
+
+
+func test_battle_and_hidden_tracking() -> void:
+	var boss: EnemyData = EnemyData.new()
+	boss.is_boss = true
+	Achievements._on_arena_ready()
+	Achievements._on_wave_started(0, 1, null)
+	Achievements._hurt_in_wave = true
+	Achievements._hp_ratio = 50 / 100.0
+	Achievements._on_enemy_died(boss, Vector2.ZERO)
+	assert_false(Achievements.is_done(&"no_hit_boss"), "맞았으면 안 됨")
+	assert_false(Achievements.is_done(&"low_hp_boss"))
+	Achievements._on_wave_started(1, 2, null)
+	Achievements._hp_ratio = 8 / 100.0
+	Achievements._on_enemy_died(boss, Vector2.ZERO)
+	assert_true(Achievements.is_done(&"no_hit_boss"), "새 웨이브에서 안 맞고 잡음")
+	assert_true(Achievements.is_done(&"low_hp_boss"))
+	Achievements._skill_in_wave = true
+	Achievements._on_wave_cleared(1)
+	assert_false(Achievements.is_done(&"basic_only"), "스킬을 썼으면 안 됨")
+	Achievements._on_wave_started(2, 3, null)
+	Achievements._on_wave_cleared(2)
+	assert_true(Achievements.is_done(&"basic_only"))
+
+
+func test_run_reactions_and_dodges() -> void:
+	Achievements._on_arena_ready()
+	for i in 50:
+		Events.reaction_seen.emit("REACTION_STEAM")
+	assert_true(Achievements.is_done(&"run_reactions_50"))
+	for i in 100:
+		Achievements._on_dodge_used(1.0)
+	Achievements.check()
+	assert_true(Achievements.is_done(&"dodge_100"))
+
+
+func test_no_gear_rush() -> void:
+	var rush: GameMode = load("res://data/modes/boss_rush.tres")
+	SaveManager.data["equipped_accessories"] = {"ring": 1}
+	Achievements.record_run(rush, true, 0, 500.0, 10, 5)
+	assert_false(Achievements.is_done(&"no_gear_rush"))
+	SaveManager.data["equipped_accessories"] = {}
+	Achievements.record_run(rush, true, 0, 500.0, 10, 5)
+	assert_true(Achievements.is_done(&"no_gear_rush"))

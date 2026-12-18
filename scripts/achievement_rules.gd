@@ -28,6 +28,13 @@ const SKILL_MAX: String = "skill_max"
 const SKILL_OPTION: String = "skill_option"
 const TWO_OPTIONS: String = "two_options"
 const STORAGE: String = "storage"
+## 전투: 회피 횟수(누적), 한 판 반응 횟수(최고), 피격 없이 보스 처치, 체력 10% 이하로 보스 처치. 숨은: 스킬 없이 평타만으로 웨이브 클리어, 장신구 없이 보스 러시 클리어.
+const DODGES: String = "dodges"
+const RUN_REACTIONS: String = "run_reactions"
+const NO_HIT_BOSS: String = "no_hit_boss"
+const LOW_HP_BOSS: String = "low_hp_boss"
+const BASIC_ONLY: String = "basic_only"
+const NO_GEAR_RUSH: String = "no_gear_rush"
 
 
 ## 업적이 보는 기록 값. 보스 러시 시간은 min_tier 이상 각성 기록 중 가장 빠른 것(각성별 기록 rush_time_<각성>).

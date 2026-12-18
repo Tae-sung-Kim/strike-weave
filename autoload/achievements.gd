@@ -10,6 +10,11 @@ const RUN: RunData = preload("res://data/waves/run_default.tres")
 const COMBO_TABLE: ComboTable = preload("res://data/skills/combo_table.tres")
 
 var _toast: AchievementToast
+## 판·웨이브 중 상태: 이번 판 반응 수, 이번 웨이브에 맞았나, 스킬을 썼나, 지금 체력 비율.
+var _run_reactions: int = 0
+var _hurt_in_wave: bool = false
+var _skill_in_wave: bool = false
+var _hp_ratio: float = 1.0
 
 
 func _ready() -> void:
@@ -21,6 +26,13 @@ func _ready() -> void:
 	Events.reaction_seen.connect(_on_reaction_seen)
 	Events.combo_boosted.connect(_on_combo_boosted)
 	Events.enemy_died.connect(_on_enemy_died)
+	Events.arena_ready.connect(_on_arena_ready)
+	Events.wave_started.connect(_on_wave_started)
+	Events.wave_cleared.connect(_on_wave_cleared)
+	Events.player_hurt.connect(func(_amount: int) -> void: _hurt_in_wave = true)
+	Events.player_health_changed.connect(func(current: int, max_hp: int) -> void: _hp_ratio = float(current) / maxf(1.0, max_hp))
+	Events.skill_used.connect(func(_index: int, _cd: float) -> void: _skill_in_wave = true)
+	Events.dodge_used.connect(_on_dodge_used)
 
 
 ## 총 플레이 시간(메뉴 포함, 창이 켜져 있는 동안). 저장은 다른 저장 때 함께 된다.
@@ -106,6 +118,8 @@ func check(save: bool = false) -> Array[AchievementData]:
 func record_run(mode: GameMode, victory: bool, tier: int, clear_time: float, kills: int, stage_index: int) -> void:
 	var store: Dictionary = _store()
 	store["stats"] = AchievementRules.after_run(store["stats"], mode.tier_count > 0, mode.stage_spec != null, victory, tier, clear_time, kills, stage_index)
+	if mode.tier_count > 0 and victory and SaveManager.get_equipped_accessories().is_empty():
+		store["stats"][AchievementRules.NO_GEAR_RUSH] = 1.0
 	check(true)
 
 
@@ -121,9 +135,36 @@ func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 
 
 ## 처치 수는 판 끝(record_run)에 달성을 확인한다(적이 많을 때 처치마다 확인하지 않게).
-func _on_enemy_died(_data: EnemyData, _at: Vector2) -> void:
+func _on_enemy_died(data: EnemyData, _at: Vector2) -> void:
 	var s: Dictionary = _store()["stats"]
 	s[AchievementRules.TOTAL_KILLS] = float(s.get(AchievementRules.TOTAL_KILLS, 0.0)) + 1.0
+	if data != null and data.is_boss:
+		if not _hurt_in_wave:
+			_bump(AchievementRules.NO_HIT_BOSS, 1.0)
+		if _hp_ratio > 0.0 and _hp_ratio <= 0.1:
+			_bump(AchievementRules.LOW_HP_BOSS, 1.0)
+
+
+func _on_arena_ready() -> void:
+	_run_reactions = 0
+	_hp_ratio = 1.0
+
+
+func _on_wave_started(_index: int, _total: int, _wave: WaveData) -> void:
+	_hurt_in_wave = false
+	_skill_in_wave = false
+
+
+## 스킬 없이(평타만) 웨이브를 깼다.
+func _on_wave_cleared(_index: int) -> void:
+	if not _skill_in_wave:
+		_bump(AchievementRules.BASIC_ONLY, 1.0)
+
+
+## 회피 횟수(누적). 달성 확인은 판 끝.
+func _on_dodge_used(_cooldown: float) -> void:
+	var s: Dictionary = _store()["stats"]
+	s[AchievementRules.DODGES] = float(s.get(AchievementRules.DODGES, 0.0)) + 1.0
 
 
 func _on_combo_boosted(_chain: int, level: int) -> void:
@@ -131,7 +172,13 @@ func _on_combo_boosted(_chain: int, level: int) -> void:
 
 
 func _on_reaction_seen(reaction_id: String) -> void:
+	# 반응은 자주 터지니 한 판 반응 수는 10번마다만 달성을 확인한다.
+	_run_reactions += 1
+	var s: Dictionary = _store()["stats"]
+	s[AchievementRules.RUN_REACTIONS] = maxf(float(s.get(AchievementRules.RUN_REACTIONS, 0.0)), _run_reactions)
 	var seen: Array = _store()["reactions"]
 	if not seen.has(reaction_id):
 		seen.append(reaction_id)
+		check()
+	elif _run_reactions % 10 == 0:
 		check()

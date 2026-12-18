@@ -4,7 +4,7 @@ extends Resource
 # 목록은 data/achievements/achievements.tres(AchievementList). 새 업적은 .tres에 한 줄 추가한다.
 
 ## 뱃지 모양(분류). 새 값은 맨 뒤에 붙인다.
-enum Category { PROGRESS, RECORD, COMBO, COLLECT, SECRET }
+enum Category { PROGRESS, RECORD, COMBO, COLLECT, SECRET, BATTLE }
 
 @export var id: StringName
 ## 이름·설명 번역 키. 설명은 목표 값을 %s로 받을 수 있다.
