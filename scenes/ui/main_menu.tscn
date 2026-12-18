@@ -19,6 +19,7 @@
 [ext_resource type="Shader" uid="uid://dtrl7hlgbr4kd" path="res://shaders/vignette.gdshader" id="98_vig"]
 [ext_resource type="Script" uid="uid://dfmj32fgkvpck" path="res://scenes/arena/arena_decor.gd" id="99_decor"]
 [ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="100_torch"]
+[ext_resource type="Script" uid="uid://3p5b8dosprm5" path="res://scenes/ui/menu_atmosphere.gd" id="101_atmo"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 shader = ExtResource("96_floor")
@@ -46,9 +47,9 @@ shader_parameter/variation = 0.04
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vig"]
 shader = ExtResource("98_vig")
 shader_parameter/tint = Color(0, 0, 0.02, 1)
-shader_parameter/inner = 0.35
-shader_parameter/outer = 0.8
-shader_parameter/strength = 0.55
+shader_parameter/inner = 0.28
+shader_parameter/outer = 0.78
+shader_parameter/strength = 0.7
 shader_parameter/aspect = 1.333
 
 [sub_resource type="Gradient" id="Gradient_ember"]
@@ -111,6 +112,9 @@ script = ExtResource("99_decor")
 floor_rect = NodePath("../Floor")
 torch_scene = ExtResource("100_torch")
 torch_positions = PackedVector2Array(70, 70, 570, 70, 20, 200, 620, 200, 230, 346, 410, 346)
+
+[node name="Atmosphere" type="Node2D" parent="."]
+script = ExtResource("101_atmo")
 
 [node name="Shade" type="ColorRect" parent="." unique_id=201598189]
 material = SubResource("ShaderMaterial_vig")
