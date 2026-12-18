@@ -72,15 +72,15 @@ static func make(stage: int, spec: StageSpec) -> WaveData:
 	return wave
 
 
-## 메인 화면 뒤 실루엣: 이 모드를 start 단계부터 시작하면 처음 만날 보스(단계 모드 = 다음 보스 단계, 그 밖 = 첫 보스 웨이브). 없으면 null.
+## 메인 화면 뒤 실루엣: 단계 모드는 start 단계부터 처음 만날 보스, 보스 러시는 최종 보스(단계 모드 = 다음 보스 단계, 그 밖(보스 러시) = 마지막 보스). 없으면 null.
 static func next_boss(mode: GameMode, start: int) -> EnemyData:
 	var spec: StageSpec = mode.stage_spec
 	if spec != null:
 		if spec.boss_every <= 0:
 			return null
 		return boss_of(make(ceili(float(maxi(1, start)) / spec.boss_every) * spec.boss_every, spec))
-	for wave in mode.waves:
-		var boss: EnemyData = boss_of(wave)
+	for i in range(mode.waves.size() - 1, -1, -1):
+		var boss: EnemyData = boss_of(mode.waves[i])
 		if boss != null:
 			return boss
 	return null

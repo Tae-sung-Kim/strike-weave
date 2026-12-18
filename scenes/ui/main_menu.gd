@@ -24,6 +24,9 @@ extends Control
 @export var top_font_size: int = 10
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
+## 뒤 보스 실루엣: 보스 색을 얼마나 어둡게(0~1), 불투명도.
+@export var silhouette_darken: float = 0.72
+@export var silhouette_alpha: float = 0.6
 
 @onready var title: Label = $Title
 @onready var tagline: Label = $Tagline
@@ -56,6 +59,7 @@ var _version_label: Label
 var _row_bases: Dictionary = {}
 var _stripes: Array[Panel] = []
 var _currency_chip: Panel
+var _shown_boss: EnemyData
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var guide_button: Button = $Buttons/Guide
@@ -193,12 +197,14 @@ func _refresh_mode() -> void:
 	_refresh_stage()
 
 
-## 뒤 실루엣 = 지금 고른 모드·시작 단계에서 처음 만날 보스(바뀌었을 때만 무대를 다시 세운다).
+## 뒤 실루엣 = 단계 모드는 시작 단계에서 처음 만날 보스, 보스 러시는 최종 보스. 보스들이 몸을 같이 쓰므로 보스 색을 어둡게 입혀 구분한다(바뀌었을 때만 다시 세운다).
 func _show_boss() -> void:
 	var boss: EnemyData = StageGen.next_boss(RunManager.mode(), SaveManager.selected_stage(RunManager.weapon_id()))
-	if boss == null or boss.scene == null or stage.figures[0] == boss.scene:
+	if boss == null or boss.scene == null or boss == _shown_boss:
 		return
+	_shown_boss = boss
 	stage.figures[0] = boss.scene
+	stage.tints[0] = Color(boss.tint.darkened(silhouette_darken), silhouette_alpha)
 	stage.rebuild()
 
 
