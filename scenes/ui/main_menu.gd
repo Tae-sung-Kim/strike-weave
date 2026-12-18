@@ -193,6 +193,15 @@ func _refresh_mode() -> void:
 	_refresh_stage()
 
 
+## 뒤 실루엣 = 지금 고른 모드·시작 단계에서 처음 만날 보스(바뀌었을 때만 무대를 다시 세운다).
+func _show_boss() -> void:
+	var boss: EnemyData = StageGen.next_boss(RunManager.mode(), SaveManager.selected_stage(RunManager.weapon_id()))
+	if boss == null or boss.scene == null or stage.figures[0] == boss.scene:
+		return
+	stage.figures[0] = boss.scene
+	stage.rebuild()
+
+
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
@@ -246,6 +255,7 @@ func _refresh_stage() -> void:
 		_stripes[2].visible = on
 	if not on:
 		_link_focus()
+		_show_boss()
 		return
 	var id: String = RunManager.weapon_id()
 	var pick: int = SaveManager.selected_stage(id)
@@ -254,6 +264,7 @@ func _refresh_stage() -> void:
 	stage_prev.disabled = pick <= 1
 	stage_next.disabled = pick >= top
 	_link_focus()
+	_show_boss()
 
 
 ## 준비 메뉴 두 줄(무기·외형·룬 / 스킬 장착·스킬 조합)을 패널 폭에 똑같이 나눠 채운다.
