@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 27
+const VERSION: int = 28
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -165,6 +165,15 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if str(key).begins_with("MODE_BOSS_RUSH"):
 				out["records"].erase(key)
 	# v22 → v23: 기록에 time(깬 단계 시간)과 무기별 목록("모드#무기")이 생겼다. 위 정리가 time 없는 옛 기록을 시간 모름으로 채운다.
+	# v27 → v28: mode_tiers(자기 단계를 가진 모드의 단계 진행, 모드 이름 → {"unlocked_tier", "selected_tier"}). 보스 러시 각성이 단계 모드 시련과 따로 열린다.
+	var mode_tiers: Dictionary = {}
+	var raw_tiers: Variant = out.get("mode_tiers", {})
+	if raw_tiers is Dictionary:
+		for key in raw_tiers:
+			if raw_tiers[key] is Dictionary:
+				var unlocked_mode: int = _non_negative_int(raw_tiers[key].get("unlocked_tier", 0))
+				mode_tiers[str(key)] = {"unlocked_tier": unlocked_mode, "selected_tier": mini(_non_negative_int(raw_tiers[key].get("selected_tier", 0)), unlocked_mode)}
+	out["mode_tiers"] = mode_tiers
 	out["version"] = VERSION
 	return out
 

@@ -155,22 +155,35 @@ func _loadout_key() -> String:
 	return id if id != "" else "default"
 
 
-func get_unlocked_tier() -> int:
-	return data["unlocked_tier"]
+## 시련·각성 단계. 모드가 자기 단계 수(GameMode.tier_count)를 가지면 모드별로 따로(mode_tiers[모드 이름] = {"unlocked", "selected"}), 아니면 공용(unlocked_tier·selected_tier).
+func _tiers(mode: GameMode) -> Dictionary:
+	if mode == null or mode.tier_count <= 0:
+		return data
+	var all: Dictionary = data["mode_tiers"]
+	if not all.has(mode.display_name):
+		all[mode.display_name] = {"unlocked_tier": 0, "selected_tier": 0}
+	return all[mode.display_name]
 
 
-func get_selected_tier() -> int:
-	return mini(data["selected_tier"], data["unlocked_tier"])
+func get_unlocked_tier(mode: GameMode = null) -> int:
+	return _tiers(mode)["unlocked_tier"]
+
+
+func get_selected_tier(mode: GameMode = null) -> int:
+	var t: Dictionary = _tiers(mode)
+	return mini(t["selected_tier"], t["unlocked_tier"])
 
 
 ## 열린 단계 안에서 고른다(저장은 부르는 쪽이 save()로).
-func set_selected_tier(tier: int) -> void:
-	data["selected_tier"] = clampi(tier, 0, data["unlocked_tier"])
+func set_selected_tier(tier: int, mode: GameMode = null) -> void:
+	var t: Dictionary = _tiers(mode)
+	t["selected_tier"] = clampi(tier, 0, t["unlocked_tier"])
 
 
 ## 판이 끝났을 때: 승리로 가장 높은 열린 단계를 깼으면 다음 단계를 연다(저장은 부르는 쪽). count = 단계 수.
-func record_run_tier(played: int, count: int, victory: bool) -> void:
-	data["unlocked_tier"] = Difficulty.unlocked_after(data["unlocked_tier"], played, count, victory)
+func record_run_tier(played: int, count: int, victory: bool, mode: GameMode = null) -> void:
+	var t: Dictionary = _tiers(mode)
+	t["unlocked_tier"] = Difficulty.unlocked_after(t["unlocked_tier"], played, count, victory)
 
 
 func unlocked_weapon_ids() -> Array:

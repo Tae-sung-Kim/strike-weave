@@ -86,6 +86,7 @@ reward_scale = 1.5
 grants_tier = false
 map_terrain = false
 tier_power_step = 0.1
+tier_count = 11
 boss_trophies = true
 trophy_base_chance = 0.002
 trophy_step_chance = 0.004

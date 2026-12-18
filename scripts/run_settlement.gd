@@ -7,7 +7,10 @@ extends RefCounted
 ## cleared = 지나온 웨이브 수(시간 초과로 넘긴 웨이브도 센다. 승리면 마지막 웨이브까지).
 static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: GameMode, tier: DifficultyData, tier_index: int, drops: Array[Resource], bonus: int = 0) -> int:
 	var reward: int = RunReward.total(kills, cleared, victory, run, mode, tier) + bonus
-	if mode.grants_tier:
+	# 자기 단계를 가진 모드(보스 러시 각성)는 판을 이기면 다음 단계가 열린다.
+	if mode.tier_count > 0:
+		SaveManager.record_run_tier(tier_index, mode.tier_count, victory, mode)
+	elif mode.grants_tier:
 		SaveManager.record_run_tier(tier_index, run.difficulties.size(), victory)
 	SaveManager.add_currency(reward)
 	SaveManager.add_drops(drops)
@@ -39,6 +42,6 @@ static func result(victory: bool, wave_index: int, total_waves: int, kills: int,
 		"victory": victory, "wave": wave_index + 1, "total_waves": total_waves,
 		"end_text": mode.end_text,
 		"kills": kills, "reward": reward, "currency": SaveManager.get_currency(),
-		"tier": tier_index, "tier_unlocked": SaveManager.get_unlocked_tier() > tier_before,
+		"tier": tier_index, "tier_unlocked": SaveManager.get_unlocked_tier(mode) > tier_before,
 		"cleared": cleared, "result_format": mode.result_format,
 	}

@@ -111,7 +111,7 @@ func _on_arena_ready() -> void:
 	get_tree().paused = false
 	_start_index = _begin_stage()
 	_wave_index = _start_index
-	_tier_at_start = SaveManager.get_unlocked_tier()
+	_tier_at_start = SaveManager.get_unlocked_tier(mode())
 	_stage_bonus = 0
 	_kills = 0
 	_run_started_at = _game_time
@@ -299,11 +299,17 @@ func _go_to(scene_path: String) -> void:
 
 ## 지금 고른 시련(난이도) 단계 번호와 데이터(없으면 기본값 데이터). Player·Arena가 적 강함에 곱한다.
 func tier_index() -> int:
-	return Difficulty.clamp_tier(SaveManager.get_selected_tier(), RUN.difficulties.size())
+	return Difficulty.clamp_tier(SaveManager.get_selected_tier(mode()), tier_count())
 
 
+## 고른 모드의 단계 수(모드가 따로 정하지 않으면 난이도 목록 크기).
+func tier_count() -> int:
+	return mode().tier_count if mode().tier_count > 0 else RUN.difficulties.size()
+
+
+## 난이도 데이터(보상·드랍·추가 적 등). 각성처럼 단계가 목록보다 많으면 마지막 것(적 강함은 GameMode.power_bonus가 단계로 정한다).
 func tier() -> DifficultyData:
-	return RUN.difficulties[tier_index()] if not RUN.difficulties.is_empty() else DifficultyData.new()
+	return RUN.difficulties[mini(tier_index(), RUN.difficulties.size() - 1)] if not RUN.difficulties.is_empty() else DifficultyData.new()
 
 
 ## 이번 판 데이터(웨이브, 무기 목록 등). Player가 무기 목록을 읽는다.

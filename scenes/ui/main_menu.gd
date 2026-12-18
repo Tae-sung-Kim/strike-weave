@@ -148,20 +148,21 @@ func _float_title() -> void:
 
 
 func _change_tier(step: int) -> void:
-	SaveManager.set_selected_tier(SaveManager.get_selected_tier() + step)
+	SaveManager.set_selected_tier(SaveManager.get_selected_tier(RunManager.mode()) + step, RunManager.mode())
 	SaveManager.save()
 	_refresh_tier()
 
 
 ## 열린 단계 안에서만 고른다. 첫 단계는 "기본", 그 위는 "시련 N단계 (적 +n%)".
 func _refresh_tier() -> void:
-	var tier: int = SaveManager.get_selected_tier()
-	var bonus: int = roundi(RunManager.mode().power_bonus(tier, tier_run.difficulties[tier]) * 100.0) if tier < tier_run.difficulties.size() else 0
+	var tier: int = SaveManager.get_selected_tier(RunManager.mode())
+	var data: DifficultyData = tier_run.difficulties[mini(tier, tier_run.difficulties.size() - 1)]
+	var bonus: int = roundi(RunManager.mode().power_bonus(tier, data) * 100.0)
 	var rush: bool = RunManager.mode().stage_spec == null
 	($Buttons/TierTitle as Label).text = "MENU_TIER_TITLE_RUSH" if rush else "MENU_TIER_TITLE"
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
-	tier_next.disabled = tier >= SaveManager.get_unlocked_tier()
+	tier_next.disabled = tier >= SaveManager.get_unlocked_tier(RunManager.mode())
 
 
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.

@@ -21,6 +21,8 @@ extends Resource
 @export var map_terrain: bool = true
 ## 0보다 크면 난이도 단계마다 적 강함을 단계 × 이 값으로 정한다(0.1이면 기본 0%, 1단계 +10%, 2단계 +20%...). 0이면 난이도 데이터(DifficultyData.power_bonus)를 쓴다.
 @export var tier_power_step: float = 0.0
+## 0보다 크면 이 모드만의 단계 수(0 = 기본, 그 위 = 각성 1~). 단계 진행은 모드별로 따로 저장되고, 판을 승리로 끝내면 다음 단계가 열린다. 0이면 RunData.difficulties를 단계 모드와 같이 쓴다.
+@export var tier_count: int = 0
 ## true면 보스를 잡을 때 보스 전리품(AccessoryData.boss_trophy)을 trophy_run_chance(난이도 단계)로 굴린다. 일반 장신구 드롭은 없다.
 @export var boss_trophies: bool = false
 ## 보스 전리품이 한 판(보스를 모두 잡았을 때) 동안 나올 확률 = 기본 + 난이도 단계 × 오름폭, 최대값에서 멈춘다(0.002 = 0.2%). 난이도가 끝없이 늘어도 최대값을 넘지 않는다.
@@ -51,6 +53,7 @@ func trophy_run_chance(tier: int) -> float:
 ## 끝이 없는 모드인가(단계 모드).
 ## 난이도 단계(tier)에서 적 강함 보너스(0.25 = +25%).
 func power_bonus(tier: int, data: DifficultyData) -> float:
+	# data는 단계 모드 난이도 목록에서 가져온다. 각성처럼 목록보다 단계가 많으면 부르는 쪽이 마지막 것을 넘긴다.
 	return tier * tier_power_step if tier_power_step > 0.0 else data.power_bonus
 
 
