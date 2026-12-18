@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/heavy_arrow.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"execution_lance"
+display_name = "SKILL_EXECUTION_LANCE"
+range_type = 1
+motion = 1
+tags = Array[StringName]([&"thrust", &"breaker"])
+damage_multiplier = 2.2
+area = 10.0
+motion_time = 0.25
+knockback = 160.0
+hit_strength = 1
+cooldown = 8.0
+interrupts = true
+trophy_shards = 5
+effect_color = Color(1, 0.8, 0.35, 1)
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 600.0
+projectile_range = 420.0
+pierce_count = 3
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"

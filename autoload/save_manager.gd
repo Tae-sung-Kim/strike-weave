@@ -87,8 +87,18 @@ func add_drops(items: Array) -> void:
 			add_stash("runes", (item as ElementData).id, 1)
 		elif item is SkillData:
 			add_stash("shards", (item as SkillData).id, 1)
+			_unlock_trophy(item as SkillData)
 		elif item is AccessoryData:
 			AccessoryBonus.gain(data["accessories"], data["equipped_accessories"], item as AccessoryData)
+
+
+## 보스 전리품 스킬: 조각이 다 모이면 그만큼 쓰고 해금한다(이미 해금됐으면 조각은 강화용으로 남는다).
+func _unlock_trophy(skill: SkillData) -> void:
+	if not skill.is_trophy() or data["unlocked_skills"].has(String(skill.id)):
+		return
+	if stash_count("shards", skill.id) >= skill.trophy_shards:
+		add_stash("shards", skill.id, -skill.trophy_shards)
+		data["unlocked_skills"].append(String(skill.id))
 
 
 func add_stash(kind: String, id: StringName, amount: int) -> void:

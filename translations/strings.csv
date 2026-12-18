@@ -564,3 +564,7 @@ ACC_TROPHY_BRACELET,포식의 팔찌,Feasting Bracelet
 ACC_STAT_BOSS_DAMAGE,보스에게 주는 대미지 +%s%%,Damage to bosses +%s%%
 ACC_STAT_BOSS_GUARD,보스에게 받는 대미지 -%s%%,Damage from bosses -%s%%
 ACC_STAT_BOSS_HEAL,보스 처치 시 체력 %s%% 회복,Heal %s%% HP on boss kill
+SKILL_EXECUTION_LANCE,처형의 창,Execution Lance
+SKILL_SOVEREIGN_FALL,군주의 낙뢰,Sovereign's Fall
+SKILL_TROPHY_SHARDS,조각 %d/%d,Shards %d/%d
+SKILL_TROPHY_HINT,보스 전리품 스킬: 보스 러시 보스가 떨구는 조각을 모으면 열려요,Boss trophy skill: collect shards dropped by Boss Rush bosses to unlock

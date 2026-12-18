@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"sovereign_fall"
+display_name = "SKILL_SOVEREIGN_FALL"
+range_type = 1
+action = 6
+tags = Array[StringName]([&"smash", &"area"])
+damage_multiplier = 1.4
+area = 30.0
+motion_time = 0.35
+knockback = 120.0
+hit_strength = 1
+cooldown = 10.0
+trophy_shards = 5
+effect_color = Color(1, 0.75, 0.3, 1)
+cast_sfx = &"magic_cast"
+hit_sfx = &"slam"
+rain_count = 3
+rain_scatter = 40.0
+rain_delay = 0.5
+rain_interval = 0.18
+rain_range = 240.0
+rain_style = 1
+combo_extra_count = 2
+combo_area_scale = 1.15
+combo_damage_scale = 0.8

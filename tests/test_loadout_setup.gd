@@ -117,12 +117,13 @@ func test_weapon_specific_skill_filter() -> void:
 
 
 func test_no_common_skills_left() -> void:
+	# 보스 전리품 스킬은 일부러 모든 무기 공용이라 뺀다.
 	var run: RunData = load("res://data/waves/run_default.tres")
 	var all: Array[SkillData] = LoadoutSetup.all_skills(run)
 	var common_ranged: int = 0
 	var common_melee: int = 0
 	for s in all:
-		if s.weapon_types.is_empty() and s.damage_multiplier > 0.0:
+		if s.weapon_types.is_empty() and s.damage_multiplier > 0.0 and not s.is_trophy():
 			if s.range_type == SkillData.RangeType.RANGED:
 				common_ranged += 1
 			else:

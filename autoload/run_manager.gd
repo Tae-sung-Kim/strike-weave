@@ -163,6 +163,9 @@ func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	# 보스 러시의 보스는 낮은 확률로 보스 전리품(한 판 확률을 보스 수로 나눠 굴린다).
 	if data.is_boss and mode().boss_trophies and _rng.randf() < Loot.per_try(mode().trophy_run_chance(tier_index()), mode().waves.size()):
 		item = Loot.pick_accessory(Loot.accessories_of(RUN.accessories, true), _rng)
+	# 보스 전리품 스킬 조각(장신구가 안 나왔을 때만 따로 굴린다).
+	elif data.is_boss and mode().boss_trophies and not RUN.trophy_skills.is_empty() and _rng.randf() < Loot.per_try(mode().shard_run_chance(tier_index()), mode().waves.size()):
+		item = RUN.trophy_skills[_rng.randi_range(0, RUN.trophy_skills.size() - 1)]
 	if item != null:
 		Events.loot_dropped.emit(item, at)
 

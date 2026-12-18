@@ -90,4 +90,7 @@ boss_trophies = true
 trophy_base_chance = 0.002
 trophy_step_chance = 0.004
 trophy_max_chance = 0.05
+shard_base_chance = 0.03
+shard_step_chance = 0.02
+shard_max_chance = 0.15
 result_format = "RESULT_BOSS_BODY"

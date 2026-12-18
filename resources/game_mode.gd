@@ -27,6 +27,15 @@ extends Resource
 @export var trophy_base_chance: float = 0.0
 @export var trophy_step_chance: float = 0.0
 @export var trophy_max_chance: float = 0.0
+## 보스 전리품 스킬 조각이 한 판 동안 나올 확률(기본 + 단계 × 오름폭, 최대값에서 멈춤). 조각은 여러 개 모아야 해서 장신구보다 높게 둔다.
+@export var shard_base_chance: float = 0.0
+@export var shard_step_chance: float = 0.0
+@export var shard_max_chance: float = 0.0
+
+
+## 난이도 단계(tier)에서 보스 전리품 스킬 조각이 한 판 동안 나올 확률.
+func shard_run_chance(tier: int) -> float:
+	return minf(shard_max_chance, shard_base_chance + maxi(0, tier) * shard_step_chance) if boss_trophies else 0.0
 
 
 ## 난이도 단계(tier)에서 보스 전리품이 한 판 동안 나올 확률.

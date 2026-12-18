@@ -13,6 +13,8 @@ extends Resource
 @export var start_skills: Array[SkillData] = []
 ## 드랍으로 나올 수 있는 스킬(해금된 것만).
 @export var skill_pool: Array[SkillData] = []
+## 보스 전리품 스킬(SkillData.trophy_shards > 0). 보스 러시 보스만 조각을 떨구고, 다 모으면 해금된다.
+@export var trophy_skills: Array[SkillData] = []
 
 @export_group("Drop")
 ## 떨어질 수 있는 속성 룬. 스킬은 skill_pool 중 해금된 것(둘 다 판이 끝나면 보관함으로).

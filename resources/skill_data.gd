@@ -6,6 +6,8 @@ extends Resource
 const EXCLUSIVE_MARK: String = "◆"
 ## 조합·합성으로 만든 스킬·룬·무기 이름 앞 표시.
 const FUSED_MARK: String = "★"
+## 보스 전리품 스킬 이름 앞 표시.
+const TROPHY_MARK: String = "◈"
 
 enum RangeType { MELEE, RANGED }
 ## STRIKE = 앞 베기, DASH_STRIKE = 커서 쪽으로 미끄러진 뒤 베기, SPIN = 내 주변 한 바퀴, BLOCK = 앞 반원 막기(대미지 없음),
@@ -43,6 +45,8 @@ enum Motion { SWING, THRUST }
 @export var interrupts: bool = false
 ## 판 밖 해금 비용(재화). 0 = 처음부터 드랍에 나온다.
 @export var unlock_cost: int = 0
+## 0보다 크면 보스 전리품 스킬: 재화로 못 사고, 보스 러시 보스가 떨군 조각을 이만큼 모으면 해금된다(조각은 소모). 단계 모드 드롭에는 안 나온다.
+@export var trophy_shards: int = 0
 ## 스킬 창에서 고를 수 있는 옵션(SkillOption). 스킬당 하나.
 @export var options: Array[SkillOption] = []
 ## 베기 이펙트 색(속성이 있으면 속성 색).
@@ -142,6 +146,10 @@ func with_element(e: ElementData) -> SkillData:
 
 
 ## 합성 무기 전용 스킬이면 true(weapon_types에 합성 무기 종류가 있음).
+func is_trophy() -> bool:
+	return trophy_shards > 0
+
+
 func is_exclusive() -> bool:
 	for t in weapon_types:
 		if WeaponData.FUSED_PARENTS.has(t):
@@ -153,7 +161,7 @@ func is_exclusive() -> bool:
 func name_text(marked: bool = true) -> String:
 	var mark: String = ""
 	if marked:
-		mark = EXCLUSIVE_MARK if is_exclusive() else (FUSED_MARK if fused else "")
+		mark = EXCLUSIVE_MARK if is_exclusive() else (FUSED_MARK if fused else (TROPHY_MARK if is_trophy() else ""))
 	return mark + tr(display_name)
 
 ## 보이는 이름(번역): 룬 이름 + 스킬 이름(불 베기, Fire Slash). 룬이 없으면 스킬 이름. display_name은 번역 키.

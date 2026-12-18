@@ -109,6 +109,7 @@ static func resolve(entries: Array, skills: Array[SkillData], runes: Array[Eleme
 static func all_skills(run: RunData) -> Array[SkillData]:
 	var out: Array[SkillData] = run.skill_pool.duplicate()
 	out.append_array(SkillUnlock.fusion_results(run.fusions))
+	out.append_array(run.trophy_skills)
 	return out
 
 

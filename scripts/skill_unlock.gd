@@ -4,6 +4,8 @@ extends RefCounted
 
 
 static func is_unlocked(skill: SkillData, unlocked_ids: Array) -> bool:
+	if skill.is_trophy():
+		return unlocked_ids.has(String(skill.id))
 	return skill.unlock_cost <= 0 or unlocked_ids.has(String(skill.id))
 
 
@@ -23,7 +25,7 @@ static func price(skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_
 	return roundi(skill.unlock_cost * minf(1.0 + step * unlocked_ids.size(), max_scale) / 10.0) * 10
 
 static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0) -> bool:
-	return not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step, max_scale)
+	return not skill.is_trophy() and not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step, max_scale)
 
 
 ## 조합표 결과 스킬들(조합으로만 해금되므로 skill_pool에는 없다).

@@ -198,6 +198,15 @@ func make_skill_row(skill: SkillData, currency: int, ids: Array) -> HBoxContaine
 		name_label.tooltip_text = SkillInfo.text(skill, null) + ("\n" + sub if sub != "" else "")
 		name_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.add_child(name_label)
+		# 보스 전리품 스킬은 살 수 없고 조각을 모아야 열린다.
+		if skill.is_trophy():
+			var need: Label = _fixed_label(tr("SKILL_TROPHY_SHARDS") % [shards, skill.trophy_shards], 90.0)
+			need.add_theme_color_override("font_color", Color(1, 0.8, 0.4))
+			need.tooltip_text = tr("SKILL_TROPHY_HINT")
+			need.mouse_filter = Control.MOUSE_FILTER_STOP
+			need.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(need)
+			return row
 		var button: Button = s.make_button(tr(s.unlock_format) % NumberFormat.group(SkillUnlock.price(skill, ids, s.run.skill_unlock_step, s.run.skill_unlock_max_scale)), not SkillUnlock.can_unlock(currency, skill, ids, s.run.skill_unlock_step, s.run.skill_unlock_max_scale))
 		s.tip.bind(button, name_label.tooltip_text)
 		button.pressed.connect(s.on_unlock_pressed.bind(skill))
