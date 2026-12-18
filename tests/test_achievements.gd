@@ -86,7 +86,7 @@ func test_record_run_unlocks_and_saves() -> void:
 	Achievements.record_run(rush, true, 0, 60.0, 10, 5)
 	assert_true(Achievements.is_done(&"rush_clear"))
 	assert_false(Achievements.is_done(&"rush_time_a3"), "기본 각성으로 1분 클리어는 시간 업적 아님")
-	Achievements.record_run(rush, true, 3, 800.0, 10, 5)
+	Achievements.record_run(rush, true, 3, 500.0, 10, 5)
 	assert_true(Achievements.is_done(&"awaken_3"))
 	assert_true(Achievements.is_done(&"rush_time_a3"))
 	assert_false(Achievements.is_done(&"awaken_6"))
@@ -115,3 +115,34 @@ func test_screen_opens() -> void:
 	add_child_autofree(screen)
 	screen.open()
 	assert_eq(screen.list.get_child_count(), Achievements.LIST.items.size())
+
+
+func test_cumulative_stats_tracked() -> void:
+	SaveManager.add_currency(500)
+	SaveManager.add_currency(-200)
+	assert_eq(Achievements.stats()["earned"], 500.0, "쓴 재화는 빼지 않는다")
+	Events.enemy_died.emit(null, Vector2.ZERO)
+	Events.enemy_died.emit(null, Vector2.ZERO)
+	assert_eq(Achievements.stats()["total_kills"], 2.0)
+	Achievements._process(1.5)
+	assert_almost_eq(float(Achievements.stats()["play_time"]), 1.5, 0.001)
+	var stage: GameMode = load("res://data/modes/stage.tres")
+	Achievements.record_run(stage, false, 0, 10.0, 0, 3)
+	assert_eq(Achievements.stats()["runs"], 1.0)
+
+
+func test_fuse_and_items_count() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	SaveManager.add_currency(1000)
+	SaveManager.data["accessories"] = [{"uid": 1, "id": "ring_power", "roll": 0.1, "opts": []}, {"uid": 2, "id": "ring_quick", "roll": 0.1, "opts": []}, {"uid": 3, "id": "ring_life", "roll": 0.1, "opts": []}]
+	SaveManager.acc.fuse([1, 2, 3], run.accessories)
+	assert_eq(Achievements.stats()["fusions"], 1.0)
+	Achievements.check()
+	assert_true(Achievements.is_done(&"fuse_1"))
+
+
+func test_play_time_text() -> void:
+	var before: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("ko")
+	assert_eq(AchievementRules.value_text(AchievementRules.PLAY_TIME, 5400.0), "1.5시간")
+	TranslationServer.set_locale(before)

@@ -20,6 +20,13 @@ func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.reaction_seen.connect(_on_reaction_seen)
 	Events.combo_boosted.connect(_on_combo_boosted)
+	Events.enemy_died.connect(_on_enemy_died)
+
+
+## 총 플레이 시간(메뉴 포함, 창이 켜져 있는 동안). 저장은 다른 저장 때 함께 된다.
+func _process(delta: float) -> void:
+	var s: Dictionary = _store()["stats"]
+	s[AchievementRules.PLAY_TIME] = float(s.get(AchievementRules.PLAY_TIME, 0.0)) + delta
 
 
 func _store() -> Dictionary:
@@ -52,6 +59,22 @@ func stats() -> Dictionary:
 			skills += 1
 	out[AchievementRules.TROPHY_SKILLS] = skills
 	out[AchievementRules.WEAPONS] = SaveManager.unlocked_weapon_ids().size() + 1
+	var weapon_max: int = 0
+	for w in RUN.weapons:
+		if SaveManager.get_weapon_level(w) >= w.max_level:
+			weapon_max = 1
+	out[AchievementRules.WEAPON_MAX] = weapon_max
+	var best_skill: int = 0
+	for lv in SaveManager.data["skill_levels"].values():
+		best_skill = maxi(best_skill, int(lv))
+	out[AchievementRules.SKILL_MAX] = 1 if best_skill >= RUN.skill_max_level else 0
+	out[AchievementRules.SKILL_OPTION] = 1 if not RUN.option_unlock_levels.is_empty() and best_skill >= RUN.option_unlock_levels[0] else 0
+	var two: int = 0
+	for it in SaveManager.get_accessory_items():
+		if it["opts"].size() >= 2:
+			two = 1
+	out[AchievementRules.TWO_OPTIONS] = two
+	out[AchievementRules.STORAGE] = SaveManager.get_accessory_items().size()
 	return out
 
 
@@ -61,7 +84,7 @@ func totals() -> Dictionary:
 	for a in RUN.accessories:
 		if a.boss_trophy:
 			trophies += 1
-	return {AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
+	return {AchievementRules.STORAGE: AccessoryBonus.RULES.max_items, AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
 
 
 ## 새로 달성한 업적을 기록하고 알린다. save = true면 파일에도 저장한다. 새로 달성한 목록을 돌려준다.
@@ -95,6 +118,12 @@ func _bump(stat: String, value: float) -> void:
 
 func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
 	_bump(AchievementRules.BEST_MULT, multiplier)
+
+
+## 처치 수는 판 끝(record_run)에 달성을 확인한다(적이 많을 때 처치마다 확인하지 않게).
+func _on_enemy_died(_data: EnemyData, _at: Vector2) -> void:
+	var s: Dictionary = _store()["stats"]
+	s[AchievementRules.TOTAL_KILLS] = float(s.get(AchievementRules.TOTAL_KILLS, 0.0)) + 1.0
 
 
 func _on_combo_boosted(_chain: int, level: int) -> void:

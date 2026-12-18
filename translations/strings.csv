@@ -667,3 +667,40 @@ ACH_RUSH_TIME_A6,질풍 같은 사냥,Gale Hunt
 ACH_RUSH_TIME_A6_DESC,각성 6 이상 보스 러시를 %s 안에 클리어,Clear Boss Rush at Awakening 6+ within %s
 ACH_RUSH_TIME_A10,번개 같은 사냥,Lightning Hunt
 ACH_RUSH_TIME_A10_DESC,각성 10 보스 러시를 %s 안에 클리어,Clear Boss Rush at Awakening 10 within %s
+ACH_HOURS,%s시간,%sh
+ACH_WEAPON_MAX,완성된 무기,Perfected Weapon
+ACH_WEAPON_MAX_DESC,무기 하나를 최대 단계까지 강화,Upgrade a weapon to its max level
+ACH_SKILL_OPTION,새로운 가능성,New Potential
+ACH_SKILL_OPTION_DESC,스킬 옵션 칸 처음 열기,Unlock a skill option slot
+ACH_SKILL_MAX,기술의 정점,Peak Technique
+ACH_SKILL_MAX_DESC,스킬 하나를 최대 단계까지 강화,Upgrade a skill to its max level
+ACH_TOTAL_KILLS_1K,사냥의 시작,The Hunt Begins
+ACH_TOTAL_KILLS_1K_DESC,누적 처치 %s마리,Defeat %s enemies in total
+ACH_TOTAL_KILLS_10K,던전의 공포,Dread of the Dungeon
+ACH_TOTAL_KILLS_10K_DESC,누적 처치 %s마리,Defeat %s enemies in total
+ACH_TOTAL_KILLS_100K,끝없는 전쟁,Endless War
+ACH_TOTAL_KILLS_100K_DESC,누적 처치 %s마리,Defeat %s enemies in total
+ACH_EARNED_10K,주머니가 두둑,Full Pockets
+ACH_EARNED_10K_DESC,누적 재화 %s 벌기,Earn %s currency in total
+ACH_EARNED_100K,보물 사냥꾼,Treasure Hunter
+ACH_EARNED_100K_DESC,누적 재화 %s 벌기,Earn %s currency in total
+ACH_EARNED_1M,던전의 부호,Dungeon Tycoon
+ACH_EARNED_1M_DESC,누적 재화 %s 벌기,Earn %s currency in total
+ACH_PLAY_1H,던전 입문,Dungeon Novice
+ACH_PLAY_1H_DESC,총 플레이 시간 %s,Play for %s in total
+ACH_PLAY_10H,던전 단골,Dungeon Regular
+ACH_PLAY_10H_DESC,총 플레이 시간 %s,Play for %s in total
+ACH_PLAY_50H,던전의 주민,Dungeon Dweller
+ACH_PLAY_50H_DESC,총 플레이 시간 %s,Play for %s in total
+ACH_RUNS_10,다시 한 번,One More Time
+ACH_RUNS_10_DESC,판 %s번 플레이,Play %s runs
+ACH_RUNS_100,끈기,Persistence
+ACH_RUNS_100_DESC,판 %s번 플레이,Play %s runs
+ACH_FUSE_1,첫 조합,First Fusion
+ACH_FUSE_1_DESC,장신구 조합 %s번,Fuse accessories %s time
+ACH_FUSE_10,세공사,Artisan
+ACH_FUSE_10_DESC,장신구 조합 %s번,Fuse accessories %s times
+ACH_TWO_OPTIONS,행운의 장신구,Lucky Trinket
+ACH_TWO_OPTIONS_DESC,추가 옵션 2개짜리 장신구 얻기,Own an accessory with 2 extra options
+ACH_STORAGE_FULL,보물 창고,Treasure Vault
+ACH_STORAGE_FULL_DESC,장신구 %s개 보관하기,Store %s accessories

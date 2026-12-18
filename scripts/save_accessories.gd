@@ -105,6 +105,8 @@ func fuse(uids: Array, defs: Array[AccessoryData]) -> Dictionary:
 	for uid in uids:
 		items().erase(AccessoryItems.find(items(), uid))
 	s.add_currency(-rules().fuse_cost)
+	var st: Dictionary = s.data["achievements"]["stats"]
+	st[AchievementRules.FUSIONS] = float(st.get(AchievementRules.FUSIONS, 0.0)) + 1.0
 	var item: Dictionary = AccessoryItems.roll(pool[rng.randi_range(0, pool.size() - 1)], rules(), rng, true)
 	item["uid"] = AccessoryItems.next_uid(items())
 	items().append(item)

@@ -16,6 +16,18 @@ const TROPHY_ACCS: String = "trophy_accs"
 const TROPHY_SKILLS: String = "trophy_skills"
 const WEAPONS: String = "weapons"
 const EARLY_FALL: String = "early_fall"
+## 누적: 번 재화, 플레이 시간(초), 처치 수, 판 수, 장신구 조합 수.
+const EARNED: String = "earned"
+const PLAY_TIME: String = "play_time"
+const TOTAL_KILLS: String = "total_kills"
+const RUNS: String = "runs"
+const FUSIONS: String = "fusions"
+## 세이브에서 바로 세는 것(1 = 했다): 무기 최대 강화, 스킬 최대 강화, 스킬 옵션 해금, 옵션 2개 장신구, 보관 장신구 수.
+const WEAPON_MAX: String = "weapon_max"
+const SKILL_MAX: String = "skill_max"
+const SKILL_OPTION: String = "skill_option"
+const TWO_OPTIONS: String = "two_options"
+const STORAGE: String = "storage"
 
 
 ## 업적이 보는 기록 값. 보스 러시 시간은 min_tier 이상 각성 기록 중 가장 빠른 것(각성별 기록 rush_time_<각성>).
@@ -58,6 +70,8 @@ static func value_text(stat: String, value: float) -> String:
 	if stat == RUSH_TIME:
 		var sec: int = roundi(value)
 		return "%d:%02d" % [sec / 60, sec % 60]
+	if stat == PLAY_TIME:
+		return TranslationServer.translate("ACH_HOURS") % String.num(value / 3600.0, 1)
 	if stat == BEST_MULT:
 		return "×" + String.num(value, 1)
 	return str(roundi(value))
@@ -74,6 +88,7 @@ static func progress_text(def: AchievementData, stats: Dictionary, totals: Dicti
 static func after_run(stats: Dictionary, rush: bool, stage_mode: bool, victory: bool, tier: int, clear_time: float, kills: int, stage_index: int) -> Dictionary:
 	var out: Dictionary = stats.duplicate(true)
 	out[RUN_KILLS] = maxi(int(out.get(RUN_KILLS, 0)), kills)
+	out[RUNS] = float(out.get(RUNS, 0.0)) + 1.0
 	if rush and victory:
 		out[RUSH_CLEARS] = int(out.get(RUSH_CLEARS, 0)) + 1
 		out[RUSH_TIER] = maxi(int(out.get(RUSH_TIER, 0)), tier)

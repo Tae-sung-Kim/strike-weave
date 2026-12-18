@@ -243,6 +243,10 @@ func get_currency() -> int:
 
 func add_currency(amount: int) -> void:
 	data["currency"] = clampi(data["currency"] + amount, 0, SaveData.MAX_VALUE)
+	# 업적: 지금까지 번 재화(쓴 것은 빼지 않는다).
+	if amount > 0:
+		var st: Dictionary = data["achievements"]["stats"]
+		st[AchievementRules.EARNED] = float(st.get(AchievementRules.EARNED, 0.0)) + amount
 
 
 ## 장착과 룬 보관 개수를 한 번에 바꾸고 저장한다(룬을 박거나 부술 때). 저장 실패면 되돌리고 false.

@@ -136,6 +136,8 @@ func _link(button: Button, open: Callable, closed: Signal) -> void:
 
 
 func _refresh() -> void:
+	# 창에서 사고 팔고 강화한 뒤 업적을 확인한다(달성하면 알림).
+	Achievements.check(true)
 	if _best_label != null:
 		_best_label.text = tr("MENU_BEST_STAGE") % SaveManager.best_stage_cleared()
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
