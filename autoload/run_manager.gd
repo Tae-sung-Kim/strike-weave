@@ -190,7 +190,9 @@ func _on_wave_cleared(wave_index: int) -> void:
 		return
 	if run_id != _run_id:
 		return
-	Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
+	# 높은 각성(no_heal_from)부터는 웨이브 사이 회복이 없다.
+	if not GameMode.rule_on(mode().no_heal_from, tier_index()):
+		Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
 	await get_tree().create_timer(RUN.wave_break_time, false).timeout
 	if run_id != _run_id:
@@ -361,6 +363,9 @@ func depth_power(index: int) -> float:
 
 ## 이 웨이브의 제한 시간(초, 0이면 없음).
 func wave_time_limit(wave: WaveData) -> float:
+	# 높은 각성(boss_time_from): 마지막이 아닌 보스 웨이브에 제한 시간(넘기면 다음 보스가 합류).
+	if wave.is_boss_wave and GameMode.rule_on(mode().boss_time_from, tier_index()) and wave != mode().waves[-1]:
+		return mode().boss_time_limit if wave.time_limit <= 0.0 else minf(wave.time_limit, mode().boss_time_limit)
 	return wave.time_limit
 
 

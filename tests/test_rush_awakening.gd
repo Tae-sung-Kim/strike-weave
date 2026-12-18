@@ -22,7 +22,7 @@ func after_each() -> void:
 
 
 func test_rush_has_ten_awakenings() -> void:
-	assert_eq(_rush.tier_count, 11, "기본 + 각성 1~10")
+	assert_eq(_rush.tier_count, 21, "기본 + 각성 1~20")
 	assert_almost_eq(_rush.power_bonus(10, _run.difficulties[-1]), 1.0, 0.0001, "각성 10 = +100%")
 
 
@@ -35,10 +35,10 @@ func test_rush_tiers_are_separate_from_stage() -> void:
 	assert_eq(SaveManager.get_selected_tier(_stage), 0)
 
 
-func test_unlocks_up_to_ten_and_only_on_highest_win() -> void:
-	for t in 15:
+func test_unlocks_up_to_max_and_only_on_highest_win() -> void:
+	for t in 30:
 		SaveManager.record_run_tier(SaveManager.get_unlocked_tier(_rush), _rush.tier_count, true, _rush)
-	assert_eq(SaveManager.get_unlocked_tier(_rush), 10, "10에서 멈춤")
+	assert_eq(SaveManager.get_unlocked_tier(_rush), _rush.tier_count - 1, "마지막 각성에서 멈춤")
 	SaveManager.data = SaveData.defaults()
 	SaveManager.record_run_tier(0, _rush.tier_count, false, _rush)
 	assert_eq(SaveManager.get_unlocked_tier(_rush), 0, "지면 안 열림")

@@ -32,3 +32,21 @@ func test_variant_gets_element_and_extra_attack() -> void:
 	var variant: EnemyData = ZoneBias.boss_variant(boss, zone)
 	assert_eq(variant.element, zone.element)
 	assert_gt(variant.attack_cycle.size(), boss.attack_cycle.size())
+
+
+func test_haste_speeds_copy_only() -> void:
+	var boss: EnemyData = StageGen.boss_of(rush.waves[1])
+	var fast: EnemyData = AwakenBoss.hasten(boss, 0.2)
+	assert_almost_eq(fast.move_speed, boss.move_speed * 1.2, 0.01)
+	var src: EnemyAttack = boss.attack_cycle[0] if not boss.attack_cycle.is_empty() else boss.attack
+	var got: EnemyAttack = fast.attack_cycle[0] if not fast.attack_cycle.is_empty() else fast.attack
+	assert_almost_eq(got.windup_time, src.windup_time * 0.8, 0.001)
+	assert_ne(got, src, "원본 공격 데이터는 그대로")
+
+
+func test_high_awakening_rules_turn_on_in_order() -> void:
+	assert_false(GameMode.rule_on(rush.haste_from, 10))
+	assert_true(GameMode.rule_on(rush.haste_from, 11))
+	assert_false(GameMode.rule_on(rush.no_heal_from, rush.no_heal_from - 1))
+	assert_true(GameMode.rule_on(rush.boss_time_from, rush.tier_count - 1))
+	assert_false(GameMode.rule_on(0, 99), "0이면 끔")

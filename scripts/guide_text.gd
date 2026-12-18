@@ -128,6 +128,8 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.tier_power_step * 100.0), roundi(m.tier_power_step * 100.0 * (m.tier_count - 1))], TEXT))
 			if m.awaken_mixed_from > 0:
 				out.append(line(_tr("GUIDE_AWAKEN_BOSS") % [m.awaken_mixed_from, m.awaken_full_from], TEXT))
+			if m.haste_from > 0:
+				out.append(line(_tr("GUIDE_AWAKEN_RULES") % [m.haste_from, roundi(m.haste_ratio * 100.0), m.no_heal_from, m.boss_time_from, roundi(m.boss_time_limit)], TEXT))
 		if m.boss_trophies:
 			out.append(line(_tr("GUIDE_TROPHY") % [_pct(m.trophy_base_chance), _pct(m.trophy_step_chance), _pct(m.trophy_max_chance)], GOOD))
 			var shards: int = run.trophy_skills[0].trophy_shards if not run.trophy_skills.is_empty() else 0

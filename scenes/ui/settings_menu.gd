@@ -28,6 +28,9 @@ var _numbers_button: CheckButton
 var _dodge_button: CheckButton
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
+## 탭 버튼과 탭마다 보일 카드(같은 순서).
+var _tabs: Array[Button] = []
+var _tab_cards: Array[Control] = []
 
 
 func _ready() -> void:
@@ -89,9 +92,18 @@ func open() -> void:
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
 	_tutorial_button.set_pressed_no_signal(not SaveManager.get_setting("tutorial_done"))
-	_refit()
+	_show_tab(0)
 	show()
 	shake_check.grab_focus()
+
+
+## 탭 하나의 카드만 보이고 창 크기를 다시 맞춘다.
+func _show_tab(index: int) -> void:
+	_tabs[index].set_pressed_no_signal(true)
+	for i in _tab_cards.size():
+		_tab_cards[i].visible = i == index
+		_tabs[i].modulate.a = 1.0 if i == index else 0.55
+	_refit()
 
 
 ## 패널 크기를 내용(언어마다 글자 길이가 다르다)에 맞춰 화면 가운데에 둔다. 기본 폭 이상.
@@ -105,6 +117,13 @@ func _fit_width() -> void:
 		label_width = maxf(label_width, label.get_combined_minimum_size().x)
 	for label in _row_labels:
 		label.custom_minimum_size.x = label_width
+	# 탭을 바꿔도 창 크기가 그대로이게 두 카드를 가장 큰 쪽에 맞춘다(숨은 카드는 크기 계산에서 빠진다).
+	var card_size: Vector2 = Vector2.ZERO
+	for card in _tab_cards:
+		card.custom_minimum_size = Vector2.ZERO
+		card_size = card_size.max(card.get_combined_minimum_size())
+	for card in _tab_cards:
+		card.custom_minimum_size = card_size
 	var size: Vector2 = panel.get_combined_minimum_size()
 	var width: float = maxf(panel_min_width, size.x)
 	panel.offset_left = 320.0 - width / 2.0
@@ -117,7 +136,7 @@ func _fit_width() -> void:
 	back.offset_bottom = panel.offset_bottom + back_pad
 
 
-## 꾸미기(.tscn은 그대로): 둥근 테두리 틀, 켜고 끄는 항목 카드, 음량·언어·색약 카드, 안내 다시 보기와 조작 설정을 한 줄로.
+## 꾸미기(.tscn은 그대로): 둥근 테두리 틀, 탭(연출 / 일반)마다 카드 하나, 조작 설정·닫기를 한 줄로.
 func _decorate() -> void:
 	var back: ColorRect = $Root/Back
 	var panel: VBoxContainer = $Root/Panel
@@ -127,19 +146,38 @@ func _decorate() -> void:
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_theme_stylebox_override("panel", _card_style(Color(0.075, 0.075, 0.11), Color(0.55, 0.45, 0.28), 2, 8, 0))
 	back.add_child(frame)
-	var toggles: VBoxContainer = _card(panel, 2)
-	for check in [shake_check, hitstop_check, kill_fx_check, _dodge_button, _numbers_button, fullscreen_check, _tutorial_button]:
-		check.reparent(toggles)
+	# 탭 두 개: 연출(화면 흔들림·멈춤·슬로모·숫자) / 일반(전체 화면·안내·음량·언어·색약). 항목이 늘어도 창이 화면을 넘지 않게.
+	var tabs: HBoxContainer = HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 4)
+	panel.add_child(tabs)
+	panel.move_child(tabs, 2)
+	var effects: VBoxContainer = _card(panel, 3)
+	for check in [shake_check, hitstop_check, kill_fx_check, _dodge_button, _numbers_button]:
+		check.reparent(effects)
+	var general: VBoxContainer = _card(panel, 4)
+	general.add_theme_constant_override("separation", 5)
+	for check in [fullscreen_check, _tutorial_button]:
+		check.reparent(general)
 	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
-	var rows: VBoxContainer = _card(panel, 3)
-	rows.add_theme_constant_override("separation", 5)
 	for row in [$Root/Panel/Volume, $Root/Panel/Language, $Root/Panel/Colorblind]:
-		row.reparent(rows)
+		row.reparent(general)
+	var group: ButtonGroup = ButtonGroup.new()
+	for i in 2:
+		var tab: Button = Button.new()
+		tab.text = ["SET_TAB_EFFECTS", "SET_TAB_GENERAL"][i]
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.custom_minimum_size = Vector2(button_width, 22.0)
+		tab.pressed.connect(_show_tab.bind(i))
+		tabs.add_child(tab)
+		_tabs.append(tab)
+	_tab_cards = [effects.get_parent(), general.get_parent()]
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 8)
 	panel.add_child(buttons)
-	panel.move_child(buttons, 4)
+	panel.move_child(buttons, 5)
 	controls_button.reparent(buttons)
 	close_button.reparent(buttons)
 	controls_button.custom_minimum_size = Vector2(button_width, 24.0)

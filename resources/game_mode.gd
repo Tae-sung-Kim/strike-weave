@@ -28,6 +28,14 @@ extends Resource
 ## 각성 보스 변종(AwakenBoss): 이 단계부터 보스 절반이, full_from 단계부터 모든 보스가 속성 변종(RunData.zones의 속성)으로 나온다. 0이면 끔.
 @export var awaken_mixed_from: int = 0
 @export var awaken_full_from: int = 0
+## 10을 넘는 각성의 추가 규칙(0이면 끔). haste_from부터 보스가 빨라진다(이동 속도 +haste_ratio, 공격 준비·쉬는 시간 -haste_ratio).
+@export var haste_from: int = 0
+@export var haste_ratio: float = 0.2
+## no_heal_from부터 웨이브 사이 회복이 없다.
+@export var no_heal_from: int = 0
+## boss_time_from부터 보스 웨이브마다 제한 시간(마지막 보스 제외). 넘기면 다음 보스가 합류한다.
+@export var boss_time_from: int = 0
+@export var boss_time_limit: float = 75.0
 ## true면 보스를 잡을 때 보스 전리품(AccessoryData.boss_trophy)을 trophy_run_chance(난이도 단계)로 굴린다. 일반 장신구 드롭은 없다.
 @export var boss_trophies: bool = false
 ## 보스 전리품이 한 판(보스를 모두 잡았을 때) 동안 나올 확률 = 기본 + 난이도 단계 × 오름폭, 최대값에서 멈춘다(0.002 = 0.2%). 난이도가 끝없이 늘어도 최대값을 넘지 않는다.
@@ -65,6 +73,11 @@ func power_bonus(tier: int, data: DifficultyData) -> float:
 ## 난이도 단계(tier)의 판 보상 배율.
 func reward_scale_for(tier: int, data: DifficultyData) -> float:
 	return 1.0 + tier * tier_reward_step if tier_reward_step > 0.0 else data.reward_scale
+
+
+## 규칙이 켜지는 단계(from > 0)에 도달했나.
+static func rule_on(from: int, tier: int) -> bool:
+	return from > 0 and tier >= from
 
 
 func open_ended() -> bool:

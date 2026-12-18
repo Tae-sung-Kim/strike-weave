@@ -630,7 +630,7 @@ ACH_STAGE_50,심연의 정복자,Abyss Conqueror
 ACH_STAGE_50_DESC,단계 모드 %s단계 돌파,Clear stage %s in Stage Mode
 ACH_RUSH_CLEAR,보스 사냥꾼,Boss Hunter
 ACH_RUSH_CLEAR_DESC,보스 러시 첫 클리어,Clear Boss Rush once
-ACH_AWAKEN_10,각성의 끝,Peak of Awakening
+ACH_AWAKEN_10,깊은 각성,Deep Awakening
 ACH_AWAKEN_10_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 ACH_KILLS_300,쓸어버리기,Sweeper
 ACH_KILLS_300_DESC,한 판에 적 %s마리 처치,Defeat %s enemies in one run
@@ -724,3 +724,8 @@ ACH_DODGE_1000_DESC,완벽 회피 %s번,Perfect dodge %s times
 SET_DODGE_FX,완벽 회피 연출(슬로모),Perfect dodge effect (slow-mo)
 GUIDE_AWAKEN_BOSS,"각성 %d부터 보스 절반, 각성 %d부터 모든 보스가 속성 변종(속성 공격 추가)으로 나와요. 각성마다 조합이 바뀌어요.","From awakening %d half the bosses, and from awakening %d every boss, appear as elemental variants with extra attacks. The lineup changes each awakening."
 TROPHY_PICKED,보스 전리품 획득!,Boss trophy found!
+SET_TAB_EFFECTS,연출,Effects
+SET_TAB_GENERAL,일반,General
+ACH_AWAKEN_20,각성의 끝,Peak of Awakening
+ACH_AWAKEN_20_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
+GUIDE_AWAKEN_RULES,"각성 %d부터 보스가 빨라져요(+%d%%). 각성 %d부터 웨이브 사이 회복이 없어요. 각성 %d부터 보스마다 %d초 제한, 넘기면 다음 보스가 합류해요(마지막 보스 제외).","From awakening %d bosses get faster (+%d%%). From awakening %d there is no healing between waves. From awakening %d each boss has a %d-second limit; if it runs out, the next boss joins (except the last)."

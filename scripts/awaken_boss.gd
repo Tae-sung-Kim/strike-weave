@@ -12,3 +12,23 @@ static func zone_for(mode: GameMode, tier: int, wave_index: int, zones: Array[Ro
 	if not full and (wave_index + tier) % 2 == 1:
 		return null
 	return zones[(wave_index + tier) % zones.size()]
+
+
+## 높은 각성: 보스 복사본의 이동을 ratio만큼 빠르게, 공격 준비·쉬는 시간을 ratio만큼 짧게(공격 데이터도 복사해 원본은 그대로).
+static func hasten(boss: EnemyData, ratio: float) -> EnemyData:
+	var copy: EnemyData = boss.duplicate()
+	copy.move_speed = boss.move_speed * (1.0 + ratio)
+	if boss.attack != null:
+		copy.attack = _quick(boss.attack, ratio)
+	var cycle: Array[EnemyAttack] = []
+	for a in boss.attack_cycle:
+		cycle.append(_quick(a, ratio))
+	copy.attack_cycle = cycle
+	return copy
+
+
+static func _quick(attack: EnemyAttack, ratio: float) -> EnemyAttack:
+	var a: EnemyAttack = attack.duplicate()
+	a.windup_time = attack.windup_time * (1.0 - ratio)
+	a.recover_time = attack.recover_time * (1.0 - ratio)
+	return a
