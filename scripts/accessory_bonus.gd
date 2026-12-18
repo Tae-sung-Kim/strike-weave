@@ -1,6 +1,6 @@
 class_name AccessoryBonus
 extends RefCounted
-# 순수 함수: 장신구 보유·장착과 능력치 합산. owned = {id: 레벨}, equipped = {부위 키: id}.
+# 순수 함수: 장신구 능력치 합산·글자·겉모습. items = 세이브 낱개 배열(AccessoryItems), equipped = {부위 키: uid}.
 
 const MOVE: StringName = &"move"
 const ATTACK_SPEED: StringName = &"attack_speed"
@@ -27,25 +27,44 @@ static func slot_key(slot: AccessoryData.Slot) -> String:
 	return KEYS[slot]
 
 
-## 장착한 장신구들의 stat 값 합.
-static func total(accessories: Array[AccessoryData], owned: Dictionary, equipped: Dictionary, stat: StringName) -> float:
+## 수치 규칙(추가 옵션 범위 등).
+const RULES: AccessoryRules = preload("res://data/accessories/rules.tres")
+## 속성 스킬 대미지 옵션(element 칸에 속성 id).
+const ELEMENT_DAMAGE: StringName = &"element_damage"
+
+
+## 장착한 낱개들(부위 순서). items = 세이브 낱개 배열, equipped = {부위 키: uid}.
+static func worn_items(items: Array, equipped: Dictionary) -> Array:
+	var out: Array = []
+	for key in KEYS:
+		var it: Dictionary = AccessoryItems.find(items, int(equipped.get(key, 0)))
+		if not it.is_empty():
+			out.append(it)
+	return out
+
+
+## 장착한 장신구들의 stat 값 합(기본 능력치 + 추가 옵션).
+static func total(accessories: Array[AccessoryData], items: Array, equipped: Dictionary, stat: StringName) -> float:
 	var sum: float = 0.0
-	for acc in accessories:
-		if acc == null or acc.stat != stat:
-			continue
-		if String(equipped.get(slot_key(acc.slot), "")) == String(acc.id):
-			sum += acc.value_at(int(owned.get(String(acc.id), 0)))
+	for it in worn_items(items, equipped):
+		var acc: AccessoryData = find(accessories, it["id"])
+		if acc != null and acc.stat == stat:
+			sum += acc.value_of(it["roll"])
+		for o in it["opts"]:
+			if StringName(o["stat"]) == stat:
+				sum += AccessoryItems.option_value(o, RULES)
 	return sum
 
 
-## 얻었다: 레벨 +1(최대 레벨까지, 처음이면 1). 그 부위가 비어 있으면 자동 장착. 새 레벨을 돌려준다.
-static func gain(owned: Dictionary, equipped: Dictionary, acc: AccessoryData) -> int:
-	var level: int = mini(int(owned.get(String(acc.id), 0)) + 1, maxi(1, acc.max_level()))
-	owned[String(acc.id)] = level
-	var key: String = slot_key(acc.slot)
-	if String(equipped.get(key, "")) == "":
-		equipped[key] = String(acc.id)
-	return level
+## 장착한 속성 대미지 옵션 합 {속성 id: 비율}.
+static func element_bonus(items: Array, equipped: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for it in worn_items(items, equipped):
+		for o in it["opts"]:
+			if StringName(o["stat"]) == ELEMENT_DAMAGE:
+				var e: StringName = StringName(o["element"])
+				out[e] = float(out.get(e, 0.0)) + AccessoryItems.option_value(o, RULES)
+	return out
 
 
 ## 목록에서 id에 해당하는 장신구(없으면 null).
@@ -56,20 +75,41 @@ static func find(accessories: Array[AccessoryData], id: String) -> AccessoryData
 	return null
 
 
-## 능력치 한 줄 글자(예: "이동 속도 +4.5%"). 번역 키 ACC_STAT_<종류>.
-static func describe(acc: AccessoryData, level: int) -> String:
-	var value: float = acc.value_at(level)
-	var shown: String = String.num(value, 2) if acc.stat == CHAIN_TIME else String.num(value * 100.0, 1)
-	return TranslationServer.translate("ACC_STAT_" + String(acc.stat).to_upper()) % shown
+## 능력치 한 줄 글자(예: "이동 속도 +4.5%"). 번역 키 ACC_STAT_<종류>. 속성 대미지는 ACC_STAT_ELEMENT_DAMAGE(속성 이름, 값).
+static func stat_text(stat: StringName, value: float, element: StringName = &"") -> String:
+	var shown: String = String.num(value, 2) if stat == CHAIN_TIME else String.num(value * 100.0, 1)
+	if stat == ELEMENT_DAMAGE:
+		return TranslationServer.translate("ACC_STAT_ELEMENT_DAMAGE") % [TranslationServer.translate("ELEMENT_" + String(element).to_upper()), shown]
+	return TranslationServer.translate("ACC_STAT_" + String(stat).to_upper()) % shown
+
+
+## 낱개의 기본 능력치 글자.
+static func describe(acc: AccessoryData, item: Dictionary) -> String:
+	return stat_text(acc.stat, acc.value_of(item["roll"]))
+
+
+## 낱개의 추가 옵션 글자들.
+static func option_texts(item: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for o in item["opts"]:
+		out.append(stat_text(StringName(o["stat"]), AccessoryItems.option_value(o, RULES), StringName(o["element"])))
+	return out
+
+
+## 목록 한 줄: "이름 · 기본 능력치 · 옵션1 · 옵션2".
+static func item_text(acc: AccessoryData, item: Dictionary) -> String:
+	var parts: PackedStringArray = [acc.label_text(), describe(acc, item)]
+	parts.append_array(option_texts(item))
+	return " · ".join(parts)
 
 
 ## 장착한 장신구를 캐릭터에 입힐 도형(LookData)으로. 부위마다 모양이 정해져 있고 색은 장신구 색.
 ## 귀걸이 = 얼굴 양옆, 반지 = 오른쪽 몸통, 팔찌 = 왼쪽 몸통의 작은 도형.
-static func looks(accessories: Array[AccessoryData], owned: Dictionary, equipped: Dictionary) -> Array[LookData]:
+static func looks(accessories: Array[AccessoryData], items: Array, equipped: Dictionary) -> Array[LookData]:
 	var out: Array[LookData] = []
-	for key in KEYS:
-		var acc: AccessoryData = find(accessories, String(equipped.get(key, "")))
-		if acc == null or not owned.has(String(acc.id)):
+	for it in worn_items(items, equipped):
+		var acc: AccessoryData = find(accessories, it["id"])
+		if acc == null:
 			continue
 		var look: LookData = LookData.new()
 		look.slot = LookData.Slot.ACCESSORY

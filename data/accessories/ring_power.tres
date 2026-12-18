@@ -8,5 +8,6 @@ id = &"ring_power"
 slot = 1
 display_name = "ACC_RING_POWER"
 stat = &"damage"
-values = PackedFloat32Array(0.03, 0.05, 0.07, 0.09, 0.12)
+value_min = 0.03
+value_max = 0.12
 color = Color(1, 0.45, 0.35, 1)

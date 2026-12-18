@@ -8,5 +8,6 @@ id = &"bracelet_life"
 slot = 2
 display_name = "ACC_BRACELET_LIFE"
 stat = &"max_hp"
-values = PackedFloat32Array(0.05, 0.08, 0.11, 0.14, 0.18)
+value_min = 0.05
+value_max = 0.18
 color = Color(0.4, 1, 0.55, 1)

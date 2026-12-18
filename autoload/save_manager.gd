@@ -13,6 +13,7 @@ var _save_blocked: bool = false
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 ## 재화를 내는 거래(강화·합성·해금).
 var tx: SaveTx = SaveTx.new(self)
+var acc: SaveAccessories = SaveAccessories.new(self)
 
 
 var _filter: ColorblindFilter = ColorblindFilter.new()
@@ -89,7 +90,7 @@ func add_drops(items: Array) -> void:
 			add_stash("shards", (item as SkillData).id, 1)
 			_unlock_trophy(item as SkillData)
 		elif item is AccessoryData:
-			AccessoryBonus.gain(data["accessories"], data["equipped_accessories"], item as AccessoryData)
+			acc.gain(item as AccessoryData)
 
 
 ## 보스 전리품 스킬: 조각이 다 모이면 그만큼 쓰고 해금한다(이미 해금됐으면 조각은 강화용으로 남는다).
@@ -274,26 +275,13 @@ func best_stage_cleared() -> int:
 	return StageProgress.best_cleared(data["weapon_stages"])
 
 
-## 장신구: 보유 레벨({id: 레벨})과 장착({부위 키: id}). 얻기는 add_drops, 장착 변경은 set_equipped_accessory.
-func get_accessory_levels() -> Dictionary:
+## 장신구 낱개 배열(AccessoryItems 형식)과 장착({부위 키: uid}). 얻기·장착·판매·조합은 acc(SaveAccessories).
+func get_accessory_items() -> Array:
 	return data["accessories"]
 
 
 func get_equipped_accessories() -> Dictionary:
 	return data["equipped_accessories"]
-
-
-## 부위에 보유한 장신구를 장착한다(저장은 부르는 쪽). 안 가진 장신구면 false.
-func set_equipped_accessory(acc: AccessoryData) -> bool:
-	if not data["accessories"].has(String(acc.id)):
-		return false
-	data["equipped_accessories"][AccessoryBonus.slot_key(acc.slot)] = String(acc.id)
-	return true
-
-
-## 부위(AccessoryBonus.KEYS의 키)의 장착을 푼다(저장은 부르는 쪽).
-func clear_equipped_accessory(slot_key: String) -> void:
-	data["equipped_accessories"].erase(slot_key)
 
 
 ## 모드의 판 기록 목록(위에서 아래 순서, 복사본).

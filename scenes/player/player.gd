@@ -102,12 +102,13 @@ func _ready() -> void:
 	var level: int = SaveManager.get_weapon_level(weapon)
 	# 장비한 장신구 능력치(판 시작 때 한 번 읽는다).
 	var gear: Array[AccessoryData] = RunManager.run_data().accessories
-	var owned: Dictionary = SaveManager.get_accessory_levels()
+	var owned: Array = SaveManager.get_accessory_items()
 	var worn: Dictionary = SaveManager.get_equipped_accessories()
 	caster.damage = roundi(WeaponUpgrade.damage(weapon, level) * (1.0 + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.DAMAGE)))
 	caster.bonus_chain_time = WeaponBonus.total(weapon, level, WeaponBonus.CHAIN_TIME) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.CHAIN_TIME)
 	caster.bonus_trait = WeaponBonus.total(weapon, level, WeaponBonus.TRAIT)
 	caster.bonus_boss_damage = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.BOSS_DAMAGE)
+	caster.bonus_element = AccessoryBonus.element_bonus(owned, worn)
 	health.boss_guard = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.BOSS_GUARD)
 	health.boss_heal = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.BOSS_HEAL)
 	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)

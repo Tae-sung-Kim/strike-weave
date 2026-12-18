@@ -174,6 +174,8 @@ func _reset_preview_step() -> void:
 
 ## 고르는 중인 무기·외형·강화 단계로 무대를 다시 세우고, 적용 버튼을 켜고 끈다.
 func _update_preview() -> void:
+	# 장신구를 팔거나 조합하면 재화가 바뀐다.
+	currency_label.text = tr("MENU_CURRENCY") % NumberFormat.group(SaveManager.get_currency())
 	var level: int = 0 if _preview_step == 0 else LevelTiers.STEPS[_preview_step - 1]
 	_preview_label.text = tr("LOOK_PREVIEW_LEVEL") % level
 	stage.preview_level = level

@@ -8,5 +8,6 @@ id = &"earring_quick"
 slot = 0
 display_name = "ACC_EARRING_QUICK"
 stat = &"attack_speed"
-values = PackedFloat32Array(0.03, 0.045, 0.06, 0.08, 0.1)
+value_min = 0.03
+value_max = 0.1
 color = Color(1, 0.85, 0.3, 1)

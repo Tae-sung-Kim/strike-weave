@@ -568,3 +568,12 @@ SKILL_EXECUTION_LANCE,처형의 창,Execution Lance
 SKILL_SOVEREIGN_FALL,군주의 낙뢰,Sovereign's Fall
 SKILL_TROPHY_SHARDS,조각 %d/%d,Shards %d/%d
 SKILL_TROPHY_HINT,보스 전리품 스킬: 보스 러시 보스가 떨구는 조각을 모으면 열려요,Boss trophy skill: collect shards dropped by Boss Rush bosses to unlock
+ACC_STAT_ELEMENT_DAMAGE,%s 스킬 대미지 +%s%%,%s skill damage +%s%%
+ACC_MANAGE_TITLE,보관함,Storage
+ACC_COUNT,%d / %d개,%d / %d
+ACC_LIST_EMPTY,이 부위 장신구가 없어요,No accessories for this slot
+ACC_WORN_TAG,(장착 중),(equipped)
+ACC_SELL,판매 %d,Sell %d
+ACC_FUSE,조합 %d/%d (%d),Fuse %d/%d (%d)
+ACC_SOLD,%d 재화를 받았어요,Received %d
+ACC_FUSED,새 장신구: %s,New accessory: %s

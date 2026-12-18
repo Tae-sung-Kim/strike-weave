@@ -8,5 +8,6 @@ id = &"earring_dodge"
 slot = 0
 display_name = "ACC_EARRING_DODGE"
 stat = &"dodge_cooldown"
-values = PackedFloat32Array(0.04, 0.06, 0.09, 0.12, 0.15)
+value_min = 0.04
+value_max = 0.15
 color = Color(0.6, 1, 0.7, 1)

@@ -8,5 +8,6 @@ id = &"ring_focus"
 slot = 1
 display_name = "ACC_RING_FOCUS"
 stat = &"chain_time"
-values = PackedFloat32Array(0.2, 0.3, 0.4, 0.55, 0.7)
+value_min = 0.2
+value_max = 0.7
 color = Color(0.8, 0.6, 1, 1)

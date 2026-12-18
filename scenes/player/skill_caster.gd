@@ -34,6 +34,8 @@ var bonus_chain_time: float = 0.0
 var bonus_trait: float = 0.0
 ## 보스에게 주는 대미지 보너스(장신구, 0.1 = +10%).
 var bonus_boss_damage: float = 0.0
+## 속성 스킬 대미지 보너스(장신구 옵션, {속성 id: 비율}).
+var bonus_element: Dictionary = {}
 var bonus_focus_max: float = 0.0
 var hit_mask: int = 2
 ## RAIN 낙하 지점: 커서 월드 좌표(Player가 매 프레임 넣음). 영역·방 모양 판정은 rain(SkillRain)에 Arena가 넣는다.

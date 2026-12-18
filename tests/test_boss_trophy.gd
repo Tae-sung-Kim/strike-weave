@@ -27,8 +27,8 @@ func test_three_trophies_one_per_slot_and_split_from_normal() -> void:
 	var slots: Dictionary = {}
 	for t in trophies:
 		slots[t.slot] = true
-		assert_true(t.max_level() > 0)
-		assert_ne(AccessoryBonus.describe(t, 1), "")
+		assert_gt(t.value_max, t.value_min)
+		assert_ne(AccessoryBonus.describe(t, {"roll": 0.5, "opts": []}), "")
 	assert_eq(slots.size(), 3)
 	for a in Loot.accessories_of(RUN.accessories, false):
 		assert_false(a.boss_trophy)

@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 26
+const VERSION: int = 27
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": {}, "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -149,22 +149,11 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if id is String and raw_picked[id] is String and raw_picked[id] != "":
 				picked[id] = raw_picked[id]
 	out["skill_options"] = picked
-	# v19 → v20: accessories(장신구 id → 레벨 1 이상), equipped_accessories(부위 키 → id).
-	var owned: Dictionary = {}
-	var raw_owned: Variant = out.get("accessories", {})
-	if raw_owned is Dictionary:
-		for id in raw_owned:
-			if id is String and _non_negative_int(raw_owned[id]) > 0:
-				owned[id] = _non_negative_int(raw_owned[id])
-	out["accessories"] = owned
-	var worn: Dictionary = {}
-	var raw_worn: Variant = out.get("equipped_accessories", {})
-	if raw_worn is Dictionary:
-		for key in ["earring", "ring", "bracelet"]:
-			var acc_id: Variant = raw_worn.get(key, "")
-			if acc_id is String and acc_id != "" and owned.has(acc_id):
-				worn[key] = acc_id
-	out["equipped_accessories"] = worn
+	# v19 → v20: accessories(장신구 id → 레벨), equipped_accessories(부위 키 → id).
+	# v26 → v27: 장신구가 낱개(랜덤 수치·옵션)가 됐다. accessories = 낱개 배열, equipped_accessories = {부위 키: uid}. 옛 레벨은 수치 위치로 바꾼다.
+	var acc: Dictionary = AccessoryItems.clean(out.get("accessories", []), out.get("equipped_accessories", {}))
+	out["accessories"] = acc["items"]
+	out["equipped_accessories"] = acc["equipped"]
 	# v18 → v19: 무한 웨이브 모드 폐지(endless_unlocked, best_endless_wave 삭제).
 	out.erase("endless_unlocked")
 	out.erase("best_endless_wave")

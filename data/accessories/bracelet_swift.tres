@@ -8,5 +8,6 @@ id = &"bracelet_swift"
 slot = 2
 display_name = "ACC_BRACELET_SWIFT"
 stat = &"move"
-values = PackedFloat32Array(0.03, 0.045, 0.06, 0.08, 0.1)
+value_min = 0.03
+value_max = 0.1
 color = Color(0.5, 0.9, 1, 1)
