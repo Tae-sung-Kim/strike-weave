@@ -24,6 +24,7 @@ signal closed
 
 var _keys: KeybindScreen
 var _tutorial_button: CheckButton
+var _numbers_button: CheckButton
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
 
@@ -52,6 +53,13 @@ func _ready() -> void:
 	_keys.closed.connect(controls_button.grab_focus)
 	controls_button.pressed.connect(_keys.open)
 	# 첫 판 안내 다시 보기: 켜면 다음 판에 안내가 나오고(tutorial_done 꺼짐), 끄면 안 나온다. 다른 켜고 끄는 항목과 같다.
+	# 대미지 숫자 표시: 끄면 일반 숫자를 안 띄운다(콤보 배율·반응 이름은 남는다). 적이 많을 때 화면 정리·부하 줄이기.
+	_numbers_button = CheckButton.new()
+	_numbers_button.text = "SET_DAMAGE_NUMBERS"
+	_numbers_button.custom_minimum_size = shake_check.custom_minimum_size
+	_numbers_button.add_theme_font_size_override("font_size", 11)
+	_numbers_button.toggled.connect(_on_toggled.bind("damage_numbers"))
+	$Root/Panel.add_child(_numbers_button)
 	_tutorial_button = CheckButton.new()
 	_tutorial_button.text = "SET_TUTORIAL_REPLAY"
 	_tutorial_button.custom_minimum_size = shake_check.custom_minimum_size
@@ -66,6 +74,7 @@ func open() -> void:
 	shake_check.set_pressed_no_signal(SaveManager.get_setting("shake"))
 	hitstop_check.set_pressed_no_signal(SaveManager.get_setting("hitstop"))
 	kill_fx_check.set_pressed_no_signal(SaveManager.get_setting("kill_fx"))
+	_numbers_button.set_pressed_no_signal(SaveManager.get_setting("damage_numbers"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
@@ -110,7 +119,7 @@ func _decorate() -> void:
 	frame.add_theme_stylebox_override("panel", _card_style(Color(0.075, 0.075, 0.11), Color(0.55, 0.45, 0.28), 2, 8, 0))
 	back.add_child(frame)
 	var toggles: VBoxContainer = _card(panel, 2)
-	for check in [shake_check, hitstop_check, kill_fx_check, fullscreen_check, _tutorial_button]:
+	for check in [shake_check, hitstop_check, kill_fx_check, _numbers_button, fullscreen_check, _tutorial_button]:
 		check.reparent(toggles)
 	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
 	var rows: VBoxContainer = _card(panel, 3)
@@ -123,6 +132,7 @@ func _decorate() -> void:
 	panel.add_child(buttons)
 	panel.move_child(buttons, 4)
 	controls_button.reparent(buttons)
+	close_button.reparent(buttons)
 	controls_button.custom_minimum_size = Vector2(button_width, 24.0)
 	close_button.custom_minimum_size = Vector2(button_width, 24.0)
 

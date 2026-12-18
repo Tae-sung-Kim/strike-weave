@@ -68,4 +68,4 @@ func spark_count_for(strength: int) -> int:
 @export_group("Numbers")
 ## 대미지 숫자: 이 값(대미지)마다 글자가 1pt 커진다(0 = 끔). 최대 number_size_max_bonus까지.
 @export_range(0.0, 50.0, 1.0) var number_size_step: float = 10.0
-@export_range(0, 12, 1) var number_size_max_bonus: int = 6
+@export_range(0, 12, 1) var number_size_max_bonus: int = 3

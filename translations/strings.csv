@@ -577,3 +577,4 @@ ACC_SELL,판매 %d,Sell %d
 ACC_FUSE,조합 %d/%d (%d),Fuse %d/%d (%d)
 ACC_SOLD,%d 재화를 받았어요,Received %d
 ACC_FUSED,새 장신구: %s,New accessory: %s
+SET_DAMAGE_NUMBERS,대미지 숫자 표시,Show damage numbers

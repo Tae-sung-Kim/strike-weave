@@ -13,8 +13,8 @@ extends Node2D
 @export var miss_text: String = "HUD_MISS"
 @export var miss_color: Color = Color(0.7, 0.72, 0.8)
 @export_group("Size")
-@export var normal_font_size: int = 9
-@export var bonus_font_size: int = 14
+@export var normal_font_size: int = 8
+@export var bonus_font_size: int = 9
 @export var penalty_font_size: int = 7
 @export var outline_size: int = 2
 @export_group("Motion")
@@ -27,9 +27,14 @@ extends Node2D
 @export var fall_distance: float = 8.0
 @export var fall_time: float = 0.32
 ## 보너스는 나타날 때 이 크기에서 1로 줄어든다.
-@export var bonus_punch_scale: float = 1.5
+@export var bonus_punch_scale: float = 1.25
+## 한꺼번에 떠 있는 숫자 최대 개수(적이 많을 때 화면·부하를 줄인다. 넘으면 일반 숫자는 건너뛰고, 콤보 숫자는 띄운다).
+@export var max_active: int = 30
+## 이 거리 안에 다른 숫자가 떠 있으면 건너뛴다(몰려 있는 적에게 숫자가 겹겹이 쌓이지 않게).
+@export var crowd_near: float = 12.0
 
 var _labels: LabelPool = LabelPool.new()
+var _live: Array[Label] = []
 
 
 func _ready() -> void:
@@ -38,6 +43,13 @@ func _ready() -> void:
 
 
 func _on_damage_dealt(amount: int, at: Vector2, multiplier: float, _is_skill: bool) -> void:
+	# 설정에서 끄면 일반 숫자는 안 띄운다(콤보 보너스·감소 숫자는 콤보 판단에 필요해 남긴다).
+	if is_equal_approx(multiplier, 1.0) and (not SaveManager.get_setting("damage_numbers") or _labels.active >= max_active):
+		return
+	if _labels.active >= max_active * 2:
+		return
+	if _crowded(at + start_offset):
+		return
 	show_damage(amount, at, multiplier)
 
 
@@ -85,9 +97,19 @@ func font_size_for(multiplier: float) -> int:
 	return bonus_font_size if multiplier > 1.0 else penalty_font_size
 
 
+func _crowded(pos: Vector2) -> bool:
+	for other in _live:
+		if other.position.distance_to(pos) < crowd_near + jump_height:
+			return true
+	return false
+
+
 func _acquire() -> Label:
-	return _labels.acquire(self, outline_size)
+	var label: Label = _labels.acquire(self, outline_size)
+	_live.append(label)
+	return label
 
 
 func _release(label: Label) -> void:
+	_live.erase(label)
 	_labels.release(label)
