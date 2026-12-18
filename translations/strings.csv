@@ -613,3 +613,53 @@ GUIDE_TROPHY,"보스 전리품 장신구: 한 판 확률 %s%% + 각성마다 %s%
 GUIDE_SHARD,"전리품 스킬 조각: 한 판 확률 %s%% + 각성마다 %s%%, 최대 %s%%. 조각 %d개로 전용 스킬 해금","Trophy skill shard: %s%% per run + %s%% per awakening, up to %s%%. %d shards unlock a trophy skill"
 GUIDE_ANY_TAG,아무 스킬,Any skill
 TAG_GUST,돌풍,Gust
+MENU_ACHIEVEMENTS,업적,Feats
+ACH_TITLE,업적,Feats
+ACH_TITLE_COUNT,업적 %d / %d,Feats %d / %d
+ACH_UNLOCKED,업적 달성!,Feat unlocked!
+ACH_DONE,달성,Done
+ACH_HIDDEN,???,???
+ACH_HIDDEN_DESC,숨은 업적이에요.,A hidden feat.
+ACH_REWARD_LOOK,보상: 외형 '%s',Reward: look '%s'
+ACH_LOOK_LOCKED,업적 '%s' 달성 보상,Reward for feat '%s'
+ACH_STAGE_10,첫 걸음,First Steps
+ACH_STAGE_10_DESC,단계 모드 %s단계 돌파,Clear stage %s in Stage Mode
+ACH_STAGE_30,깊은 곳으로,Into the Deep
+ACH_STAGE_30_DESC,단계 모드 %s단계 돌파,Clear stage %s in Stage Mode
+ACH_STAGE_50,심연의 정복자,Abyss Conqueror
+ACH_STAGE_50_DESC,단계 모드 %s단계 돌파,Clear stage %s in Stage Mode
+ACH_RUSH_CLEAR,보스 사냥꾼,Boss Hunter
+ACH_RUSH_CLEAR_DESC,보스 러시 첫 클리어,Clear Boss Rush once
+ACH_AWAKEN_5,각성한 자,Awakened
+ACH_AWAKEN_5_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
+ACH_AWAKEN_10,각성의 끝,Peak of Awakening
+ACH_AWAKEN_10_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
+ACH_RUSH_15MIN,빠른 사냥,Swift Hunt
+ACH_RUSH_15MIN_DESC,보스 러시를 %s 안에 클리어,Clear Boss Rush within %s
+ACH_RUSH_10MIN,번개 같은 사냥,Lightning Hunt
+ACH_RUSH_10MIN_DESC,보스 러시를 %s 안에 클리어,Clear Boss Rush within %s
+ACH_KILLS_300,쓸어버리기,Sweeper
+ACH_KILLS_300_DESC,한 판에 적 %s마리 처치,Defeat %s enemies in one run
+ACH_KILLS_1000,학살자,Slaughterer
+ACH_KILLS_1000_DESC,한 판에 적 %s마리 처치,Defeat %s enemies in one run
+ACH_MULT_2,이어 치기,Linked Strikes
+ACH_MULT_2_DESC,콤보 배율 %s 달성,Reach a %s combo multiplier
+ACH_MULT_3,완벽한 순서,Perfect Order
+ACH_MULT_3_DESC,콤보 배율 %s 달성,Reach a %s combo multiplier
+ACH_REACTIONS_10,원소 학자,Elementalist
+ACH_REACTIONS_10_DESC,속성 반응 %s종 터뜨리기,Trigger %s kinds of reactions
+ACH_REACTIONS_ALL,원소의 지배자,Master of Elements
+ACH_REACTIONS_ALL_DESC,속성 반응 %s종 모두 터뜨리기,Trigger all %s kinds of reactions
+ACH_BOOST_MAX,폭주,Overdrive
+ACH_BOOST_MAX_DESC,연속 강화 %s단계 도달,Reach combo boost level %s
+ACH_TROPHY_ACCS,전리품 수집가,Trophy Collector
+ACH_TROPHY_ACCS_DESC,보스 전리품 장신구 %s종 모으기,Collect all %s boss trophy accessories
+ACH_TROPHY_SKILL,군주의 힘,Sovereign Power
+ACH_TROPHY_SKILL_DESC,보스 전리품 스킬 %s개 해금,Unlock %s boss trophy skill
+ACH_WEAPONS_ALL,무기 수집가,Arsenal
+ACH_WEAPONS_ALL_DESC,무기 %s종 모두 얻기,Own all %s weapons
+ACH_EARLY_FALL,누구나 처음은 있다,Everyone Starts Somewhere
+ACH_EARLY_FALL_DESC,단계 모드 첫 단계에서 쓰러지기,Fall on the very first stage
+LOOK_CROWN,각성의 왕관,Crown of Awakening
+LOOK_LAUREL,심연의 월계관,Abyss Laurel
+LOOK_HORNS,사냥꾼의 뿔,Hunter's Horns

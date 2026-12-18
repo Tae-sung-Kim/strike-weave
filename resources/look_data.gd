@@ -16,3 +16,5 @@ enum Slot { GENDER, HAIR, ACCESSORY }
 ## 얼굴 앞에 얹는 도형(앞머리, 속눈썹, 볼터치, 눈썹, 안대 등)과 색. 얼굴·눈 위에 그린다.
 @export var front_polygons: Array[PackedVector2Array] = []
 @export var front_colors: PackedColorArray = PackedColorArray()
+## 비어 있지 않으면 이 업적(AchievementData.id)을 달성해야 고를 수 있다(업적 보상 외형).
+@export var achievement: StringName = &""

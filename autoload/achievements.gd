@@ -1,0 +1,108 @@
+extends Node
+# 책임: 업적 기록과 달성 판정, 달성 알림. 판 중 기록(최고 배율·본 반응·연속 강화)은 Events로 받고, 판 끝 기록은 RunManager가 record_run으로 넘긴다.
+# 세이브의 achievements = {"done": [id], "stats": {기록: 값}, "reactions": [반응 키]}. 파일 저장은 SaveManager.save()로만 한다.
+# 판 중에 달성하면 알림만 띄우고, 저장은 판이 끝날 때(record_run) 한다.
+
+signal achieved(def: AchievementData)
+
+const LIST: AchievementList = preload("res://data/achievements/achievements.tres")
+const RUN: RunData = preload("res://data/waves/run_default.tres")
+const COMBO_TABLE: ComboTable = preload("res://data/skills/combo_table.tres")
+
+var _toast: AchievementToast
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_toast = AchievementToast.new()
+	add_child(_toast)
+	achieved.connect(_toast.show_achievement)
+	Events.combo_landed.connect(_on_combo_landed)
+	Events.reaction_seen.connect(_on_reaction_seen)
+	Events.combo_boosted.connect(_on_combo_boosted)
+
+
+func _store() -> Dictionary:
+	return SaveManager.data["achievements"]
+
+
+func is_done(id: StringName) -> bool:
+	return _store()["done"].has(String(id))
+
+
+## 업적 보상 외형을 고를 수 있나(업적이 없는 외형은 늘 된다).
+func look_unlocked(look: LookData) -> bool:
+	return look.achievement == &"" or is_done(look.achievement)
+
+
+## 지금 기록: 저장한 기록 + 세이브에서 바로 셀 수 있는 것(최고 단계, 전리품, 무기).
+func stats() -> Dictionary:
+	var out: Dictionary = _store()["stats"].duplicate()
+	out[AchievementRules.REACTIONS] = _store()["reactions"].size()
+	out[AchievementRules.BEST_STAGE] = SaveManager.best_stage_cleared()
+	var trophy_ids: Dictionary = {}
+	for it in SaveManager.get_accessory_items():
+		var def: AccessoryData = AccessoryBonus.find(RUN.accessories, it["id"])
+		if def != null and def.boss_trophy:
+			trophy_ids[def.id] = true
+	out[AchievementRules.TROPHY_ACCS] = trophy_ids.size()
+	var skills: int = 0
+	for s in RUN.trophy_skills:
+		if SaveManager.unlocked_skill_ids().has(String(s.id)):
+			skills += 1
+	out[AchievementRules.TROPHY_SKILLS] = skills
+	out[AchievementRules.WEAPONS] = SaveManager.unlocked_weapon_ids().size() + 1
+	return out
+
+
+## "전부" 목표(데이터 개수).
+func totals() -> Dictionary:
+	var trophies: int = 0
+	for a in RUN.accessories:
+		if a.boss_trophy:
+			trophies += 1
+	return {AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
+
+
+## 새로 달성한 업적을 기록하고 알린다. save = true면 파일에도 저장한다. 새로 달성한 목록을 돌려준다.
+func check(save: bool = false) -> Array[AchievementData]:
+	var now: Dictionary = stats()
+	var all: Dictionary = totals()
+	var fresh: Array[AchievementData] = []
+	for def in LIST.items:
+		if not is_done(def.id) and AchievementRules.is_done(def, now, all):
+			_store()["done"].append(String(def.id))
+			fresh.append(def)
+			achieved.emit(def)
+	if save:
+		SaveManager.save()
+	return fresh
+
+
+## 판이 끝났을 때(RunManager). 기록을 고치고 달성을 확인한 뒤 저장한다.
+func record_run(mode: GameMode, victory: bool, tier: int, clear_time: float, kills: int, stage_index: int) -> void:
+	var store: Dictionary = _store()
+	store["stats"] = AchievementRules.after_run(store["stats"], mode.tier_count > 0, mode.stage_spec != null, victory, tier, clear_time, kills, stage_index)
+	check(true)
+
+
+func _bump(stat: String, value: float) -> void:
+	var s: Dictionary = _store()["stats"]
+	if value > float(s.get(stat, 0.0)):
+		s[stat] = value
+		check()
+
+
+func _on_combo_landed(multiplier: float, _at: Vector2) -> void:
+	_bump(AchievementRules.BEST_MULT, multiplier)
+
+
+func _on_combo_boosted(_chain: int, level: int) -> void:
+	_bump(AchievementRules.BOOST, level)
+
+
+func _on_reaction_seen(reaction_id: String) -> void:
+	var seen: Array = _store()["reactions"]
+	if not seen.has(reaction_id):
+		seen.append(reaction_id)
+		check()

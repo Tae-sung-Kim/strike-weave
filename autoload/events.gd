@@ -76,3 +76,5 @@ signal loot_picked(item: Resource)
 signal bag_changed(items: Array)
 ## 속성 반응이 터졌다(이름, 자리, 글자 색). 반응 이름 글자를 띄운다.
 signal reaction_triggered(reaction_name: String, at: Vector2, color: Color)
+## 속성 반응이 터졌다(반응 이름 번역 키). 업적이 본 반응 종류를 센다.
+signal reaction_seen(reaction_id: String)

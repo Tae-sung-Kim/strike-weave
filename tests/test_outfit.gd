@@ -124,10 +124,10 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 19)
+	assert_eq(run.looks.size(), 22, "기본 19 + 업적 보상 3")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
 	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
-	assert_eq(LookSelect.of_slot(run.looks, a).size(), 10)
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 13, "기본 10 + 업적 보상 3")
 	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
 	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")

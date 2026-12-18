@@ -8,7 +8,7 @@ signal closed
 @export var run: RunData
 ## 부위 제목 번역 키(LookData.Slot 순서).
 @export var slot_titles: Array[String] = ["LOOK_SLOT_GENDER", "LOOK_SLOT_HAIR", "LOOK_SLOT_ACCESSORY"]
-@export var choice_size: Vector2 = Vector2(64, 22)
+@export var choice_size: Vector2 = Vector2(64, 18)
 @export var selected_color: Color = Color(0.3, 0.26, 0.12)
 @export var selected_border: Color = Color(1, 0.86, 0.5)
 @export var slot_title_color: Color = Color(1, 0.86, 0.5)
@@ -47,6 +47,13 @@ func _ready() -> void:
 
 func open() -> void:
 	_pending = SaveManager.get_selected_look().duplicate()
+	# 업적 보상 외형은 달성해야 고를 수 있다(잠긴 것은 눌리지 않고, 올려 두면 어느 업적인지 보인다).
+	for buttons in _choices:
+		for b: Button in buttons:
+			var look: LookData = b.get_meta("look")
+			b.disabled = not Achievements.look_unlocked(look)
+			var ach: AchievementData = Achievements.LIST.find(look.achievement)
+			b.tooltip_text = tr("ACH_LOOK_LOCKED") % tr(ach.display_name) if ach != null else ""
 	_pending_weapon = RunManager.weapon()
 	_gear.load_from_save()
 	_refresh()
@@ -100,7 +107,7 @@ func _build() -> void:
 	body.add_child(preview)
 	var options: VBoxContainer = VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	options.add_theme_constant_override("separation", 6)
+	options.add_theme_constant_override("separation", 3)
 	body.add_child(options)
 	_options = options
 	for slot in slot_titles.size():
@@ -110,7 +117,7 @@ func _build() -> void:
 		options.add_child(title)
 		var flow: HFlowContainer = HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 4)
-		flow.add_theme_constant_override("v_separation", 4)
+		flow.add_theme_constant_override("v_separation", 3)
 		options.add_child(flow)
 		var group: ButtonGroup = ButtonGroup.new()
 		var buttons: Array[Button] = []

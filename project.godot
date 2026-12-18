@@ -27,6 +27,7 @@ SaveManager="*res://autoload/save_manager.gd"
 Sfx="*res://autoload/sfx.gd"
 ButtonFeel="*res://autoload/button_feel.gd"
 Feel="*res://autoload/feel.gd"
+Achievements="*res://autoload/achievements.gd"
 
 [display]
 

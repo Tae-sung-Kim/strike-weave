@@ -3,13 +3,13 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 28
+const VERSION: int = 29
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -174,6 +174,22 @@ static func migrate(data: Dictionary) -> Dictionary:
 				var unlocked_mode: int = _non_negative_int(raw_tiers[key].get("unlocked_tier", 0))
 				mode_tiers[str(key)] = {"unlocked_tier": unlocked_mode, "selected_tier": mini(_non_negative_int(raw_tiers[key].get("selected_tier", 0)), unlocked_mode)}
 	out["mode_tiers"] = mode_tiers
+	# v28 → v29: achievements(달성한 업적 id, 기록 값, 본 반응 키).
+	var ach: Dictionary = {"done": [], "stats": {}, "reactions": []}
+	var raw_ach: Variant = out.get("achievements", {})
+	if raw_ach is Dictionary:
+		for list_key in ["done", "reactions"]:
+			var raw_list: Variant = raw_ach.get(list_key, [])
+			if raw_list is Array:
+				for v in raw_list:
+					if v is String and not ach[list_key].has(v):
+						ach[list_key].append(v)
+		var raw_stats: Variant = raw_ach.get("stats", {})
+		if raw_stats is Dictionary:
+			for k in raw_stats:
+				if raw_stats[k] is float or raw_stats[k] is int:
+					ach["stats"][str(k)] = maxf(0.0, float(raw_stats[k]))
+	out["achievements"] = ach
 	out["version"] = VERSION
 	return out
 

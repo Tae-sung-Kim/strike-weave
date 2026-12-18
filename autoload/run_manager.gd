@@ -260,6 +260,7 @@ func _end_run(victory: bool) -> void:
 	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
 	var reward: int = _grant_reward(victory)
+	Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1

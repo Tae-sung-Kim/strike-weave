@@ -20,7 +20,7 @@ extends Control
 @export var row_min_width: float = 50.0
 ## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
 @export var top_margin: float = 6.0
-## 오른쪽 위 버튼(가이드·기록·설정·종료) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
+## 오른쪽 위 버튼(기록·설정·종료)과 왼쪽 위 버튼(가이드·업적) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
 @export var top_font_size: int = 10
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
@@ -60,6 +60,8 @@ var _currency_chip: Panel
 @onready var records_button: Button = $Buttons/Records
 @onready var guide_button: Button = $Buttons/Guide
 @onready var guide_screen: GuideScreen = $GuideScreen
+@onready var achievements_button: Button = $Buttons/Achievements
+@onready var achievement_screen: AchievementScreen = $AchievementScreen
 @onready var record_screen: RecordScreen = $RecordScreen
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -86,12 +88,12 @@ func _ready() -> void:
 	_show_version()
 	version.add_theme_font_size_override("font_size", 9)
 	version.modulate = Color(1, 1, 1, 0.5)
-	version.position = Vector2(34, 32)
+	version.position = Vector2(10, 46)
 	add_child(version)
 	_best_label = Label.new()
 	_best_label.add_theme_font_size_override("font_size", 9)
 	_best_label.modulate = Color(0.7, 1, 0.8, 0.7)
-	_best_label.position = Vector2(34, 20)
+	_best_label.position = Vector2(10, 34)
 	add_child(_best_label)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
@@ -109,6 +111,7 @@ func _ready() -> void:
 	_link(rune_button, rune_screen.open, rune_screen.closed)
 	_link(look_button, look_screen.open, look_screen.closed)
 	_link(guide_button, guide_screen.open, guide_screen.closed)
+	_link(achievements_button, achievement_screen.open, achievement_screen.closed)
 	_link(records_button, record_screen.open, record_screen.closed)
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
@@ -191,7 +194,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [guide_button, records_button, settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
@@ -274,8 +277,10 @@ func _show_version() -> void:
 
 
 func _layout_top() -> void:
-	var top: Array[Button] = [guide_button, records_button, settings_button, quit_button]
-	for b in top:
+	var top: Array[Button] = [records_button, settings_button, quit_button]
+	# 왼쪽 위: 가이드·업적(오른쪽 위와 대칭). 최고 기록·버전 글자는 그 아래.
+	var left: Array[Button] = [guide_button, achievements_button]
+	for b in top + left:
 		b.add_theme_font_size_override("font_size", top_font_size)
 	var origin: float = records_button.get_parent().global_position.x
 	var x: float = get_viewport_rect().size.x - top_margin - origin
@@ -284,6 +289,12 @@ func _layout_top() -> void:
 		top[i].offset_right = x
 		top[i].offset_left = x - w
 		x -= w + 4.0
+	var lx: float = top_margin - origin
+	for b in left:
+		var lw: float = maxf(b.get_combined_minimum_size().x + row_pad, row_min_width)
+		b.offset_left = lx
+		b.offset_right = lx + lw
+		lx += lw + 4.0
 
 
 func _notification(what: int) -> void:

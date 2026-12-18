@@ -1,0 +1,182 @@
+[gd_resource type="Resource" script_class="AchievementList" format=3]
+
+[ext_resource type="Script" path="res://resources/achievement_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://resources/achievement_data.gd" id="2_ach"]
+
+[sub_resource type="Resource" id="a1"]
+script = ExtResource("2_ach")
+id = &"stage_10"
+display_name = "ACH_STAGE_10"
+description = "ACH_STAGE_10_DESC"
+category = 0
+stat = &"best_stage"
+target = 10.0
+
+[sub_resource type="Resource" id="a2"]
+script = ExtResource("2_ach")
+id = &"stage_30"
+display_name = "ACH_STAGE_30"
+description = "ACH_STAGE_30_DESC"
+category = 0
+stat = &"best_stage"
+target = 30.0
+
+[sub_resource type="Resource" id="a3"]
+script = ExtResource("2_ach")
+id = &"stage_50"
+display_name = "ACH_STAGE_50"
+description = "ACH_STAGE_50_DESC"
+category = 0
+stat = &"best_stage"
+target = 50.0
+
+[sub_resource type="Resource" id="a4"]
+script = ExtResource("2_ach")
+id = &"rush_clear"
+display_name = "ACH_RUSH_CLEAR"
+description = "ACH_RUSH_CLEAR_DESC"
+category = 0
+stat = &"rush_clears"
+target = 1.0
+
+[sub_resource type="Resource" id="a5"]
+script = ExtResource("2_ach")
+id = &"awaken_5"
+display_name = "ACH_AWAKEN_5"
+description = "ACH_AWAKEN_5_DESC"
+category = 0
+stat = &"rush_tier"
+target = 5.0
+
+[sub_resource type="Resource" id="a6"]
+script = ExtResource("2_ach")
+id = &"awaken_10"
+display_name = "ACH_AWAKEN_10"
+description = "ACH_AWAKEN_10_DESC"
+category = 0
+stat = &"rush_tier"
+target = 10.0
+
+[sub_resource type="Resource" id="a7"]
+script = ExtResource("2_ach")
+id = &"rush_15min"
+display_name = "ACH_RUSH_15MIN"
+description = "ACH_RUSH_15MIN_DESC"
+category = 1
+stat = &"rush_time"
+target = 900.0
+lower_is_better = true
+
+[sub_resource type="Resource" id="a8"]
+script = ExtResource("2_ach")
+id = &"rush_10min"
+display_name = "ACH_RUSH_10MIN"
+description = "ACH_RUSH_10MIN_DESC"
+category = 1
+stat = &"rush_time"
+target = 600.0
+lower_is_better = true
+
+[sub_resource type="Resource" id="a9"]
+script = ExtResource("2_ach")
+id = &"kills_300"
+display_name = "ACH_KILLS_300"
+description = "ACH_KILLS_300_DESC"
+category = 1
+stat = &"run_kills"
+target = 300.0
+
+[sub_resource type="Resource" id="a10"]
+script = ExtResource("2_ach")
+id = &"kills_1000"
+display_name = "ACH_KILLS_1000"
+description = "ACH_KILLS_1000_DESC"
+category = 1
+stat = &"run_kills"
+target = 1000.0
+
+[sub_resource type="Resource" id="a11"]
+script = ExtResource("2_ach")
+id = &"mult_2"
+display_name = "ACH_MULT_2"
+description = "ACH_MULT_2_DESC"
+category = 2
+stat = &"best_mult"
+target = 2.0
+
+[sub_resource type="Resource" id="a12"]
+script = ExtResource("2_ach")
+id = &"mult_3"
+display_name = "ACH_MULT_3"
+description = "ACH_MULT_3_DESC"
+category = 2
+stat = &"best_mult"
+target = 3.0
+
+[sub_resource type="Resource" id="a13"]
+script = ExtResource("2_ach")
+id = &"reactions_10"
+display_name = "ACH_REACTIONS_10"
+description = "ACH_REACTIONS_10_DESC"
+category = 2
+stat = &"reactions"
+target = 10.0
+
+[sub_resource type="Resource" id="a14"]
+script = ExtResource("2_ach")
+id = &"reactions_all"
+display_name = "ACH_REACTIONS_ALL"
+description = "ACH_REACTIONS_ALL_DESC"
+category = 2
+stat = &"reactions"
+target = 0.0
+
+[sub_resource type="Resource" id="a15"]
+script = ExtResource("2_ach")
+id = &"boost_max"
+display_name = "ACH_BOOST_MAX"
+description = "ACH_BOOST_MAX_DESC"
+category = 2
+stat = &"boost"
+target = 2.0
+
+[sub_resource type="Resource" id="a16"]
+script = ExtResource("2_ach")
+id = &"trophy_accs"
+display_name = "ACH_TROPHY_ACCS"
+description = "ACH_TROPHY_ACCS_DESC"
+category = 3
+stat = &"trophy_accs"
+target = 0.0
+
+[sub_resource type="Resource" id="a17"]
+script = ExtResource("2_ach")
+id = &"trophy_skill"
+display_name = "ACH_TROPHY_SKILL"
+description = "ACH_TROPHY_SKILL_DESC"
+category = 3
+stat = &"trophy_skills"
+target = 1.0
+
+[sub_resource type="Resource" id="a18"]
+script = ExtResource("2_ach")
+id = &"weapons_all"
+display_name = "ACH_WEAPONS_ALL"
+description = "ACH_WEAPONS_ALL_DESC"
+category = 3
+stat = &"weapons"
+target = 0.0
+
+[sub_resource type="Resource" id="a19"]
+script = ExtResource("2_ach")
+id = &"early_fall"
+display_name = "ACH_EARLY_FALL"
+description = "ACH_EARLY_FALL_DESC"
+category = 4
+stat = &"early_fall"
+target = 1.0
+hidden = true
+
+[resource]
+script = ExtResource("1_list")
+items = Array[ExtResource("2_ach")]([SubResource("a1"),SubResource("a2"),SubResource("a3"),SubResource("a4"),SubResource("a5"),SubResource("a6"),SubResource("a7"),SubResource("a8"),SubResource("a9"),SubResource("a10"),SubResource("a11"),SubResource("a12"),SubResource("a13"),SubResource("a14"),SubResource("a15"),SubResource("a16"),SubResource("a17"),SubResource("a18"),SubResource("a19")])

@@ -1,0 +1,110 @@
+extends GutTest
+# 업적: 달성 판정·진행도, 판 끝 기록, 판 중 기록(배율·반응), 보상 외형 잠금, 세이브 변환.
+
+var _orig_path: String
+var _orig_data: Dictionary
+
+
+func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	_orig_data = SaveManager.data
+	SaveManager.data = SaveData.defaults()
+	SaveManager.save_path = "user://test_achievements.json"
+
+
+func after_each() -> void:
+	DirAccess.remove_absolute("user://test_achievements.json")
+	SaveManager.save_path = _orig_path
+	SaveManager.data = _orig_data
+
+
+func _def(stat: String, target: float, lower: bool = false) -> AchievementData:
+	var d: AchievementData = AchievementData.new()
+	d.stat = StringName(stat)
+	d.target = target
+	d.lower_is_better = lower
+	return d
+
+
+func test_list_is_valid() -> void:
+	var ids: Dictionary = {}
+	for a in Achievements.LIST.items:
+		assert_false(ids.has(a.id), "id 중복")
+		ids[a.id] = true
+		assert_ne(tr(a.display_name), a.display_name, "번역 없음: %s" % a.display_name)
+		assert_ne(tr(a.description), a.description, "번역 없음: %s" % a.description)
+	assert_gt(ids.size(), 14)
+
+
+func test_rules_done_and_progress() -> void:
+	var stage: AchievementData = _def(AchievementRules.BEST_STAGE, 10.0)
+	assert_false(AchievementRules.is_done(stage, {"best_stage": 9}, {}))
+	assert_true(AchievementRules.is_done(stage, {"best_stage": 10}, {}))
+	assert_almost_eq(AchievementRules.progress(stage, {"best_stage": 5}, {}), 0.5, 0.001)
+	var fast: AchievementData = _def(AchievementRules.RUSH_TIME, 600.0, true)
+	assert_false(AchievementRules.is_done(fast, {}, {}), "기록 없으면 미달성")
+	assert_false(AchievementRules.is_done(fast, {"rush_time": 700.0}, {}))
+	assert_true(AchievementRules.is_done(fast, {"rush_time": 590.0}, {}))
+	assert_eq(AchievementRules.progress_text(fast, {}, {}), "- / 10:00")
+	var all: AchievementData = _def(AchievementRules.REACTIONS, 0.0)
+	assert_false(AchievementRules.is_done(all, {"reactions": 23}, {"reactions": 24}))
+	assert_true(AchievementRules.is_done(all, {"reactions": 24}, {"reactions": 24}))
+
+
+func test_after_run_records_rush_and_early_fall() -> void:
+	var s: Dictionary = AchievementRules.after_run({}, true, false, true, 3, 700.0, 50, 5)
+	assert_eq(s["rush_clears"], 1)
+	assert_eq(s["rush_tier"], 3)
+	assert_eq(s["rush_time"], 700.0)
+	s = AchievementRules.after_run(s, true, false, true, 1, 800.0, 20, 5)
+	assert_eq(s["rush_time"], 700.0, "더 느리면 그대로")
+	assert_eq(s["rush_tier"], 3)
+	assert_eq(s["run_kills"], 50)
+	assert_false(s.has("early_fall"))
+	s = AchievementRules.after_run(s, false, true, false, 0, 30.0, 1, 0)
+	assert_eq(s["early_fall"], 1)
+
+
+func test_live_combo_and_reaction_unlock() -> void:
+	var got: Array = []
+	Achievements.achieved.connect(func(d: AchievementData) -> void: got.append(d.id))
+	Events.combo_landed.emit(2.0, Vector2.ZERO)
+	assert_true(Achievements.is_done(&"mult_2"))
+	assert_false(Achievements.is_done(&"mult_3"))
+	Events.reaction_seen.emit("REACTION_STEAM")
+	Events.reaction_seen.emit("REACTION_STEAM")
+	assert_eq(SaveManager.data["achievements"]["reactions"].size(), 1, "같은 반응은 한 번")
+	assert_true(got.has(&"mult_2"))
+
+
+func test_record_run_unlocks_and_saves() -> void:
+	var rush: GameMode = load("res://data/modes/boss_rush.tres")
+	Achievements.record_run(rush, true, 0, 500.0, 10, 5)
+	assert_true(Achievements.is_done(&"rush_clear"))
+	assert_true(Achievements.is_done(&"rush_10min"))
+	assert_false(Achievements.is_done(&"awaken_5"))
+	assert_true(FileAccess.file_exists("user://test_achievements.json"))
+
+
+func test_reward_look_locked_until_done() -> void:
+	var crown: LookData = load("res://data/looks/crown.tres")
+	assert_false(Achievements.look_unlocked(crown))
+	SaveManager.data["achievements"]["done"].append(String(crown.achievement))
+	assert_true(Achievements.look_unlocked(crown))
+	assert_true(Achievements.look_unlocked(load("res://data/looks/hairpin.tres")), "업적 없는 외형은 늘 열림")
+
+
+func test_migrate_cleans_achievements() -> void:
+	var old: Dictionary = SaveData.defaults()
+	old["version"] = 28
+	old.erase("achievements")
+	assert_eq(SaveData.migrate(old)["achievements"], {"done": [], "stats": {}, "reactions": []})
+	old["achievements"] = {"done": ["a", "a", 3], "stats": {"best_mult": 2, "bad": "x", "neg": -1}, "reactions": "no"}
+	assert_eq(SaveData.migrate(old)["achievements"], {"done": ["a"], "stats": {"best_mult": 2.0, "neg": 0.0}, "reactions": []})
+
+
+func test_screen_opens() -> void:
+	var screen: AchievementScreen = (load("res://scenes/ui/achievement_screen.tscn") as PackedScene).instantiate() as AchievementScreen
+	add_child_autofree(screen)
+	screen.open()
+	assert_eq(screen.list.get_child_count(), Achievements.LIST.items.size())
