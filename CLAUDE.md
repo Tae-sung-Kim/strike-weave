@@ -100,7 +100,7 @@ res://
 - 키 설정(`scripts/keybinds.gd`, `scenes/ui/keybind_screen.gd`): 이동·평타·스킬 1~5·회피·방향 이동 4키를 바꿀 수 있다. 조작 방식 프리셋(마우스 이동/키보드 이동 WASD·평타 J)이 있다. 게임패드 버튼(평타·스킬 1~5·회피)도 바꿀 수 있다(`scripts/padbinds.gd`, 설정 `padbinds`, 스틱·Start는 고정)(키 또는 좌·우클릭·가운데 클릭·옆 버튼). 쓰던 입력을 고르면 서로 맞바꾼다(이동이 항상 어딘가에 남는다). 값은 설정 `keybinds`에 저장하고 Input Map에 덮어쓴다. Esc(`pause`)는 고정.
 
 ### 세이브
-- 파일 접근은 `SaveManager`만 한다. 경로는 `user://save.json`.
+- 파일 접근은 `SaveManager`만 한다. 경로는 `user://save.dat`(Godot 내장 암호화 `open_encrypted_with_pass`, 직전 정상본 `.bak`). 디버그 실행(에디터 F5)에서만 평문 사본 `user://save.json`을 같이 쓰고, 그것이 더 새로우면(손으로 고쳤으면) 그것을 읽는다. 테스트 세이브는 이 평문 사본을 고쳐서 만든다. 내보낸 게임은 평문을 읽지 않는다.
 - JSON 최상위에 `version` 필드를 둔다. 구조를 바꾸면 version을 올리고 이전 버전 변환 함수를 추가한다.
 - 저장 대상은 판 밖 데이터(무기 강화 상태, 설정, 해금 정보)뿐이다. 판 진행 중 상태는 저장하지 않는다.
 

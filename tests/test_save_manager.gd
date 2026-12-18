@@ -19,16 +19,22 @@ func after_each() -> void:
 	SaveManager.save_path = _orig_path
 	SaveManager.data = _orig_data
 	SaveManager._save_blocked = false
-
+	SaveManager.backup_any_path = false
 
 func _clean() -> void:
-	for p in [PATH, PATH + ".tmp", PATH + ".bad"]:
+	for p in [PATH, PATH + ".tmp", PATH + ".bad", PATH + ".bak"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 func _write(path: String, text: String) -> void:
 	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()
+
+
+func _write_encrypted(path: String, text: String) -> void:
+	var f: FileAccess = FileAccess.open_encrypted_with_pass(path, FileAccess.WRITE, SaveManager.CRYPT_KEY)
 	f.store_string(text)
 	f.close()
 
@@ -53,7 +59,7 @@ func test_broken_file_moves_to_bad() -> void:
 
 
 func test_reads_tmp_when_main_missing() -> void:
-	_write(PATH + ".tmp", JSON.stringify({"version": SaveData.VERSION, "currency": 77}))
+	_write_encrypted(PATH + ".tmp", JSON.stringify({"version": SaveData.VERSION, "currency": 77}))
 	SaveManager.load_save()
 	assert_eq(SaveManager.get_currency(), 77)
 
@@ -174,3 +180,37 @@ func test_try_unlock_weapon_rolls_back_when_save_fails() -> void:
 	assert_false(SaveManager.tx.try_unlock_weapon(_paid_weapon(500)))
 	assert_eq(SaveManager.get_currency(), 500, "재화 그대로")
 	assert_eq(SaveManager.unlocked_weapon_ids(), [])
+
+
+func test_file_is_encrypted_not_plain_json() -> void:
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(12345)
+	assert_true(SaveManager.save())
+	assert_false(FileAccess.get_file_as_string(PATH).contains("currency"), "메모장으로 읽히지 않음")
+
+
+func test_plain_json_is_not_accepted() -> void:
+	_write(PATH, JSON.stringify({"version": SaveData.VERSION, "currency": 999999}))
+	SaveManager.load_save()
+	assert_eq(SaveManager.get_currency(), 0, "평문으로 바꿔 넣은 파일은 안 읽힘")
+	assert_true(FileAccess.file_exists(PATH + ".bad"))
+
+
+func test_tampered_file_restores_last_good_backup() -> void:
+	SaveManager.backup_any_path = true
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(10)
+	assert_true(SaveManager.save())
+	SaveManager.add_currency(5)
+	assert_true(SaveManager.save())
+	assert_true(FileAccess.file_exists(PATH + ".bak"), "직전 정상본")
+	# 암호화 파일 한가운데 바이트를 바꾼다(손으로 고친 것과 같음).
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(PATH)
+	bytes[bytes.size() - 5] ^= 0xFF
+	var f: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
+	f.store_buffer(bytes)
+	f.close()
+	SaveManager.load_save()
+	assert_eq(SaveManager.get_currency(), 10, "고친 파일 대신 직전 정상본")
+	assert_engine_error("md5", "엔진이 내용 검사 실패를 알림")
+	assert_true(FileAccess.file_exists(PATH + ".bad"))

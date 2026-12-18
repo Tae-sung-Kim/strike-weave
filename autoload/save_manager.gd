@@ -1,11 +1,20 @@
-# 책임: user://save.json 읽기/쓰기와 version 변환의 유일한 창구. 판 밖 데이터(무기 강화, 설정, 해금)만 저장한다.
-# 변환·파싱은 SaveData(순수 함수). 깨진 파일은 .bad로 옮겨 남기고 새로 시작한다(덮어써서 잃지 않게).
+# 책임: 세이브 읽기/쓰기와 version 변환의 유일한 창구. 판 밖 데이터(무기 강화, 설정, 해금)만 저장한다.
+# 파일은 Godot 내장 암호화(AES-256, 내용 검사 포함)로 쓴다: 메모장으로 고칠 수 없고, 고치면 열리지 않는다. 키가 게임 안에 있어 완벽한 보호는 아니다(손쉬운 수정 막기).
+# 저장할 때마다 직전 정상본을 .bak으로 남긴다. 본 파일이 안 열리면 .bad로 옮기고 .tmp → .bak 순으로 복구, 없으면 새로 시작한다.
+# 디버그 실행(에디터 F5)에서는 평문 사본 user://save.json도 같이 쓰고, 그것이 암호화 본보다 새로우면(손으로 고쳤으면) 그것을 읽는다. 내보낸 게임은 평문을 읽지도 쓰지도 않는다.
+# 변환·파싱은 SaveData(순수 함수).
 extends Node
 
 const SaveTx = preload("res://scripts/save_transactions.gd")
 
 ## 테스트에서 바꿔 쓸 수 있게 변수로 둔다.
-var save_path: String = "user://save.json"
+const MAIN_PATH: String = "user://save.dat"
+const DEBUG_PLAIN_PATH: String = "user://save.json"
+## 암호화 키. 비밀이 아니라 손쉬운 수정을 막는 용도(바꾸면 기존 세이브가 안 열린다).
+const CRYPT_KEY: String = "sw-local-save-7f3a91c2"
+var save_path: String = MAIN_PATH
+## 테스트용: 기본 경로가 아니어도 .bak을 남긴다(평소에는 기본 경로만 남겨 테스트 파일이 쌓이지 않게).
+var backup_any_path: bool = false
 var data: Dictionary = SaveData.defaults()
 ## 깨진 파일을 .bad로 못 옮겼으면 이번 실행 동안 저장하지 않는다(덮어써서 잃지 않게).
 var _save_blocked: bool = false
@@ -29,37 +38,80 @@ func _ready() -> void:
 func load_save() -> void:
 	data = SaveData.defaults()
 	_save_blocked = false
-	var path: String = save_path
-	# 바꿔 넣기 도중 꺼져 본 파일이 없고 .tmp만 남았으면 그것을 읽는다.
-	if not FileAccess.file_exists(path):
-		path = save_path + ".tmp"
-		if not FileAccess.file_exists(path):
+	if _plain_newer():
+		var plain: Variant = SaveData.parse(FileAccess.get_file_as_string(DEBUG_PLAIN_PATH))
+		if plain != null:
+			data = SaveData.migrate(plain)
 			return
-	var parsed: Variant = SaveData.parse(FileAccess.get_file_as_string(path))
-	if parsed == null:
-		push_warning("세이브 파일이 깨져 %s.bad로 옮기고 새로 시작한다" % path)
-		if DirAccess.rename_absolute(path, save_path + ".bad") != OK:
-			push_error("깨진 세이브를 옮기지 못해 이번 실행 동안 저장하지 않는다: %s" % path)
+		push_warning("평문 세이브(디버그)가 깨져 암호화 세이브를 읽는다")
+	if FileAccess.file_exists(save_path):
+		var parsed: Variant = SaveData.parse(read_encrypted(save_path))
+		if parsed != null:
+			data = SaveData.migrate(parsed)
+			return
+		push_warning("세이브 파일이 깨졌거나 고쳐져 %s.bad로 옮긴다" % save_path)
+		if DirAccess.rename_absolute(save_path, save_path + ".bad") != OK:
+			push_error("깨진 세이브를 옮기지 못해 이번 실행 동안 저장하지 않는다: %s" % save_path)
 			_save_blocked = true
-		return
-	data = SaveData.migrate(parsed)
+			return
+	# 바꿔 넣기 도중 꺼졌으면 .tmp, 본 파일이 깨졌으면 직전 정상본 .bak으로 복구한다.
+	for path in [save_path + ".tmp", save_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			var backup: Variant = SaveData.parse(read_encrypted(path))
+			if backup != null:
+				data = SaveData.migrate(backup)
+				return
 
 
-## 임시 파일에 다 쓴 뒤 바꿔 넣는다. 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
+## 암호화 파일을 글자로 읽는다. 키가 틀리거나 내용이 고쳐졌으면 "".
+func read_encrypted(path: String) -> String:
+	# 암호화 파일 머리말(GDEC)이 없으면(평문·빈 파일) 엔진 오류를 내지 않고 바로 깨진 것으로 본다.
+	var head: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if head == null or head.get_buffer(4) != "GDEC".to_ascii_buffer():
+		return ""
+	head.close()
+	var file: FileAccess = FileAccess.open_encrypted_with_pass(path, FileAccess.READ, CRYPT_KEY)
+	if file == null:
+		return ""
+	var text: String = file.get_as_text()
+	file.close()
+	return text
+
+
+## 디버그 실행이고 기본 경로이며, 평문 사본이 암호화 본보다 새롭거나 암호화 본이 없다.
+func _plain_newer() -> bool:
+	if not _plain_copy() or not FileAccess.file_exists(DEBUG_PLAIN_PATH):
+		return false
+	return not FileAccess.file_exists(save_path) or FileAccess.get_modified_time(DEBUG_PLAIN_PATH) > FileAccess.get_modified_time(save_path)
+
+
+func _plain_copy() -> bool:
+	return OS.is_debug_build() and save_path == MAIN_PATH
+
+
+## 임시 파일에 다 쓴 뒤 바꿔 넣는다(직전 본은 .bak). 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
 func save() -> bool:
 	if _save_blocked:
 		return false
 	var tmp: String = save_path + ".tmp"
-	var file: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open_encrypted_with_pass(tmp, FileAccess.WRITE, CRYPT_KEY)
 	if file == null:
 		push_error("세이브 쓰기 실패: %s (%s)" % [tmp, error_string(FileAccess.get_open_error())])
 		return false
-	file.store_string(SaveData.stringify(data))
+	var text: String = SaveData.stringify(data)
+	file.store_string(text)
 	file.close()
+	if FileAccess.file_exists(save_path) and (backup_any_path or save_path == MAIN_PATH):
+		DirAccess.rename_absolute(save_path, save_path + ".bak")
 	var err: Error = DirAccess.rename_absolute(tmp, save_path)
 	if err != OK:
 		push_error("세이브 바꿔 넣기 실패: %s" % error_string(err))
 		return false
+	if _plain_copy():
+		var plain: FileAccess = FileAccess.open(DEBUG_PLAIN_PATH, FileAccess.WRITE)
+		if plain != null:
+			plain.store_string(text)
+			plain.close()
 	return true
 
 
