@@ -595,7 +595,7 @@ GUIDE_MULT_RANGE,"최종 배율 = 순서 콤보 × 속성 상성 (×%s~×%s로 �
 GUIDE_BOOST,"스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스킬이 여러 발로 강화돼요.","Chain %d or more skills in a row and every skill fires extra copies."
 GUIDE_NO_RUNE,"룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","Skills without a rune deal %d%% more damage."
 GUIDE_BASIC_ATTACK,"평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","Basic attacks deal fixed damage and do not affect combo order."
-GUIDE_DODGE,"회피하는 순간 아주 짧게 무적이 돼요.","Dodging grants a brief moment of invincibility."
+GUIDE_DODGE,"회피하는 순간 아주 짧게 무적이 돼요. 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요.","Dodging grants a brief moment of invincibility. Dodge right as an attack lands for a Perfect Dodge (brief slow-motion)."
 GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요. 초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag. Green raises, red lowers."
 GUIDE_REACTION_INTRO,"적에게 걸린 상태에 다른 속성 공격이 맞으면 반응이 터져요.","Hitting an enemy's status with another element triggers a reaction."
 GUIDE_R_CONSUME,상태 지움,clears status
@@ -710,11 +710,14 @@ ACH_LOW_HP_BOSS,기사회생,Last Stand
 ACH_LOW_HP_BOSS_DESC,체력 10% 이하로 보스 처치,Defeat a boss with 10% HP or less
 ACH_RUN_REACTIONS_50,원소 폭풍,Elemental Storm
 ACH_RUN_REACTIONS_50_DESC,한 판에 속성 반응 %s번 터뜨리기,Trigger %s reactions in one run
-ACH_DODGE_100,날렵한 몸놀림,Nimble
-ACH_DODGE_100_DESC,누적 회피 %s번,Dodge %s times in total
-ACH_DODGE_1000,그림자 걸음,Shadow Step
-ACH_DODGE_1000_DESC,누적 회피 %s번,Dodge %s times in total
 ACH_BASIC_ONLY,맨손의 미학,Bare Basics
 ACH_BASIC_ONLY_DESC,스킬 없이 평타만으로 웨이브 하나 클리어,Clear a wave using only basic attacks
 ACH_NO_GEAR_RUSH,맨몸의 사냥꾼,Unadorned Hunter
 ACH_NO_GEAR_RUSH_DESC,장신구 없이 보스 러시 클리어,Clear Boss Rush with no accessories equipped
+PERFECT_DODGE,완벽 회피!,Perfect dodge!
+ACH_DODGE_10,아슬아슬,Close Call
+ACH_DODGE_10_DESC,완벽 회피 %s번 (공격이 닿기 직전에 회피),Perfect dodge %s times (dodge right as an attack lands)
+ACH_DODGE_100,날렵한 몸놀림,Nimble
+ACH_DODGE_100_DESC,완벽 회피 %s번,Perfect dodge %s times
+ACH_DODGE_1000,그림자 걸음,Shadow Step
+ACH_DODGE_1000_DESC,완벽 회피 %s번,Perfect dodge %s times

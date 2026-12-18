@@ -32,7 +32,7 @@ func _ready() -> void:
 	Events.player_hurt.connect(func(_amount: int) -> void: _hurt_in_wave = true)
 	Events.player_health_changed.connect(func(current: int, max_hp: int) -> void: _hp_ratio = float(current) / maxf(1.0, max_hp))
 	Events.skill_used.connect(func(_index: int, _cd: float) -> void: _skill_in_wave = true)
-	Events.dodge_used.connect(_on_dodge_used)
+	Events.perfect_dodge.connect(_on_perfect_dodge)
 
 
 ## 총 플레이 시간(메뉴 포함, 창이 켜져 있는 동안). 저장은 다른 저장 때 함께 된다.
@@ -161,10 +161,11 @@ func _on_wave_cleared(_index: int) -> void:
 		_bump(AchievementRules.BASIC_ONLY, 1.0)
 
 
-## 회피 횟수(누적). 달성 확인은 판 끝.
-func _on_dodge_used(_cooldown: float) -> void:
+## 완벽 회피 횟수(누적). 드물어서 바로 달성을 확인한다.
+func _on_perfect_dodge(_at: Vector2) -> void:
 	var s: Dictionary = _store()["stats"]
 	s[AchievementRules.DODGES] = float(s.get(AchievementRules.DODGES, 0.0)) + 1.0
+	check()
 
 
 func _on_combo_boosted(_chain: int, level: int) -> void:

@@ -35,6 +35,11 @@ var _poison_stacks: int = 0
 @export var miss_invuln_time: float = 0.4
 var _hp: int = 0
 var _invuln_left: float = 0.0
+## 완벽 회피 판정: 회피 무적 동안 맞을 뻔한 공격(돌진 접촉·적 투사체·내려찍기)이 있었나. 회피 한 번에 한 번만 센다.
+var _dodge_window: float = 0.0
+var _dodge_scored: bool = false
+## 적 투사체 레이어(완벽 회피 때 겹침 확인용으로만 본다).
+const ENEMY_PROJECTILE_LAYER: int = 5
 var _blink_left: float = 0.0
 var _flash_tween: Tween
 var _flash_material: ShaderMaterial
@@ -50,6 +55,7 @@ func set_max_hp(value: int) -> void:
 
 
 func _ready() -> void:
+	set_collision_mask_value(ENEMY_PROJECTILE_LAYER, true)
 	assert(visual != null and flash_body != null, "PlayerHealth에 visual과 flash_body를 연결해야 한다")
 	_flash_material = flash_body.material as ShaderMaterial
 	_hp = max_hp
@@ -61,6 +67,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_invuln_left = maxf(0.0, _invuln_left - delta)
+	if _dodge_window > 0.0:
+		_dodge_window -= delta
+		_check_near_miss()
 	_blink_left = maxf(0.0, _blink_left - delta)
 	_update_burn(delta)
 	_update_poison(delta)
@@ -74,6 +83,34 @@ func grant_invuln(time: float) -> void:
 	_invuln_left = maxf(_invuln_left, time)
 	_blink_left = 0.0
 	visual.visible = true
+
+
+## 회피를 시작할 때(Player): 이 시간 동안 맞을 뻔한 공격이 있으면 완벽 회피.
+func start_dodge_window(time: float) -> void:
+	_dodge_window = time
+	_dodge_scored = false
+
+
+## 회피 중 돌진하는 적이나 적 투사체가 몸에 겹쳤나(무적이라 실제로는 안 맞는다).
+func _check_near_miss() -> void:
+	if _dodge_scored:
+		return
+	for body in get_overlapping_bodies():
+		var enemy: Enemy = body as Enemy
+		if enemy != null and enemy.current_contact_damage() > 0:
+			_score_dodge()
+			return
+	for area in get_overlapping_areas():
+		if area is Projectile:
+			_score_dodge()
+			return
+
+
+func _score_dodge() -> void:
+	if _dodge_scored:
+		return
+	_dodge_scored = true
+	Events.perfect_dodge.emit(global_position)
 
 
 ## 닿아 있는 적 중 가장 센 접촉 대미지 하나만 받는다(걷는 적은 0, 돌진 중인 적만).
@@ -96,6 +133,8 @@ func _check_contact_damage() -> void:
 
 ## 적 공격(접촉·내려찍기·투사체)이 맞혔다. 무적이면 무시, 막는 중이고 앞쪽이면 막고 원인 적에 막힘 표시.
 func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
+	if _invuln_left > 0.0 and _dodge_window > 0.0 and _hp > 0:
+		_score_dodge()
 	if _invuln_left > 0.0 or _hp <= 0:
 		return HitResult.IGNORED
 	if block_filter.is_valid() and block_filter.call(from):

@@ -64,6 +64,8 @@ signal skill_slots_changed(skills: Array[SkillData])
 signal skill_used(index: int, cooldown: float)
 ## 회피를 썼다(HUD 쿨타임 표시용).
 signal dodge_used(cooldown: float)
+## 회피 무적 중 맞을 뻔한 공격을 피했다(완벽 회피, 회피 한 번에 한 번).
+signal perfect_dodge(at: Vector2)
 ## 다음 단계(웨이브)가 시작돼 스킬·회피 쿨타임을 모두 초기화했다.
 signal cooldowns_reset
 ## 지팡이 집중: 쌓인 횟수, 다음 타격에 붙는 보너스(0.14 = +14%), 이 시간(초) 안에 못 맞히면 초기화.

@@ -177,7 +177,7 @@ func test_run_reactions_and_dodges() -> void:
 		Events.reaction_seen.emit("REACTION_STEAM")
 	assert_true(Achievements.is_done(&"run_reactions_50"))
 	for i in 100:
-		Achievements._on_dodge_used(1.0)
+		Achievements._on_perfect_dodge(Vector2.ZERO)
 	Achievements.check()
 	assert_true(Achievements.is_done(&"dodge_100"))
 
@@ -190,3 +190,22 @@ func test_no_gear_rush() -> void:
 	SaveManager.data["equipped_accessories"] = {}
 	Achievements.record_run(rush, true, 0, 500.0, 10, 5)
 	assert_true(Achievements.is_done(&"no_gear_rush"))
+
+
+func test_perfect_dodge_only_when_attack_would_hit_during_dodge() -> void:
+	var player: Player = (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+	add_child_autofree(player)
+	var got: Array = []
+	var on_dodge: Callable = func(_at: Vector2) -> void: got.append(1)
+	Events.perfect_dodge.connect(on_dodge)
+	var hp: PlayerHealth = player.health
+	hp.grant_invuln(0.2)
+	assert_eq(hp.take_hit(5, Vector2.ZERO), PlayerHealth.HitResult.IGNORED)
+	assert_eq(got.size(), 0, "회피가 아닌 무적(피격 후 등)은 완벽 회피 아님")
+	hp.start_dodge_window(0.2)
+	hp.take_hit(5, Vector2.ZERO)
+	hp.take_hit(5, Vector2.ZERO)
+	assert_eq(got.size(), 1, "회피 중 맞을 뻔함 = 완벽 회피, 한 번만")
+	hp.start_dodge_window(0.2)
+	assert_eq(got.size(), 1, "공격이 없으면 그냥 회피")
+	Events.perfect_dodge.disconnect(on_dodge)

@@ -47,6 +47,8 @@ func hitstop_for(strength: int) -> float:
 ## 웨이브의 마지막 적·보스를 잡으면 느려지는 처치 슬로모: 속도 배율과 시간(실제 초).
 @export_range(0.05, 1.0, 0.05) var slowmo_scale: float = 0.3
 @export_range(0.0, 1.0, 0.05) var slowmo_duration: float = 0.3
+## 완벽 회피(회피 무적 중 맞을 뻔한 공격을 피함) 슬로모 시간(실제 초, 배율은 slowmo_scale). 0이면 끔.
+@export_range(0.0, 1.0, 0.05) var perfect_dodge_slowmo: float = 0.35
 @export_group("Spark")
 ## 타격 불꽃 크기 배율과 개수(강도별). LIGHT는 기본(1, 1개).
 @export_range(0.5, 3.0, 0.1) var spark_scale_heavy: float = 1.3

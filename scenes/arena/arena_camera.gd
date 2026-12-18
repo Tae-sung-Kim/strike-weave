@@ -33,6 +33,7 @@ func _ready() -> void:
 	Events.wave_cleared.connect(_on_wave_cleared)
 	Events.combo_boosted.connect(_on_combo_boosted)
 	Events.hit_landed.connect(_on_hit_landed)
+	Events.perfect_dodge.connect(_on_perfect_dodge)
 
 
 func _exit_tree() -> void:
@@ -106,6 +107,14 @@ func _on_wave_cleared(_wave_index: int) -> void:
 	if not SaveManager.get_setting("kill_fx"):
 		return
 	_slow_end = maxf(_slow_end, _now() + Feel.config.slowmo_duration)
+
+
+## 완벽 회피: 잠깐 느려지고 살짝 확대(처치 연출 설정과 상관없이, 타이밍 보상이라 늘 켠다).
+func _on_perfect_dodge(_at: Vector2) -> void:
+	if Feel.config.perfect_dodge_slowmo <= 0.0:
+		return
+	_slow_end = maxf(_slow_end, _now() + Feel.config.perfect_dodge_slowmo)
+	_punch()
 
 
 ## 콤보 강화(연속 3회+): 단계가 높을수록 화면이 더 흔들리고, 최대 단계에서는 카메라 펀치도.

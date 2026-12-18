@@ -273,6 +273,7 @@ func _start_dodge() -> void:
 	set_collision_mask_value(ENEMY_LAYER, false)
 	set_collision_layer_value(PLAYER_LAYER, false)
 	health.grant_invuln(dodge_invuln_time)
+	health.start_dodge_window(dodge_invuln_time)
 	_dodge_cooldown_left = dodge_cooldown
 	Events.dodge_used.emit(dodge_cooldown)
 	_motion_left = 0.0

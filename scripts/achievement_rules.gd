@@ -28,8 +28,8 @@ const SKILL_MAX: String = "skill_max"
 const SKILL_OPTION: String = "skill_option"
 const TWO_OPTIONS: String = "two_options"
 const STORAGE: String = "storage"
-## 전투: 회피 횟수(누적), 한 판 반응 횟수(최고), 피격 없이 보스 처치, 체력 10% 이하로 보스 처치. 숨은: 스킬 없이 평타만으로 웨이브 클리어, 장신구 없이 보스 러시 클리어.
-const DODGES: String = "dodges"
+## 전투: 완벽 회피 횟수(누적), 한 판 반응 횟수(최고), 피격 없이 보스 처치, 체력 10% 이하로 보스 처치. 숨은: 스킬 없이 평타만으로 웨이브 클리어, 장신구 없이 보스 러시 클리어.
+const DODGES: String = "perfect_dodges"
 const RUN_REACTIONS: String = "run_reactions"
 const NO_HIT_BOSS: String = "no_hit_boss"
 const LOW_HP_BOSS: String = "low_hp_boss"

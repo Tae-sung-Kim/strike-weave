@@ -31,6 +31,7 @@ extends Node2D
 ## 속성 반응 이름(증기 폭발! 등): 배율 글자보다 위에, 가장 큰 글자로.
 @export var reaction_offset: Vector2 = Vector2(-20.0, -34.0)
 @export var reaction_suffix: String = "!"
+@export var perfect_dodge_color: Color = Color(0.55, 0.9, 1.0)
 
 var _labels: LabelPool = LabelPool.new()
 ## 떠 있는 글자들(새 글자가 같은 자리에 겹치지 않게 위로 밀 때 쓴다).
@@ -44,6 +45,7 @@ var _active: Array[Label] = []
 func _ready() -> void:
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.reaction_triggered.connect(_on_reaction_triggered)
+	Events.perfect_dodge.connect(_on_perfect_dodge)
 
 
 func _on_combo_landed(multiplier: float, at: Vector2) -> void:
@@ -71,6 +73,11 @@ func _release(label: Label) -> void:
 
 func _on_reaction_triggered(reaction_name: String, at: Vector2, color: Color) -> void:
 	_pop(reaction_name + reaction_suffix, at + reaction_offset, color, reaction_font_size)
+
+
+## 완벽 회피 글자(반응 이름과 같은 크기, 하늘색).
+func _on_perfect_dodge(at: Vector2) -> void:
+	_pop(tr("PERFECT_DODGE"), at + reaction_offset, perfect_dodge_color, reaction_font_size)
 
 
 ## 글자 하나를 띄운다(가까이 떠 있는 글자가 있으면 그 위로 쌓는다).
