@@ -1,6 +1,6 @@
 class_name MenuAtmosphere
 extends Node2D
-# 책임: 메인 메뉴 던전 분위기(그림 파일 없이 _draw). 천장 쪽 어둠, 제목 뒤로 비스듬히 떨어지는 희미한 빛줄기, 바닥에 천천히 흐르는 안개.
+# 책임: 메인 메뉴 던전 분위기(그림 파일 없이 _draw). 천장 쪽 어둠, 오른쪽 캐릭터 위로 비스듬히 떨어지는 희미한 빛줄기, 캐릭터 받침대, 바닥에 천천히 흐르는 안개.
 # 바닥·벽·횃불 위, 메뉴 글자 아래에 둔다. 모든 값은 에디터에서 조정한다.
 
 @export var screen_size: Vector2 = Vector2(640, 360)
@@ -10,14 +10,22 @@ extends Node2D
 @export var ceiling_color: Color = Color(0.0, 0.0, 0.02, 0.7)
 @export_group("Light shaft")
 ## 빛줄기 윗변 가운데 x, 윗변·아랫변 폭, 아래로 내려가며 오른쪽으로 비껴가는 정도.
-@export var shaft_x: float = 300.0
+@export var shaft_x: float = 410.0
 @export var shaft_top_width: float = 70.0
 @export var shaft_bottom_width: float = 220.0
-@export var shaft_lean: float = 60.0
+@export var shaft_lean: float = 38.0
 @export var shaft_color: Color = Color(1.0, 0.85, 0.6, 0.07)
 ## 빛줄기가 숨쉬듯 밝아졌다 어두워지는 폭과 주기(초).
 @export var shaft_pulse: float = 0.3
 @export var shaft_period: float = 5.0
+@export_group("Pedestal")
+## 오른쪽 캐릭터가 서는 돌 받침대: 윗면 가운데, 반지름(가로·세로), 두께.
+@export var pedestal_center: Vector2 = Vector2(448, 286)
+@export var pedestal_radius: Vector2 = Vector2(62, 13)
+@export var pedestal_height: float = 12.0
+@export var pedestal_top: Color = Color(0.3, 0.28, 0.34)
+@export var pedestal_side: Color = Color(0.15, 0.14, 0.18)
+@export var pedestal_rim: Color = Color(1.0, 0.8, 0.45, 0.35)
 @export_group("Fog")
 @export var fog_count: int = 9
 @export var fog_y: float = 330.0
@@ -45,6 +53,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_ceiling()
 	_draw_shaft()
+	_draw_pedestal()
 	_draw_fog()
 
 
@@ -63,6 +72,20 @@ func _draw_shaft() -> void:
 		Vector2(shaft_x - shaft_top_width / 2.0, 0), Vector2(shaft_x + shaft_top_width / 2.0, 0),
 		Vector2(bx + shaft_bottom_width / 2.0, screen_size.y), Vector2(bx - shaft_bottom_width / 2.0, screen_size.y)]),
 		PackedColorArray([top, top, bottom, bottom]))
+
+
+## 받침대: 옆면(아래 타원 + 사각), 윗면 타원, 빛이 닿는 금빛 테두리.
+func _draw_pedestal() -> void:
+	var c: Vector2 = pedestal_center
+	var squash: Vector2 = Vector2(1.0, pedestal_radius.y / pedestal_radius.x)
+	draw_set_transform(c + Vector2(0, pedestal_height), 0.0, squash)
+	draw_circle(Vector2.ZERO, pedestal_radius.x, pedestal_side)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_rect(Rect2(c.x - pedestal_radius.x, c.y, pedestal_radius.x * 2.0, pedestal_height), pedestal_side)
+	draw_set_transform(c, 0.0, squash)
+	draw_circle(Vector2.ZERO, pedestal_radius.x, pedestal_top)
+	draw_arc(Vector2.ZERO, pedestal_radius.x - 1.0, 0.0, TAU, 48, pedestal_rim, 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## 납작한 타원 여러 개가 서로 다른 속도로 옆으로 흐른다(화면 밖으로 나가면 반대편에서 다시 들어온다).

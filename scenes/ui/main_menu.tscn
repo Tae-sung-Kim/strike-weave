@@ -4,9 +4,7 @@
 [ext_resource type="FontFile" uid="uid://4jto0h8ioa8h" path="res://assets/fonts/nanum/NanumGothic-Bold.ttf" id="4_bold"]
 [ext_resource type="Script" uid="uid://gh4rysb14uep" path="res://scenes/ui/menu_stage.gd" id="5_stage"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="7_charger"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_tank.tscn" id="8_tank"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="9_shooter"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="90_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/weapon_screen.tscn" id="91_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_screen.tscn" id="92_skills"]
@@ -144,16 +142,18 @@ color_ramp = SubResource("Gradient_ember")
 
 [node name="Stage" type="Node2D" parent="." unique_id=430091260]
 script = ExtResource("5_stage")
-figures = Array[PackedScene]([ExtResource("8_tank"), ExtResource("7_charger"), ExtResource("6_player"), ExtResource("9_shooter"), ExtResource("7_charger")])
-positions = Array[Vector2]([Vector2(96, 314), Vector2(204, 322), Vector2(320, 318), Vector2(440, 318), Vector2(548, 322)])
-tints = Array[Color]([Color(0.6, 0.48, 0.36, 1), Color(0.95, 0.3, 0.25, 1), Color(1, 1, 1, 1), Color(0.65, 0.45, 0.9, 1), Color(0.3, 0.5, 1, 1)])
+figures = Array[PackedScene]([ExtResource("8_tank"), ExtResource("6_player")])
+positions = Array[Vector2]([Vector2(448, 160), Vector2(448, 232)])
+tints = Array[Color]([Color(0.12, 0.08, 0.16, 0.55), Color(1, 1, 1, 1)])
+scales = Array[float]([6.0, 4.5])
 hand_angle_deg = -50.0
 
 [node name="Title" type="Label" parent="." unique_id=1589015364]
 layout_mode = 0
-offset_top = 18.0
-offset_right = 640.0
-offset_bottom = 62.0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 330.0
+offset_bottom = 54.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 theme_override_colors/font_shadow_color = Color(0.35, 0.12, 0.05, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.1, 1)
@@ -162,25 +162,25 @@ theme_override_constants/shadow_offset_y = 3
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 33
-horizontal_alignment = 1
 
 [node name="Tagline" type="Label" parent="."]
 layout_mode = 0
-offset_top = 52.0
-offset_right = 640.0
-offset_bottom = 66.0
+offset_left = 17.0
+offset_top = 50.0
+offset_right = 300.0
+offset_bottom = 80.0
 theme_override_colors/font_color = Color(0.82, 0.8, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.07, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 9
-horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Currency" type="Label" parent="." unique_id=1866661272]
 layout_mode = 0
-offset_left = 220.0
-offset_top = 68.0
-offset_right = 420.0
-offset_bottom = 84.0
+offset_left = 348.0
+offset_top = 318.0
+offset_right = 548.0
+offset_bottom = 334.0
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0.04, 0.04, 0.07, 1)
 theme_override_constants/outline_size = 4
@@ -188,17 +188,17 @@ horizontal_alignment = 1
 
 [node name="Buttons" type="Control" parent="." unique_id=1751330974]
 anchors_preset = 0
-offset_left = 140.0
-offset_top = 97.0
-offset_right = 500.0
-offset_bottom = 280.0
+offset_left = 16.0
+offset_top = 92.0
+offset_right = 248.0
+offset_bottom = 300.0
 
 [node name="Backdrop" type="ColorRect" parent="Buttons" unique_id=1032305687]
 layout_mode = 0
-offset_left = -12.0
+offset_left = -10.0
 offset_top = -10.0
-offset_right = 372.0
-offset_bottom = 196.0
+offset_right = 242.0
+offset_bottom = 218.0
 mouse_filter = 2
 color = Color(0.04, 0.04, 0.07, 0.8)
 
@@ -206,206 +206,206 @@ color = Color(0.04, 0.04, 0.07, 0.8)
 layout_mode = 0
 offset_left = 0.0
 offset_top = 0.0
-offset_right = 360.0
-offset_bottom = 44.0
+offset_right = 232.0
+offset_bottom = 40.0
 theme_override_font_sizes/font_size = 22
 text = "MENU_START"
 
 [node name="Card" type="ColorRect" parent="Buttons" unique_id=794408363]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 52.0
-offset_right = 360.0
-offset_bottom = 146.0
+offset_top = 48.0
+offset_right = 232.0
+offset_bottom = 140.0
 mouse_filter = 2
 color = Color(0.1, 0.1, 0.14, 0.85)
 
 [node name="ModeTitle" type="Label" parent="Buttons" unique_id=2007425522]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 60.0
-offset_right = 72.0
-offset_bottom = 84.0
+offset_left = 8.0
+offset_top = 54.0
+offset_right = 54.0
+offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_MODE_TITLE"
 vertical_alignment = 1
 
 [node name="ModePrev" type="Button" parent="Buttons" unique_id=615734367]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 60.0
-offset_right = 104.0
-offset_bottom = 84.0
+offset_left = 56.0
+offset_top = 54.0
+offset_right = 78.0
+offset_bottom = 78.0
 text = "<"
 
 [node name="ModeLabel" type="Label" parent="Buttons" unique_id=1105917451]
 layout_mode = 0
-offset_left = 108.0
-offset_top = 60.0
-offset_right = 320.0
-offset_bottom = 84.0
+offset_left = 80.0
+offset_top = 54.0
+offset_right = 206.0
+offset_bottom = 78.0
 theme_override_colors/font_color = Color(0.7, 0.9, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ModeNext" type="Button" parent="Buttons" unique_id=771844602]
 layout_mode = 0
-offset_left = 324.0
-offset_top = 60.0
-offset_right = 350.0
-offset_bottom = 84.0
+offset_left = 208.0
+offset_top = 54.0
+offset_right = 230.0
+offset_bottom = 78.0
 text = ">"
 
 [node name="TierTitle" type="Label" parent="Buttons" unique_id=1449476075]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 88.0
-offset_right = 72.0
-offset_bottom = 112.0
+offset_left = 8.0
+offset_top = 82.0
+offset_right = 54.0
+offset_bottom = 106.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_TIER_TITLE"
 vertical_alignment = 1
 
 [node name="TierPrev" type="Button" parent="Buttons" unique_id=1609282168]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 88.0
-offset_right = 104.0
-offset_bottom = 112.0
+offset_left = 56.0
+offset_top = 82.0
+offset_right = 78.0
+offset_bottom = 106.0
 text = "<"
 
 [node name="TierLabel" type="Label" parent="Buttons" unique_id=1418212]
 layout_mode = 0
-offset_left = 108.0
-offset_top = 88.0
-offset_right = 320.0
-offset_bottom = 112.0
+offset_left = 80.0
+offset_top = 82.0
+offset_right = 206.0
+offset_bottom = 106.0
 theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="TierNext" type="Button" parent="Buttons" unique_id=106886696]
 layout_mode = 0
-offset_left = 324.0
-offset_top = 88.0
-offset_right = 350.0
-offset_bottom = 112.0
+offset_left = 208.0
+offset_top = 82.0
+offset_right = 230.0
+offset_bottom = 106.0
 text = ">"
 
 [node name="StageTitle" type="Label" parent="Buttons"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 116.0
-offset_right = 72.0
-offset_bottom = 140.0
+offset_left = 8.0
+offset_top = 110.0
+offset_right = 54.0
+offset_bottom = 134.0
 theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_STAGE_TITLE"
 vertical_alignment = 1
 
 [node name="StagePrev" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 116.0
-offset_right = 104.0
-offset_bottom = 140.0
+offset_left = 56.0
+offset_top = 110.0
+offset_right = 78.0
+offset_bottom = 134.0
 text = "<"
 
 [node name="StageLabel" type="Label" parent="Buttons"]
 layout_mode = 0
-offset_left = 108.0
-offset_top = 116.0
-offset_right = 320.0
-offset_bottom = 140.0
+offset_left = 80.0
+offset_top = 110.0
+offset_right = 206.0
+offset_bottom = 134.0
 theme_override_colors/font_color = Color(0.6, 1, 0.7, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="StageNext" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 324.0
-offset_top = 116.0
-offset_right = 350.0
-offset_bottom = 140.0
+offset_left = 208.0
+offset_top = 110.0
+offset_right = 230.0
+offset_bottom = 134.0
 text = ">"
 
 [node name="Weapon" type="Button" parent="Buttons" unique_id=773807928]
 layout_mode = 0
 offset_left = 0.0
-offset_top = 156.0
-offset_right = 50.0
-offset_bottom = 184.0
+offset_top = 150.0
+offset_right = 74.0
+offset_bottom = 176.0
 text = "MENU_WEAPON"
 
 [node name="Look" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 56.0
-offset_top = 156.0
-offset_right = 106.0
-offset_bottom = 184.0
+offset_left = 79.0
+offset_top = 150.0
+offset_right = 153.0
+offset_bottom = 176.0
 text = "MENU_LOOK_TITLE"
 
 [node name="Equip" type="Button" parent="Buttons" unique_id=963088231]
 layout_mode = 0
-offset_left = 112.0
-offset_top = 156.0
-offset_right = 188.0
-offset_bottom = 184.0
+offset_left = 0.0
+offset_top = 182.0
+offset_right = 114.0
+offset_bottom = 208.0
 text = "MENU_EQUIP"
 
 [node name="Rune" type="Button" parent="Buttons" unique_id=1111478046]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 156.0
-offset_right = 360.0
-offset_bottom = 184.0
+offset_left = 158.0
+offset_top = 150.0
+offset_right = 232.0
+offset_bottom = 176.0
 text = "MENU_RUNES"
 
 [node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
-offset_left = 194.0
-offset_top = 156.0
-offset_right = 294.0
-offset_bottom = 184.0
+offset_left = 118.0
+offset_top = 182.0
+offset_right = 232.0
+offset_bottom = 208.0
 text = "MENU_SKILLS"
 
 [node name="Guide" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 174.0
-offset_top = -88.0
-offset_right = 234.0
-offset_bottom = -66.0
+offset_left = 0.0
+offset_top = -82.0
+offset_right = 50.0
+offset_bottom = -60.0
 text = "MENU_GUIDE"
 
 [node name="Achievements" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 110.0
-offset_top = -88.0
-offset_right = 170.0
-offset_bottom = -66.0
+offset_left = 0.0
+offset_top = -82.0
+offset_right = 50.0
+offset_bottom = -60.0
 text = "MENU_ACHIEVEMENTS"
 
 [node name="Records" type="Button" parent="Buttons"]
 layout_mode = 0
-offset_left = 238.0
-offset_top = -88.0
-offset_right = 298.0
-offset_bottom = -66.0
+offset_left = 0.0
+offset_top = -82.0
+offset_right = 50.0
+offset_bottom = -60.0
 text = "MENU_RECORDS"
 
 [node name="Settings" type="Button" parent="Buttons" unique_id=502208258]
 layout_mode = 0
-offset_left = 302.0
-offset_top = -88.0
-offset_right = 362.0
-offset_bottom = -66.0
+offset_left = 0.0
+offset_top = -82.0
+offset_right = 50.0
+offset_bottom = -60.0
 text = "SETTINGS"
 
 [node name="Quit" type="Button" parent="Buttons" unique_id=784207491]
 layout_mode = 0
-offset_left = 366.0
-offset_top = -88.0
-offset_right = 426.0
-offset_bottom = -66.0
+offset_left = 0.0
+offset_top = -82.0
+offset_right = 50.0
+offset_bottom = -60.0
 text = "MENU_QUIT"
 
 [node name="SettingsMenu" parent="." unique_id=165058071 instance=ExtResource("90_settings")]

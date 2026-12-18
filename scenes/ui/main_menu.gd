@@ -13,14 +13,14 @@ extends Control
 @export var tier_base_text: String = "TIER_BASE"
 @export var tier_run: RunData = preload("res://data/waves/run_default.tres")
 
-## 아래 줄 버튼: 가운데 x, 버튼 사이 간격, 글자 좌우 여백, 최소 폭.
-@export var row_center: float = 180.0
+## 준비 메뉴 버튼(왼쪽 패널 아래 두 줄): 줄 폭, 버튼 사이 간격. 위쪽 버튼의 글자 좌우 여백, 최소 폭.
+@export var row_width: float = 232.0
 @export var row_gap: float = 8.0
 @export var row_pad: float = 4.0
 @export var row_min_width: float = 50.0
 ## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
 @export var top_margin: float = 6.0
-## 오른쪽 위 버튼(기록·설정·종료)과 왼쪽 위 버튼(가이드·업적) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
+## 오른쪽 위 버튼(가이드·업적·기록·설정·종료) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
 @export var top_font_size: int = 10
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
@@ -88,12 +88,12 @@ func _ready() -> void:
 	_show_version()
 	version.add_theme_font_size_override("font_size", 9)
 	version.modulate = Color(1, 1, 1, 0.5)
-	version.position = Vector2(10, 46)
+	version.position = Vector2(18, 330)
 	add_child(version)
 	_best_label = Label.new()
 	_best_label.add_theme_font_size_override("font_size", 9)
 	_best_label.modulate = Color(0.7, 1, 0.8, 0.7)
-	_best_label.position = Vector2(10, 34)
+	_best_label.position = Vector2(18, 316)
 	add_child(_best_label)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
@@ -196,7 +196,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, rune_button], [equip_button, skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
@@ -256,33 +256,23 @@ func _refresh_stage() -> void:
 	_link_focus()
 
 
-## 아래 줄 버튼(무기·외형·장착·스킬·룬)을 글자 폭에 맞춰 일정한 간격으로 가운데에 늘어놓는다(영어 글자가 길어져도 붙지 않게).
+## 준비 메뉴 두 줄(무기·외형·룬 / 스킬 장착·스킬 조합)을 패널 폭에 똑같이 나눠 채운다.
 func _layout_row() -> void:
-	var row: Array[Button] = [weapon_button, look_button, equip_button, skills_button, rune_button]
-	var total: float = 0.0
-	var widths: Array[float] = []
-	for b in row:
-		var w: float = maxf(b.get_combined_minimum_size().x + row_pad, row_min_width)
-		widths.append(w)
-		total += w
-	total += row_gap * (row.size() - 1)
-	var x: float = row_center - total / 2.0
-	for i in row.size():
-		row[i].offset_left = x
-		row[i].offset_right = x + widths[i]
-		x += widths[i] + row_gap
+	for row: Array in [[weapon_button, look_button, rune_button], [equip_button, skills_button]]:
+		var w: float = (row_width - row_gap * (row.size() - 1)) / row.size()
+		for i in row.size():
+			row[i].offset_left = i * (w + row_gap)
+			row[i].offset_right = row[i].offset_left + w
 
 
-## 오른쪽 위 버튼(가이드·기록·설정·종료)을 화면 오른쪽 끝에 붙여 늘어놓는다(영어로 글자가 길어져도 제목과 겹치지 않게).
+## 오른쪽 위 버튼(가이드·업적·기록·설정·종료)을 화면 오른쪽 끝에 붙여 늘어놓는다(영어로 글자가 길어져도 제목과 겹치지 않게).
 func _show_version() -> void:
 	_version_label.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
 
 
 func _layout_top() -> void:
-	var top: Array[Button] = [records_button, settings_button, quit_button]
-	# 왼쪽 위: 가이드·업적(오른쪽 위와 대칭). 최고 기록·버전 글자는 그 아래.
-	var left: Array[Button] = [guide_button, achievements_button]
-	for b in top + left:
+	var top: Array[Button] = [guide_button, achievements_button, records_button, settings_button, quit_button]
+	for b in top:
 		b.add_theme_font_size_override("font_size", top_font_size)
 	var origin: float = records_button.get_parent().global_position.x
 	var x: float = get_viewport_rect().size.x - top_margin - origin
@@ -291,12 +281,6 @@ func _layout_top() -> void:
 		top[i].offset_right = x
 		top[i].offset_left = x - w
 		x -= w + 4.0
-	var lx: float = top_margin - origin
-	for b in left:
-		var lw: float = maxf(b.get_combined_minimum_size().x + row_pad, row_min_width)
-		b.offset_left = lx
-		b.offset_right = lx + lw
-		lx += lw + 4.0
 
 
 func _notification(what: int) -> void:
@@ -346,8 +330,8 @@ func _decorate() -> void:
 	move_child(_currency_chip, currency_label.get_index())
 	for label: Label in [mode_label, tier_label, stage_label]:
 		var stripe: Panel = _pill(Color(0, 0, 0, 0.32), Color(1, 1, 1, 0.07), 5, 1)
-		stripe.position = Vector2(76.0, label.position.y - 1.0)
-		stripe.size = Vector2(276.0, label.size.y + 2.0)
+		stripe.position = Vector2(mode_prev.position.x - 2.0, label.position.y - 1.0)
+		stripe.size = Vector2(mode_next.position.x + mode_next.size.x - mode_prev.position.x + 4.0, label.size.y + 2.0)
 		$Buttons.add_child(stripe)
 		$Buttons.move_child(stripe, $Buttons/Card.get_index() + 1)
 		_stripes.append(stripe)
@@ -366,14 +350,13 @@ func _pill(fill: Color, border: Color, radius: int = 9, border_width: int = 1) -
 	return panel
 
 
-## 재화 글자를 화면 가운데로 옮기고 그 뒤에 알약 바탕을 글자 폭에 맞춘다.
+## 재화 글자(캐릭터 받침대 아래) 뒤에 알약 바탕을 글자 폭에 맞춘다.
 func _fit_currency_chip() -> void:
 	if _currency_chip == null:
 		return
 	var text_size: Vector2 = currency_label.get_minimum_size()
 	currency_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	currency_label.position.x = 220.0
-	currency_label.size.x = 200.0
-	_currency_chip.position = Vector2(320.0 - text_size.x / 2.0 - 14.0, currency_label.position.y - 4.0)
+	var center: float = currency_label.position.x + currency_label.size.x / 2.0
+	_currency_chip.position = Vector2(center - text_size.x / 2.0 - 14.0, currency_label.position.y - 4.0)
 	_currency_chip.size = Vector2(text_size.x + 28.0, text_size.y + 8.0)
 

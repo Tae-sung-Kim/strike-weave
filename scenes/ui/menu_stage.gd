@@ -9,6 +9,8 @@ extends Node2D
 ## figures와 같은 순서. 적 색(EnemyData.tint와 같은 역할). 없으면 흰색.
 @export var tints: Array[Color] = []
 @export var figure_scale: float = 2.5
+## figures와 같은 순서. 없으면 figure_scale.
+@export var scales: Array[float] = []
 @export var breathe_amount: float = 0.04
 @export var breathe_time: float = 0.9
 ## 무기를 든 손 각도(도). 플레이어 씬에만 무기가 있다.
@@ -44,7 +46,7 @@ func build() -> void:
 		_arm(source)
 		var figure: Node2D = Node2D.new()
 		figure.position = positions[i] if i < positions.size() else Vector2.ZERO
-		figure.scale = Vector2.ONE * figure_scale
+		figure.scale = Vector2.ONE * (scales[i] if i < scales.size() else figure_scale)
 		var visual: Node2D = source.get_node("Visual").duplicate()
 		visual.modulate = tints[i] if i < tints.size() else Color.WHITE
 		figure.add_child(visual)
