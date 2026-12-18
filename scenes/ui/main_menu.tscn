@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/rune_screen.tscn" id="94_rune"]
 [ext_resource type="PackedScene" path="res://scenes/ui/look_screen.tscn" id="95_look"]
 [ext_resource type="PackedScene" path="res://scenes/ui/record_screen.tscn" id="96_record"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="102_guide"]
 [ext_resource type="Shader" uid="uid://7iuxfgnk0h0w" path="res://shaders/arena_floor.gdshader" id="96_floor"]
 [ext_resource type="Shader" uid="uid://bt7h4p2nbxue3" path="res://shaders/arena_wall.gdshader" id="97_wall"]
 [ext_resource type="Shader" uid="uid://dtrl7hlgbr4kd" path="res://shaders/vignette.gdshader" id="98_vig"]
@@ -366,6 +367,14 @@ offset_right = 294.0
 offset_bottom = 184.0
 text = "MENU_SKILLS"
 
+[node name="Guide" type="Button" parent="Buttons"]
+layout_mode = 0
+offset_left = 174.0
+offset_top = -88.0
+offset_right = 234.0
+offset_bottom = -66.0
+text = "MENU_GUIDE"
+
 [node name="Records" type="Button" parent="Buttons"]
 layout_mode = 0
 offset_left = 238.0
@@ -403,3 +412,5 @@ text = "MENU_QUIT"
 [node name="LookScreen" parent="." instance=ExtResource("95_look")]
 
 [node name="RecordScreen" parent="." instance=ExtResource("96_record")]
+
+[node name="GuideScreen" parent="." instance=ExtResource("102_guide")]

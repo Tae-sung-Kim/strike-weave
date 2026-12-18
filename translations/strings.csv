@@ -578,3 +578,38 @@ ACC_FUSE,조합 %d/%d (%d),Fuse %d/%d (%d)
 ACC_SOLD,%d 재화를 받았어요,Received %d
 ACC_FUSED,새 장신구: %s,New accessory: %s
 SET_DAMAGE_NUMBERS,대미지 숫자 표시,Show damage numbers
+MENU_GUIDE,가이드,Guide
+GUIDE_TITLE,가이드,Guide
+GUIDE_TAB_BASICS,기본,Basics
+GUIDE_TAB_COMBO,콤보 순서,Combo order
+GUIDE_TAB_REACTION,속성 반응,Reactions
+GUIDE_TAB_AFFINITY,속성 상성,Affinity
+GUIDE_TAB_GEAR,장신구,Accessories
+GUIDE_TAB_MODES,모드,Modes
+GUIDE_CONTROLS,조작 (설정 → 조작 설정에서 바꿀 수 있어요),Controls (change them in Settings → Controls)
+GUIDE_SKILL_KEYS,스킬 1~5: %s,Skills 1-5: %s
+GUIDE_PAUSE,일시정지: Esc,Pause: Esc
+GUIDE_RULES,전투 규칙,Combat rules
+GUIDE_COMBO_BODY,"같은 적에게 스킬을 %s초 안에 이어 맞히면, 앞 스킬과 뒤 스킬의 태그 순서에 따라 대미지가 오르거나 내려요.","Hit the same enemy with skills within %ss and the tag order of the previous and next skill raises or lowers damage."
+GUIDE_MULT_RANGE,"최종 배율 = 순서 콤보 × 속성 상성 (×%s~×%s로 제한)","Final multiplier = combo order × affinity (clamped to ×%s-×%s)"
+GUIDE_BOOST,"스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스킬이 여러 발로 강화돼요.","Chain %d or more skills in a row and every skill fires extra copies."
+GUIDE_NO_RUNE,"룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","Skills without a rune deal %d%% more damage."
+GUIDE_BASIC_ATTACK,"평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","Basic attacks deal fixed damage and do not affect combo order."
+GUIDE_DODGE,"회피하는 순간 아주 짧게 무적이 돼요.","Dodging grants a brief moment of invincibility."
+GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요. 초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag. Green raises, red lowers."
+GUIDE_REACTION_INTRO,"적에게 걸린 상태에 다른 속성 공격이 맞으면 반응이 터져요.","Hitting an enemy's status with another element triggers a reaction."
+GUIDE_R_CONSUME,상태 지움,clears status
+GUIDE_R_SPLASH,주변에 %d%% 대미지,%d%% splash damage
+GUIDE_R_STATUS,주변에 %s,spreads %s
+GUIDE_AFFINITY_INTRO,"공격 속성과 적의 속성에 따라 대미지가 달라져요. 같은 속성·무속성은 그대로예요.","Damage changes by your attack element and the enemy's element. Same element or none stays the same."
+GUIDE_AFFINITY_ROW,%s 공격 → %s 적  ×%s,%s attack → %s enemy  ×%s
+GUIDE_GEAR_INTRO,"장신구는 하나하나 수치가 달라요. 기본 능력치는 범위 안에서 정해지고, 추가 옵션은 드롭 %d~%d개, 보스 전리품과 조합 결과는 %d~%d개 붙어요.","Every accessory rolls its own stats. The base stat rolls within its range; drops get %d-%d extra options, boss trophies and fusions get %d-%d."
+GUIDE_GEAR_RULES,"판매: 일반 %d · 전리품 %d 재화. 같은 부위 %d개 + %d 재화로 조합하면 같은 부위 새 장신구가 나와요. 최대 %d개까지 보관(넘치면 자동 판매).","Sell: %d normal · %d trophy. Fuse %d of the same slot + %d currency for a new one of that slot. Storage up to %d (extra is sold)."
+GUIDE_GEAR_AFFIXES,추가 옵션 종류,Extra options
+GUIDE_MODE_STAGE,"단계를 하나씩 깨며 내려가요. 죽을 때까지 이어지고, 무기마다 진행이 따로 저장돼요. 보스 단계를 깨면 다음 시련이 열려요.","Clear stages one by one until you fall. Progress is saved per weapon. Beating a boss stage unlocks the next trial."
+GUIDE_MODE_RUSH,"보스 %d마리를 연달아 잡는 도전이에요. 기록은 판 전체 시간이에요.","Fight %d bosses back to back. The record is your total time."
+GUIDE_AWAKEN,"각성 1~%d: 한 단계마다 보스 +%d%% (최대 +%d%%). 보스 러시를 이기면 다음 각성이 열려요.","Awakening 1-%d: bosses +%d%% per level (up to +%d%%). Win a Boss Rush to unlock the next level."
+GUIDE_TROPHY,"보스 전리품 장신구: 한 판 확률 %s%% + 각성마다 %s%%, 최대 %s%%","Boss trophy accessory: %s%% per run + %s%% per awakening, up to %s%%"
+GUIDE_SHARD,"전리품 스킬 조각: 한 판 확률 %s%% + 각성마다 %s%%, 최대 %s%%. 조각 %d개로 전용 스킬 해금","Trophy skill shard: %s%% per run + %s%% per awakening, up to %s%%. %d shards unlock a trophy skill"
+GUIDE_ANY_TAG,아무 스킬,Any skill
+TAG_GUST,돌풍,Gust

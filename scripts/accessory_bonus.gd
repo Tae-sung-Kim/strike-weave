@@ -77,7 +77,20 @@ static func find(accessories: Array[AccessoryData], id: String) -> AccessoryData
 
 ## 능력치 한 줄 글자(예: "이동 속도 +4.5%"). 번역 키 ACC_STAT_<종류>. 속성 대미지는 ACC_STAT_ELEMENT_DAMAGE(속성 이름, 값).
 static func stat_text(stat: StringName, value: float, element: StringName = &"") -> String:
-	var shown: String = String.num(value, 2) if stat == CHAIN_TIME else String.num(value * 100.0, 1)
+	return _stat_format(stat, value_text(stat, value), element)
+
+
+## 범위 글자(예: "대미지 +3.0~12.0%", 가이드용).
+static func range_text(stat: StringName, low: float, high: float, element: StringName = &"") -> String:
+	return _stat_format(stat, value_text(stat, low) + "~" + value_text(stat, high), element)
+
+
+## 수치만(콤보 시간은 초, 나머지는 %).
+static func value_text(stat: StringName, value: float) -> String:
+	return String.num(value, 2) if stat == CHAIN_TIME else String.num(value * 100.0, 1)
+
+
+static func _stat_format(stat: StringName, shown: String, element: StringName) -> String:
 	if stat == ELEMENT_DAMAGE:
 		return TranslationServer.translate("ACC_STAT_ELEMENT_DAMAGE") % [TranslationServer.translate("ELEMENT_" + String(element).to_upper()), shown]
 	return TranslationServer.translate("ACC_STAT_" + String(stat).to_upper()) % shown

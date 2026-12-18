@@ -20,6 +20,8 @@ extends Control
 @export var row_min_width: float = 50.0
 ## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
 @export var top_margin: float = 6.0
+## 오른쪽 위 버튼(가이드·기록·설정·종료) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
+@export var top_font_size: int = 10
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
 
@@ -56,6 +58,8 @@ var _stripes: Array[Panel] = []
 var _currency_chip: Panel
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
+@onready var guide_button: Button = $Buttons/Guide
+@onready var guide_screen: GuideScreen = $GuideScreen
 @onready var record_screen: RecordScreen = $RecordScreen
 @onready var quit_button: Button = $Buttons/Quit
 @onready var settings_menu: SettingsMenu = $SettingsMenu
@@ -104,6 +108,7 @@ func _ready() -> void:
 	_link(equip_button, equip_screen.open, equip_screen.closed)
 	_link(rune_button, rune_screen.open, rune_screen.closed)
 	_link(look_button, look_screen.open, look_screen.closed)
+	_link(guide_button, guide_screen.open, guide_screen.closed)
 	_link(records_button, record_screen.open, record_screen.closed)
 	_link(settings_button, settings_menu.open, settings_menu.closed)
 	tier_prev.pressed.connect(_change_tier.bind(-1))
@@ -186,7 +191,7 @@ func _refresh_mode() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [records_button, settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, equip_button, skills_button, rune_button], [guide_button, records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
@@ -263,13 +268,15 @@ func _layout_row() -> void:
 		x += widths[i] + row_gap
 
 
-## 오른쪽 위 버튼(기록·설정·종료)을 화면 오른쪽 끝에 붙여 늘어놓는다(영어로 글자가 길어져도 제목과 겹치지 않게).
+## 오른쪽 위 버튼(가이드·기록·설정·종료)을 화면 오른쪽 끝에 붙여 늘어놓는다(영어로 글자가 길어져도 제목과 겹치지 않게).
 func _show_version() -> void:
 	_version_label.text = tr("MENU_VERSION") % ProjectSettings.get_setting("application/config/version")
 
 
 func _layout_top() -> void:
-	var top: Array[Button] = [records_button, settings_button, quit_button]
+	var top: Array[Button] = [guide_button, records_button, settings_button, quit_button]
+	for b in top:
+		b.add_theme_font_size_override("font_size", top_font_size)
 	var origin: float = records_button.get_parent().global_position.x
 	var x: float = get_viewport_rect().size.x - top_margin - origin
 	for i in range(top.size() - 1, -1, -1):

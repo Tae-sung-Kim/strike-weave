@@ -1,0 +1,52 @@
+extends GutTest
+# 가이드: 탭마다 데이터에서 줄을 만들고, 번역 키가 남지 않으며, 화면이 열린다.
+
+var _run: RunData = load("res://data/waves/run_default.tres")
+var _table: ComboTable = load("res://data/skills/combo_table.tres")
+var _orig_locale: String
+
+
+func before_each() -> void:
+	_orig_locale = TranslationServer.get_locale()
+	TranslationServer.set_locale("ko")
+
+
+func after_each() -> void:
+	TranslationServer.set_locale(_orig_locale)
+
+
+func test_every_tab_has_lines_without_raw_keys() -> void:
+	for i in GuideText.TABS.size():
+		var lines: Array[Dictionary] = GuideText.section(i, _table, _run, RunManager.MODES)
+		assert_gt(lines.size(), 1, GuideText.TABS[i])
+		for l in lines:
+			assert_false(l["text"].contains("GUIDE_") or l["text"].contains("TAG_") or l["text"].contains("ACC_"), "번역 안 된 키: %s" % l["text"])
+
+
+func test_combo_rows_follow_data() -> void:
+	var lines: Array[Dictionary] = GuideText.combos(_table)
+	assert_eq(lines.size(), _table.rules.size() + 1, "설명 + 규칙마다 한 줄")
+	assert_eq(GuideText.reactions(_table).size(), _table.reactions.size() + 1)
+	assert_eq(GuideText.affinity(_table).size(), _table.affinity_rules.size() + 1)
+
+
+func test_gear_lists_every_accessory_and_affix() -> void:
+	var lines: Array[Dictionary] = GuideText.gear(_run, AccessoryBonus.RULES)
+	assert_eq(lines.size(), 2 + 3 + _run.accessories.size() + 1 + AccessoryBonus.RULES.affixes.size())
+
+
+func test_range_text() -> void:
+	assert_eq(AccessoryBonus.range_text(AccessoryBonus.DAMAGE, 0.03, 0.12), "대미지 +3.0~12.0%")
+
+
+func test_screen_opens_and_switches_tabs() -> void:
+	var screen: GuideScreen = (load("res://scenes/ui/guide_screen.tscn") as PackedScene).instantiate() as GuideScreen
+	add_child_autofree(screen)
+	screen.open()
+	assert_true(screen.visible)
+	assert_gt(screen.list.get_child_count(), 0)
+	screen._tabs.select(4)
+	screen._redraw()
+	assert_gt(screen.list.get_child_count(), _run.accessories.size())
+	screen.close()
+	assert_false(screen.visible)

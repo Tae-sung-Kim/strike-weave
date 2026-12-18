@@ -2128,3 +2128,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 2026-12-18: (정정) 사용자 요청으로 겹침 정리(같은 글자 하나로 합치기·숫자 건너뛰기·개수 한도)는 되돌림. 글자는 모두 띄우고 가까우면 위로 쌓는 원래 방식. 작아진 글자 크기와 '대미지 숫자 표시' 설정은 유지.
 - 2026-12-18: 보스 러시 각성 10단계(세이브 v28): GameMode.tier_count(보스 러시 11 = 기본 + 각성 1~10), 모드별 단계 진행 mode_tiers(단계 모드 시련과 따로), 보스 러시 승리 시 다음 각성 열림(RunSettlement.grant). 각성 10 = 보스 +100%, 전리품 확률 각성 10에서 4.2%. 보상·드랍 배율 등 DifficultyData는 각성 4 이후 마지막 값. tests/test_rush_awakening.gd.
 - 2026-12-18: 메인 메뉴 던전 분위기 강화: scenes/ui/menu_atmosphere.gd(천장 쪽 어둠, 제목 뒤 비스듬한 희미한 빛줄기(숨쉬듯 밝기 변화), 바닥에 흐르는 안개), 비네트 더 진하게(strength 0.55→0.7, inner 0.35→0.28). main_menu.tscn에 Atmosphere 노드 하나 추가.
+- 2026-12-18: 가이드 창: 메인 화면 오른쪽 위 '가이드' 버튼 → scenes/ui/guide_screen.gd/.tscn. 탭 6개(기본·콤보 순서·속성 반응·속성 상성·장신구·모드), 내용은 scripts/guide_text.gd가 combo_table.tres·장신구·rules.tres·모드 데이터와 지금 키 설정에서 만든다(데이터 추가 시 자동 반영). AccessoryBonus.range_text 추가, TAG_GUST 번역 누락 보충, 오른쪽 위 버튼 글자 10pt(영어에서 제목과 겹침 방지). tests/test_guide.gd.
