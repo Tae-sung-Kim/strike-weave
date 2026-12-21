@@ -46,11 +46,16 @@ var _message_color: Color = Color.WHITE
 @onready var close_button: Button = $Root/Panel/Close
 
 
+## 합성 전 확인 창.
+var _confirm: ConfirmDialog = ConfirmDialog.new()
+
+
 func _ready() -> void:
 	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)
 	_build_frame()
+	add_child(_confirm)
 
 
 func open() -> void:
@@ -68,6 +73,8 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _confirm.visible:
+		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -156,7 +163,16 @@ func _make_box(text: String, color: Color, min_size: Vector2, border: int, stron
 	return box
 
 
+## 합성 전에 확인: 재료 룬(사라진다)과 값, 성공률이 100% 미만이면 실패하면 룬·재화를 잃는다는 경고.
 func _on_fuse_pressed(recipe: RuneRecipe) -> void:
+	var items: PackedStringArray = ["%s ×%d + %s ×%d → %s" % [recipe.a.name_text(), recipe.count_a, recipe.b.name_text(), recipe.count_b, recipe.result.name_text()], tr("CONFIRM_COST") % NumberFormat.group(recipe.cost)]
+	var warnings: PackedStringArray = [tr("RUNE_FUSE_WARN_LOST")]
+	if recipe.success_rate < 1.0:
+		warnings.append(tr("CONFIRM_FAIL_RUNES") % roundi(recipe.success_rate * 100.0))
+	_confirm.open("RUNE_FUSE_ASK", items, warnings, tr(cost_format) % NumberFormat.group(recipe.cost), _do_fuse.bind(recipe))
+
+
+func _do_fuse(recipe: RuneRecipe) -> void:
 	_message_recipe = recipe
 	match SaveManager.tx.try_fuse_runes(recipe):
 		Fusion.Result.SUCCESS:

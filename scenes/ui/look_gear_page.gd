@@ -35,6 +35,8 @@ var _fuse_button: Button = Button.new()
 var _message: Label = Label.new()
 var _built: bool = false
 ## 장착 화면(부위 드롭다운·지금 효과)과 보관함 화면(목록·판매·조합). 외형 창의 탭으로 하나만 보인다.
+## 조합 전에 묻는 확인 창(외형 창이 넣어 준다. 없으면 묻지 않고 바로 조합).
+var confirm: ConfirmDialog
 var _equip_part: Array[Control] = []
 var _store_part: Array[Control] = []
 ## 부위 이름 글자와 장착 낱개 칸(부위 순서).
@@ -114,7 +116,7 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	add_child(scroll)
 	var foot: HBoxContainer = HBoxContainer.new()
-	_fuse_button.pressed.connect(_on_fuse)
+	_fuse_button.pressed.connect(_ask_fuse)
 	foot.add_child(_fuse_button)
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -383,6 +385,30 @@ func _on_sell(uid: int) -> void:
 		_message.text = tr("ACC_SOLD") % got
 		_refresh()
 		changed.emit()
+
+
+## 재료 3개(이름·능력치)와 경고(사라짐, 전리품·옵션이 든 재료, 전리품이 섞여 결과가 일반이 됨)를 보이고 확인받는다.
+func _ask_fuse() -> void:
+	if confirm == null:
+		_on_fuse()
+		return
+	var items: PackedStringArray = []
+	var trophies: int = 0
+	var with_opts: bool = false
+	for uid in _picked:
+		var it: Dictionary = AccessoryItems.find(SaveManager.get_accessory_items(), uid)
+		var def: AccessoryData = AccessoryBonus.find(run.accessories, it["id"])
+		items.append(AccessoryBonus.item_text(def, it))
+		trophies += 1 if def.boss_trophy else 0
+		with_opts = with_opts or not it["opts"].is_empty()
+	var warnings: PackedStringArray = [tr("ACC_FUSE_WARN_LOST") % _picked.size()]
+	if trophies > 0:
+		warnings.append(tr("ACC_FUSE_WARN_TROPHY") % trophies)
+		if trophies < _picked.size():
+			warnings.append(tr("ACC_FUSE_WARN_MIXED"))
+	if with_opts:
+		warnings.append(tr("ACC_FUSE_WARN_OPTS"))
+	confirm.open("ACC_FUSE_ASK", items, warnings, tr("ACC_FUSE") % [_picked.size(), AccessoryBonus.RULES.fuse_count, AccessoryBonus.RULES.fuse_cost], _on_fuse)
 
 
 func _on_fuse() -> void:

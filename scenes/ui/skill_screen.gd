@@ -64,6 +64,8 @@ const TabViews = preload("res://scenes/ui/skill_tab_views.gd")
 
 ## 조합할 스킬로 고른 것(최대 둘, 셋째를 고르면 가장 먼저 고른 것이 빠진다).
 var picked: Array[SkillData] = []
+## 조합 전 확인 창.
+var _confirm: ConfirmDialog = ConfirmDialog.new()
 ## 방금 한 조합·합성·강화의 결과 글자와 색(다시 그려도 남는다. 새로 열거나 스킬을 다시 고르면 지운다).
 var _message: String = ""
 var _message_color: Color = Color.WHITE
@@ -88,6 +90,7 @@ func _ready() -> void:
 	$Root/Panel/Columns/Skills/Header.hide()
 	$Root/Panel/Columns/Recipes/Header.hide()
 	$Root/Panel.add_child(_banner)
+	add_child(_confirm)
 	$Root/Panel.move_child(_banner, 0)
 	_banner.title_key = "MENU_SKILLS"
 	_banner.take_label(currency_label)
@@ -127,6 +130,8 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _confirm.visible:
+		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -217,7 +222,17 @@ func on_pick_toggled(on: bool, skill: SkillData) -> void:
 
 
 
+## 조합 전에 확인: 재료 둘(남는다)과 값, 성공률이 100% 미만이면 실패하면 재화를 잃는다는 경고.
 func on_fuse_pressed(recipe: FusionRecipe) -> void:
+	var price: int = SkillUnlock.price(recipe.result, SaveManager.unlocked_skill_ids(), run.skill_unlock_step, run.skill_unlock_max_scale)
+	var items: PackedStringArray = [" + ".join(PackedStringArray(picked.map(func(sk: SkillData) -> String: return tr(sk.display_name)))), tr("CONFIRM_COST") % NumberFormat.group(price)]
+	var warnings: PackedStringArray = []
+	if recipe.success_rate < 1.0:
+		warnings.append(tr("CONFIRM_FAIL_GOLD") % roundi(recipe.success_rate * 100.0))
+	_confirm.open("FUSE_ASK", items, warnings, tr(fuse_format) % NumberFormat.group(price), _do_fuse.bind(recipe))
+
+
+func _do_fuse(recipe: FusionRecipe) -> void:
 	_report(SaveManager.tx.try_fuse(recipe, null, run.skill_unlock_step, run.skill_unlock_max_scale), fuse_ok_text, fuse_fail_text)
 	_right_tabs.select(1)
 	picked.clear()

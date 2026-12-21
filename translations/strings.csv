@@ -829,3 +829,14 @@ LOOK_BUY_TOTAL,합계 %s · 남는 재화 %s,Total %s · Left %s
 LOOK_BUY_CONFIRM,구매,Buy
 LOOK_BUY_FIRST,안 산 외형이 있어요. 먼저 구매하세요,Buy the new items first
 ACC_MORE_OPTS,(옵션 +%d),(+%d options)
+ACC_FUSE_ASK,장신구를 조합할까요?,Fuse these accessories?
+ACC_FUSE_WARN_LOST,재료 %d개는 사라지고 되돌릴 수 없어요,The %d materials are used up. This cannot be undone
+ACC_FUSE_WARN_TROPHY,보스 전리품 %d개가 들어 있어요,%d boss trophies are included
+ACC_FUSE_WARN_MIXED,일반 장신구가 섞여 있어 결과는 일반 장신구예요,A normal accessory is mixed in. The result will be normal
+ACC_FUSE_WARN_OPTS,추가 옵션이 붙은 장신구가 들어 있어요,Accessories with bonus options are included
+FUSE_ASK,스킬을 조합할까요?,Fuse these skills?
+RUNE_FUSE_ASK,룬을 합성할까요?,Fuse these runes?
+CONFIRM_COST,비용: 재화 %s,Cost: %s gold
+CONFIRM_FAIL_GOLD,성공 확률 %d%%. 실패하면 재화를 잃어요,Success %d%%. Gold is lost on failure
+CONFIRM_FAIL_RUNES,성공 확률 %d%%. 실패하면 재료 룬과 재화를 잃어요,Success %d%%. Runes and gold are lost on failure
+RUNE_FUSE_WARN_LOST,재료 룬은 사라져요,The material runes are used up

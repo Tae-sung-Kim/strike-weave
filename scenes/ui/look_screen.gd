@@ -23,6 +23,8 @@ var _buy_button: Button = Button.new()
 var _buy_dialog: LookBuyDialog = LookBuyDialog.new()
 ## 장신구 조합 결과 창.
 var _fuse_dialog: AccFuseDialog = AccFuseDialog.new()
+## 조합 전 확인 창.
+var _confirm: ConfirmDialog = ConfirmDialog.new()
 ## 외형 / 장신구 탭.
 var _gear: LookGearPage = LookGearPage.new()
 var _options: Control
@@ -49,6 +51,8 @@ func _ready() -> void:
 	add_child(_buy_dialog)
 	_buy_dialog.confirmed.connect(_buy)
 	add_child(_fuse_dialog)
+	add_child(_confirm)
+	_gear.confirm = _confirm
 	_build()
 
 
@@ -75,7 +79,7 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _buy_dialog.visible or _fuse_dialog.visible:
+	if _buy_dialog.visible or _fuse_dialog.visible or _confirm.visible:
 		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
