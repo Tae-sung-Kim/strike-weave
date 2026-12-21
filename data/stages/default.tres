@@ -1,88 +1,32 @@
-[gd_resource type="Resource" script_class="StageSpec" format=3]
+[gd_resource type="Resource" script_class="StageSpec" format=3 uid="uid://dkiom1t72uygk"]
 
-[ext_resource type="Script" path="res://resources/stage_spec.gd" id="s_spec"]
-[ext_resource type="Script" path="res://resources/stage_band.gd" id="s_band"]
-[ext_resource type="Script" path="res://resources/stage_theme.gd" id="s_theme"]
-[ext_resource type="Script" path="res://resources/wave_entry.gd" id="s_entry"]
-[ext_resource type="Resource" path="res://data/modes/boss_rush.tres" id="s_boss"]
-[ext_resource type="Resource" path="res://data/enemies/charger.tres" id="e_charger"]
-[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="e_rusher"]
-[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="e_splitter"]
-[ext_resource type="Resource" path="res://data/enemies/shield_bearer.tres" id="e_shield_bearer"]
-[ext_resource type="Resource" path="res://data/enemies/shooter.tres" id="e_shooter"]
 [ext_resource type="Resource" path="res://data/enemies/blinker.tres" id="e_blinker"]
-[ext_resource type="Resource" path="res://data/enemies/tank.tres" id="e_tank"]
-[ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="e_fire_charger"]
-[ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="e_water_charger"]
-[ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="e_heavy_shield"]
-[ext_resource type="Resource" path="res://data/enemies/fire_shooter.tres" id="e_fire_shooter"]
-[ext_resource type="Resource" path="res://data/enemies/water_ringer.tres" id="e_water_ringer"]
-[ext_resource type="Resource" path="res://data/enemies/lightning_blinker.tres" id="e_lightning_blinker"]
+[ext_resource type="Resource" path="res://data/enemies/charger.tres" id="e_charger"]
 [ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="e_earth_charger"]
-[ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="e_wind_charger"]
 [ext_resource type="Resource" path="res://data/enemies/earth_crusher.tres" id="e_earth_crusher"]
-[ext_resource type="Resource" path="res://data/enemies/wind_sniper.tres" id="e_wind_sniper"]
-[ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="e_lightning_charger"]
 [ext_resource type="Resource" path="res://data/enemies/elite_charger.tres" id="e_elite_charger"]
-[ext_resource type="Resource" path="res://data/enemies/splitling.tres" id="e_splitling"]
+[ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="e_fire_charger"]
+[ext_resource type="Resource" path="res://data/enemies/fire_shooter.tres" id="e_fire_shooter"]
+[ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="e_heavy_shield"]
+[ext_resource type="Resource" path="res://data/enemies/lightning_blinker.tres" id="e_lightning_blinker"]
+[ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="e_lightning_charger"]
 [ext_resource type="Resource" path="res://data/enemies/poison_charger.tres" id="e_poison_charger"]
 [ext_resource type="Resource" path="res://data/enemies/poison_shooter.tres" id="e_poison_shooter"]
-
-[sub_resource type="Resource" id="px1"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_fire_charger")
-count = 2
-
-[sub_resource type="Resource" id="px2"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_water_charger")
-count = 2
-
-[sub_resource type="Resource" id="px3"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_charger")
-count = 2
-
-[sub_resource type="Resource" id="px4"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_lightning_charger")
-count = 2
-
-[sub_resource type="Resource" id="px5"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_charger")
-count = 3
-
-[sub_resource type="Resource" id="px6"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_shooter")
-count = 2
-
-[sub_resource type="Resource" id="px7"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_charger")
-count = 2
-
-[sub_resource type="Resource" id="px8"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_shooter")
-count = 2
-
-[sub_resource type="Resource" id="px9"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_charger")
-count = 2
-
-[sub_resource type="Resource" id="px10"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_poison_shooter")
-count = 2
-
-[sub_resource type="Resource" id="px11"]
-script = ExtResource("s_entry")
-enemy = ExtResource("e_water_ringer")
-count = 2
-
+[ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="e_rusher"]
+[ext_resource type="Resource" path="res://data/enemies/shield_bearer.tres" id="e_shield_bearer"]
+[ext_resource type="Resource" path="res://data/enemies/shooter.tres" id="e_shooter"]
+[ext_resource type="Resource" path="res://data/enemies/splitling.tres" id="e_splitling"]
+[ext_resource type="Resource" path="res://data/enemies/splitter.tres" id="e_splitter"]
+[ext_resource type="Resource" path="res://data/enemies/tank.tres" id="e_tank"]
+[ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="e_water_charger"]
+[ext_resource type="Resource" path="res://data/enemies/water_ringer.tres" id="e_water_ringer"]
+[ext_resource type="Resource" path="res://data/enemies/wind_charger.tres" id="e_wind_charger"]
+[ext_resource type="Resource" path="res://data/enemies/wind_sniper.tres" id="e_wind_sniper"]
+[ext_resource type="Script" uid="uid://c48rb1qxxq40o" path="res://resources/stage_band.gd" id="s_band"]
+[ext_resource type="Resource" uid="uid://cb4sbhc4bdx0e" path="res://data/modes/boss_rush.tres" id="s_boss"]
+[ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="s_entry"]
+[ext_resource type="Script" uid="uid://dvrgn6gs55l27" path="res://resources/stage_spec.gd" id="s_spec"]
+[ext_resource type="Script" uid="uid://b7m58ynd0s8d4" path="res://resources/stage_theme.gd" id="s_theme"]
 
 [sub_resource type="Resource" id="en1"]
 script = ExtResource("s_entry")
@@ -96,7 +40,6 @@ count = 2
 
 [sub_resource type="Resource" id="band3"]
 script = ExtResource("s_band")
-from_stage = 1
 entries = Array[ExtResource("s_entry")]([SubResource("en1"), SubResource("en2")])
 
 [sub_resource type="Resource" id="en4"]
@@ -139,6 +82,21 @@ script = ExtResource("s_entry")
 enemy = ExtResource("e_shooter")
 count = 3
 
+[sub_resource type="Resource" id="px1"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_fire_charger")
+count = 2
+
+[sub_resource type="Resource" id="px2"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_charger")
+count = 2
+
+[sub_resource type="Resource" id="px3"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
 [sub_resource type="Resource" id="band12"]
 script = ExtResource("s_band")
 from_stage = 7
@@ -167,7 +125,6 @@ count = 2
 [sub_resource type="Resource" id="en17"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_tank")
-count = 1
 
 [sub_resource type="Resource" id="en18"]
 script = ExtResource("s_entry")
@@ -177,6 +134,21 @@ count = 2
 [sub_resource type="Resource" id="en19"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_water_charger")
+count = 2
+
+[sub_resource type="Resource" id="px4"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_lightning_charger")
+count = 2
+
+[sub_resource type="Resource" id="px5"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 3
+
+[sub_resource type="Resource" id="px6"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
 count = 2
 
 [sub_resource type="Resource" id="band20"]
@@ -229,6 +201,16 @@ script = ExtResource("s_entry")
 enemy = ExtResource("e_wind_charger")
 count = 3
 
+[sub_resource type="Resource" id="px7"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
+[sub_resource type="Resource" id="px8"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 2
+
 [sub_resource type="Resource" id="band30"]
 script = ExtResource("s_band")
 from_stage = 16
@@ -272,7 +254,21 @@ count = 3
 [sub_resource type="Resource" id="en38"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_elite_charger")
-count = 1
+
+[sub_resource type="Resource" id="px9"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_charger")
+count = 2
+
+[sub_resource type="Resource" id="px10"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 2
+
+[sub_resource type="Resource" id="px11"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_ringer")
+count = 2
 
 [sub_resource type="Resource" id="band39"]
 script = ExtResource("s_band")

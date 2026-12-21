@@ -1,24 +1,20 @@
-[gd_resource type="Resource" script_class="AccessoryRules" format=3]
+[gd_resource type="Resource" script_class="AccessoryRules" format=3 uid="uid://716v0x1fmjdv"]
 
-[ext_resource type="Script" path="res://resources/accessory_rules.gd" id="1_rules"]
-[ext_resource type="Script" path="res://resources/accessory_affix.gd" id="2_affix"]
+[ext_resource type="Script" uid="uid://biksk0g2mt67l" path="res://resources/accessory_rules.gd" id="1_rules"]
+[ext_resource type="Script" uid="uid://cbd2qpvyyk5fe" path="res://resources/accessory_affix.gd" id="2_affix"]
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_affix")
-stat = &"damage"
-value_min = 0.01
 value_max = 0.04
 
 [sub_resource type="Resource" id="a2"]
 script = ExtResource("2_affix")
 stat = &"move"
-value_min = 0.01
 value_max = 0.04
 
 [sub_resource type="Resource" id="a3"]
 script = ExtResource("2_affix")
 stat = &"attack_speed"
-value_min = 0.01
 value_max = 0.04
 
 [sub_resource type="Resource" id="a4"]
@@ -84,13 +80,3 @@ value_max = 0.08
 [resource]
 script = ExtResource("1_rules")
 affixes = Array[ExtResource("2_affix")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12")])
-drop_options_min = 0
-drop_options_max = 1
-rare_options_min = 1
-rare_options_max = 2
-trophy_roll_floor = 0.4
-sell_price = 20
-trophy_sell_price = 150
-fuse_count = 3
-fuse_cost = 100
-max_items = 99

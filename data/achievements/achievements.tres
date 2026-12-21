@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="AchievementList" format=3]
+[gd_resource type="Resource" script_class="AchievementList" format=3 uid="uid://bh72fp0gii6hh"]
 
-[ext_resource type="Script" path="res://resources/achievement_list.gd" id="1_list"]
-[ext_resource type="Script" path="res://resources/achievement_data.gd" id="2_ach"]
+[ext_resource type="Script" uid="uid://j27rvwmjpuke" path="res://resources/achievement_list.gd" id="1_list"]
+[ext_resource type="Script" uid="uid://b2hfuj37ux4j7" path="res://resources/achievement_data.gd" id="2_ach"]
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_ach")
 id = &"stage_10"
 display_name = "ACH_STAGE_10"
 description = "ACH_STAGE_10_DESC"
-category = 0
 stat = &"best_stage"
 target = 10.0
 
@@ -17,7 +16,6 @@ script = ExtResource("2_ach")
 id = &"stage_30"
 display_name = "ACH_STAGE_30"
 description = "ACH_STAGE_30_DESC"
-category = 0
 stat = &"best_stage"
 target = 30.0
 
@@ -26,7 +24,6 @@ script = ExtResource("2_ach")
 id = &"stage_50"
 display_name = "ACH_STAGE_50"
 description = "ACH_STAGE_50_DESC"
-category = 0
 stat = &"best_stage"
 target = 50.0
 
@@ -35,16 +32,13 @@ script = ExtResource("2_ach")
 id = &"rush_clear"
 display_name = "ACH_RUSH_CLEAR"
 description = "ACH_RUSH_CLEAR_DESC"
-category = 0
 stat = &"rush_clears"
-target = 1.0
 
 [sub_resource type="Resource" id="a5"]
 script = ExtResource("2_ach")
 id = &"awaken_3"
 display_name = "ACH_AWAKEN_3"
 description = "ACH_AWAKEN_3_DESC"
-category = 0
 stat = &"rush_tier"
 target = 3.0
 
@@ -53,7 +47,6 @@ script = ExtResource("2_ach")
 id = &"awaken_6"
 display_name = "ACH_AWAKEN_6"
 description = "ACH_AWAKEN_6_DESC"
-category = 0
 stat = &"rush_tier"
 target = 6.0
 
@@ -62,7 +55,6 @@ script = ExtResource("2_ach")
 id = &"awaken_10"
 display_name = "ACH_AWAKEN_10"
 description = "ACH_AWAKEN_10_DESC"
-category = 0
 stat = &"rush_tier"
 target = 10.0
 
@@ -71,7 +63,6 @@ script = ExtResource("2_ach")
 id = &"awaken_20"
 display_name = "ACH_AWAKEN_20"
 description = "ACH_AWAKEN_20_DESC"
-category = 0
 stat = &"rush_tier"
 target = 20.0
 
@@ -80,27 +71,71 @@ script = ExtResource("2_ach")
 id = &"weapon_max"
 display_name = "ACH_WEAPON_MAX"
 description = "ACH_WEAPON_MAX_DESC"
-category = 0
 stat = &"weapon_max"
-target = 1.0
+
+[sub_resource type="Resource" id="a49"]
+script = ExtResource("2_ach")
+id = &"weapons_maxed"
+display_name = "ACH_WEAPONS_MAXED"
+description = "ACH_WEAPONS_MAXED_DESC"
+stat = &"weapons_maxed"
+target = 0.0
+
+[sub_resource type="Resource" id="a50"]
+script = ExtResource("2_ach")
+id = &"max_default"
+display_name = "ACH_MAX_DEFAULT"
+description = "ACH_MAX_DEFAULT_DESC"
+stat = &"max_default"
+
+[sub_resource type="Resource" id="a51"]
+script = ExtResource("2_ach")
+id = &"max_bow"
+display_name = "ACH_MAX_BOW"
+description = "ACH_MAX_BOW_DESC"
+stat = &"max_bow"
+
+[sub_resource type="Resource" id="a52"]
+script = ExtResource("2_ach")
+id = &"max_staff"
+display_name = "ACH_MAX_STAFF"
+description = "ACH_MAX_STAFF_DESC"
+stat = &"max_staff"
+
+[sub_resource type="Resource" id="a53"]
+script = ExtResource("2_ach")
+id = &"max_battle_mage"
+display_name = "ACH_MAX_BATTLE_MAGE"
+description = "ACH_MAX_BATTLE_MAGE_DESC"
+stat = &"max_battle_mage"
+
+[sub_resource type="Resource" id="a54"]
+script = ExtResource("2_ach")
+id = &"max_sniper"
+display_name = "ACH_MAX_SNIPER"
+description = "ACH_MAX_SNIPER_DESC"
+stat = &"max_sniper"
+
+[sub_resource type="Resource" id="a55"]
+script = ExtResource("2_ach")
+id = &"max_scepter"
+display_name = "ACH_MAX_SCEPTER"
+description = "ACH_MAX_SCEPTER_DESC"
+stat = &"max_scepter"
 
 [sub_resource type="Resource" id="a9"]
 script = ExtResource("2_ach")
 id = &"skill_option"
 display_name = "ACH_SKILL_OPTION"
 description = "ACH_SKILL_OPTION_DESC"
-category = 0
 stat = &"skill_option"
-target = 1.0
 
 [sub_resource type="Resource" id="a10"]
 script = ExtResource("2_ach")
 id = &"skill_max"
 display_name = "ACH_SKILL_MAX"
 description = "ACH_SKILL_MAX_DESC"
-category = 0
 stat = &"skill_max"
-target = 1.0
 
 [sub_resource type="Resource" id="a11"]
 script = ExtResource("2_ach")
@@ -259,7 +294,6 @@ display_name = "ACH_NO_HIT_BOSS"
 description = "ACH_NO_HIT_BOSS_DESC"
 category = 5
 stat = &"no_hit_boss"
-target = 1.0
 
 [sub_resource type="Resource" id="a28"]
 script = ExtResource("2_ach")
@@ -268,7 +302,6 @@ display_name = "ACH_LOW_HP_BOSS"
 description = "ACH_LOW_HP_BOSS_DESC"
 category = 5
 stat = &"low_hp_boss"
-target = 1.0
 
 [sub_resource type="Resource" id="a29"]
 script = ExtResource("2_ach")
@@ -367,7 +400,6 @@ display_name = "ACH_TROPHY_SKILL"
 description = "ACH_TROPHY_SKILL_DESC"
 category = 3
 stat = &"trophy_skills"
-target = 1.0
 
 [sub_resource type="Resource" id="a39"]
 script = ExtResource("2_ach")
@@ -385,7 +417,6 @@ display_name = "ACH_FUSE_1"
 description = "ACH_FUSE_1_DESC"
 category = 3
 stat = &"fusions"
-target = 1.0
 
 [sub_resource type="Resource" id="a41"]
 script = ExtResource("2_ach")
@@ -403,7 +434,6 @@ display_name = "ACH_TWO_OPTIONS"
 description = "ACH_TWO_OPTIONS_DESC"
 category = 3
 stat = &"two_options"
-target = 1.0
 
 [sub_resource type="Resource" id="a43"]
 script = ExtResource("2_ach")
@@ -421,7 +451,6 @@ display_name = "ACH_EARLY_FALL"
 description = "ACH_EARLY_FALL_DESC"
 category = 4
 stat = &"early_fall"
-target = 1.0
 hidden = true
 
 [sub_resource type="Resource" id="a45"]
@@ -431,7 +460,6 @@ display_name = "ACH_BASIC_ONLY"
 description = "ACH_BASIC_ONLY_DESC"
 category = 4
 stat = &"basic_only"
-target = 1.0
 hidden = true
 
 [sub_resource type="Resource" id="a46"]
@@ -441,72 +469,8 @@ display_name = "ACH_NO_GEAR_RUSH"
 description = "ACH_NO_GEAR_RUSH_DESC"
 category = 4
 stat = &"no_gear_rush"
-target = 1.0
 hidden = true
-
-[sub_resource type="Resource" id="a49"]
-script = ExtResource("2_ach")
-id = &"weapons_maxed"
-display_name = "ACH_WEAPONS_MAXED"
-description = "ACH_WEAPONS_MAXED_DESC"
-category = 0
-stat = &"weapons_maxed"
-target = 0.0
-
-[sub_resource type="Resource" id="a50"]
-script = ExtResource("2_ach")
-id = &"max_default"
-display_name = "ACH_MAX_DEFAULT"
-description = "ACH_MAX_DEFAULT_DESC"
-category = 0
-stat = &"max_default"
-target = 1.0
-
-[sub_resource type="Resource" id="a51"]
-script = ExtResource("2_ach")
-id = &"max_bow"
-display_name = "ACH_MAX_BOW"
-description = "ACH_MAX_BOW_DESC"
-category = 0
-stat = &"max_bow"
-target = 1.0
-
-[sub_resource type="Resource" id="a52"]
-script = ExtResource("2_ach")
-id = &"max_staff"
-display_name = "ACH_MAX_STAFF"
-description = "ACH_MAX_STAFF_DESC"
-category = 0
-stat = &"max_staff"
-target = 1.0
-
-[sub_resource type="Resource" id="a53"]
-script = ExtResource("2_ach")
-id = &"max_battle_mage"
-display_name = "ACH_MAX_BATTLE_MAGE"
-description = "ACH_MAX_BATTLE_MAGE_DESC"
-category = 0
-stat = &"max_battle_mage"
-target = 1.0
-
-[sub_resource type="Resource" id="a54"]
-script = ExtResource("2_ach")
-id = &"max_sniper"
-display_name = "ACH_MAX_SNIPER"
-description = "ACH_MAX_SNIPER_DESC"
-category = 0
-stat = &"max_sniper"
-target = 1.0
-
-[sub_resource type="Resource" id="a55"]
-script = ExtResource("2_ach")
-id = &"max_scepter"
-display_name = "ACH_MAX_SCEPTER"
-description = "ACH_MAX_SCEPTER_DESC"
-category = 0
-stat = &"max_scepter"
-target = 1.0
 
 [resource]
 script = ExtResource("1_list")
-items = Array[ExtResource("2_ach")]([SubResource("a1"),SubResource("a2"),SubResource("a3"),SubResource("a4"),SubResource("a5"),SubResource("a6"),SubResource("a7"),SubResource("a48"),SubResource("a8"),SubResource("a49"),SubResource("a50"),SubResource("a51"),SubResource("a52"),SubResource("a53"),SubResource("a54"),SubResource("a55"),SubResource("a9"),SubResource("a10"),SubResource("a11"),SubResource("a12"),SubResource("a13"),SubResource("a14"),SubResource("a15"),SubResource("a16"),SubResource("a17"),SubResource("a18"),SubResource("a19"),SubResource("a20"),SubResource("a21"),SubResource("a22"),SubResource("a23"),SubResource("a24"),SubResource("a25"),SubResource("a26"),SubResource("a27"),SubResource("a28"),SubResource("a29"),SubResource("a30"),SubResource("a47"),SubResource("a31"),SubResource("a32"),SubResource("a33"),SubResource("a34"),SubResource("a35"),SubResource("a36"),SubResource("a37"),SubResource("a38"),SubResource("a39"),SubResource("a40"),SubResource("a41"),SubResource("a42"),SubResource("a43"),SubResource("a44"),SubResource("a45"),SubResource("a46")])
+items = Array[ExtResource("2_ach")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a48"), SubResource("a8"), SubResource("a49"), SubResource("a50"), SubResource("a51"), SubResource("a52"), SubResource("a53"), SubResource("a54"), SubResource("a55"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a47"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a34"), SubResource("a35"), SubResource("a36"), SubResource("a37"), SubResource("a38"), SubResource("a39"), SubResource("a40"), SubResource("a41"), SubResource("a42"), SubResource("a43"), SubResource("a44"), SubResource("a45"), SubResource("a46")])

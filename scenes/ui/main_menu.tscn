@@ -11,15 +11,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/equip_screen.tscn" id="93_equip"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rune_screen.tscn" id="94_rune"]
 [ext_resource type="PackedScene" path="res://scenes/ui/look_screen.tscn" id="95_look"]
-[ext_resource type="PackedScene" path="res://scenes/ui/record_screen.tscn" id="96_record"]
-[ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="102_guide"]
-[ext_resource type="PackedScene" path="res://scenes/ui/achievement_screen.tscn" id="103_ach"]
 [ext_resource type="Shader" uid="uid://7iuxfgnk0h0w" path="res://shaders/arena_floor.gdshader" id="96_floor"]
+[ext_resource type="PackedScene" path="res://scenes/ui/record_screen.tscn" id="96_record"]
 [ext_resource type="Shader" uid="uid://bt7h4p2nbxue3" path="res://shaders/arena_wall.gdshader" id="97_wall"]
 [ext_resource type="Shader" uid="uid://dtrl7hlgbr4kd" path="res://shaders/vignette.gdshader" id="98_vig"]
 [ext_resource type="Script" uid="uid://dfmj32fgkvpck" path="res://scenes/arena/arena_decor.gd" id="99_decor"]
 [ext_resource type="PackedScene" path="res://scenes/arena/torch.tscn" id="100_torch"]
 [ext_resource type="Script" uid="uid://3p5b8dosprm5" path="res://scenes/ui/menu_atmosphere.gd" id="101_atmo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/guide_screen.tscn" id="102_guide"]
+[ext_resource type="PackedScene" path="res://scenes/ui/achievement_screen.tscn" id="103_ach"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 shader = ExtResource("96_floor")
@@ -33,6 +33,7 @@ shader_parameter/light_color = Color(1, 0.55, 0.25, 1)
 shader_parameter/light_radius = 110.0
 shader_parameter/light_strength = 0.22
 shader_parameter/flicker = 0.08
+shader_parameter/zone_tint = Color(1, 1, 1, 1)
 shader_parameter/light_count = 0
 shader_parameter/lights = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -113,7 +114,7 @@ floor_rect = NodePath("../Floor")
 torch_scene = ExtResource("100_torch")
 torch_positions = PackedVector2Array(70, 70, 570, 70, 20, 200, 620, 200, 230, 346, 410, 346)
 
-[node name="Atmosphere" type="Node2D" parent="."]
+[node name="Atmosphere" type="Node2D" parent="." unique_id=1659673120]
 script = ExtResource("101_atmo")
 
 [node name="Shade" type="ColorRect" parent="." unique_id=201598189]
@@ -163,7 +164,7 @@ theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("4_bold")
 theme_override_font_sizes/font_size = 33
 
-[node name="Tagline" type="Label" parent="."]
+[node name="Tagline" type="Label" parent="." unique_id=730339610]
 layout_mode = 0
 offset_left = 17.0
 offset_top = 50.0
@@ -204,8 +205,6 @@ color = Color(0.04, 0.04, 0.07, 0.8)
 
 [node name="Start" type="Button" parent="Buttons" unique_id=638595153]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 232.0
 offset_bottom = 40.0
 theme_override_font_sizes/font_size = 22
@@ -213,7 +212,6 @@ text = "MENU_START"
 
 [node name="Card" type="ColorRect" parent="Buttons" unique_id=794408363]
 layout_mode = 0
-offset_left = 0.0
 offset_top = 48.0
 offset_right = 232.0
 offset_bottom = 140.0
@@ -292,7 +290,7 @@ offset_right = 230.0
 offset_bottom = 106.0
 text = ">"
 
-[node name="StageTitle" type="Label" parent="Buttons"]
+[node name="StageTitle" type="Label" parent="Buttons" unique_id=1083151419]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 110.0
@@ -302,7 +300,7 @@ theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 text = "MENU_STAGE_TITLE"
 vertical_alignment = 1
 
-[node name="StagePrev" type="Button" parent="Buttons"]
+[node name="StagePrev" type="Button" parent="Buttons" unique_id=952234394]
 layout_mode = 0
 offset_left = 56.0
 offset_top = 110.0
@@ -310,7 +308,7 @@ offset_right = 78.0
 offset_bottom = 134.0
 text = "<"
 
-[node name="StageLabel" type="Label" parent="Buttons"]
+[node name="StageLabel" type="Label" parent="Buttons" unique_id=1565388081]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 110.0
@@ -320,7 +318,7 @@ theme_override_colors/font_color = Color(0.6, 1, 0.7, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StageNext" type="Button" parent="Buttons"]
+[node name="StageNext" type="Button" parent="Buttons" unique_id=907404603]
 layout_mode = 0
 offset_left = 208.0
 offset_top = 110.0
@@ -330,13 +328,12 @@ text = ">"
 
 [node name="Weapon" type="Button" parent="Buttons" unique_id=773807928]
 layout_mode = 0
-offset_left = 0.0
 offset_top = 150.0
 offset_right = 74.0
 offset_bottom = 176.0
 text = "MENU_WEAPON"
 
-[node name="Look" type="Button" parent="Buttons"]
+[node name="Look" type="Button" parent="Buttons" unique_id=2094941229]
 layout_mode = 0
 offset_left = 79.0
 offset_top = 150.0
@@ -352,25 +349,22 @@ offset_right = 232.0
 offset_bottom = 176.0
 text = "MENU_SKILL_HUB"
 
-[node name="Guide" type="Button" parent="Buttons"]
+[node name="Guide" type="Button" parent="Buttons" unique_id=410180167]
 layout_mode = 0
-offset_left = 0.0
 offset_top = -82.0
 offset_right = 50.0
 offset_bottom = -60.0
 text = "MENU_GUIDE"
 
-[node name="Achievements" type="Button" parent="Buttons"]
+[node name="Achievements" type="Button" parent="Buttons" unique_id=2032421891]
 layout_mode = 0
-offset_left = 0.0
 offset_top = -82.0
 offset_right = 50.0
 offset_bottom = -60.0
 text = "MENU_ACHIEVEMENTS"
 
-[node name="Records" type="Button" parent="Buttons"]
+[node name="Records" type="Button" parent="Buttons" unique_id=3726849]
 layout_mode = 0
-offset_left = 0.0
 offset_top = -82.0
 offset_right = 50.0
 offset_bottom = -60.0
@@ -378,7 +372,6 @@ text = "MENU_RECORDS"
 
 [node name="Settings" type="Button" parent="Buttons" unique_id=502208258]
 layout_mode = 0
-offset_left = 0.0
 offset_top = -82.0
 offset_right = 50.0
 offset_bottom = -60.0
@@ -386,7 +379,6 @@ text = "SETTINGS"
 
 [node name="Quit" type="Button" parent="Buttons" unique_id=784207491]
 layout_mode = 0
-offset_left = 0.0
 offset_top = -82.0
 offset_right = 50.0
 offset_bottom = -60.0
@@ -402,10 +394,10 @@ text = "MENU_QUIT"
 
 [node name="RuneScreen" parent="." unique_id=294933578 instance=ExtResource("94_rune")]
 
-[node name="LookScreen" parent="." instance=ExtResource("95_look")]
+[node name="LookScreen" parent="." unique_id=1867578674 instance=ExtResource("95_look")]
 
-[node name="RecordScreen" parent="." instance=ExtResource("96_record")]
+[node name="RecordScreen" parent="." unique_id=1578913907 instance=ExtResource("96_record")]
 
-[node name="GuideScreen" parent="." instance=ExtResource("102_guide")]
+[node name="GuideScreen" parent="." unique_id=471103862 instance=ExtResource("102_guide")]
 
-[node name="AchievementScreen" parent="." instance=ExtResource("103_ach")]
+[node name="AchievementScreen" parent="." unique_id=243372594 instance=ExtResource("103_ach")]

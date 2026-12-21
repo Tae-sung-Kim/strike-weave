@@ -9,8 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="7_ice"]
 [ext_resource type="Resource" path="res://data/effects/burn.tres" id="x_burn"]
 [ext_resource type="Resource" path="res://data/effects/chill.tres" id="x_chill"]
-[ext_resource type="Resource" path="res://data/effects/poison.tres" id="x_poison"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="x_fire"]
+[ext_resource type="Resource" path="res://data/effects/poison.tres" id="x_poison"]
 [ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="x_spark"]
 
 [sub_resource type="Resource" id="a1"]
@@ -124,8 +124,8 @@ status_tag = &"burn"
 element_tag = &"wind"
 radius = 55.0
 splash_status = ExtResource("x_burn")
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(1, 0.55, 0.2, 1)
 
 [sub_resource type="Resource" id="re_firedamp"]
@@ -137,8 +137,8 @@ multiplier = 1.5
 consume_status = true
 radius = 40.0
 splash_ratio = 0.5
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(0.9, 0.7, 0.2, 1)
 
 [sub_resource type="Resource" id="re_shatter"]
@@ -158,8 +158,8 @@ status_tag = &"frozen"
 element_tag = &"wind"
 radius = 55.0
 splash_status = ExtResource("x_chill")
-target_effect = ExtResource("7_ice")
 effect_scene = ExtResource("7_ice")
+target_effect = ExtResource("7_ice")
 color = Color(0.7, 0.9, 1, 1)
 
 [sub_resource type="Resource" id="re_conduct"]
@@ -169,8 +169,8 @@ status_tag = &"shock"
 element_tag = &"water"
 radius = 60.0
 splash_status = ExtResource("4_shock")
-target_effect = ExtResource("6_spark")
 effect_scene = ExtResource("6_spark")
+target_effect = ExtResource("6_spark")
 color = Color(1, 0.95, 0.4, 1)
 
 [sub_resource type="Resource" id="re_thunderhead"]
@@ -180,8 +180,8 @@ status_tag = &"shock"
 element_tag = &"wind"
 radius = 45.0
 splash_ratio = 0.6
-target_effect = ExtResource("6_spark")
 effect_scene = ExtResource("6_spark")
+target_effect = ExtResource("6_spark")
 color = Color(1, 0.95, 0.4, 1)
 
 [sub_resource type="Resource" id="re_grounding"]
@@ -202,8 +202,8 @@ element_tag = &"fire"
 multiplier = 1.4
 radius = 40.0
 splash_ratio = 0.5
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(1, 0.5, 0.3, 1)
 
 [sub_resource type="Resource" id="re_eruption"]
@@ -213,8 +213,8 @@ status_tag = &"cracked"
 element_tag = &"fire"
 radius = 40.0
 splash_ratio = 0.7
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(1, 0.45, 0.2, 1)
 
 [sub_resource type="Resource" id="re_erosion"]
@@ -234,8 +234,8 @@ status_tag = &"cracked"
 element_tag = &"lightning"
 radius = 50.0
 splash_status = ExtResource("4_shock")
-target_effect = ExtResource("6_spark")
 effect_scene = ExtResource("6_spark")
+target_effect = ExtResource("6_spark")
 color = Color(1, 0.95, 0.4, 1)
 
 [sub_resource type="Resource" id="re_dustburst"]
@@ -245,8 +245,8 @@ status_tag = &"cracked"
 element_tag = &"wind"
 radius = 45.0
 splash_ratio = 0.5
-target_effect = ExtResource("x_spark")
 effect_scene = ExtResource("x_spark")
+target_effect = ExtResource("x_spark")
 color = Color(0.8, 0.7, 0.5, 1)
 
 [sub_resource type="Resource" id="re_seepage"]
@@ -256,8 +256,8 @@ status_tag = &"cracked"
 element_tag = &"poison"
 radius = 45.0
 splash_status = ExtResource("x_poison")
-target_effect = ExtResource("x_spark")
 effect_scene = ExtResource("x_spark")
+target_effect = ExtResource("x_spark")
 color = Color(0.6, 0.9, 0.4, 1)
 
 [sub_resource type="Resource" id="re_toxicblast"]
@@ -269,8 +269,8 @@ multiplier = 1.6
 consume_status = true
 radius = 45.0
 splash_ratio = 0.6
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(0.7, 0.9, 0.3, 1)
 
 [sub_resource type="Resource" id="re_sporespread"]
@@ -280,8 +280,8 @@ status_tag = &"poison"
 element_tag = &"wind"
 radius = 60.0
 splash_status = ExtResource("x_poison")
-target_effect = ExtResource("x_spark")
 effect_scene = ExtResource("x_spark")
+target_effect = ExtResource("x_spark")
 color = Color(0.6, 0.9, 0.4, 1)
 
 [sub_resource type="Resource" id="re_catalyze"]
@@ -301,8 +301,8 @@ element_tag = &"fire"
 consume_status = true
 radius = 50.0
 splash_ratio = 0.8
-target_effect = ExtResource("x_fire")
 effect_scene = ExtResource("x_fire")
+target_effect = ExtResource("x_fire")
 color = Color(1, 0.55, 0.2, 1)
 
 [sub_resource type="Resource" id="re_stormcloud"]
@@ -314,8 +314,8 @@ multiplier = 1.4
 consume_status = true
 radius = 50.0
 splash_status = ExtResource("4_shock")
-target_effect = ExtResource("6_spark")
 effect_scene = ExtResource("6_spark")
+target_effect = ExtResource("6_spark")
 color = Color(1, 0.95, 0.4, 1)
 
 [sub_resource type="Resource" id="re_sleet"]
@@ -326,8 +326,8 @@ element_tag = &"water"
 consume_status = true
 radius = 50.0
 splash_status = ExtResource("x_chill")
-target_effect = ExtResource("7_ice")
 effect_scene = ExtResource("7_ice")
+target_effect = ExtResource("7_ice")
 color = Color(0.7, 0.9, 1, 1)
 
 [sub_resource type="Resource" id="re_sandwhirl"]
@@ -339,8 +339,8 @@ multiplier = 1.3
 consume_status = true
 radius = 45.0
 splash_ratio = 0.5
-target_effect = ExtResource("x_spark")
 effect_scene = ExtResource("x_spark")
+target_effect = ExtResource("x_spark")
 color = Color(0.85, 0.75, 0.5, 1)
 
 [sub_resource type="Resource" id="re_toxicfog"]
@@ -351,8 +351,8 @@ element_tag = &"poison"
 consume_status = true
 radius = 55.0
 splash_status = ExtResource("x_poison")
-target_effect = ExtResource("x_spark")
 effect_scene = ExtResource("x_spark")
+target_effect = ExtResource("x_spark")
 color = Color(0.6, 0.9, 0.4, 1)
 
 [sub_resource type="Resource" id="r1"]

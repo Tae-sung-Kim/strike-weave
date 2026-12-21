@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://boueplnqppmeg" path="res://resources/wave_entry.gd" id="2_entry"]
 [ext_resource type="Resource" path="res://data/enemies/charger.tres" id="3_none"]
 [ext_resource type="Resource" path="res://data/enemies/fire_charger.tres" id="4_fire"]
-[ext_resource type="Resource" path="res://data/enemies/poison_charger.tres" id="80_pc"]
 [ext_resource type="Resource" path="res://data/enemies/water_charger.tres" id="5_water"]
 [ext_resource type="Resource" path="res://data/enemies/lightning_charger.tres" id="6_lightning"]
 [ext_resource type="Resource" path="res://data/enemies/tank.tres" id="7_tank"]
@@ -18,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/enemies/earth_charger.tres" id="31_earth"]
 [ext_resource type="Resource" path="res://data/enemies/rusher.tres" id="46_rusher"]
 [ext_resource type="Resource" path="res://data/enemies/heavy_shield.tres" id="48_heavy_shield"]
+[ext_resource type="Resource" path="res://data/enemies/poison_charger.tres" id="80_pc"]
 
 [sub_resource type="Resource" id="80_pc_e"]
 script = ExtResource("2_entry")

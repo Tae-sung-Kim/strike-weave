@@ -7,6 +7,7 @@ extends Node
 @export var body: Polygon2D
 
 const Detail = preload("res://scenes/enemies/enemy_detail.gd")
+const BodyLines = preload("res://scenes/player/body_lines.gd")
 
 var _defaults: Dictionary = {}
 var _extras: Array[Polygon2D] = []
@@ -52,6 +53,7 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 	_show_fronts(looks)
 	# 옷·머리가 바뀌었으니 입체감(그라데이션·빛 선)을 다시 칠한다.
 	Detail.refresh(body, false)
+	BodyLines.refresh(body)
 
 
 func _wear(part: OutfitData) -> void:
