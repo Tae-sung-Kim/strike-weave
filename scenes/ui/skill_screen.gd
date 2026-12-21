@@ -168,11 +168,11 @@ func _redraw() -> void:
 	recipe_list.add_child(_views.make_upgrade_view(currency) if _right_tabs.current_tab == 0 else _views.make_fuse_view(currency, ids))
 
 
-## 스킬이 속한 탭: 0 기본, 1 조합 결과, 2 합성 무기 전용.
+## 스킬이 속한 탭: 0 기본, 1 조합 결과, 2 합성 무기 전용. 조합으로 얻은 스킬은 합성 무기 전용이어도 조합 탭.
 func _tab_of(skill: SkillData) -> int:
-	if skill.is_exclusive():
-		return 2
-	return 1 if LoadoutSetup.is_fusion_result(run, skill) else 0
+	if LoadoutSetup.is_fusion_result(run, skill):
+		return 1
+	return 2 if skill.is_exclusive() else 0
 
 ## 목록의 줄을 모두 지운다(헤더는 목록 밖에 있다).
 func _clear_rows(list: VBoxContainer) -> void:
