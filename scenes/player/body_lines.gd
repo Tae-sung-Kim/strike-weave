@@ -12,7 +12,7 @@ const MIN_SIZE: float = 1.6
 const SKIP: Array[String] = ["Outline", "Rim", "Gloss", "Cloak", "Eyes", "BlushL", "BlushR", "Mouth"]
 
 
-static func refresh(body: Polygon2D) -> void:
+static func refresh(body: Node) -> void:
 	# 눈 뒤에 오는 얼굴 앞 도형(앞머리·속눈썹)은 선을 두르면 얼굴이 지저분해져서 눈에서 멈춘다.
 	for child in body.get_children():
 		if child.name == &"Eyes":

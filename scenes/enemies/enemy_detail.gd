@@ -56,8 +56,13 @@ static func _set_gloss(poly: Polygon2D, points: PackedVector2Array) -> void:
 	spot.polygon = points
 
 
+## 몸이 아닌 묶음 노드(플레이어 머리) 아래 조각들을 rect 기준 빛으로 칠한다.
+static func shade_children(parent: Node, rect: Rect2) -> void:
+	_shade_parts(parent, rect)
+
+
 ## 몸에 붙은 큰 장식(뿔·왕관·갑옷 판 등)도 같은 빛(몸 기준)으로 칠한다. 얼굴 부분(눈·입·이빨·금 등)과 변환이 있는 조각은 건드리지 않는다.
-static func _shade_parts(poly: Polygon2D, rect: Rect2) -> void:
+static func _shade_parts(poly: Node, rect: Rect2) -> void:
 	for child in poly.get_children():
 		var part: Polygon2D = child as Polygon2D
 		if part == null or not part.visible or part.name in SKIP_PARTS or part.polygon.size() < 3 or part.transform != Transform2D.IDENTITY:

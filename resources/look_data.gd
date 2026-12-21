@@ -16,5 +16,8 @@ enum Slot { GENDER, HAIR, ACCESSORY }
 ## 얼굴 앞에 얹는 도형(앞머리, 속눈썹, 볼터치, 눈썹, 안대 등)과 색. 얼굴·눈 위에 그린다.
 @export var front_polygons: Array[PackedVector2Array] = []
 @export var front_colors: PackedColorArray = PackedColorArray()
+## 몸 실루엣(성별): 어깨(가슴 위) 너비 배율, 옷자락(아래) 너비 배율. 1이면 옷 그대로.
+@export var shoulder_scale: float = 1.0
+@export var hem_scale: float = 1.0
 ## 비어 있지 않으면 이 업적(AchievementData.id)을 달성해야 고를 수 있다(업적 보상 외형).
 @export var achievement: StringName = &""

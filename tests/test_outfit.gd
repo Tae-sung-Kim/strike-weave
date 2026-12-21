@@ -69,12 +69,12 @@ func test_apply_changes_and_restores() -> void:
 	assert_eq(body.polygon, staff_poly)
 	outfit.apply(_weapon("sniper").outfit)
 	var shown: int = 0
-	for child in body.get_children():
+	for child in body.get_children() + body.get_node("Head").get_children():
 		if child is Polygon2D and child.visible and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail", "OffHand", "BlushL", "BlushR", "Mouth"]:
 			shown += 1
 	assert_eq(shown, 4, "활 장식 2 + 석궁 포인트 2")
 	outfit.apply(_weapon("staff").outfit)
-	for child in body.get_children():
+	for child in body.get_children() + body.get_node("Head").get_children():
 		if child is Polygon2D and not child.name in ["Outline", "FootL", "FootR", "Cloak", "HoodRim", "HoodTip", "Face", "Scarf", "ScarfTail", "OffHand", "BlushL", "BlushR", "Mouth"]:
 			assert_false(child.visible, "지팡이 옷은 장식 없음")
 
@@ -160,7 +160,8 @@ func test_apply_look_adds_hair_under_outfit_extras() -> void:
 
 func _shown_extras(body: Polygon2D) -> int:
 	var count: int = 0
-	for child in body.get_children():
+	# 머리카락·모자 장식은 머리(Head) 아래, 몸 장식은 몸 아래에 있다.
+	for child in body.get_children() + body.get_node("Head").get_children():
 		if child is Polygon2D and child.visible and child.name.begins_with("@Polygon2D"):
 			count += 1
 	return count

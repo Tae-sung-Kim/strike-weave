@@ -147,7 +147,7 @@ func apply(level: int, outfit: OutfitData) -> void:
 
 ## 옷(몸·안감·모자)을 color 쪽으로 amount만큼 물들인다. PlayerOutfit.apply가 옷 색을 처음으로 되돌린 뒤에 부른다.
 func _tint_outfit(color: Color, amount: float) -> void:
-	for node: Polygon2D in [body, body.get_node("Cloak"), body.get_node("HoodTip"), body.get_node("HoodRim")]:
+	for node: Polygon2D in [body, body.get_node("Cloak"), body.get_node("Head/HoodTip"), body.get_node("Head/HoodRim")]:
 		node.color = node.color.lerp(color, amount)
 
 
@@ -183,10 +183,11 @@ func _hem_points() -> PackedVector2Array:
 ## 모자 도형에서 가장 높은 점.
 func _hat_tip() -> Vector2:
 	var tip: Vector2 = Vector2.ZERO
-	for p in (body.get_node("HoodTip") as Polygon2D).polygon:
+	for p in (body.get_node("Head/HoodTip") as Polygon2D).polygon:
 		if p.y < tip.y:
 			tip = p
-	return tip
+	# 머리는 몸 위로 올라가 있으니 몸 좌표로 바꿔 돌려준다.
+	return (body.get_node("Head") as Node2D).transform * tip
 
 
 func _diamond(size: float) -> PackedVector2Array:

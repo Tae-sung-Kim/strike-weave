@@ -9,3 +9,5 @@ slot = 0
 display_name = "LOOK_MALE"
 front_polygons = Array[PackedVector2Array]([PackedVector2Array(-2.8, -2.95, -0.9, -2.65, -0.9, -2.3, -2.8, -2.55), PackedVector2Array(0.9, -2.65, 2.8, -2.95, 2.8, -2.55, 0.9, -2.3)])
 front_colors = PackedColorArray(0.22, 0.15, 0.1, 1, 0.22, 0.15, 0.1, 1)
+shoulder_scale = 1.16
+hem_scale = 0.95

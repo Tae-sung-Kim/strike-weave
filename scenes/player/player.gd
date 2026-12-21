@@ -75,7 +75,7 @@ var _pivot_y: float = 0.0
 
 @onready var visual: Node2D = $Visual
 @onready var body: Node2D = $Visual/Body
-@onready var eyes: Node2D = $Visual/Body/Eyes
+@onready var eyes: Node2D = $Visual/Body/Head/Eyes
 @onready var weapon_pivot: Node2D = $WeaponPivot
 @onready var caster: SkillCaster = $SkillCaster
 @onready var weapon_visual: WeaponVisual = $WeaponVisual
