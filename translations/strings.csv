@@ -678,6 +678,20 @@ ACH_RUSH_TIME_A10_DESC,각성 10 보스 러시를 %s 안에 클리어,Clear Boss
 ACH_HOURS,%s시간,%sh
 ACH_WEAPON_MAX,완성된 무기,Perfected Weapon
 ACH_WEAPON_MAX_DESC,무기 하나를 최대 단계까지 강화,Upgrade a weapon to its max level
+ACH_WEAPONS_MAXED,무기의 정점,Armory Perfected
+ACH_WEAPONS_MAXED_DESC,모든 무기를 최대 단계까지 강화,Upgrade every weapon to its max level
+ACH_MAX_DEFAULT,검의 극의,Sword Mastery
+ACH_MAX_DEFAULT_DESC,검을 최대 단계까지 강화,Upgrade the sword to its max level
+ACH_MAX_BOW,활의 극의,Bow Mastery
+ACH_MAX_BOW_DESC,활을 최대 단계까지 강화,Upgrade the bow to its max level
+ACH_MAX_STAFF,지팡이의 극의,Staff Mastery
+ACH_MAX_STAFF_DESC,지팡이를 최대 단계까지 강화,Upgrade the staff to its max level
+ACH_MAX_BATTLE_MAGE,마검의 극의,Spellblade Mastery
+ACH_MAX_BATTLE_MAGE_DESC,마검을 최대 단계까지 강화,Upgrade the spellblade to its max level
+ACH_MAX_SNIPER,석궁의 극의,Crossbow Mastery
+ACH_MAX_SNIPER_DESC,석궁을 최대 단계까지 강화,Upgrade the crossbow to its max level
+ACH_MAX_SCEPTER,홀의 극의,Scepter Mastery
+ACH_MAX_SCEPTER_DESC,홀을 최대 단계까지 강화,Upgrade the scepter to its max level
 ACH_SKILL_OPTION,새로운 가능성,New Potential
 ACH_SKILL_OPTION_DESC,스킬 옵션 칸 처음 열기,Unlock a skill option slot
 ACH_SKILL_MAX,기술의 정점,Peak Technique

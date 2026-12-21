@@ -72,11 +72,13 @@ func stats() -> Dictionary:
 			skills += 1
 	out[AchievementRules.TROPHY_SKILLS] = skills
 	out[AchievementRules.WEAPONS] = SaveManager.unlocked_weapon_ids().size() + 1
-	var weapon_max: int = 0
+	var maxed: int = 0
 	for w in RUN.weapons:
-		if SaveManager.get_weapon_level(w) >= w.max_level:
-			weapon_max = 1
-	out[AchievementRules.WEAPON_MAX] = weapon_max
+		var done: int = 1 if SaveManager.get_weapon_level(w) >= w.max_level else 0
+		out[AchievementRules.weapon_max_key(w.id)] = done
+		maxed += done
+	out[AchievementRules.WEAPON_MAX] = mini(maxed, 1)
+	out[AchievementRules.WEAPONS_MAXED] = maxed
 	var best_skill: int = 0
 	for lv in SaveManager.data["skill_levels"].values():
 		best_skill = maxi(best_skill, int(lv))
@@ -97,7 +99,7 @@ func totals() -> Dictionary:
 	for a in RUN.accessories:
 		if a.boss_trophy:
 			trophies += 1
-	return {AchievementRules.STORAGE: AccessoryBonus.RULES.max_items, AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
+	return {AchievementRules.STORAGE: AccessoryBonus.RULES.max_items, AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.WEAPONS_MAXED: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
 
 
 ## 새로 달성한 업적을 기록하고 알린다. save = true면 파일에도 저장한다. 새로 달성한 목록을 돌려준다.

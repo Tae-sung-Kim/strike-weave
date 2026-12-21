@@ -159,10 +159,13 @@ func needs_payment() -> bool:
 
 
 func is_exclusive() -> bool:
+	# 합성 무기 종류만 가진 스킬(부모 무기와 함께 쓰는 고유 속성 스킬은 전용이 아니다).
+	if weapon_types.is_empty():
+		return false
 	for t in weapon_types:
-		if WeaponData.FUSED_PARENTS.has(t):
-			return true
-	return false
+		if not WeaponData.FUSED_PARENTS.has(t):
+			return false
+	return true
 
 
 ## 스킬 이름(번역). 합성 전용 스킬은 앞에 EXCLUSIVE_MARK를 붙여 눈에 띄게 한다.

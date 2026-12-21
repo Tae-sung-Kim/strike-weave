@@ -72,3 +72,21 @@ func test_rush_drops_a_bit_more_than_stage():
 	assert_gt(STAGE.element_shard_chance, 0.0)
 	assert_gt(RUSH.element_shard_chance, STAGE.element_shard_chance)
 	assert_lte(Pity.apply(RUSH.element_shard_chance, RUSH.element_shard_pity_cap), 0.2, "실패 보정을 다 받아도 낮게")
+
+
+func test_fused_weapons_share_parent_fixed_skills():
+	assert_true(METEOR.usable_with(WeaponData.WeaponType.SCEPTER))
+	assert_true(preload("res://data/skills/thunder_spin.tres").usable_with(WeaponData.WeaponType.BATTLE_MAGE))
+	assert_true(preload("res://data/skills/frost_volley.tres").usable_with(WeaponData.WeaponType.SNIPER))
+	for s in RUN.element_skills:
+		assert_false(s.is_exclusive(), "부모 무기와 함께 쓰므로 합성 전용 표시가 없다: %s" % s.id)
+
+
+func test_every_weapon_has_max_achievement():
+	var list: AchievementList = preload("res://data/achievements/achievements.tres")
+	var stats: Array = []
+	for a in list.items:
+		stats.append(String(a.stat))
+	assert_has(stats, AchievementRules.WEAPONS_MAXED)
+	for w in RUN.weapons:
+		assert_has(stats, AchievementRules.weapon_max_key(w.id), String(w.id))
