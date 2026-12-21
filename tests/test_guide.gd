@@ -23,11 +23,16 @@ func test_every_tab_has_lines_without_raw_keys() -> void:
 			assert_false(l["text"].contains("GUIDE_") or l["text"].contains("TAG_") or l["text"].contains("ACC_"), "번역 안 된 키: %s" % l["text"])
 
 
-func test_combo_rows_follow_data() -> void:
+func test_rule_tabs_are_summaries() -> void:
 	var lines: Array[Dictionary] = GuideText.combos(_table)
-	assert_eq(lines.size(), _table.rules.size() + 1, "설명 + 규칙마다 한 줄")
-	assert_eq(GuideText.reactions(_table).size(), _table.reactions.size() + 1)
-	assert_eq(GuideText.affinity(_table).size(), _table.affinity_rules.size() + 1)
+	assert_eq(lines.size(), 3, "설명 + 오르는 순서 + 내리는 순서")
+	var statuses: Dictionary = {}
+	for r in _table.reactions:
+		statuses[r.status_tag] = true
+	assert_eq(GuideText.reactions(_table, _run).size(), 2 + statuses.size(), "설명 + 속성→상태 + 상태마다 한 줄")
+	var aff: Array[Dictionary] = GuideText.affinity(_table)
+	assert_lt(aff.size(), _table.affinity_rules.size() + 1, "상성은 표보다 짧은 규칙으로")
+	assert_string_contains(aff[1]["text"], "×1.5")
 
 
 func test_gear_lists_every_accessory_and_affix() -> void:

@@ -38,7 +38,7 @@ static func section(index: int, table: ComboTable, run: RunData, modes: Array[Ga
 		2:
 			return combos(table)
 		3:
-			return reactions(table)
+			return reactions(table, run)
 		4:
 			return affinity(table)
 		5:
@@ -80,39 +80,73 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	return out
 
 
-## 순서 콤보 표: 배율 높은 순. 1보다 크면 GOOD, 작으면 BAD.
+## 순서 콤보: 표 대신 규칙 두 줄(오르는 순서 · 내리는 순서). 배율은 범위만.
 static func combos(table: ComboTable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_COMBO_INTRO"), TEXT)]
-	var rules: Array[ComboRule] = table.rules.duplicate()
-	rules.sort_custom(func(a: ComboRule, b: ComboRule) -> bool: return a.multiplier > b.multiplier)
-	for r in rules:
-		out.append(line("%s → %s  ×%s" % [_tag(r.from_tag), _tag(r.to_tag), String.num(r.multiplier, 2)], GOOD if r.multiplier > 1.0 else BAD))
+	for good in [true, false]:
+		var pairs: PackedStringArray = []
+		var lo: float = INF
+		var hi: float = -INF
+		for r in table.rules:
+			if (r.multiplier > 1.0) == good:
+				pairs.append("%s→%s" % [_tag(r.from_tag), _tag(r.to_tag)])
+				lo = minf(lo, r.multiplier)
+				hi = maxf(hi, r.multiplier)
+		if not pairs.is_empty():
+			out.append(line(_tr("GUIDE_COMBO_UP" if good else "GUIDE_COMBO_DOWN") % [_range(lo, hi), " · ".join(pairs)], GOOD if good else BAD))
 	return out
 
 
-## 속성 반응: "화상 + 물 → 증기 폭발 ×1.5 · 상태 지움 · 주변 퍼짐 · 감전".
-static func reactions(table: ComboTable) -> Array[Dictionary]:
+## 속성 반응: 원리(속성 → 상태) + 상태마다 한 줄("화상 + 물 · 바람 · 독 ×1.5"). 배율은 1보다 클 때만.
+static func reactions(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_REACTION_INTRO"), TEXT)]
+	var causes: PackedStringArray = []
+	for e in run.drop_runes:
+		for fx in e.effects:
+			if fx != null and fx.tag != &"":
+				causes.append("%s→%s" % [_tag(e.tag), _tag(fx.tag)])
+	if not causes.is_empty():
+		out.append(line(_tr("GUIDE_REACTION_CAUSES") % " · ".join(causes), TEXT))
+	var by_status: Dictionary = {}
 	for r in table.reactions:
-		var parts: PackedStringArray = ["%s + %s → %s ×%s" % [_tag(r.status_tag), _tag(r.element_tag), _tr(r.display_name), String.num(r.multiplier, 2)]]
-		if r.consume_status:
-			parts.append(_tr("GUIDE_R_CONSUME"))
-		if r.radius > 0.0 and r.splash_ratio > 0.0:
-			parts.append(_tr("GUIDE_R_SPLASH") % roundi(r.splash_ratio * 100.0))
-		if r.splash_status != null:
-			parts.append(_tr("GUIDE_R_STATUS") % _tag(r.splash_status.tag))
-		out.append(line(" · ".join(parts), GOOD if r.multiplier >= 1.0 else BAD))
+		if not by_status.has(r.status_tag):
+			by_status[r.status_tag] = PackedStringArray()
+		by_status[r.status_tag].append(_tag(r.element_tag) + ("(×%s)" % String.num(r.multiplier, 1) if r.multiplier > 1.0 else ""))
+	for status in by_status:
+		out.append(line(_tr("GUIDE_REACTION_ROW") % [_tag(status), " · ".join(by_status[status])], GOOD))
 	return out
 
 
-## 속성 상성: "불 공격 → 얼음 적 ×1.5".
+## 속성 상성: 이기는 관계를 공격 속성마다 한 줄로, 거꾸로 맞히면 약해지는 규칙은 한 줄로. 거꾸로가 아닌 약점은 따로 적는다.
 static func affinity(table: ComboTable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_AFFINITY_INTRO"), TEXT)]
-	var rules: Array[ComboRule] = table.affinity_rules.duplicate()
-	rules.sort_custom(func(a: ComboRule, b: ComboRule) -> bool: return a.multiplier > b.multiplier)
-	for r in rules:
-		out.append(line(_tr("GUIDE_AFFINITY_ROW") % [_tag(r.from_tag), _tag(r.to_tag), String.num(r.multiplier, 2)], GOOD if r.multiplier > 1.0 else BAD))
+	var strong: Dictionary = {}
+	var strong_mult: float = 1.0
+	var reverse_mult: float = 1.0
+	var others: Array[ComboRule] = []
+	for r in table.affinity_rules:
+		if r.multiplier > 1.0:
+			if not strong.has(r.from_tag):
+				strong[r.from_tag] = PackedStringArray()
+			strong[r.from_tag].append(_tag(r.to_tag))
+			strong_mult = r.multiplier
+	for r in table.affinity_rules:
+		if r.multiplier < 1.0:
+			if strong.has(r.to_tag) and (strong[r.to_tag] as PackedStringArray).has(_tag(r.from_tag)):
+				reverse_mult = r.multiplier
+			else:
+				others.append(r)
+	for from in strong:
+		out.append(line(_tr("GUIDE_AFFINITY_STRONG") % [_tag(from), "·".join(strong[from]), String.num(strong_mult, 1)], GOOD))
+	if reverse_mult < 1.0:
+		out.append(line(_tr("GUIDE_AFFINITY_REVERSE") % String.num(reverse_mult, 1), BAD))
+	for r in others:
+		out.append(line(_tr("GUIDE_AFFINITY_ROW") % [_tag(r.from_tag), _tag(r.to_tag), String.num(r.multiplier, 2)], BAD))
 	return out
+
+
+static func _range(lo: float, hi: float) -> String:
+	return "×" + String.num(lo, 1) if is_equal_approx(lo, hi) else "×%s~%s" % [String.num(lo, 1), String.num(hi, 1)]
 
 
 ## 장신구: 부위마다 장신구와 기본 능력치 범위, 추가 옵션 범위, 판매·조합·보관 규칙.

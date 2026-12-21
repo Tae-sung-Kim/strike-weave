@@ -251,6 +251,6 @@ func _refit() -> void:
 		get_tree().process_frame.connect(_fit_width, CONNECT_ONE_SHOT)
 
 
-func _notification(what: int) -> void:
+func _notificati6on(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refit()
