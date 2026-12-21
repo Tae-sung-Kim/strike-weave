@@ -13,6 +13,8 @@ signal fused(item: Dictionary)
 @export var list_height: float = 72.0
 @export var chip_color: Color = Color(0.75, 0.95, 0.8)
 @export var chip_bg: Color = Color(0.3, 0.6, 0.4, 0.18)
+## 방금 조합한 낱개 표시 색(배지·왼쪽 띠).
+@export var new_color: Color = Color(0.45, 0.95, 0.75)
 @export var row_font_size: int = 9
 
 var _pending: Dictionary = {}
@@ -203,7 +205,7 @@ func _refresh() -> void:
 		var current: int = int(_pending.get(key, 0))
 		for it in _items_of(slot):
 			uids.append(int(it["uid"]))
-			pick.add_item(AccessoryBonus.item_text(AccessoryBonus.find(run.accessories, it["id"]), it))
+			pick.add_item(_pick_text(AccessoryBonus.find(run.accessories, it["id"]), it))
 			if int(it["uid"]) == current:
 				pick.select(uids.size())
 		_uids[slot] = uids
@@ -250,7 +252,7 @@ func _refresh_list() -> void:
 		var worn: bool = SaveManager.acc.is_equipped(uid) or _pending.values().has(uid)
 		# 줄 전체가 조합 선택 칸: 누르면 금빛 테두리로 골라진다(장착 중은 못 고름). 앞에 코드로 그린 부위 아이콘.
 		var card: PanelContainer = PanelContainer.new()
-		card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid)))
+		card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid), uid == _new_uid))
 		# 카드를 덮는 투명 버튼(PanelContainer가 자식을 모두 카드 크기로 펼친다). 판매 버튼은 그 위에 있어 따로 눌린다.
 		var hit: Button = Button.new()
 		hit.flat = true
@@ -282,11 +284,7 @@ func _refresh_list() -> void:
 		name_row.add_child(name_label)
 		# 방금 조합한 낱개: 이름 옆 금색 배지(이름이 아니라 표시만, 창을 다시 열면 사라진다).
 		if uid == _new_uid:
-			var badge: PanelContainer = _chip(tr("ACC_NEW_TAG"))
-			(badge.get_child(0) as Label).add_theme_color_override("font_color", Color(0.1, 0.08, 0.02))
-			(badge.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = PickupLook.TROPHY_GOLD
-			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			name_row.add_child(badge)
+			name_row.add_child(_new_badge())
 		text.add_child(name_row)
 		var stats: PackedStringArray = [AccessoryBonus.describe(def, it)]
 		stats.append_array(AccessoryBonus.option_texts(it))
@@ -341,11 +339,18 @@ func _chip(text: String) -> PanelContainer:
 	return chip
 
 
-func _row_style(picked: bool) -> StyleBoxFlat:
+func _row_style(picked: bool, fresh: bool = false) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.85, 0.68, 0.3, 0.16) if picked else Color(1, 1, 1, 0.03)
+	style.bg_color = Color(0.85, 0.68, 0.3, 0.16) if picked else (Color(new_color, 0.07) if fresh else Color(1, 1, 1, 0.03))
 	style.border_color = PickupLook.TROPHY_GOLD if picked else Color(1, 1, 1, 0.0)
 	style.set_border_width_all(1)
+	# 방금 만든 낱개: 왼쪽 민트색 띠(금색은 전리품·조합 선택이 쓰니 겹치지 않게).
+	if fresh and not picked:
+		style.border_color = new_color
+		style.border_width_left = 3
+		style.border_width_top = 0
+		style.border_width_right = 0
+		style.border_width_bottom = 0
 	style.set_corner_radius_all(4)
 	style.content_margin_left = 3
 	style.content_margin_right = 3
@@ -357,7 +362,7 @@ func _row_style(picked: bool) -> StyleBoxFlat:
 ## 줄을 누르면 조합 재료로 고르거나 뺀다.
 func _on_row_pressed(uid: int, card: PanelContainer) -> void:
 	_on_check(not _picked.has(uid), uid)
-	card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid)))
+	card.add_theme_stylebox_override("panel", _row_style(_picked.has(uid), uid == _new_uid))
 
 
 func _on_check(on: bool, uid: int) -> void:
@@ -433,3 +438,31 @@ func _card(content: Control) -> PanelContainer:
 	card.add_theme_stylebox_override("panel", style)
 	card.add_child(content)
 	return card
+
+
+## 드롭다운 항목 글자: 이름 · 기본 능력치 (+옵션 수). 전부는 아래 카드에 칩으로 보인다.
+func _pick_text(def: AccessoryData, item: Dictionary) -> String:
+	var text: String = def.label_text() + " · " + AccessoryBonus.describe(def, item)
+	if not item["opts"].is_empty():
+		text += " " + tr("ACC_MORE_OPTS") % item["opts"].size()
+	return text
+
+
+## 작은 NEW 배지: 민트색 테두리 알약, 글자는 한 단계 작게.
+func _new_badge() -> PanelContainer:
+	var badge: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(new_color, 0.15)
+	style.border_color = new_color
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	badge.add_theme_stylebox_override("panel", style)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var label: Label = Label.new()
+	label.text = "ACC_NEW_TAG"
+	label.add_theme_font_size_override("font_size", row_font_size - 2)
+	label.add_theme_color_override("font_color", new_color)
+	badge.add_child(label)
+	return badge

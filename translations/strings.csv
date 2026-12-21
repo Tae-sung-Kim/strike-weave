@@ -828,3 +828,4 @@ LOOK_BUY_TITLE,구매할까요?,Buy these?
 LOOK_BUY_TOTAL,합계 %s · 남는 재화 %s,Total %s · Left %s
 LOOK_BUY_CONFIRM,구매,Buy
 LOOK_BUY_FIRST,안 산 외형이 있어요. 먼저 구매하세요,Buy the new items first
+ACC_MORE_OPTS,(옵션 +%d),(+%d options)
