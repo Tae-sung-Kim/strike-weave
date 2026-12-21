@@ -229,9 +229,10 @@ body = NodePath("../Visual/Body")
 caster = NodePath("../SkillCaster")
 dust_scene = ExtResource("18_dust")
 
-[node name="PlayerOutfit" type="Node" parent="." node_paths=PackedStringArray("body")]
+[node name="PlayerOutfit" type="Node" parent="." node_paths=PackedStringArray("body", "grip")]
 script = ExtResource("95_outfit")
 body = NodePath("../Visual/Body")
+grip = NodePath("../WeaponPivot/Hand/Grip")
 
 [node name="OutfitTiers" type="Node" parent="." node_paths=PackedStringArray("body", "visual")]
 script = ExtResource("96_tiers")

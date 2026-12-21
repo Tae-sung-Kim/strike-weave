@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"skin_gold"
+slot = 8
+display_name = "LOOK_SKIN_GOLD"
+tint = Color(1, 0.8, 0.3, 1)
+achievement = &"weapons_all"
+fx = &"trail"

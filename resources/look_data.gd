@@ -28,3 +28,11 @@ enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPO
 @export var replaces_hat: bool = false
 ## 성별 눈 크기 배율(각 눈 가운데 기준). 1이면 그대로.
 @export var eye_scale: Vector2 = Vector2.ONE
+## 성별 전용(빈 값 = 모두). 외형 창은 고른 성별에 맞는 것만 보인다(머리 장식 등).
+@export var gender: StringName = &""
+## 덧칠 색(알파 0 = 안 바꿈): 장갑은 손, 신발은 발, 무기 모양은 칼날·베기 궤적 색.
+@export var tint: Color = Color(0, 0, 0, 0)
+## 보이는 효과(능력치 없음): "trail" = 강화 전에도 베기 궤적(무기 모양), "motes" = fx_offset에서 빛 조각이 떠오름(망토·신발).
+@export var fx: StringName = &""
+@export var fx_color: Color = Color.WHITE
+@export var fx_offset: Vector2 = Vector2.ZERO

@@ -57,6 +57,10 @@ var hit_spark: PackedScene
 var hit_burst: PackedScene
 var hit_color: Color = Color.WHITE
 
+## 고른 무기 모양 외형(없으면 null). apply 전에 넣는다: 칼날·궤적 색을 tint 쪽으로, fx = "trail"이면 강화 전에도 궤적.
+var skin: LookData
+## 무기 모양 색을 칼날 색에 섞는 비율.
+@export var skin_mix: float = 0.75
 var _back_glow: Polygon2D
 ## 뒤 빛·궤적은 더하기 블렌드(어두운 배경에서 빛나 보이게).
 var _additive: CanvasItemMaterial
@@ -75,6 +79,8 @@ func apply(level: int) -> Line2D:
 		color = level_1_color
 	if max_look:
 		color = max_level_color
+	if skin != null and skin.tint.a > 0.0:
+		color = color.lerp(skin.tint, skin_mix)
 	blade.color = color
 	var material: ShaderMaterial = blade.material as ShaderMaterial
 	if level >= glow_from:
@@ -89,7 +95,7 @@ func apply(level: int) -> Line2D:
 		_back_glow.material = _additive
 		blade.add_child(_back_glow)
 	var trail: Line2D = null
-	if level >= trail_from:
+	if level >= trail_from or (skin != null and skin.fx == &"trail"):
 		trail = Line2D.new()
 		trail.width = trail_width * (big_trail_scale if big else 1.0)
 		var gradient: Gradient = Gradient.new()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"braid_bead"
+slot = 2
+display_name = "LOOK_BRAID_BEAD"
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(3.3, -0.6, 3.9, -0.6, 3.9, 0.8, 3.3, 0.8), PackedVector2Array(3.1, 0.8, 4.1, 0.8, 4.1, 2, 3.1, 2)])
+front_colors = PackedColorArray(0.35, 0.22, 0.14, 1, 1, 0.8, 0.3, 1)
+gender = &"male"
+price = 700

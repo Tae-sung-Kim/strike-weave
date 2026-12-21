@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"shoes_iron"
+slot = 7
+display_name = "LOOK_SHOES_IRON"
+tint = Color(0.62, 0.65, 0.72, 1)
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-5.8, 8.2, -1.2, 8.2, -1.2, 9.6, -5.8, 9.6), PackedVector2Array(1.2, 8.2, 5.8, 8.2, 5.8, 9.6, 1.2, 9.6)])
+extra_colors = PackedColorArray(0.85, 0.87, 0.92, 1, 0.85, 0.87, 0.92, 1)
+price = 1500

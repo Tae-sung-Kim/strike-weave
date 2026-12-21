@@ -5,9 +5,14 @@ extends Node
 
 ## 몸 도형(Visual/Body). Player 씬에서 연결한다.
 @export var body: Polygon2D
+## 무기를 쥔 손 도형(WeaponPivot/Hand/Grip). 장갑 색을 같이 칠한다. 없으면 빈손만.
+@export var grip: Polygon2D
 
 const Detail = preload("res://scenes/enemies/enemy_detail.gd")
 const BodyLines = preload("res://scenes/player/body_lines.gd")
+const Gear = preload("res://scenes/player/outfit_gear.gd")
+## 머리 쪽 부위(도형을 머리 노드에 얹는다). 나머지(신발 등)는 몸에, 망토는 몸 뒤(OutfitGear)에.
+const HEAD_SLOTS: Array[int] = [LookData.Slot.GENDER, LookData.Slot.HAIR, LookData.Slot.ACCESSORY, LookData.Slot.HEADGEAR, LookData.Slot.FACE]
 ## 옷 장식 조각의 평균 높이가 이보다 위면 머리 장식으로 본다(모자 띠 등).
 const HEAD_PART_Y: float = -4.0
 ## 실루엣을 바꿀 때 어깨·옷자락으로 보는 높이.
@@ -35,6 +40,10 @@ func _ensure_ready() -> void:
 		_remember(body.get_node(String(node_name)) as Polygon2D)
 	_remember(body)
 	_remember(body.get_node("Outline") as Polygon2D)
+	for node_name in ["OffHand", "FootL", "FootR"]:
+		_remember(body.get_node(node_name) as Polygon2D)
+	if grip != null:
+		_remember(grip)
 	_head = body.get_node("Head") as Node2D
 	_face = _head.get_node("Face")
 	# 머리쓰개가 기본 모자를 벗길 때 드러나는 정수리 머리카락.
@@ -61,10 +70,12 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 	var bare: bool = looks.any(func(l: LookData) -> bool: return l.replaces_hat)
 	# 외형(머리카락 등)을 맨 아래에 깔고 그 위에 옷 장식을 올린다.
 	for look in looks:
+		if look.slot == LookData.Slot.CLOAK:
+			continue
 		for i in look.extra_polygons.size():
 			extra_polys.append(look.extra_polygons[i])
 			extra_cols.append(look.extra_colors[i] if i < look.extra_colors.size() else Color.WHITE)
-			on_head.append(true)
+			on_head.append(HEAD_SLOTS.has(look.slot))
 	if outfit != null:
 		for part in outfit.chain():
 			_wear(part)
@@ -80,6 +91,10 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 			_reshape(look.shoulder_scale, look.hem_scale)
 	_show_extras(extra_polys, extra_cols, on_head)
 	_show_hat(not bare, looks)
+	var hands: Array[Polygon2D] = [body.get_node("OffHand") as Polygon2D]
+	if grip != null:
+		hands.append(grip)
+	Gear.dress(body, looks, hands, [body.get_node("FootL") as Polygon2D, body.get_node("FootR") as Polygon2D])
 	_scale_eyes(looks)
 	_show_fronts(looks)
 	# 옷·머리가 바뀌었으니 입체감(그라데이션·빛 선)을 다시 칠한다.

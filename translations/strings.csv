@@ -800,4 +800,29 @@ LOOK_SLOT_SHOES,신발,Shoes
 LOOK_SLOT_WEAPON_SKIN,무기 모양,Weapon look
 LOOK_PRICE_TAG,%s · %s,%s · %s
 LOOK_FOR_SALE,재화 %s로 살 수 있어요,Buy for %s
-LOOK_APPLY_COST,적용 (재화 %s),Apply (%s)
+LOOK_CLOAK_SPOTLESS,무흠의 망토,Spotless Cloak
+LOOK_CLOAK_EMBER,잿불 망토,Ember Cloak
+LOOK_CLOAK_ROYAL,왕의 망토,Royal Cloak
+LOOK_CLOAK_TRAVELER,여행자 망토,Traveler's Cloak
+LOOK_GLOVES_BARE,맨손,Bare hands
+LOOK_GLOVES_LEATHER,가죽 장갑,Leather gloves
+LOOK_GLOVES_MAGE,마법사 장갑,Mage gloves
+LOOK_GLOVES_IRON,철 건틀릿,Iron gauntlets
+LOOK_GLOVES_CHAMPION,투사의 장갑,Champion's gloves
+LOOK_SHOES_BASIC,기본 신발,Plain shoes
+LOOK_SHOES_SANDALS,샌들,Sandals
+LOOK_SHOES_LEATHER,가죽 장화,Leather boots
+LOOK_SHOES_IRON,철 장화,Iron boots
+LOOK_SHOES_WIND,바람 장화,Wind boots
+LOOK_SKIN_DEFAULT,기본,Default
+LOOK_SKIN_GOLD,황금 날,Golden Edge
+LOOK_SKIN_FROST,서리 날,Frost Edge
+LOOK_SKIN_SHADOW,그림자 날,Shadow Edge
+LOOK_HAIR_TIE,머리끈,Hair tie
+LOOK_EAR_HOOP,은 귀고리,Silver hoop
+LOOK_BRAID_BEAD,땋은 구슬,Braid bead
+LOOK_BUY,구매 (재화 %s),Buy (%s)
+LOOK_BUY_TITLE,구매할까요?,Buy these?
+LOOK_BUY_TOTAL,합계 %s · 남는 재화 %s,Total %s · Left %s
+LOOK_BUY_CONFIRM,구매,Buy
+LOOK_BUY_FIRST,안 산 외형이 있어요. 먼저 구매하세요,Buy the new items first

@@ -122,8 +122,10 @@ func _ready() -> void:
 	# 무기 강화 보정과 시련·각성 보너스는 곱하지 않고 더한다(둘 다 높을 때 적이 지나치게 세지지 않게).
 	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) + RunManager.mode().power_bonus(RunManager.tier_index(), RunManager.tier())
 	health.enemy_power = enemy_power
+	var looks: Array[LookData] = RunManager.look()
+	weapon_visual.skin = LookSelect.worn_in(looks, LookData.Slot.WEAPON_SKIN)
 	weapon_visual.apply_shape(weapon)
-	outfit.apply(weapon.outfit, RunManager.look())
+	outfit.apply(weapon.outfit, looks)
 	outfit_tiers.apply(level, weapon.outfit)
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark

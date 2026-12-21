@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"shoes_sandals"
+slot = 7
+display_name = "LOOK_SHOES_SANDALS"
+tint = Color(0.82, 0.66, 0.42, 1)
+price = 500

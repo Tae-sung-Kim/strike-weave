@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"skin_frost"
+slot = 8
+display_name = "LOOK_SKIN_FROST"
+tint = Color(0.55, 0.85, 1, 1)
+achievement = &"reactions_all"
+fx = &"trail"

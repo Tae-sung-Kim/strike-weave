@@ -56,3 +56,16 @@ static func cost(worn: Array[LookData], owned: Array) -> int:
 		if for_sale(look) and not owned.has(String(look.id)):
 			total += look.price
 	return total
+
+
+## worn 가운데 이 부위 외형(없으면 null).
+static func worn_in(worn: Array[LookData], slot: LookData.Slot) -> LookData:
+	for look in worn:
+		if look != null and look.slot == slot:
+			return look
+	return null
+
+
+## 고른 성별(id)에 맞는 외형인가(성별 전용이 아니면 늘 맞음).
+static func fits_gender(look: LookData, gender_id: String) -> bool:
+	return look.gender == &"" or String(look.gender) == gender_id

@@ -87,6 +87,7 @@ func _arm(source: Node) -> void:
 	if visual == null or weapon == null:
 		return
 	visual.blade.material = visual.blade.material.duplicate()
+	visual.skin = LookSelect.worn_in(look_override if use_look_override else RunManager.look(), LookData.Slot.WEAPON_SKIN)
 	visual.apply_shape(weapon)
 	visual.apply(SaveManager.get_weapon_level(weapon))
 

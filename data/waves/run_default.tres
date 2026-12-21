@@ -203,6 +203,28 @@
 [ext_resource type="Resource" path="res://data/skills/meteor_fire.tres" id="x_meteor_fire"]
 [ext_resource type="Resource" path="res://data/skills/thunderstorm.tres" id="x_thunderstorm"]
 [ext_resource type="Resource" path="res://data/skills/thunder_spin.tres" id="x_thunder_spin"]
+[ext_resource type="Resource" path="res://data/looks/cloak_none.tres" id="300_look_cloak_none"]
+[ext_resource type="Resource" path="res://data/looks/cloak_spotless.tres" id="300_look_cloak_spotless"]
+[ext_resource type="Resource" path="res://data/looks/cloak_ember.tres" id="300_look_cloak_ember"]
+[ext_resource type="Resource" path="res://data/looks/cloak_royal.tres" id="300_look_cloak_royal"]
+[ext_resource type="Resource" path="res://data/looks/cloak_traveler.tres" id="300_look_cloak_traveler"]
+[ext_resource type="Resource" path="res://data/looks/gloves_bare.tres" id="300_look_gloves_bare"]
+[ext_resource type="Resource" path="res://data/looks/gloves_leather.tres" id="300_look_gloves_leather"]
+[ext_resource type="Resource" path="res://data/looks/gloves_mage.tres" id="300_look_gloves_mage"]
+[ext_resource type="Resource" path="res://data/looks/gloves_iron.tres" id="300_look_gloves_iron"]
+[ext_resource type="Resource" path="res://data/looks/gloves_champion.tres" id="300_look_gloves_champion"]
+[ext_resource type="Resource" path="res://data/looks/shoes_basic.tres" id="300_look_shoes_basic"]
+[ext_resource type="Resource" path="res://data/looks/shoes_sandals.tres" id="300_look_shoes_sandals"]
+[ext_resource type="Resource" path="res://data/looks/shoes_leather.tres" id="300_look_shoes_leather"]
+[ext_resource type="Resource" path="res://data/looks/shoes_iron.tres" id="300_look_shoes_iron"]
+[ext_resource type="Resource" path="res://data/looks/shoes_wind.tres" id="300_look_shoes_wind"]
+[ext_resource type="Resource" path="res://data/looks/skin_default.tres" id="300_look_skin_default"]
+[ext_resource type="Resource" path="res://data/looks/skin_gold.tres" id="300_look_skin_gold"]
+[ext_resource type="Resource" path="res://data/looks/skin_frost.tres" id="300_look_skin_frost"]
+[ext_resource type="Resource" path="res://data/looks/skin_shadow.tres" id="300_look_skin_shadow"]
+[ext_resource type="Resource" path="res://data/looks/hair_tie.tres" id="300_look_hair_tie"]
+[ext_resource type="Resource" path="res://data/looks/ear_hoop.tres" id="300_look_ear_hoop"]
+[ext_resource type="Resource" path="res://data/looks/braid_bead.tres" id="300_look_braid_bead"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -393,7 +415,7 @@ rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), Ex
 option_unlock_levels = null
 skill_upgrade_rates = null
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
-looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("102_lhatnone"), ExtResource("102_lfacenone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns"), ExtResource("213_look_halo"), ExtResource("214_look_sword_pin"), ExtResource("215_look_feathers"), ExtResource("216_look_mana_orb"), ExtResource("217_look_spell_circlet"), ExtResource("218_look_scope_lens"), ExtResource("219_look_scepter_tiara")])
+looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("102_lhatnone"), ExtResource("102_lfacenone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns"), ExtResource("213_look_halo"), ExtResource("214_look_sword_pin"), ExtResource("215_look_feathers"), ExtResource("216_look_mana_orb"), ExtResource("217_look_spell_circlet"), ExtResource("218_look_scope_lens"), ExtResource("219_look_scepter_tiara"), ExtResource("300_look_cloak_none"), ExtResource("300_look_cloak_spotless"), ExtResource("300_look_cloak_ember"), ExtResource("300_look_cloak_royal"), ExtResource("300_look_cloak_traveler"), ExtResource("300_look_gloves_bare"), ExtResource("300_look_gloves_leather"), ExtResource("300_look_gloves_mage"), ExtResource("300_look_gloves_iron"), ExtResource("300_look_gloves_champion"), ExtResource("300_look_shoes_basic"), ExtResource("300_look_shoes_sandals"), ExtResource("300_look_shoes_leather"), ExtResource("300_look_shoes_iron"), ExtResource("300_look_shoes_wind"), ExtResource("300_look_skin_default"), ExtResource("300_look_skin_gold"), ExtResource("300_look_skin_frost"), ExtResource("300_look_skin_shadow"), ExtResource("300_look_hair_tie"), ExtResource("300_look_ear_hoop"), ExtResource("300_look_braid_bead")])
 weapon_unlock_costs = null
 weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2"), ExtResource("76_r3")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])

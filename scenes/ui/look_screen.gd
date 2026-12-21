@@ -1,20 +1,16 @@
 class_name LookScreen
 extends CanvasLayer
-# 책임: 메인 화면의 외형 창. 왼쪽에 고르는 무기를 든 캐릭터 미리보기, 오른쪽에 부위별(LookSelect.ORDER) 선택지. 판매 외형은 적용할 때 산다.
+# 책임: 메인 화면의 외형 창. 왼쪽에 고르는 무기를 든 캐릭터 미리보기, 오른쪽에 부위별(LookSelect.ORDER) 선택지. 안 산 판매 외형은 구매 버튼(확인 창)으로 산 뒤 적용한다.
 # 고르는 동안은 미리보기만 바뀌고, "적용"을 눌러야 저장된다(무기 장착 포함). 닫기는 고른 것을 버린다. open()으로 열고 닫으면 closed. Esc = 닫기.
 
 signal closed
 
 @export var run: RunData
-## 부위 제목 번역 키(LookData.Slot 순서).
-@export var slot_titles: Array[String] = ["LOOK_SLOT_GENDER", "LOOK_SLOT_HAIR", "LOOK_SLOT_ACCESSORY", "LOOK_SLOT_HEADGEAR", "LOOK_SLOT_FACE", "LOOK_SLOT_CLOAK", "LOOK_SLOT_GLOVES", "LOOK_SLOT_SHOES", "LOOK_SLOT_WEAPON_SKIN"]
-@export var choice_size: Vector2 = Vector2(64, 18)
-@export var selected_color: Color = Color(0.3, 0.26, 0.12)
 @export var selected_border: Color = Color(1, 0.86, 0.5)
 @export var slot_title_color: Color = Color(1, 0.86, 0.5)
 
-## 부위마다 선택지 버튼(LookData.Slot 순서, 선택지가 없는 부위는 빈 목록).
-var _choices: Array[Array] = []
+## 오른쪽 부위별 선택지 줄.
+var _picker: LookChoices = LookChoices.new()
 ## 강화 미리보기 단계 번호(0 = 장식 없음, 1~7 = LevelTiers.STEPS 순서)와 그 글자.
 var _preview_step: int = 0
 var _preview_label: Label = Label.new()
@@ -22,6 +18,9 @@ var _preview_label: Label = Label.new()
 var _weapon_pick: OptionButton = OptionButton.new()
 var _weapon_list: Array[WeaponData] = []
 var _apply_button: Button = Button.new()
+## 안 산 외형을 사는 버튼(살 것이 있을 때만 보임)과 확인 창. 적용은 다 산 뒤에만 된다.
+var _buy_button: Button = Button.new()
+var _buy_dialog: LookBuyDialog = LookBuyDialog.new()
 ## 외형 / 장신구 탭.
 var _gear: LookGearPage = LookGearPage.new()
 var _options: Control
@@ -43,12 +42,15 @@ func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	_apply_button.pressed.connect(_apply)
+	_buy_button.pressed.connect(_ask_buy)
+	add_child(_buy_dialog)
+	_buy_dialog.confirmed.connect(_buy)
 	_build()
 
 
 func open() -> void:
 	_pending = SaveManager.get_selected_look().duplicate()
-	_lock_choices()
+	_picker.lock()
 	_pending_weapon = RunManager.weapon()
 	_gear.load_from_save()
 	_refresh()
@@ -57,28 +59,8 @@ func open() -> void:
 	_reset_preview_step()
 	show()
 	_update_preview()
-	if not _choices.is_empty() and not _choices[0].is_empty():
-		(_choices[0][0] as Button).grab_focus()
-
-
-## 업적 보상 외형은 달성해야 고를 수 있다(잠긴 것은 눌리지 않고, 올려 두면 어느 업적인지 보인다).
-## 판매 외형은 안 샀어도 골라 미리 볼 수 있고, 적용할 때 값을 낸다.
-func _lock_choices() -> void:
-	for buttons in _choices:
-		for b: Button in buttons:
-			var look: LookData = b.get_meta("look")
-			var ach: AchievementData = Achievements.LIST.find(look.achievement)
-			b.disabled = ach != null and not Achievements.is_done(look.achievement)
-			if ach != null:
-				b.tooltip_text = tr("ACH_LOOK_LOCKED") % tr(ach.display_name)
-			elif _needs_buying(look):
-				b.tooltip_text = tr("LOOK_FOR_SALE") % NumberFormat.group(look.price)
-			else:
-				b.tooltip_text = ""
-
-
-func _needs_buying(look: LookData) -> bool:
-	return LookSelect.for_sale(look) and not SaveManager.owned_look_ids().has(String(look.id))
+	if _picker.first() != null:
+		_picker.first().grab_focus()
 
 
 func close() -> void:
@@ -89,6 +71,8 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _buy_dialog.visible:
+		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		close()
@@ -120,44 +104,18 @@ func _build() -> void:
 	preview.add_child(_weapon_pick)
 	_build_tabs(preview)
 	body.add_child(preview)
-	var options: VBoxContainer = VBoxContainer.new()
-	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	options.add_theme_constant_override("separation", 3)
+	_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_picker.title_color = slot_title_color
+	_picker.chosen.connect(_on_chosen)
 	# 업적 외형이 늘어도 아래 버튼이 밀려나지 않게 선택지 칸은 세로로 스크롤한다.
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	body.add_child(scroll)
-	scroll.add_child(options)
+	scroll.add_child(_picker)
 	_options = scroll
-	for slot in slot_titles.size():
-		_choices.append([] as Array[Button])
-	for slot in LookSelect.ORDER:
-		var looks: Array[LookData] = LookSelect.of_slot(run.looks, slot as LookData.Slot)
-		# 아직 외형이 없는 부위(망토 등)는 줄을 만들지 않는다.
-		if looks.is_empty():
-			continue
-		# 묶음 사이 여백(첫 묶음 제외)으로 부위가 덩어리로 나뉘어 보이게.
-		if options.get_child_count() > 0:
-			var gap: Control = Control.new()
-			gap.custom_minimum_size.y = 6.0
-			options.add_child(gap)
-		var title: Label = Label.new()
-		title.text = slot_titles[slot]  # 키 그대로 두면 언어를 바꿀 때 자동 번역
-		title.add_theme_color_override("font_color", slot_title_color)
-		options.add_child(title)
-		var flow: HFlowContainer = HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 4)
-		flow.add_theme_constant_override("v_separation", 3)
-		options.add_child(flow)
-		var group: ButtonGroup = ButtonGroup.new()
-		var buttons: Array[Button] = []
-		for look in looks:
-			var button: Button = _make_choice(look, group)
-			flow.add_child(button)
-			buttons.append(button)
-		_choices[slot] = buttons
+	_picker.build(run.looks)
 	# 강화 미리보기 줄은 왼쪽 미리보기 아래에 둔다(선택지 칸을 넓게).
 	var preview_row: VBoxContainer = VBoxContainer.new()
 	preview_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -181,6 +139,9 @@ func _build() -> void:
 	_apply_button.custom_minimum_size = close_button.custom_minimum_size
 	row.add_child(_apply_button)
 	row.move_child(_apply_button, 0)
+	_buy_button.custom_minimum_size = close_button.custom_minimum_size
+	row.add_child(_buy_button)
+	row.move_child(_buy_button, 0)
 
 
 ## 강화 미리보기 줄: 0~15강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 고른 무기의 단계.
@@ -231,33 +192,23 @@ func _update_preview() -> void:
 	stage.look_override = worn
 	stage.use_look_override = true
 	stage.rebuild()
-	# 안 산 외형을 골랐으면 적용 버튼에 값을 보이고, 재화가 모자라면 끈다.
+	# 안 산 외형을 골랐으면 구매 버튼(값)을 보이고, 적용은 다 산 뒤에만.
 	var cost: int = LookSelect.cost(LookSelect.parts(run.looks, _pending), SaveManager.owned_look_ids())
-	_apply_button.text = tr("LOOK_APPLY_COST") % NumberFormat.group(cost) if cost > 0 else "EQUIP_APPLY"
-	_apply_button.disabled = not _is_changed() or cost > SaveManager.get_currency()
-
-
-func _make_choice(look: LookData, group: ButtonGroup) -> Button:
-	var button: Button = Button.new()
-	button.text = look.display_name
-	button.custom_minimum_size = choice_size
-	button.toggle_mode = true
-	button.button_group = group
-	button.set_meta("look", look)
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.set_corner_radius_all(4)
-	style.bg_color = selected_color
-	style.border_color = selected_border
-	style.set_border_width_all(2)
-	style.set_content_margin_all(2)
-	button.add_theme_stylebox_override("pressed", style)
-	button.add_theme_stylebox_override("hover_pressed", style)
-	button.pressed.connect(_on_chosen.bind(look))
-	return button
+	_buy_button.visible = cost > 0
+	_buy_button.text = tr("LOOK_BUY") % NumberFormat.group(cost)
+	_buy_button.disabled = cost > SaveManager.get_currency()
+	_apply_button.disabled = not _is_changed() or cost > 0
+	_apply_button.tooltip_text = tr("LOOK_BUY_FIRST") if cost > 0 else ""
 
 
 func _on_chosen(look: LookData) -> void:
 	_pending[LookSelect.KEYS[look.slot]] = String(look.id)
+	# 성별을 바꾸면 그 성별 전용이 아닌 고른 외형은 기본으로 되돌린다.
+	if look.slot == LookData.Slot.GENDER:
+		for other in run.looks:
+			if not LookSelect.fits_gender(other, String(look.id)) and _pending.get(LookSelect.KEYS[other.slot], "") == String(other.id):
+				_pending[LookSelect.KEYS[other.slot]] = ""
+		_refresh()
 	_update_preview()
 
 
@@ -299,8 +250,8 @@ func _is_changed() -> bool:
 
 ## 고른 무기와 외형을 저장한다(바뀐 것만). 저장이 실패하면 저장된 값으로 되돌려 보여 준다.
 func _apply() -> void:
-	# 안 산 외형이 있으면 먼저 산다(모자라거나 저장 실패면 아무것도 바꾸지 않는다).
-	if not SaveManager.tx.try_buy_looks(LookSelect.parts(run.looks, _pending)):
+	# 안 산 외형이 남아 있으면 적용하지 않는다(구매 버튼으로 먼저 산다).
+	if LookSelect.cost(LookSelect.parts(run.looks, _pending), SaveManager.owned_look_ids()) > 0:
 		return
 	_gear.apply()
 	if _pending_weapon != RunManager.weapon():
@@ -311,9 +262,25 @@ func _apply() -> void:
 			SaveManager.set_selected_look(look)
 	_pending = SaveManager.get_selected_look().duplicate()
 	_pending_weapon = RunManager.weapon()
-	_lock_choices()
+	_picker.lock()
 	_refresh()
 	_update_preview()
+
+
+## 안 산 외형 목록으로 확인 창을 연다.
+func _ask_buy() -> void:
+	var items: Array[LookData] = LookSelect.parts(run.looks, _pending).filter(LookChoices.needs_buying)
+	if not items.is_empty():
+		_buy_dialog.open(items, SaveManager.get_currency())
+
+
+## 확인 창에서 "구매": 안 산 것을 모두 사고(저장 실패면 그대로) 표시를 새로 한다. 적용은 따로.
+func _buy() -> void:
+	SaveManager.tx.try_buy_looks(LookSelect.parts(run.looks, _pending))
+	_picker.lock()
+	_refresh()
+	_update_preview()
+	_apply_button.grab_focus()
 
 
 ## 글자 번역과 고르는 중인 값 표시를 새로 한다.
@@ -323,13 +290,7 @@ func _refresh() -> void:
 	_tab_look.text = "ACC_TAB_LOOK"
 	_tab_gear.text = "ACC_TAB_GEAR"
 	_refresh_weapons()
-	for slot in _choices.size():
-		var selected: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))
-		for button: Button in _choices[slot]:
-			var look: LookData = button.get_meta("look")
-			# 안 산 판매 외형은 이름 옆에 값.
-			button.text = tr("LOOK_PRICE_TAG") % [tr(look.display_name), NumberFormat.group(look.price)] if _needs_buying(look) else tr(look.display_name)
-			button.set_pressed_no_signal(look == selected)
+	_picker.refresh(run.looks, _pending)
 
 
 ## 미리보기 칸 위쪽(무기 드롭다운 밑)에 외형 / 장신구 탭 버튼.
