@@ -198,7 +198,7 @@ layout_mode = 0
 offset_left = -10.0
 offset_top = -10.0
 offset_right = 242.0
-offset_bottom = 218.0
+offset_bottom = 186.0
 mouse_filter = 2
 color = Color(0.04, 0.04, 0.07, 0.8)
 
@@ -347,9 +347,9 @@ text = "MENU_LOOK_TITLE"
 [node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
 offset_left = 118.0
-offset_top = 182.0
+offset_top = 150.0
 offset_right = 232.0
-offset_bottom = 208.0
+offset_bottom = 176.0
 text = "MENU_SKILL_HUB"
 
 [node name="Guide" type="Button" parent="Buttons"]

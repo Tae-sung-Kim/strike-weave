@@ -27,7 +27,7 @@ signal closed
 @export var scrollbar_gap: float = 10.0
 ## 합성표 칩: 재료 칩과 결과 칩 크기, 결과 칩 테두리 굵기.
 @export var material_chip_size: Vector2 = Vector2(104, 22)
-@export var result_chip_size: Vector2 = Vector2(190, 24)
+@export var result_chip_size: Vector2 = Vector2(184, 24)
 @export var result_border: int = 1
 ## 합성표 카드(줄)와 합성 버튼 색.
 @export var card_color: Color = Color(0.13, 0.14, 0.19)

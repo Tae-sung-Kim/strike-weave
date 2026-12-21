@@ -93,12 +93,12 @@ func _ready() -> void:
 	_show_version()
 	version.add_theme_font_size_override("font_size", 9)
 	version.modulate = Color(1, 1, 1, 0.5)
-	version.position = Vector2(18, 330)
+	version.position = Vector2(18, 298)
 	add_child(version)
 	_best_label = Label.new()
 	_best_label.add_theme_font_size_override("font_size", 9)
 	_best_label.modulate = Color(0.7, 1, 0.8, 0.7)
-	_best_label.position = Vector2(18, 316)
+	_best_label.position = Vector2(18, 284)
 	add_child(_best_label)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
@@ -219,7 +219,7 @@ func _show_boss() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button], [skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
@@ -281,9 +281,9 @@ func _refresh_stage() -> void:
 	_show_boss()
 
 
-## 준비 메뉴 두 줄(무기·외형 / 스킬)을 패널 폭에 똑같이 나눠 채운다.
+## 준비 메뉴 한 줄(무기·외형·스킬)을 패널 폭에 똑같이 나눠 채운다.
 func _layout_row() -> void:
-	for row: Array in [[weapon_button, look_button], [skills_button]]:
+	for row: Array in [[weapon_button, look_button, skills_button] as Array]:
 		var w: float = (row_width - row_gap * (row.size() - 1)) / row.size()
 		for i in row.size():
 			row[i].offset_left = i * (w + row_gap)
