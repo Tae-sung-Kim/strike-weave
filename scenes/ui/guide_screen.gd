@@ -24,6 +24,7 @@ var _tabs: ListTabs = ListTabs.new()
 
 
 func _ready() -> void:
+	UiSkin.header($Root/Panel/Title)
 	PadScroll.attach(scroll)
 	UiSkin.frame($Root/Back)
 	hide()

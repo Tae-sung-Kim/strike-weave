@@ -115,10 +115,9 @@ func open() -> void:
 
 ## 탭 하나의 카드만 보이고 창 크기를 다시 맞춘다.
 func _show_tab(index: int) -> void:
-	_tabs[index].set_pressed_no_signal(true)
 	for i in _tab_cards.size():
+		_tabs[i].set_pressed_no_signal(i == index)
 		_tab_cards[i].visible = i == index
-		_tabs[i].modulate.a = 1.0 if i == index else 0.55
 	_refit()
 
 
@@ -188,6 +187,7 @@ func _decorate() -> void:
 		tab.pressed.connect(_show_tab.bind(i))
 		tabs.add_child(tab)
 		_tabs.append(tab)
+	ListTabs.style_buttons(_tabs, 11)
 	_tab_cards = [effects.get_parent(), general.get_parent()]
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER

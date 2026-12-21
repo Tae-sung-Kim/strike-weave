@@ -75,7 +75,7 @@ func make_upgrade_view(currency: int) -> VBoxContainer:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	if s.picked.size() != 1:
-		box.add_child(s.make_label(tr(s.pick_hint), true))
+		box.add_child(UiSkin.empty_hint(tr(s.pick_hint), s.skill_font_size))
 		return box
 	var skill: SkillData = s.picked[0]
 	var level: int = SaveManager.get_skill_level(skill)

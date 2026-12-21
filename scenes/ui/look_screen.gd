@@ -118,6 +118,11 @@ func _build() -> void:
 	scroll.add_child(options)
 	_options = scroll
 	for slot in slot_titles.size():
+		# 묶음 사이 여백(첫 묶음 제외)으로 성별·머리·장식이 덩어리로 나뉘어 보이게.
+		if slot > 0:
+			var gap: Control = Control.new()
+			gap.custom_minimum_size.y = 6.0
+			options.add_child(gap)
 		var title: Label = Label.new()
 		title.text = slot_titles[slot]  # 키 그대로 두면 언어를 바꿀 때 자동 번역
 		title.add_theme_color_override("font_color", slot_title_color)
@@ -312,6 +317,7 @@ func _build_tabs(preview: Control) -> void:
 		tab.button_group = group
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(tab)
+	ListTabs.style_buttons([_tab_look, _tab_gear], 12)
 	_tab_look.pressed.connect(_show_tab.bind(0))
 	_tab_gear.pressed.connect(_show_tab.bind(1))
 	preview.add_child(row)

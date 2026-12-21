@@ -18,6 +18,7 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="strike-weave"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.047, 0.051, 0.094, 1)
 
 [autoload]
 

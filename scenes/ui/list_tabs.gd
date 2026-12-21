@@ -42,6 +42,10 @@ func select(index: int) -> void:
 
 ## 탭 하나의 모양: 칸 테두리, 위쪽 띠 두께(top)만 다르게.
 func _tab_style(bg: Color, border: Color, top: int) -> StyleBoxFlat:
+	return _make_style(bg, border, top)
+
+
+static func _make_style(bg: Color, border: Color, top: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.set_corner_radius_all(4)
 	style.bg_color = bg
@@ -53,3 +57,24 @@ func _tab_style(bg: Color, border: Color, top: int) -> StyleBoxFlat:
 	style.content_margin_top = 2
 	style.content_margin_bottom = 2
 	return style
+
+
+## 버튼으로 만든 탭(토글 + ButtonGroup)을 이 탭 줄과 같은 모양으로 꾸민다(외형·설정 창).
+static func style_buttons(buttons: Array, font_size: int) -> void:
+	var on: StyleBoxFlat = _make_style(Color(0.2, 0.2, 0.32), Color(0.86, 0.68, 0.32), 2)
+	var off: StyleBoxFlat = _make_style(Color(0.08, 0.08, 0.12), SectionBox.BOX_BORDER, 1)
+	var hover: StyleBoxFlat = _make_style(Color(0.14, 0.14, 0.22), SectionBox.BOX_BORDER, 1)
+	var focus: StyleBoxFlat = _make_style(Color(0, 0, 0, 0), Color(1, 0.85, 0.45), 1)
+	focus.draw_center = false
+	for b: Button in buttons:
+		b.add_theme_font_size_override("font_size", font_size)
+		b.add_theme_stylebox_override("normal", off)
+		b.add_theme_stylebox_override("hover", hover)
+		b.add_theme_stylebox_override("pressed", on)
+		b.add_theme_stylebox_override("hover_pressed", on)
+		b.add_theme_stylebox_override("focus", focus)
+		b.add_theme_color_override("font_color", Color(0.6, 0.6, 0.68))
+		b.add_theme_color_override("font_hover_color", Color(0.85, 0.85, 0.92))
+		b.add_theme_color_override("font_pressed_color", Color(1, 0.95, 0.8))
+		b.add_theme_color_override("font_hover_pressed_color", Color(1, 0.95, 0.8))
+		b.add_theme_color_override("font_focus_color", Color(1, 0.95, 0.8))

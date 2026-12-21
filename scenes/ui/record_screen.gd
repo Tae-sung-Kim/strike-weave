@@ -20,6 +20,7 @@ var _weapon_tabs: ListTabs = ListTabs.new()
 
 
 func _ready() -> void:
+	UiSkin.header($Root/Panel/Title)
 	PadScroll.attach(scroll)
 	UiSkin.frame($Root/Back)
 	hide()
@@ -70,7 +71,7 @@ func _redraw() -> void:
 	var mode: GameMode = RunManager.MODES[clampi(_tabs.current_tab, 0, RunManager.MODES.size() - 1)]
 	var records: Array = SaveManager.records(_list_key(mode))
 	if records.is_empty():
-		list.add_child(_label(tr("RECORDS_EMPTY"), Color(0.6, 0.6, 0.68)))
+		list.add_child(UiSkin.empty_hint(tr("RECORDS_EMPTY"), font_size))
 		return
 	for i in records.size():
 		list.add_child(_row_card(i, records[i], mode.stage_spec != null))

@@ -24,3 +24,25 @@ static func frame(back: ColorRect, radius: int = 8, border_width: int = 2) -> vo
 	back.color = Color(0, 0, 0, 0)
 	back.add_child(panel)
 	back.move_child(panel, 0)
+
+
+## 큰 창 제목을 무기·외형·스킬 창과 같은 모양으로: 왼쪽 정렬 금빛 글자 + 바로 아래 구분선.
+static func header(title: Label) -> void:
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.add_theme_color_override("font_color", Color(1, 0.86, 0.5))
+	var rule: HSeparator = SectionBox.divider()
+	title.add_sibling(rule)
+
+
+## 빈 상태 안내(고를 것이 없거나 아직 기록이 없을 때): 흐린 글자, 가운데, 위에 여백.
+static func empty_hint(text: String, font_size: int = 11) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color(0.55, 0.56, 0.66))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.custom_minimum_size.y = 60.0
+	return label
