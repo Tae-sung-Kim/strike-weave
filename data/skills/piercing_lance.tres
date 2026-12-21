@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/magic_bolt.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"piercing_lance"
+weapon_types = Array[int]([1])
+display_name = "SKILL_PIERCING_LANCE"
+range_type = 1
+tags = Array[StringName]([&"magic", &"breaker"])
+damage_multiplier = 1.8
+area = 8.0
+motion_time = 0.3
+knockback = 100.0
+hit_strength = 1
+cooldown = 6.0
+unlock_cost = 480
+effect_color = Color(0.7, 0.9, 1, 1)
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 420.0
+projectile_range = 300.0
+pierce_count = 4
+cast_sfx = &"magic_cast"
+hit_sfx = &"zap"
+fused = true

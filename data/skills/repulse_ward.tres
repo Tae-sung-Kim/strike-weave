@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"repulse_ward"
+weapon_types = Array[int]([1])
+display_name = "SKILL_REPULSE_WARD"
+action = 4
+tags = Array[StringName]([&"magic", &"area", &"block"])
+damage_multiplier = 0.9
+area = 64.0
+motion_time = 0.35
+knockback = 320.0
+hit_strength = 1
+cooldown = 8.0
+unlock_cost = 460
+effect_color = Color(0.6, 0.8, 1, 0.85)
+hit_delay = 0.15
+hit_offset = 0.0
+cast_sfx = &"magic_cast"
+hit_sfx = &"slam"
+fused = true

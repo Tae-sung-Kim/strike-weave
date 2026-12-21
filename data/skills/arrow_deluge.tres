@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"arrow_deluge"
+weapon_types = Array[int]([2])
+display_name = "SKILL_ARROW_DELUGE"
+range_type = 1
+action = 6
+motion = 1
+tags = Array[StringName]([&"shot", &"area"])
+damage_multiplier = 0.4
+area = 22.0
+knockback = 50.0
+cooldown = 10.0
+unlock_cost = 460
+effect_color = Color(0.75, 0.9, 1, 1)
+cast_sfx = &"stab"
+hit_sfx = &"stab_hit"
+rain_count = 12
+rain_scatter = 100.0
+rain_delay = 0.5
+rain_interval = 0.06
+rain_range = 260.0
+rain_arrow = true
+combo_extra_count = 3
+combo_area_scale = 1.15
+combo_damage_scale = 0.8
+fused = true

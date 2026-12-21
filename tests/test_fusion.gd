@@ -66,7 +66,7 @@ func test_try_fuse_unlocks_result_keeps_materials_and_saves() -> void:
 
 func test_default_run_fusions() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
-	assert_eq(run.fusions.size(), 19)
+	assert_eq(run.fusions.size(), 25, "검 7 + 활 6 + 지팡이 6 + 합성 무기 6")
 	for r in run.fusions:
 		assert_not_null(r.result)
 		assert_gt(r.result.unlock_cost, 0, "조합 결과는 비용이 있어야 해금 판정이 선다")
@@ -321,3 +321,22 @@ func test_fused_skills_drop_only_after_being_fused() -> void:
 			for s in RunLoadout.skill_pool(run, other):
 				assert_false(sword_fused.has(s), "다른 무기 풀에는 안 나온다")
 	SaveManager.data = orig
+
+
+## 모든 조합 규칙은 그 무기의 조합 재료(조합 결과가 아닌 스킬) 두 개로 실제로 만들 수 있어야 한다(넓은 규칙이 앞에서 가로채지 않게).
+func test_every_recipe_is_reachable() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var results: Array[SkillData] = SkillUnlock.fusion_results(run.fusions)
+	for r in run.fusions:
+		var found: bool = false
+		for wt in r.result.weapon_types:
+			var recipes: Array[FusionRecipe] = Fusion.for_weapon(run.fusions, wt)
+			var mats: Array[SkillData] = []
+			for s in run.skill_pool:
+				if s.usable_with(wt) and not results.has(s):
+					mats.append(s)
+			for x in mats:
+				for y in mats:
+					if Fusion.find(x, y, recipes) == r:
+						found = true
+		assert_true(found, "만들 수 없는 조합: %s" % r.result.id)

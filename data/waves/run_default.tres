@@ -185,6 +185,12 @@
 [ext_resource type="Resource" path="res://data/skills/thunderstorm.tres" id="x_thunderstorm"]
 [ext_resource type="Resource" path="res://data/skills/thunder_spin.tres" id="x_thunder_spin"]
 [ext_resource type="Resource" path="res://data/skills/frost_volley.tres" id="x_frost_volley"]
+[ext_resource type="Resource" path="res://data/skills/repulse_ward.tres" id="n_repulse_ward"]
+[ext_resource type="Resource" path="res://data/skills/arcane_cataclysm.tres" id="n_arcane_cataclysm"]
+[ext_resource type="Resource" path="res://data/skills/piercing_lance.tres" id="n_piercing_lance"]
+[ext_resource type="Resource" path="res://data/skills/cluster_arrow.tres" id="n_cluster_arrow"]
+[ext_resource type="Resource" path="res://data/skills/bombard_rain.tres" id="n_bombard_rain"]
+[ext_resource type="Resource" path="res://data/skills/arrow_deluge.tres" id="n_arrow_deluge"]
 
 [sub_resource type="Resource" id="fu1"]
 script = ExtResource("40_fusion")
@@ -210,7 +216,7 @@ success_rate = 0.85
 [sub_resource type="Resource" id="fu3"]
 script = ExtResource("40_fusion")
 tag_a = &"slash"
-tag_b = &"magic"
+tag_b = &"slash"
 result = ExtResource("43_arcane")
 success_rate = 0.85
 
@@ -319,6 +325,48 @@ tag_b = &"magic"
 result = ExtResource("r_phantom_storm")
 success_rate = 0.7
 
+[sub_resource type="Resource" id="fb1"]
+script = ExtResource("40_fusion")
+tag_a = &"breaker"
+tag_b = &"breaker"
+result = ExtResource("n_cluster_arrow")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fb2"]
+script = ExtResource("40_fusion")
+tag_a = &"area"
+tag_b = &"breaker"
+result = ExtResource("n_bombard_rain")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fb3"]
+script = ExtResource("40_fusion")
+tag_a = &"area"
+tag_b = &"area"
+result = ExtResource("n_arrow_deluge")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fs1"]
+script = ExtResource("40_fusion")
+tag_a = &"block"
+tag_b = &"area"
+result = ExtResource("n_repulse_ward")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fs2"]
+script = ExtResource("40_fusion")
+tag_a = &"area"
+tag_b = &"area"
+result = ExtResource("n_arcane_cataclysm")
+success_rate = 0.7
+
+[sub_resource type="Resource" id="fs3"]
+script = ExtResource("40_fusion")
+tag_a = &"magic"
+tag_b = &"breaker"
+result = ExtResource("n_piercing_lance")
+success_rate = 0.7
+
 [resource]
 script = ExtResource("1_run")
 looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns")])
@@ -329,7 +377,7 @@ skill_pool = Array[ExtResource("6_skill")]([ExtResource("7_slash"), ExtResource(
 trophy_skills = Array[ExtResource("6_skill")]([ExtResource("t_execution_lance"), ExtResource("t_sovereign_fall")])
 element_skills = Array[ExtResource("6_skill")]([ExtResource("x_meteor_fire"), ExtResource("x_blizzard"), ExtResource("x_thunderstorm"), ExtResource("x_thunder_spin"), ExtResource("x_frost_volley")])
 drop_runes = Array[ExtResource("30_elscript")]([ExtResource("31_fire"), ExtResource("32_water"), ExtResource("33_bolt"), ExtResource("48_wind"), ExtResource("49_earth"), ExtResource("90_poison")])
-fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu3"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu8"), SubResource("fu9"), SubResource("fu10"), SubResource("fu11"), SubResource("fu12"), SubResource("fu13"), SubResource("fu14"), SubResource("fu15"), SubResource("fu16"), SubResource("fu17"), SubResource("fu18"), SubResource("fu19")])
+fusions = Array[ExtResource("40_fusion")]([SubResource("fu1"), SubResource("fu6"), SubResource("fu2"), SubResource("fu4"), SubResource("fu5"), SubResource("fu7"), SubResource("fu3"), SubResource("fb1"), SubResource("fb2"), SubResource("fb3"), SubResource("fu10"), SubResource("fu9"), SubResource("fu8"), SubResource("fs1"), SubResource("fs2"), SubResource("fs3"), SubResource("fu13"), SubResource("fu12"), SubResource("fu11"), SubResource("fu14"), SubResource("fu15"), SubResource("fu16"), SubResource("fu17"), SubResource("fu18"), SubResource("fu19")])
 rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), ExtResource("47_ice"), ExtResource("70_magma"), ExtResource("71_storm"), ExtResource("72_mud"), ExtResource("73_volcano"), ExtResource("74_perma"), ExtResource("75_smog"), ExtResource("76_swamp"), ExtResource("77_acid"), ExtResource("78_blight"), ExtResource("79_miasma"), ExtResource("80_sand")])
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
 weapon_unlock_costs = null

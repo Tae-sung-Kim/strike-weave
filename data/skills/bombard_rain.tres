@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"bombard_rain"
+weapon_types = Array[int]([2])
+display_name = "SKILL_BOMBARD_RAIN"
+range_type = 1
+action = 6
+motion = 1
+tags = Array[StringName]([&"shot", &"area", &"breaker"])
+damage_multiplier = 0.9
+area = 30.0
+knockback = 100.0
+hit_strength = 1
+cooldown = 8.0
+unlock_cost = 480
+effect_color = Color(1, 0.65, 0.3, 1)
+cast_sfx = &"stab"
+hit_sfx = &"slam"
+rain_count = 4
+rain_scatter = 70.0
+rain_delay = 0.55
+rain_interval = 0.12
+rain_range = 260.0
+rain_arrow = true
+combo_extra_count = 2
+combo_area_scale = 1.15
+combo_damage_scale = 0.8
+fused = true

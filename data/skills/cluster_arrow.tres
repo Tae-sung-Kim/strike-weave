@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="PackedScene" path="res://scenes/projectiles/dagger.tscn" id="2_proj"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"cluster_arrow"
+weapon_types = Array[int]([2])
+display_name = "SKILL_CLUSTER_ARROW"
+range_type = 1
+motion = 1
+tags = Array[StringName]([&"shot", &"area", &"breaker"])
+damage_multiplier = 2.0
+area = 8.0
+motion_time = 0.25
+knockback = 140.0
+hit_strength = 2
+cooldown = 7.0
+unlock_cost = 500
+effect_color = Color(1, 0.5, 0.2, 1)
+projectile_scene = ExtResource("2_proj")
+projectile_speed = 420.0
+projectile_range = 300.0
+explode_radius = 56.0
+cast_sfx = &"stab"
+hit_sfx = &"slam"
+fused = true
