@@ -14,6 +14,8 @@ extends CanvasLayer
 @export var tier_unlocked_text: String = "RESULT_TIER_UNLOCKED"
 ## 판 기록 1등(신기록)일 때 본문 맨 위 줄.
 @export var new_record_text: String = "RESULT_NEW_RECORD"
+## 결과 본문에 보일 기록 갱신 줄 수(넘으면 앞쪽은 개수로 줄인다).
+@export var max_record_lines: int = 2
 
 @export var body_line_spacing: int = 6
 ## 본문 상자가 있을 수 있는 영역(제목 줄 아래 ~ 단추 위)의 위쪽 y와 높이, 상자 최소 높이.
@@ -135,7 +137,11 @@ func record_block() -> String:
 	if _result.get("new_best", false):
 		lines.append(tr(new_record_text))
 	var unit: String = _result.get("record_unit", "RECORD_UNIT_STAGE")
-	for hit: Array in _result.get("record_hits", []):
+	var hits: Array = _result.get("record_hits", [])
+	# 기록이 많이 갱신돼도(보스 러시 6개) 본문이 넘치지 않게 마지막 max_record_lines개만 보이고 나머지는 개수로.
+	if hits.size() > max_record_lines:
+		lines.append(tr("RESULT_RECORD_MORE") % (hits.size() - max_record_lines))
+	for hit: Array in hits.slice(maxi(0, hits.size() - max_record_lines)):
 		lines.append(tr("RESULT_RECORD_HIT") % [tr(unit) % hit[0], RunRecords.time_text(hit[1])])
 	var last: Array = _result.get("last_clear", [0, -1.0])
 	if lines.is_empty() or _result.get("record_hits", []).is_empty():

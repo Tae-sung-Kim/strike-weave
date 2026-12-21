@@ -23,7 +23,7 @@ func after_each() -> void:
 
 func test_rush_has_ten_awakenings() -> void:
 	assert_eq(_rush.tier_count, 21, "기본 + 각성 1~20")
-	assert_almost_eq(_rush.power_bonus(10, _run.difficulties[-1]), 1.0, 0.0001, "각성 10 = +100%")
+	assert_almost_eq(_rush.power_bonus(10, _run.difficulties[-1]), pow(1.12, 10) - 1.0, 0.0001, "각성 10 = 약 +211%")
 
 
 func test_rush_tiers_are_separate_from_stage() -> void:

@@ -142,7 +142,7 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 		if m.stage_spec != null:
 			continue
 		if m.tier_count > 0:
-			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.tier_power_step * 100.0), roundi(m.tier_power_step * 100.0 * (m.tier_count - 1))], TEXT))
+			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.power_bonus(1, null) * 100.0), roundi(m.power_bonus(m.tier_count - 1, null) * 100.0)], TEXT))
 			if m.awaken_mixed_from > 0:
 				out.append(line(_tr("GUIDE_AWAKEN_BOSS") % [m.awaken_mixed_from, m.awaken_full_from], TEXT))
 			if m.haste_from > 0:

@@ -24,3 +24,14 @@ func test_new_best_and_hits_are_listed_with_time() -> void:
 func test_clear_without_new_record_still_shows_last_cleared_time() -> void:
 	_screen._result = {"new_best": false, "record_unit": "RECORD_UNIT_STAGE", "record_hits": [], "last_clear": [2, 30.0]}
 	assert_string_contains(_screen.record_block(), "0:30")
+
+
+func test_many_hits_keep_only_the_last_lines() -> void:
+	var hits: Array = []
+	for i in 6:
+		hits.append([i + 1, 10.0 * (i + 1)])
+	_screen._result = {"new_best": true, "record_unit": "RECORD_UNIT_BOSS", "record_hits": hits, "last_clear": [6, 60.0]}
+	var text: String = _screen.record_block()
+	assert_string_contains(text, "1:00", "마지막 기록은 보인다")
+	assert_false(text.contains("0:10"), "앞쪽 기록은 개수로 줄인다")
+	assert_string_contains(text, tr("RESULT_RECORD_MORE") % 4)

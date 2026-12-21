@@ -21,6 +21,8 @@ extends Resource
 @export var map_terrain: bool = true
 ## 0보다 크면 난이도 단계마다 적 강함을 단계 × 이 값으로 정한다(0.1이면 기본 0%, 1단계 +10%, 2단계 +20%...). 0이면 난이도 데이터(DifficultyData.power_bonus)를 쓴다.
 @export var tier_power_step: float = 0.0
+## 0보다 크면 tier_power_step 대신 단계마다 곱해서 오른다: 강함 보너스 = (1 + 이 값)^단계 - 1(0.12면 각성 10 = +211%, 20 = +865%). 낮은 단계는 완만하고 높은 단계만 가파르다.
+@export var tier_power_growth: float = 0.0
 ## 0보다 크면 단계마다 판 보상을 단계 × 이 값만큼 더한다(0.05면 각성 10 = ×1.5). 0이면 난이도 데이터(DifficultyData.reward_scale). 보스 수가 늘어도 보상이 크게 뛰지 않게 완만하게 둔다.
 @export var tier_reward_step: float = 0.0
 ## 0보다 크면 이 모드만의 단계 수(0 = 기본, 그 위 = 각성 1~). 단계 진행은 모드별로 따로 저장되고, 판을 승리로 끝내면 다음 단계가 열린다. 0이면 RunData.difficulties를 단계 모드와 같이 쓴다.
@@ -71,6 +73,8 @@ func trophy_run_chance(tier: int) -> float:
 ## 난이도 단계(tier)에서 적 강함 보너스(0.25 = +25%).
 func power_bonus(tier: int, data: DifficultyData) -> float:
 	# data는 단계 모드 난이도 목록에서 가져온다. 각성처럼 목록보다 단계가 많으면 부르는 쪽이 마지막 것을 넘긴다.
+	if tier_power_growth > 0.0:
+		return pow(1.0 + tier_power_growth, tier) - 1.0
 	return tier * tier_power_step if tier_power_step > 0.0 else data.power_bonus
 
 
