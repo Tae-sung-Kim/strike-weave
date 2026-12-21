@@ -78,8 +78,14 @@ func test_fused_weapons_share_parent_fixed_skills():
 	assert_true(METEOR.usable_with(WeaponData.WeaponType.SCEPTER))
 	assert_true(preload("res://data/skills/thunder_spin.tres").usable_with(WeaponData.WeaponType.BATTLE_MAGE))
 	assert_true(preload("res://data/skills/frost_volley.tres").usable_with(WeaponData.WeaponType.SNIPER))
-	for s in RUN.element_skills:
+	for s in [METEOR, preload("res://data/skills/thunder_spin.tres"), preload("res://data/skills/frost_volley.tres")]:
 		assert_false(s.is_exclusive(), "부모 무기와 함께 쓰므로 합성 전용 표시가 없다: %s" % s.id)
+
+
+func test_each_fused_weapon_has_one_own_fixed_skill():
+	for t in [WeaponData.WeaponType.BATTLE_MAGE, WeaponData.WeaponType.SNIPER, WeaponData.WeaponType.SCEPTER]:
+		var own: Array = RUN.element_skills.filter(func(s: SkillData) -> bool: return s.is_exclusive() and s.usable_with(t))
+		assert_eq(own.size(), 1, "합성 무기마다 전용 고유 속성 스킬 하나: %d" % t)
 
 
 func test_every_weapon_has_max_achievement():

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/fire.tres" id="2_el"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"hellfire_cleave"
+weapon_types = Array[int]([3])
+display_name = "SKILL_HELLFIRE_CLEAVE"
+range_type = 0
+action = 0
+element = ExtResource("2_el")
+element_locked = true
+trophy_shards = 3
+unlock_cost = 3000
+tags = Array[StringName]([&"slash", &"magic", &"area"])
+damage_multiplier = 2.4
+area = 46.0
+motion_time = 0.35
+knockback = 200.0
+hit_strength = 1
+cooldown = 8.0
+effect_color = Color(1, 0.45, 0.15, 0.85)
+cast_sfx = &"sword_swing"
+hit_sfx = &"sword_hit"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/earth.tres" id="2_el"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"earth_collapse"
+weapon_types = Array[int]([5])
+display_name = "SKILL_EARTH_COLLAPSE"
+range_type = 0
+action = 4
+element = ExtResource("2_el")
+element_locked = true
+trophy_shards = 3
+unlock_cost = 3000
+tags = Array[StringName]([&"magic", &"smash", &"area"])
+damage_multiplier = 2.8
+area = 52.0
+motion_time = 0.4
+knockback = 280.0
+hit_strength = 1
+cooldown = 9.0
+effect_color = Color(0.8, 0.6, 0.35, 0.85)
+hit_delay = 0.25
+hit_offset = 34.0
+cast_sfx = &"slam"
+hit_sfx = &"slam"

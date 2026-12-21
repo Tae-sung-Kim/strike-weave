@@ -273,6 +273,9 @@ SKILL_BLIZZARD,블리자드,Blizzard
 SKILL_THUNDERSTORM,썬더스톰,Thunderstorm
 SKILL_THUNDER_SPIN,뇌전 회전베기,Thunder Whirl
 SKILL_FROST_VOLLEY,빙결 화살비,Frost Volley
+SKILL_HELLFIRE_CLEAVE,업화 일섬,Hellfire Cleave
+SKILL_GALE_BOLT,폭풍 관통탄,Gale Bolt
+SKILL_EARTH_COLLAPSE,대지 붕괴,Earth Collapse
 SKILL_ARROW_RAIN,화살비,Arrow Rain
 HAZARD_SLOW,느려짐,Slow
 HUD_CHAIN,스킬 연속 %d,Skill chain %d
@@ -616,7 +619,7 @@ GUIDE_KIND_BASIC,"기본 스킬: 무기마다 따로 있어요. 재화로 해금
 GUIDE_KIND_FUSION,"조합 스킬(%d가지): 태그가 맞는 해금 스킬 두 개를 재료로 재화를 내고 조합해요. 실패할 수 있고, 성공하면 영구 해금(재료는 그대로)","Fusion skills (%d recipes): pay gold to combine two unlocked skills with matching tags. May fail; success unlocks it for good (ingredients stay)"
 GUIDE_KIND_EXCLUSIVE,"◆ 합성 무기 전용 스킬: 마검·석궁·홀에서만 쓰는 스킬이에요. 합성 무기를 얻으면 해금할 수 있어요","◆ Fused-weapon skills: only for the Spellblade, Crossbow and Scepter. Unlock them once you own that weapon"
 GUIDE_KIND_TROPHY,"◈ 보스 전리품 스킬(%d가지): 보스 러시 보스가 떨구는 조각 %d개를 모으면 바로 열려요. 모든 무기 공용","◈ Boss trophy skills (%d): collect %d shards from Boss Rush bosses and they unlock at once. Any weapon"
-GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬(%d가지): 속성이 정해져 있어 룬을 못 끼우고, 한 번에 하나만 장착해요. 단계 모드·보스 러시 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요(보스 러시가 조금 더 잘 나오고, 안 나올수록 조금씩 잘 나와요). 합성 무기는 부모 무기의 것을 같이 써요","◈ Fixed-element skills (%d): their element is fixed, so no runes, and only one can be equipped. Collect %d shards from Stage and Boss Rush bosses, then unlock with %s gold (Boss Rush drops a bit more; each miss raises the chance a little). Fused weapons share their parent weapon's"
+GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬(%d가지): 속성이 정해져 있어 룬을 못 끼우고, 한 번에 하나만 장착해요. 단계 모드·보스 러시 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요(보스 러시가 조금 더 잘 나오고, 안 나올수록 조금씩 잘 나와요). 합성 무기는 부모 무기의 것을 같이 쓰고, 마검·석궁·홀 전용도 하나씩 있어요","◈ Fixed-element skills (%d): their element is fixed, so no runes, and only one can be equipped. Collect %d shards from Stage and Boss Rush bosses, then unlock with %s gold (Boss Rush drops a bit more; each miss raises the chance a little). Fused weapons share their parent weapon's, and the Spellblade, Crossbow and Scepter each have one of their own"
 GUIDE_KIND_RUNE,"룬: 고유 속성 스킬이 아니면 스킬 칸에 룬을 박아 속성을 붙여요(불 베기 = 베기 + 불 룬). 룬은 스킬 → 룬 탭에서 더 강한 룬으로 합쳐요","Runes: set a rune in a skill slot to give it an element (Fire Slash = Slash + Fire rune), except fixed-element skills. Combine runes into stronger ones under Skills → Runes"
 GUIDE_TAB_MODES,모드,Modes
 GUIDE_CONTROLS,조작 (설정 → 조작 설정에서 바꿀 수 있어요),Controls (change them in Settings → Controls)
