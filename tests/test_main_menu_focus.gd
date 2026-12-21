@@ -2,6 +2,14 @@ extends GutTest
 # 메인 메뉴 방향키: 줄 순서대로 위아래, 모드 줄에서 좌우 키는 값을 바꾼다.
 
 
+var _orig_path: String
+
+
+func before_each() -> void:
+	_orig_path = SaveManager.save_path
+	SaveManager.save_path = "user://test_menu_focus.dat"
+
+
 func _menu() -> MainMenu:
 	var menu: MainMenu = (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate() as MainMenu
 	add_child_autofree(menu)
@@ -10,6 +18,9 @@ func _menu() -> MainMenu:
 
 func after_each() -> void:
 	RunManager.selected_mode = 0
+	SaveManager.save_path = _orig_path
+	DirAccess.remove_absolute("user://test_menu_focus.dat")
+	DirAccess.remove_absolute("user://test_menu_focus.dat.bak")
 
 
 func _key(action: String) -> InputEventAction:

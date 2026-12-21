@@ -91,6 +91,9 @@ func _plain_copy() -> bool:
 
 ## 임시 파일에 다 쓴 뒤 바꿔 넣는다(직전 본은 .bak). 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
 func save() -> bool:
+	# 헤드리스(GUT·검증)는 진짜 세이브를 쓰지 않는다(테스트가 사용자 세이브를 덮어쓴 2026-12-21 사고).
+	if DisplayServer.get_name() == "headless" and save_path == MAIN_PATH:
+		return false
 	if _save_blocked:
 		return false
 	var tmp: String = save_path + ".tmp"

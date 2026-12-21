@@ -16,9 +16,11 @@ var _weapon_tabs: ListTabs = ListTabs.new()
 
 @onready var list: VBoxContainer = $Root/Panel/Scroll/Margin/List
 @onready var close_button: Button = $Root/Panel/Close
+@onready var scroll: ScrollContainer = $Root/Panel/Scroll
 
 
 func _ready() -> void:
+	PadScroll.attach(scroll)
 	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)

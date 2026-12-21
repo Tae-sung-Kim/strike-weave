@@ -69,6 +69,7 @@ text = "EQUIP_SKILLS"
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Panel/Columns/Skills"]
 layout_mode = 2
+follow_focus = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
@@ -97,6 +98,7 @@ layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Panel/Columns/Runes"]
 layout_mode = 2
+follow_focus = true
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 

@@ -44,6 +44,7 @@ func _ready() -> void:
 	column.add_child(_title)
 	column.add_child(_body)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	PadScroll.attach(_scroll)
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(column)
 	add_child(_scroll)

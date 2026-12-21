@@ -16,6 +16,7 @@ signal closed
 
 
 func _ready() -> void:
+	PadScroll.attach(scroll)
 	UiSkin.frame($Root/Back)
 	hide()
 	close_button.pressed.connect(close)
