@@ -102,3 +102,27 @@ func test_gender_hides_other_gender_accessories_and_resets() -> void:
 		var look: LookData = b.get_meta("look")
 		assert_eq(b.visible, look.gender != &"female", "%s: 남성은 여성 전용을 안 본다" % look.id)
 	s.close()
+
+
+func test_buy_dialog_unchecked_look_is_dropped() -> void:
+	SaveManager.add_currency(5000)
+	var s: LookScreen = _screen()
+	s.open()
+	s._on_chosen(load("res://data/looks/long_hair.tres"))
+	s._on_chosen(load("res://data/looks/glasses.tres"))
+	s._ask_buy()
+	assert_eq(s._buy_dialog._checks.size(), 2, "살 목록 2개")
+	s._buy_dialog._checks[1].button_pressed = false
+	s._buy_dialog._buy.pressed.emit()
+	assert_eq(SaveManager.get_currency(), 5000 - (load("res://data/looks/long_hair.tres") as LookData).price, "체크한 것만 산다")
+	assert_eq(s._pending["face"], "", "뺀 안경은 저장된 값으로 되돌림")
+	assert_false(s._buy_button.visible, "더 살 것 없음")
+	s.close()
+
+
+func test_fuse_opens_result_dialog() -> void:
+	var s: LookScreen = _screen()
+	s.open()
+	s._gear.fused.emit({"uid": 1, "id": s.run.accessories[0].id, "roll": 0.5, "opts": []})
+	assert_true(s._fuse_dialog.visible, "조합 결과 창")
+	s.close()

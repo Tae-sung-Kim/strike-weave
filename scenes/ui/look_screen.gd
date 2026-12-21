@@ -21,6 +21,8 @@ var _apply_button: Button = Button.new()
 ## 안 산 외형을 사는 버튼(살 것이 있을 때만 보임)과 확인 창. 적용은 다 산 뒤에만 된다.
 var _buy_button: Button = Button.new()
 var _buy_dialog: LookBuyDialog = LookBuyDialog.new()
+## 장신구 조합 결과 창.
+var _fuse_dialog: AccFuseDialog = AccFuseDialog.new()
 ## 외형 / 장신구 탭.
 var _gear: LookGearPage = LookGearPage.new()
 var _options: Control
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_buy_button.pressed.connect(_ask_buy)
 	add_child(_buy_dialog)
 	_buy_dialog.confirmed.connect(_buy)
+	add_child(_fuse_dialog)
 	_build()
 
 
@@ -71,7 +74,7 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _buy_dialog.visible:
+	if _buy_dialog.visible or _fuse_dialog.visible:
 		return
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -128,6 +131,7 @@ func _build() -> void:
 	_gear.visible = false
 	_gear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_gear.changed.connect(_update_preview)
+	_gear.fused.connect(func(item: Dictionary) -> void: _fuse_dialog.open(AccessoryBonus.find(run.accessories, item["id"]), item))
 	body.add_child(_gear)
 	SectionBox.wrap(body)
 	# 아래 버튼: 적용 · 닫기.
@@ -274,9 +278,14 @@ func _ask_buy() -> void:
 		_buy_dialog.open(items, SaveManager.get_currency())
 
 
-## 확인 창에서 "구매": 안 산 것을 모두 사고(저장 실패면 그대로) 표시를 새로 한다. 적용은 따로.
-func _buy() -> void:
-	SaveManager.tx.try_buy_looks(LookSelect.parts(run.looks, _pending))
+## 확인 창에서 "구매": 체크를 끈 것은 저장된 값으로 되돌리고, 남은 것을 산다(저장 실패면 그대로). 적용은 따로.
+func _buy(bought: Array[LookData], dropped: Array[LookData]) -> void:
+	var saved: Dictionary = SaveManager.get_selected_look()
+	for look in dropped:
+		var key: String = LookSelect.KEYS[look.slot]
+		_pending[key] = saved.get(key, "")
+	if not bought.is_empty():
+		SaveManager.tx.try_buy_looks(bought)
 	_picker.lock()
 	_refresh()
 	_update_preview()

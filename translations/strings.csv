@@ -606,7 +606,9 @@ ACC_WORN_TAG,(장착 중),(equipped)
 ACC_SELL,판매 %d,Sell %d
 ACC_FUSE,조합 %d/%d (%d),Fuse %d/%d (%d)
 ACC_SOLD,%d 재화를 받았어요,Received %d
-ACC_FUSED,새 장신구: %s,New accessory: %s
+ACC_FUSE_RESULT,조합 완료! 새 장신구,Fused! New accessory
+ACC_FUSE_OK,확인,OK
+ACC_NEW_TAG,(새로),(new)
 SET_DAMAGE_NUMBERS,대미지 숫자 표시,Show damage numbers
 MENU_GUIDE,가이드,Guide
 GUIDE_TITLE,가이드,Guide
@@ -792,7 +794,7 @@ ACH_AWAKEN_20,각성의 끝,Peak of Awakening
 ACH_AWAKEN_20_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 GUIDE_AWAKEN_RULES,"· 각성 %d부터 보스가 빨라져요 (+%d%%).\n· 각성 %d부터 웨이브 사이 회복이 없어요.\n· 각성 %d부터 보스마다 %d초 제한, 넘기면 다음 보스가 합류해요 (마지막 보스 제외).","· From awakening %d bosses get faster (+%d%%).\n· From awakening %d there is no healing between waves.\n· From awakening %d each boss has a %d-second limit; past it the next boss joins (except the last)."
 LOOK_HAT_DEFAULT,기본 모자,Default hat
-LOOK_SLOT_HEADGEAR,머리쓰개,Headwear
+LOOK_SLOT_HEADGEAR,투구,Helmet
 LOOK_SLOT_FACE,얼굴,Face
 LOOK_SLOT_CLOAK,망토,Cloak
 LOOK_SLOT_GLOVES,장갑,Gloves

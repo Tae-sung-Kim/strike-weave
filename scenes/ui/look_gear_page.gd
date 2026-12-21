@@ -5,17 +5,25 @@ extends VBoxContainer
 # 낱개마다 기본 능력치와 추가 옵션 수치가 다르다(AccessoryItems). 바뀌면 changed.
 
 signal changed
+## 조합으로 새 낱개를 만들었다(외형 창이 결과 창을 띄운다).
+signal fused(item: Dictionary)
 
 @export var run: RunData
 @export var title_color: Color = Color(1, 0.86, 0.5)
 @export var list_height: float = 72.0
+@export var chip_color: Color = Color(0.75, 0.95, 0.8)
+@export var chip_bg: Color = Color(0.3, 0.6, 0.4, 0.18)
 @export var row_font_size: int = 9
 
 var _pending: Dictionary = {}
 var _dropdowns: Array[OptionButton] = []
 ## 부위마다 드롭다운 항목의 uid(0번은 "없음").
 var _uids: Array[Array] = []
-var _summary: Label = Label.new()
+## 지금 효과: 능력치마다 작은 칩(같은 능력치는 더해서 하나).
+var _summary: HFlowContainer = HFlowContainer.new()
+var _summary_title: Label = Label.new()
+## 방금 조합으로 만든 낱개(목록에서 "새로" 표시).
+var _new_uid: int = 0
 var _manage_slot: int = 0
 var _slot_buttons: Array[Button] = []
 var _count_label: Label = Label.new()
@@ -24,6 +32,8 @@ var _picked: Array = []
 var _fuse_button: Button = Button.new()
 var _message: Label = Label.new()
 var _built: bool = false
+## 장착 줄·지금 효과(조합 재료를 고르는 동안 접어서 보관함 목록을 넓힌다).
+var _equip_part: Array[Control] = []
 
 
 func _ready() -> void:
@@ -43,14 +53,19 @@ func _ready() -> void:
 		pick.item_selected.connect(_on_picked.bind(slot))
 		row.add_child(pick)
 		add_child(row)
+		_equip_part.append(row)
 		_dropdowns.append(pick)
 		_uids.append([])
-	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_summary.custom_minimum_size = Vector2(60, 0)
-	_summary.add_theme_font_size_override("font_size", row_font_size)
-	_summary.add_theme_color_override("font_color", Color(0.75, 0.95, 0.8))
+	_summary_title.text = "ACC_TOTAL_TITLE"  # 키 그대로(자동 번역)
+	_summary_title.add_theme_color_override("font_color", title_color)
+	_summary_title.add_theme_font_size_override("font_size", row_font_size)
+	add_child(_summary_title)
+	_summary.add_theme_constant_override("h_separation", 3)
+	_summary.add_theme_constant_override("v_separation", 3)
 	add_child(_summary)
-	add_child(HSeparator.new())
+	var rule: HSeparator = HSeparator.new()
+	add_child(rule)
+	_equip_part.append_array([_summary_title, _summary, rule])
 	var head: HBoxContainer = HBoxContainer.new()
 	var manage_title: Label = Label.new()
 	manage_title.text = "ACC_MANAGE_TITLE"
@@ -70,6 +85,8 @@ func _ready() -> void:
 	add_child(head)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size.y = list_height
+	# 보관함 목록이 남는 높이를 모두 쓴다(조합할 때 많이 보이게).
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -182,7 +199,13 @@ func _refresh() -> void:
 func _refresh_summary() -> void:
 	# 같은 능력치는 더해서 한 번만 보인다(예: 이동 속도 세 개 → 하나).
 	var lines: PackedStringArray = AccessoryBonus.total_texts(run.accessories, SaveManager.get_accessory_items(), _pending)
-	_summary.text = tr("ACC_TOTAL_TITLE") + ": " + (" · ".join(lines) if not lines.is_empty() else tr("ACC_NO_EFFECT"))
+	for c in _summary.get_children():
+		_summary.remove_child(c)
+		c.queue_free()
+	if lines.is_empty():
+		lines.append(tr("ACC_NO_EFFECT"))
+	for line in lines:
+		_summary.add_child(_chip(line))
 
 
 ## 관리 목록: 낱개마다 조합 선택 칸(이름·수치)과 판매 버튼. 장착 중(저장된 것·고르는 중인 것)은 고를 수도 팔 수도 없다.
@@ -226,13 +249,17 @@ func _refresh_list() -> void:
 		if worn:
 			icon.modulate = Color(1, 1, 1, 0.5)
 		row.add_child(icon)
-		var text: Label = Label.new()
-		text.text = AccessoryBonus.item_text(def, it) + (" " + tr("ACC_WORN_TAG") if worn else "")
-		text.add_theme_font_size_override("font_size", row_font_size)
+		# 두 줄: 이름(+장착 중·새로 표시) / 능력치(흐리게).
+		var text: VBoxContainer = VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.custom_minimum_size.x = 60.0
-		text.add_theme_color_override("font_color", PickupLook.TROPHY_GOLD if def.boss_trophy else (Color(1, 1, 1, 0.5) if worn else Color.WHITE))
+		text.add_theme_constant_override("separation", 0)
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var tags: String = (" " + tr("ACC_WORN_TAG") if worn else "") + (" " + tr("ACC_NEW_TAG") if uid == _new_uid else "")
+		var name_color: Color = PickupLook.TROPHY_GOLD if def.boss_trophy else Color.WHITE
+		text.add_child(_row_label(def.label_text() + tags, Color(name_color, 0.5) if worn else name_color))
+		var stats: PackedStringArray = [AccessoryBonus.describe(def, it)]
+		stats.append_array(AccessoryBonus.option_texts(it))
+		text.add_child(_row_label(" · ".join(stats), Color(0.75, 0.78, 0.86, 0.5 if worn else 0.9)))
 		row.add_child(text)
 		var sell: Button = Button.new()
 		sell.text = tr("ACC_SELL") % SaveManager.acc.sell_price_of(def)
@@ -244,6 +271,42 @@ func _refresh_list() -> void:
 		_list.add_child(card)
 	_fuse_button.text = tr("ACC_FUSE") % [_picked.size(), rules.fuse_count, rules.fuse_cost]
 	_fuse_button.disabled = not SaveManager.acc.can_fuse(_picked, run.accessories)
+	_fold_equip()
+
+
+## 조합 재료를 하나라도 고르면 위쪽 장착 칸을 접어 목록을 더 보이게 한다.
+func _fold_equip() -> void:
+	for c in _equip_part:
+		c.visible = _picked.is_empty()
+
+
+func _row_label(value: String, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", row_font_size)
+	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 60.0
+	return label
+
+
+## 능력치 칩 하나(둥근 바탕 + 글자).
+func _chip(text: String) -> PanelContainer:
+	var chip: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = chip_bg
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	chip.add_theme_stylebox_override("panel", style)
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", row_font_size)
+	label.add_theme_color_override("font_color", chip_color)
+	chip.add_child(label)
+	return chip
 
 
 func _row_style(picked: bool) -> StyleBoxFlat:
@@ -273,6 +336,7 @@ func _on_check(on: bool, uid: int) -> void:
 	var rules: AccessoryRules = AccessoryBonus.RULES
 	_fuse_button.text = tr("ACC_FUSE") % [_picked.size(), rules.fuse_count, rules.fuse_cost]
 	_fuse_button.disabled = not SaveManager.acc.can_fuse(_picked, run.accessories)
+	_fold_equip()
 
 
 func _on_sell(uid: int) -> void:
@@ -291,7 +355,8 @@ func _on_fuse() -> void:
 		return
 	SaveManager.save()
 	_picked.clear()
-	var def: AccessoryData = AccessoryBonus.find(run.accessories, made["id"])
-	_message.text = tr("ACC_FUSED") % AccessoryBonus.item_text(def, made)
+	_message.text = ""
+	_new_uid = int(made["uid"])
 	_refresh()
 	changed.emit()
+	fused.emit(made)
