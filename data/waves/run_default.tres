@@ -132,6 +132,13 @@
 [ext_resource type="Resource" path="res://data/looks/crown.tres" id="210_look_crown"]
 [ext_resource type="Resource" path="res://data/looks/laurel.tres" id="211_look_laurel"]
 [ext_resource type="Resource" path="res://data/looks/horns.tres" id="212_look_horns"]
+[ext_resource type="Resource" path="res://data/looks/halo.tres" id="213_look_halo"]
+[ext_resource type="Resource" path="res://data/looks/sword_pin.tres" id="214_look_sword_pin"]
+[ext_resource type="Resource" path="res://data/looks/feathers.tres" id="215_look_feathers"]
+[ext_resource type="Resource" path="res://data/looks/mana_orb.tres" id="216_look_mana_orb"]
+[ext_resource type="Resource" path="res://data/looks/spell_circlet.tres" id="217_look_spell_circlet"]
+[ext_resource type="Resource" path="res://data/looks/scope_lens.tres" id="218_look_scope_lens"]
+[ext_resource type="Resource" path="res://data/looks/scepter_tiara.tres" id="219_look_scepter_tiara"]
 [ext_resource type="Script" path="res://resources/accessory_data.gd" id="script_acc"]
 [ext_resource type="Resource" path="res://data/accessories/earring_swift.tres" id="301_acc_earring_swift"]
 [ext_resource type="Resource" path="res://data/accessories/earring_quick.tres" id="302_acc_earring_quick"]
@@ -369,7 +376,7 @@ success_rate = 0.7
 
 [resource]
 script = ExtResource("1_run")
-looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns")])
+looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns"), ExtResource("213_look_halo"), ExtResource("214_look_sword_pin"), ExtResource("215_look_feathers"), ExtResource("216_look_mana_orb"), ExtResource("217_look_spell_circlet"), ExtResource("218_look_scope_lens"), ExtResource("219_look_scepter_tiara")])
 accessories = Array[ExtResource("script_acc")]([ExtResource("301_acc_earring_swift"), ExtResource("302_acc_earring_quick"), ExtResource("303_acc_earring_focus"), ExtResource("304_acc_earring_dodge"), ExtResource("305_acc_ring_power"), ExtResource("306_acc_ring_quick"), ExtResource("307_acc_ring_focus"), ExtResource("308_acc_ring_life"), ExtResource("309_acc_bracelet_life"), ExtResource("310_acc_bracelet_dodge"), ExtResource("311_acc_bracelet_swift"), ExtResource("312_acc_bracelet_power"), ExtResource("390_trophy_earring"), ExtResource("391_trophy_ring"), ExtResource("392_trophy_bracelet")])
 waves = Array[ExtResource("2_wave")]([ExtResource("3_w1"), ExtResource("4_w2"), ExtResource("5_w3"), ExtResource("5_w4"), ExtResource("5_w5"), ExtResource("5_w6"), ExtResource("5_w7")])
 start_skills = Array[ExtResource("6_skill")]([ExtResource("7_slash")])

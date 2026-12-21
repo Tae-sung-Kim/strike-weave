@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"halo"
+slot = 2
+display_name = "LOOK_HALO"
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.4, -7.6, -2.4, -8.3, 0, -8.6, 2.4, -8.3, 3.4, -7.6, 2.4, -7, 0, -6.8, -2.4, -7), PackedVector2Array(-2.2, -7.8, 0, -8.1, 2.2, -7.8, 0, -7.4)])
+front_colors = PackedColorArray(1, 0.85, 0.35, 1, 1, 0.97, 0.75, 1)
+achievement = &"weapons_maxed"

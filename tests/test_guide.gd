@@ -50,3 +50,14 @@ func test_screen_opens_and_switches_tabs() -> void:
 	assert_gt(screen.list.get_child_count(), _run.accessories.size())
 	screen.close()
 	assert_false(screen.visible)
+
+
+func test_awaken_rules_follow_tier() -> void:
+	var m: GameMode = load("res://data/modes/boss_rush.tres")
+	assert_eq(GuideText.awaken_rules(m, 0), tr("AWAKEN_RULE_NONE"))
+	assert_eq(GuideText.awaken_rules(m, m.awaken_mixed_from), tr("AWAKEN_RULE_MIXED"))
+	assert_eq(GuideText.awaken_rules(m, m.awaken_full_from), tr("AWAKEN_RULE_FULL"), "변종 전체가 절반을 대신한다")
+	var top: String = GuideText.awaken_rules(m, m.boss_time_from)
+	assert_eq(top.split(" · ").size(), 4, "변종·빠름·회복 없음·시간 제한")
+	assert_string_contains(top, tr("AWAKEN_RULE_NO_HEAL"))
+	assert_false(GuideText.awaken_rules(m, m.no_heal_from - 1).contains(tr("AWAKEN_RULE_NO_HEAL")))

@@ -24,7 +24,8 @@ var _weapon_list: Array[WeaponData] = []
 var _apply_button: Button = Button.new()
 ## 외형 / 장신구 탭.
 var _gear: LookGearPage = LookGearPage.new()
-var _options: VBoxContainer
+var _options: Control
+var _preview_row: Control
 var _tab_look: Button = Button.new()
 var _tab_gear: Button = Button.new()
 ## 고르는 중인 값(적용 전). 부위 키(LookSelect.KEYS) → 외형 id, 그리고 무기.
@@ -108,8 +109,14 @@ func _build() -> void:
 	var options: VBoxContainer = VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options.add_theme_constant_override("separation", 3)
-	body.add_child(options)
-	_options = options
+	# 업적 외형이 늘어도 아래 버튼이 밀려나지 않게 선택지 칸은 세로로 스크롤한다.
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	body.add_child(scroll)
+	scroll.add_child(options)
+	_options = scroll
 	for slot in slot_titles.size():
 		var title: Label = Label.new()
 		title.text = slot_titles[slot]  # 키 그대로 두면 언어를 바꿀 때 자동 번역
@@ -126,7 +133,14 @@ func _build() -> void:
 			flow.add_child(button)
 			buttons.append(button)
 		_choices.append(buttons)
-	_build_preview_row(options)
+	# 강화 미리보기 줄은 왼쪽 미리보기 아래에 둔다(선택지 칸을 넓게).
+	var preview_row: VBoxContainer = VBoxContainer.new()
+	preview_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	preview_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	preview_row.alignment = BoxContainer.ALIGNMENT_END
+	preview.add_child(preview_row)
+	_preview_row = preview_row
+	_build_preview_row(preview_row)
 	_gear.run = run
 	_gear.visible = false
 	_gear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -305,4 +319,5 @@ func _build_tabs(preview: Control) -> void:
 
 func _show_tab(index: int) -> void:
 	_options.visible = index == 0
+	_preview_row.visible = index == 0
 	_gear.visible = index == 1

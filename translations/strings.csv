@@ -144,7 +144,7 @@ TAG_CRACKED,균열,Cracked
 ENEMY_WIND_CHARGER,바람 돌진형,Wind Charger
 ENEMY_EARTH_CHARGER,땅 돌진형,Earth Charger
 TIER_BASE,기본 난이도,Normal
-TIER_LABEL,시련 %d단계 (적 +%d%%),Trial %d (Enemies +%d%%)
+TIER_LABEL,%d단계 (적 +%d%%),Tier %d (Enemies +%d%%)
 WEAPON_STAFF,지팡이,Staff
 SKILL_STAFF_ATTACK,마법 평타,Magic Shot
 WEAPON_BUY,%s 구매,Buy %s
@@ -569,9 +569,15 @@ ENEMY_RUSH_FAN,부채꼴 수문장,Fan Warden
 ENEMY_RUSH_DASH,돌진 수문장,Charging Warden
 ENEMY_RUSH_SUMMON,소환 수문장,Summoning Warden
 ENEMY_RUSH_NOVA,폭발 군주,Nova Lord
-TIER_LABEL_RUSH,각성 %d단계 (보스 +%d%%),Awakening %d (Bosses +%d%%)
+TIER_LABEL_RUSH,%d단계 (보스 +%d%%),Tier %d (Bosses +%d%%)
 RESULT_TIER_RUSH,각성 %d단계,Awakening %d
-MENU_TIER_TITLE_RUSH,각성,Awakening
+MENU_TIER_TITLE_RUSH,각성,Awaken
+AWAKEN_RULE_NONE,추가 규칙 없음,No extra rules
+AWAKEN_RULE_MIXED,보스 절반 변종,Half the bosses mutated
+AWAKEN_RULE_FULL,모든 보스 변종,All bosses mutated
+AWAKEN_RULE_HASTE,보스 +%d%% 빠름,Bosses +%d%% faster
+AWAKEN_RULE_NO_HEAL,회복 없음,No healing
+AWAKEN_RULE_TIME,보스 %d초 제한,%ds boss limit
 RECORD_TIER_RUSH,각성 %d,Awakening %d
 TIER_BASE_RUSH,기본,Normal
 ACC_TROPHY_TAG,[보스 전리품] %s,[Boss Trophy] %s
@@ -684,6 +690,13 @@ ACH_EARLY_FALL_DESC,단계 모드 첫 단계에서 쓰러지기,Fall on the very
 LOOK_CROWN,각성의 왕관,Crown of Awakening
 LOOK_LAUREL,심연의 월계관,Abyss Laurel
 LOOK_HORNS,사냥꾼의 뿔,Hunter's Horns
+LOOK_HALO,장인의 후광,Artisan's Halo
+LOOK_SWORD_PIN,검날 머리핀,Blade Hairpin
+LOOK_FEATHERS,명궁의 깃털,Marksman's Feathers
+LOOK_MANA_ORB,마나 구슬,Mana Orb
+LOOK_SPELL_CIRCLET,마검의 서클릿,Spellblade Circlet
+LOOK_SCOPE_LENS,조준 렌즈,Scope Lens
+LOOK_SCEPTER_TIARA,홀의 티아라,Scepter Tiara
 ACH_AWAKEN_3,눈뜨는 힘,Stirring Power
 ACH_AWAKEN_3_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 ACH_AWAKEN_6,각성한 자,Awakened

@@ -170,3 +170,19 @@ static func key_text(action: StringName) -> String:
 		if mouse != null:
 			return _tr("KEY_MOUSE_%d" % mouse.button_index)
 	return _tr("KEY_NONE")
+
+
+## 고른 각성 단계에서 켜지는 규칙을 한 줄로(메인 화면). 켜진 것이 없으면 "추가 규칙 없음".
+static func awaken_rules(m: GameMode, tier: int) -> String:
+	var parts: PackedStringArray = []
+	if GameMode.rule_on(m.awaken_full_from, tier):
+		parts.append(_tr("AWAKEN_RULE_FULL"))
+	elif GameMode.rule_on(m.awaken_mixed_from, tier):
+		parts.append(_tr("AWAKEN_RULE_MIXED"))
+	if GameMode.rule_on(m.haste_from, tier):
+		parts.append(_tr("AWAKEN_RULE_HASTE") % roundi(m.haste_ratio * 100.0))
+	if GameMode.rule_on(m.no_heal_from, tier):
+		parts.append(_tr("AWAKEN_RULE_NO_HEAL"))
+	if GameMode.rule_on(m.boss_time_from, tier):
+		parts.append(_tr("AWAKEN_RULE_TIME") % roundi(m.boss_time_limit))
+	return _tr("AWAKEN_RULE_NONE") if parts.is_empty() else " · ".join(parts)

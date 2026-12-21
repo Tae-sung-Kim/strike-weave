@@ -26,6 +26,9 @@ extends Control
 @export var hub_tab_font_size: int = 12
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
+## 보스 러시에서 "시작 단계" 줄 자리에 보이는 각성 규칙 글자 크기·색.
+@export var rules_font_size: int = 9
+@export var rules_color: Color = Color(1.0, 0.72, 0.45)
 ## 뒤 보스 실루엣: 보스 색을 얼마나 어둡게(0~1), 불투명도.
 @export var silhouette_darken: float = 0.72
 @export var silhouette_alpha: float = 0.6
@@ -58,6 +61,8 @@ var _version_label: Label
 ## 단계 줄 때문에 움직이는 노드들의 처음 세로 위치(노드 → [top, bottom]).
 var _row_bases: Dictionary = {}
 var _stripes: Array[Panel] = []
+## 각성 규칙 한 줄(보스 러시에서만 단계 줄 자리에 보인다).
+var _rules_label: Label
 var _currency_chip: Panel
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
@@ -179,6 +184,7 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier(RunManager.mode())
+	_rules_label.text = GuideText.awaken_rules(RunManager.mode(), tier)
 
 
 ## 모드는 저장하지 않는다(RunManager가 이번 실행 동안만 기억). 목록 끝에서 멈춘다.
@@ -262,7 +268,9 @@ func _change_stage(step: int) -> void:
 
 func _refresh_stage() -> void:
 	var on: bool = RunManager.mode().stage_spec != null
-	_shift_rows(0.0 if on else -stage_row_height)
+	var rules: bool = not on and RunManager.mode().tier_count > 0
+	_shift_rows(0.0 if on or rules else -stage_row_height)
+	_rules_label.visible = rules
 	for c in [stage_title, stage_prev, stage_label, stage_next, _stage_focus]:
 		c.visible = on
 	if _stripes.size() == 3:
@@ -313,6 +321,7 @@ func _notification(what: int) -> void:
 		_layout_row.call_deferred()
 		_layout_top.call_deferred()
 		_show_version()
+		_refresh_tier()
 
 
 ## 시작 버튼을 금빛으로 눈에 띄게 한다(모양은 코드로, 글자는 번역 키 그대로).
@@ -360,6 +369,16 @@ func _decorate() -> void:
 		$Buttons.add_child(stripe)
 		$Buttons.move_child(stripe, $Buttons/Card.get_index() + 1)
 		_stripes.append(stripe)
+	_rules_label = Label.new()
+	_rules_label.position = stage_title.position
+	_rules_label.size = Vector2(stage_next.position.x + stage_next.size.x - stage_title.position.x, stage_title.size.y)
+	_rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rules_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rules_label.add_theme_font_size_override("font_size", rules_font_size)
+	_rules_label.add_theme_color_override("font_color", rules_color)
+	_rules_label.visible = false
+	$Buttons.add_child(_rules_label)
 	_fit_currency_chip()
 
 
