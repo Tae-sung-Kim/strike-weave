@@ -10,7 +10,7 @@ const BAD: StringName = &"bad"
 const ROW: StringName = &"row"
 
 ## 탭 순서와 탭 이름(번역 키).
-const TABS: Array[String] = ["GUIDE_TAB_BASICS", "GUIDE_TAB_COMBO", "GUIDE_TAB_REACTION", "GUIDE_TAB_AFFINITY", "GUIDE_TAB_GEAR", "GUIDE_TAB_MODES"]
+const TABS: Array[String] = ["GUIDE_TAB_BASICS", "GUIDE_TAB_SKILLS", "GUIDE_TAB_COMBO", "GUIDE_TAB_REACTION", "GUIDE_TAB_AFFINITY", "GUIDE_TAB_GEAR", "GUIDE_TAB_MODES"]
 ## 조작 줄에 보여 줄 동작(스킬 1~5는 한 줄로 묶는다).
 const CONTROL_ACTIONS: Array[StringName] = [&"move_to", &"attack", &"dodge"]
 
@@ -34,16 +34,32 @@ static func section(index: int, table: ComboTable, run: RunData, modes: Array[Ga
 		0:
 			return basics(table)
 		1:
-			return combos(table)
+			return skill_kinds(run)
 		2:
-			return reactions(table)
+			return combos(table)
 		3:
-			return affinity(table)
+			return reactions(table)
 		4:
+			return affinity(table)
+		5:
 			return gear(run, AccessoryBonus.RULES)
 		_:
 			return modes_text(modes, run)
 
+
+## 스킬 종류 5가지: 기본·조합·합성 무기 전용·보스 전리품·고유 속성. 숫자는 데이터에서 센다.
+static func skill_kinds(run: RunData) -> Array[Dictionary]:
+	var out: Array[Dictionary] = [line(_tr("GUIDE_SKILL_KINDS"), HEAD)]
+	out.append(line(_tr("GUIDE_KIND_BASIC"), TEXT))
+	out.append(line(_tr("GUIDE_KIND_FUSION") % run.fusions.size(), TEXT))
+	out.append(line(_tr("GUIDE_KIND_EXCLUSIVE"), TEXT))
+	var trophy_shards: int = run.trophy_skills[0].trophy_shards if not run.trophy_skills.is_empty() else 0
+	out.append(line(_tr("GUIDE_KIND_TROPHY") % [run.trophy_skills.size(), trophy_shards], GOOD))
+	if not run.element_skills.is_empty():
+		var e: SkillData = run.element_skills[0]
+		out.append(line(_tr("GUIDE_KIND_ELEMENT") % [run.element_skills.size(), e.trophy_shards, NumberFormat.group(e.unlock_cost)], GOOD))
+	out.append(line(_tr("GUIDE_KIND_RUNE"), TEXT))
+	return out
 
 static func basics(table: ComboTable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_CONTROLS"), HEAD)]

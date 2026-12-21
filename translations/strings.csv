@@ -95,6 +95,10 @@ SKILL_EARTH_SPLITTER,대지 가르기,Earth Splitter
 SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
 MENU_WEAPON,무기,Weapon
 MENU_SKILLS,스킬 조합·강화,Skill Lab
+MENU_SKILL_HUB,스킬,Skills
+SKILL_HUB_EQUIP,장착,Loadout
+SKILL_HUB_LAB,강화·조합,Upgrade · Fuse
+SKILL_HUB_RUNES,룬,Runes
 FUSE_HEADER,스킬 조합,Skill Fusion
 FUSE_COST,%s 조합,Fuse %s
 FUSE_OWNED_TAG,조합됨,Fused
@@ -572,7 +576,7 @@ ACC_STAT_BOSS_DAMAGE,보스에게 주는 대미지 +%s%%,Damage to bosses +%s%%
 ACC_STAT_BOSS_GUARD,보스에게 받는 대미지 -%s%%,Damage from bosses -%s%%
 ACC_STAT_BOSS_HEAL,보스 처치 시 체력 %s%% 회복,Heal %s%% HP on boss kill
 SKILL_EXECUTION_LANCE,처형의 창,Execution Lance
-SKILL_SOVEREIGN_FALL,군주의 낙뢰,Sovereign's Fall
+SKILL_SOVEREIGN_FALL,군주의 강림,Sovereign's Descent
 SKILL_TROPHY_SHARDS,조각 %d/%d,Shards %d/%d
 SKILL_TROPHY_HINT,보스 전리품 스킬: 보스 러시 보스가 떨구는 조각을 모으면 열려요,Boss trophy skill: collect shards dropped by Boss Rush bosses to unlock
 SKILL_ELEMENT_HINT,"고유 속성 스킬: 단계 모드·보스 러시 보스가 떨구는 조각을 모은 뒤 재화로 열어요. 한 번에 하나만 장착","Fixed-element skill: collect shards from Stage and Boss Rush bosses, then unlock with currency. Only one can be equipped"
@@ -593,6 +597,14 @@ GUIDE_TAB_COMBO,콤보 순서,Combo order
 GUIDE_TAB_REACTION,속성 반응,Reactions
 GUIDE_TAB_AFFINITY,속성 상성,Affinity
 GUIDE_TAB_GEAR,장신구,Accessories
+GUIDE_TAB_SKILLS,스킬 종류,Skill Types
+GUIDE_SKILL_KINDS,스킬 종류 5가지,Five kinds of skills
+GUIDE_KIND_BASIC,"기본 스킬: 무기마다 따로 있어요. 재화로 해금하고, 강화하면 4강부터 옵션 칸이 열려요","Basic skills: each weapon has its own. Unlock with gold; upgrading opens an option slot from +4"
+GUIDE_KIND_FUSION,"조합 스킬(%d가지): 태그가 맞는 해금 스킬 두 개를 재료로 재화를 내고 조합해요. 실패할 수 있고, 성공하면 영구 해금(재료는 그대로)","Fusion skills (%d recipes): pay gold to combine two unlocked skills with matching tags. May fail; success unlocks it for good (ingredients stay)"
+GUIDE_KIND_EXCLUSIVE,"◆ 합성 무기 전용 스킬: 마검·석궁·홀에서만 쓰는 스킬이에요. 합성 무기를 얻으면 해금할 수 있어요","◆ Fused-weapon skills: only for the Spellblade, Crossbow and Scepter. Unlock them once you own that weapon"
+GUIDE_KIND_TROPHY,"◈ 보스 전리품 스킬(%d가지): 보스 러시 보스가 떨구는 조각 %d개를 모으면 바로 열려요. 모든 무기 공용","◈ Boss trophy skills (%d): collect %d shards from Boss Rush bosses and they unlock at once. Any weapon"
+GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬(%d가지): 속성이 정해져 있어 룬을 못 끼우고, 한 번에 하나만 장착해요. 단계 모드·보스 러시 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요(보스 러시가 조금 더 잘 나오고, 안 나올수록 조금씩 잘 나와요). 합성 무기는 부모 무기의 것을 같이 써요","◈ Fixed-element skills (%d): their element is fixed, so no runes, and only one can be equipped. Collect %d shards from Stage and Boss Rush bosses, then unlock with %s gold (Boss Rush drops a bit more; each miss raises the chance a little). Fused weapons share their parent weapon's"
+GUIDE_KIND_RUNE,"룬: 고유 속성 스킬이 아니면 스킬 칸에 룬을 박아 속성을 붙여요(불 베기 = 베기 + 불 룬). 룬은 스킬 → 룬 탭에서 더 강한 룬으로 합쳐요","Runes: set a rune in a skill slot to give it an element (Fire Slash = Slash + Fire rune), except fixed-element skills. Combine runes into stronger ones under Skills → Runes"
 GUIDE_TAB_MODES,모드,Modes
 GUIDE_CONTROLS,조작 (설정 → 조작 설정에서 바꿀 수 있어요),Controls (change them in Settings → Controls)
 GUIDE_SKILL_KEYS,스킬 1~5: %s,Skills 1-5: %s

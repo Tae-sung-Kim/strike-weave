@@ -6,7 +6,8 @@ extends Node
 signal achieved(def: AchievementData)
 
 const LIST: AchievementList = preload("res://data/achievements/achievements.tres")
-const RUN: RunData = preload("res://data/waves/run_default.tres")
+## var(상수 아님): 에디터가 상수를 미리 계산하다 로드 중인 리소스를 null로 보고 파싱 오류를 내는 것을 피한다.
+var run: RunData = preload("res://data/waves/run_default.tres")
 const COMBO_TABLE: ComboTable = preload("res://data/skills/combo_table.tres")
 
 var _toast: AchievementToast
@@ -62,18 +63,18 @@ func stats() -> Dictionary:
 	out[AchievementRules.BEST_STAGE] = SaveManager.best_stage_cleared()
 	var trophy_ids: Dictionary = {}
 	for it in SaveManager.get_accessory_items():
-		var def: AccessoryData = AccessoryBonus.find(RUN.accessories, it["id"])
+		var def: AccessoryData = AccessoryBonus.find(run.accessories, it["id"])
 		if def != null and def.boss_trophy:
 			trophy_ids[def.id] = true
 	out[AchievementRules.TROPHY_ACCS] = trophy_ids.size()
 	var skills: int = 0
-	for s in RUN.trophy_skills:
+	for s in run.trophy_skills:
 		if SaveManager.unlocked_skill_ids().has(String(s.id)):
 			skills += 1
 	out[AchievementRules.TROPHY_SKILLS] = skills
 	out[AchievementRules.WEAPONS] = SaveManager.unlocked_weapon_ids().size() + 1
 	var maxed: int = 0
-	for w in RUN.weapons:
+	for w in run.weapons:
 		var done: int = 1 if SaveManager.get_weapon_level(w) >= w.max_level else 0
 		out[AchievementRules.weapon_max_key(w.id)] = done
 		maxed += done
@@ -82,8 +83,8 @@ func stats() -> Dictionary:
 	var best_skill: int = 0
 	for lv in SaveManager.data["skill_levels"].values():
 		best_skill = maxi(best_skill, int(lv))
-	out[AchievementRules.SKILL_MAX] = 1 if best_skill >= RUN.skill_max_level else 0
-	out[AchievementRules.SKILL_OPTION] = 1 if not RUN.option_unlock_levels.is_empty() and best_skill >= RUN.option_unlock_levels[0] else 0
+	out[AchievementRules.SKILL_MAX] = 1 if best_skill >= run.skill_max_level else 0
+	out[AchievementRules.SKILL_OPTION] = 1 if not run.option_unlock_levels.is_empty() and best_skill >= run.option_unlock_levels[0] else 0
 	var two: int = 0
 	for it in SaveManager.get_accessory_items():
 		if it["opts"].size() >= 2:
@@ -96,10 +97,10 @@ func stats() -> Dictionary:
 ## "전부" 목표(데이터 개수).
 func totals() -> Dictionary:
 	var trophies: int = 0
-	for a in RUN.accessories:
+	for a in run.accessories:
 		if a.boss_trophy:
 			trophies += 1
-	return {AchievementRules.STORAGE: AccessoryBonus.RULES.max_items, AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: RUN.weapons.size(), AchievementRules.WEAPONS_MAXED: RUN.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: RUN.trophy_skills.size()}
+	return {AchievementRules.STORAGE: AccessoryBonus.RULES.max_items, AchievementRules.REACTIONS: COMBO_TABLE.reactions.size(), AchievementRules.WEAPONS: run.weapons.size(), AchievementRules.WEAPONS_MAXED: run.weapons.size(), AchievementRules.TROPHY_ACCS: trophies, AchievementRules.TROPHY_SKILLS: run.trophy_skills.size()}
 
 
 ## 새로 달성한 업적을 기록하고 알린다. save = true면 파일에도 저장한다. 새로 달성한 목록을 돌려준다.

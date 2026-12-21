@@ -227,6 +227,14 @@ func _on_apply_pressed() -> void:
 	_refresh()
 
 
+## 다른 탭으로 넘어갈 때: 바뀐 게 있으면 적용(저장)하고 닫는다. 저장에 실패하면 열어 둔다(SkillHub가 탭을 그대로 둔다).
+func leave() -> void:
+	if _is_dirty():
+		_on_apply_pressed()
+	else:
+		close()
+
+
 ## 헤더(첫 줄)를 두고 지운다. keep = 남길 앞쪽 자식 수.
 func _clear(list: Container, keep: int) -> void:
 	for i in range(list.get_child_count() - 1, keep - 1, -1):

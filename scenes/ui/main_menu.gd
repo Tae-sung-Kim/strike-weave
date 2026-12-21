@@ -22,6 +22,8 @@ extends Control
 @export var top_margin: float = 6.0
 ## 오른쪽 위 버튼(가이드·업적·기록·설정·종료) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.
 @export var top_font_size: int = 10
+## 스킬 창 위쪽 탭(장착·강화조합·룬) 글자 크기.
+@export var hub_tab_font_size: int = 12
 ## 단계 모드가 아닐 때 비는 "시작 단계" 줄의 높이(이만큼 카드와 아래 버튼을 끌어올린다).
 @export var stage_row_height: float = 28.0
 ## 뒤 보스 실루엣: 보스 색을 얼마나 어둡게(0~1), 불투명도.
@@ -34,8 +36,6 @@ extends Control
 @onready var start_button: Button = $Buttons/Start
 @onready var weapon_button: Button = $Buttons/Weapon
 @onready var skills_button: Button = $Buttons/Skills
-@onready var equip_button: Button = $Buttons/Equip
-@onready var rune_button: Button = $Buttons/Rune
 @onready var look_button: Button = $Buttons/Look
 @onready var tier_prev: Button = $Buttons/TierPrev
 @onready var tier_next: Button = $Buttons/TierNext
@@ -72,6 +72,8 @@ var _currency_chip: Panel
 @onready var skill_screen: SkillScreen = $SkillScreen
 @onready var equip_screen: EquipScreen = $EquipScreen
 @onready var rune_screen: RuneScreen = $RuneScreen
+## 스킬 버튼 하나로 여는 장착·강화조합·룬 탭 묶음.
+var _skill_hub: SkillHub = SkillHub.new()
 @onready var look_screen: LookScreen = $LookScreen
 
 
@@ -109,9 +111,9 @@ func _ready() -> void:
 	start_button.pressed.connect(Events.run_start_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
-	_link(skills_button, skill_screen.open, skill_screen.closed)
-	_link(equip_button, equip_screen.open, equip_screen.closed)
-	_link(rune_button, rune_screen.open, rune_screen.closed)
+	add_child(_skill_hub)
+	_skill_hub.setup([equip_screen, skill_screen, rune_screen], hub_tab_font_size)
+	_link(skills_button, _skill_hub.open.bind(0), _skill_hub.closed)
 	_link(look_button, look_screen.open, look_screen.closed)
 	_link(guide_button, guide_screen.open, guide_screen.closed)
 	_link(achievements_button, achievement_screen.open, achievement_screen.closed)
@@ -217,7 +219,7 @@ func _show_boss() -> void:
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로, 준비 메뉴·설정 줄은 좌우로 움직인다. 끝에서 반대편 끝으로 이어진다(순환). 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
 	var rows: Array = []
-	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, rune_button], [equip_button, skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
+	for row in [[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button], [skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]]:
 		var live: Array = row.filter(func(b: Button) -> bool: return not b.disabled and b.visible)
 		if not live.is_empty():
 			rows.append(live)
@@ -279,9 +281,9 @@ func _refresh_stage() -> void:
 	_show_boss()
 
 
-## 준비 메뉴 두 줄(무기·외형·룬 / 스킬 장착·스킬 조합)을 패널 폭에 똑같이 나눠 채운다.
+## 준비 메뉴 두 줄(무기·외형 / 스킬)을 패널 폭에 똑같이 나눠 채운다.
 func _layout_row() -> void:
-	for row: Array in [[weapon_button, look_button, rune_button], [equip_button, skills_button]]:
+	for row: Array in [[weapon_button, look_button], [skills_button]]:
 		var w: float = (row_width - row_gap * (row.size() - 1)) / row.size()
 		for i in row.size():
 			row[i].offset_left = i * (w + row_gap)
@@ -332,7 +334,7 @@ func _style_start_button() -> void:
 
 
 func _remember_row_bases() -> void:
-	for n in [$Buttons/Backdrop, $Buttons/Card, weapon_button, look_button, equip_button, skills_button, rune_button]:
+	for n in [$Buttons/Backdrop, $Buttons/Card, weapon_button, look_button, skills_button]:
 		_row_bases[n] = [n.offset_top, n.offset_bottom]
 
 

@@ -344,29 +344,13 @@ offset_right = 153.0
 offset_bottom = 176.0
 text = "MENU_LOOK_TITLE"
 
-[node name="Equip" type="Button" parent="Buttons" unique_id=963088231]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 182.0
-offset_right = 114.0
-offset_bottom = 208.0
-text = "MENU_EQUIP"
-
-[node name="Rune" type="Button" parent="Buttons" unique_id=1111478046]
-layout_mode = 0
-offset_left = 158.0
-offset_top = 150.0
-offset_right = 232.0
-offset_bottom = 176.0
-text = "MENU_RUNES"
-
 [node name="Skills" type="Button" parent="Buttons" unique_id=1650227390]
 layout_mode = 0
 offset_left = 118.0
 offset_top = 182.0
 offset_right = 232.0
 offset_bottom = 208.0
-text = "MENU_SKILLS"
+text = "MENU_SKILL_HUB"
 
 [node name="Guide" type="Button" parent="Buttons"]
 layout_mode = 0

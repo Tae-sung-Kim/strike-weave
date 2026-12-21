@@ -45,7 +45,7 @@ func test_screen_opens_and_switches_tabs() -> void:
 	screen.open()
 	assert_true(screen.visible)
 	assert_gt(screen.list.get_child_count(), 0)
-	screen._tabs.select(4)
+	screen._tabs.select(GuideText.TABS.find("GUIDE_TAB_GEAR"))
 	screen._redraw()
 	assert_gt(screen.list.get_child_count(), _run.accessories.size())
 	screen.close()
