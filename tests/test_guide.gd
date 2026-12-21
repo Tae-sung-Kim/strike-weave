@@ -25,7 +25,10 @@ func test_every_tab_has_lines_without_raw_keys() -> void:
 
 func test_rule_tabs_are_summaries() -> void:
 	var lines: Array[Dictionary] = GuideText.combos(_table)
-	assert_eq(lines.size(), 3, "설명 + 오르는 순서 + 내리는 순서")
+	var mults: Dictionary = {}
+	for r in _table.rules:
+		mults[String.num(r.multiplier, 1)] = true
+	assert_eq(lines.size(), 1 + mults.size(), "설명 + 배율마다 한 줄")
 	var statuses: Dictionary = {}
 	for r in _table.reactions:
 		statuses[r.status_tag] = true

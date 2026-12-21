@@ -80,20 +80,19 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	return out
 
 
-## 순서 콤보: 표 대신 규칙 두 줄(오르는 순서 · 내리는 순서). 배율은 범위만.
+## 순서 콤보: 배율마다 한 줄("×2.0  빙결 → 강타 · 공중 → 아무 스킬"), 높은 배율부터. 오르면 초록, 내리면 빨강.
 static func combos(table: ComboTable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_COMBO_INTRO"), TEXT)]
-	for good in [true, false]:
-		var pairs: PackedStringArray = []
-		var lo: float = INF
-		var hi: float = -INF
-		for r in table.rules:
-			if (r.multiplier > 1.0) == good:
-				pairs.append("%s→%s" % [_tag(r.from_tag), _tag(r.to_tag)])
-				lo = minf(lo, r.multiplier)
-				hi = maxf(hi, r.multiplier)
-		if not pairs.is_empty():
-			out.append(line(_tr("GUIDE_COMBO_UP" if good else "GUIDE_COMBO_DOWN") % [_range(lo, hi), " · ".join(pairs)], GOOD if good else BAD))
+	var by_mult: Dictionary = {}
+	for r in table.rules:
+		var key: String = String.num(r.multiplier, 1)
+		if not by_mult.has(key):
+			by_mult[key] = PackedStringArray()
+		by_mult[key].append("%s → %s" % [_tag(r.from_tag), _tag(r.to_tag)])
+	var keys: Array = by_mult.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return a.to_float() > b.to_float())
+	for k: String in keys:
+		out.append(line("×%s   %s" % [k, "  ·  ".join(by_mult[k])], GOOD if k.to_float() > 1.0 else BAD))
 	return out
 
 
@@ -104,16 +103,16 @@ static func reactions(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	for e in run.drop_runes:
 		for fx in e.effects:
 			if fx != null and fx.tag != &"":
-				causes.append("%s→%s" % [_tag(e.tag), _tag(fx.tag)])
+				causes.append("%s → %s" % [_tag(e.tag), _tag(fx.tag)])
 	if not causes.is_empty():
-		out.append(line(_tr("GUIDE_REACTION_CAUSES") % " · ".join(causes), TEXT))
+		out.append(line(_tr("GUIDE_REACTION_CAUSES") % "  ·  ".join(causes), TEXT))
 	var by_status: Dictionary = {}
 	for r in table.reactions:
 		if not by_status.has(r.status_tag):
 			by_status[r.status_tag] = PackedStringArray()
 		by_status[r.status_tag].append(_tag(r.element_tag) + ("(×%s)" % String.num(r.multiplier, 1) if r.multiplier > 1.0 else ""))
 	for status in by_status:
-		out.append(line(_tr("GUIDE_REACTION_ROW") % [_tag(status), " · ".join(by_status[status])], GOOD))
+		out.append(line(_tr("GUIDE_REACTION_ROW") % [_tag(status), "  ·  ".join(by_status[status])], GOOD))
 	return out
 
 
@@ -143,10 +142,6 @@ static func affinity(table: ComboTable) -> Array[Dictionary]:
 	for r in others:
 		out.append(line(_tr("GUIDE_AFFINITY_ROW") % [_tag(r.from_tag), _tag(r.to_tag), String.num(r.multiplier, 2)], BAD))
 	return out
-
-
-static func _range(lo: float, hi: float) -> String:
-	return "×" + String.num(lo, 1) if is_equal_approx(lo, hi) else "×%s~%s" % [String.num(lo, 1), String.num(hi, 1)]
 
 
 ## 장신구: 부위마다 장신구와 기본 능력치 범위, 추가 옵션 범위, 판매·조합·보관 규칙.
