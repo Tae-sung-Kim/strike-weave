@@ -116,7 +116,7 @@ func test_migrate_look_selection() -> void:
 	assert_eq(SaveData.migrate({"version": 14})["selected_look"], blank)
 	var female: Dictionary = SaveData.migrate({"version": 15, "selected_look": "female"})
 	assert_eq(female["selected_look"], blank.merged({"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}, true))
-	assert_eq(female["owned_looks"], ["ribbon"], "옛 무료 장식을 쓰고 있었으면 산 것으로 둔다")
+	assert_eq(female["owned_looks"], ["twin_tails"], "옛 무료 외형(이제 판매)을 쓰고 있었으면 산 것으로 둔다, 리본은 지금도 무료")
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], blank.merged({"gender": "male", "hair": "short_hair", "face": "eyepatch"}, true), "얼굴 장식은 얼굴 칸으로")
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": 3})["selected_look"], blank, "모르는 값은 기본")
 	assert_eq(SaveData.migrate({"version": 16, "selected_look": {"gender": "female", "hair": 5}})["selected_look"], blank.merged({"gender": "female"}, true))
@@ -126,7 +126,7 @@ func test_v31_moves_headgear_and_keeps_owned() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 30, "selected_look": {"gender": "male", "hair": "spiky", "accessory": "crown"}, "owned_looks": ["flower", 3, "flower"]})
 	assert_eq(out["selected_look"]["headgear"], "crown", "머리쓰개는 제 칸으로")
 	assert_eq(out["selected_look"]["accessory"], "", "옛 장식 칸은 비움")
-	assert_eq(out["owned_looks"], ["flower"], "문자열만, 겹침 없이")
+	assert_eq(out["owned_looks"], ["flower", "spiky"], "문자열만, 겹침 없이 + 쓰던 옛 무료 머리")
 	assert_eq(SaveData.migrate(out), out, "다시 변환해도 그대로")
 
 

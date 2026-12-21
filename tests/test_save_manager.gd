@@ -218,19 +218,19 @@ func test_tampered_file_restores_last_good_backup() -> void:
 
 func test_buy_looks_pays_once_and_rolls_back() -> void:
 	SaveManager.data = SaveData.defaults()
-	var ribbon: LookData = load("res://data/looks/ribbon.tres")
+	var pin: LookData = load("res://data/looks/hairpin.tres")
 	var crown: LookData = load("res://data/looks/crown.tres")
-	var worn: Array[LookData] = [ribbon, crown]
-	SaveManager.add_currency(ribbon.price - 1)
+	var worn: Array[LookData] = [pin, crown]
+	SaveManager.add_currency(pin.price - 1)
 	assert_false(SaveManager.tx.try_buy_looks(worn), "재화가 모자라면 못 산다")
 	assert_eq(SaveManager.owned_look_ids(), [])
 	SaveManager.add_currency(1)
 	SaveManager._save_blocked = true
 	assert_false(SaveManager.tx.try_buy_looks(worn), "저장 실패")
-	assert_eq(SaveManager.get_currency(), ribbon.price, "저장 실패면 되돌림")
+	assert_eq(SaveManager.get_currency(), pin.price, "저장 실패면 되돌림")
 	SaveManager._save_blocked = false
 	assert_true(SaveManager.tx.try_buy_looks(worn))
 	assert_eq(SaveManager.get_currency(), 0, "업적 보상(왕관)은 값 없음")
-	assert_eq(SaveManager.owned_look_ids(), ["ribbon"])
+	assert_eq(SaveManager.owned_look_ids(), ["hairpin"])
 	assert_true(SaveManager.tx.try_buy_looks(worn), "산 것은 다시 안 낸다")
 	assert_eq(SaveManager.get_currency(), 0)

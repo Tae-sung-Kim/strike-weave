@@ -33,6 +33,7 @@ func test_has_choices_for_each_slot() -> void:
 
 
 func test_choosing_marks_only_one_per_slot_and_saves_only_on_apply() -> void:
+	SaveManager.add_currency(1000)  # 긴 머리는 판매 외형
 	var s: LookScreen = _screen()
 	s.open()
 	var hair: Array = s._choices[1]
@@ -44,6 +45,7 @@ func test_choosing_marks_only_one_per_slot_and_saves_only_on_apply() -> void:
 	assert_false(s._apply_button.disabled, "바뀌었으니 적용 가능")
 	s._apply_button.pressed.emit()
 	assert_eq(SaveManager.get_selected_look_id(LookData.Slot.HAIR), "long_hair")
+	assert_eq(SaveManager.get_currency(), 1000 - (load("res://data/looks/long_hair.tres") as LookData).price, "적용할 때 값을 낸다")
 	assert_true(s._apply_button.disabled, "적용하면 다시 꺼짐")
 	s.close()
 

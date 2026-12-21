@@ -83,6 +83,18 @@ func test_total_sums_base_and_options_of_equipped_only() -> void:
 	assert_eq(AccessoryBonus.total(_run.accessories, items, worn, AccessoryBonus.ATTACK_SPEED), 0.0, "안 낀 반지는 안 센다")
 
 
+func test_total_texts_merge_same_stat() -> void:
+	var move_opt: Dictionary = {"stat": "move", "element": "", "roll": 0.0}
+	var fire: Dictionary = {"stat": "element_damage", "element": "fire", "roll": 0.0}
+	var ice: Dictionary = {"stat": "element_damage", "element": "ice", "roll": 0.0}
+	var items: Array = [_item(1, "earring_swift", 0.0, [move_opt]), _item(2, "bracelet_swift", 0.0, [fire, ice])]
+	var worn: Dictionary = {"earring": 1, "bracelet": 2}
+	var texts: PackedStringArray = AccessoryBonus.total_texts(_run.accessories, items, worn)
+	var move_total: float = AccessoryBonus.total(_run.accessories, items, worn, &"move")
+	assert_eq(texts[0], AccessoryBonus.stat_text(&"move", move_total), "이동 속도 셋은 더해서 한 줄")
+	assert_eq(texts.size(), 3, "이동 속도 1 + 불 1 + 얼음 1(속성은 따로)")
+
+
 func test_element_bonus_from_options() -> void:
 	var items: Array = [_item(1, "ring_power", 0.5, [{"stat": "element_damage", "element": "fire", "roll": 0.0}])]
 	var bonus: Dictionary = AccessoryBonus.element_bonus(items, {"ring": 1})

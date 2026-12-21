@@ -109,6 +109,26 @@ static func option_texts(item: Dictionary) -> PackedStringArray:
 	return out
 
 
+## 장착한 장신구 효과를 같은 능력치(속성 대미지는 속성마다)끼리 더한 글자들. 처음 나온 순서대로. 게임도 더해서 쓴다(total·element_bonus).
+static func total_texts(accessories: Array[AccessoryData], items: Array, equipped: Dictionary) -> PackedStringArray:
+	var sums: Dictionary = {}
+	for it in worn_items(items, equipped):
+		var acc: AccessoryData = find(accessories, it["id"])
+		if acc != null:
+			_add_sum(sums, acc.stat, &"", acc.value_of(it["roll"]))
+		for o in it["opts"]:
+			_add_sum(sums, StringName(o["stat"]), StringName(o["element"]), AccessoryItems.option_value(o, RULES))
+	var out: PackedStringArray = []
+	for key: Array in sums:
+		out.append(stat_text(key[0], sums[key], key[1]))
+	return out
+
+
+static func _add_sum(sums: Dictionary, stat: StringName, element: StringName, value: float) -> void:
+	var key: Array = [stat, element if stat == ELEMENT_DAMAGE else &""]
+	sums[key] = float(sums.get(key, 0.0)) + value
+
+
 ## 목록 한 줄: "이름 · 기본 능력치 · 옵션1 · 옵션2".
 static func item_text(acc: AccessoryData, item: Dictionary) -> String:
 	var parts: PackedStringArray = [acc.label_text(), describe(acc, item)]

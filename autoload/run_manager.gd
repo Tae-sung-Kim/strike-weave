@@ -94,13 +94,13 @@ func _set_menu_paused(paused: bool) -> void:
 	Events.pause_changed.emit(paused)
 
 
-## 일시정지 메뉴에서 그만둔다: 죽었을 때와 같은 보상을 저장하고 결과 화면 없이 넘어간다.
+## 일시정지 메뉴에서 그만둔다: 포기라서 보상이 없다(이번 판에 주운 아이템·재화도 사라진다). 결과 화면 없이 넘어간다.
 func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
 	_ended = true
 	_ledger.remember_stage(mode(), weapon_id())
-	_grant_reward(false)
+	_drops.clear()
 	_go_to(ARENA_SCENE if retry else MENU_SCENE)
 
 

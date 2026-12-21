@@ -127,7 +127,7 @@ func test_look_select_pick_and_shift() -> void:
 	assert_eq(run.looks.size(), 31, "29 + 머리쓰개·얼굴 \"없음\" 2")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
 	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
-	assert_eq(LookSelect.of_slot(run.looks, a).size(), 8, "없음 + 판매 4 + 업적 3")
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 8, "없음 + 리본(무료) + 판매 3 + 업적 3")
 	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.HEADGEAR).size(), 9, "기본 모자 + 8")
 	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.FACE).size(), 5, "없음 + 4")
 	assert_eq(LookSelect.pick(run.looks, LookData.Slot.HEADGEAR, "").id, &"headgear_none", "머리쓰개 기본은 무기 모자")
@@ -180,12 +180,12 @@ func test_looks_have_front_shapes_that_differ() -> void:
 
 
 func test_look_cost_counts_unowned_for_sale_only() -> void:
-	var ribbon: LookData = load("res://data/looks/ribbon.tres")
+	var pin: LookData = load("res://data/looks/hairpin.tres")
 	var crown: LookData = load("res://data/looks/crown.tres")
 	var hair: LookData = load("res://data/looks/short_hair.tres")
-	var worn: Array[LookData] = [hair, ribbon, crown]
-	assert_eq(LookSelect.cost(worn, []), ribbon.price, "업적 보상·무료는 값 없음")
-	assert_eq(LookSelect.cost(worn, ["ribbon"]), 0, "산 것은 값 없음")
+	var worn: Array[LookData] = [hair, pin, crown]
+	assert_eq(LookSelect.cost(worn, []), pin.price, "업적 보상·무료는 값 없음")
+	assert_eq(LookSelect.cost(worn, ["hairpin"]), 0, "산 것은 값 없음")
 
 
 func test_headgear_replaces_weapon_hat() -> void:

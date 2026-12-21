@@ -3,12 +3,12 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 31
+const VERSION: int = 32
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
 const MOVED_LOOKS: Dictionary = {"headgear": ["crown", "laurel", "horns", "halo", "cat_ears", "headband", "spell_circlet", "scepter_tiara"], "face": ["glasses", "eyepatch", "scar", "scope_lens"]}
-const OLD_FREE_LOOKS: Array[String] = ["ribbon", "hairpin", "flower", "earring", "glasses", "eyepatch", "scar", "cat_ears", "headband"]
+const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses", "eyepatch", "cat_ears", "headband", "twin_tails", "long_hair", "bob", "spiky", "bun"]
 
 
 static func defaults() -> Dictionary:
@@ -128,13 +128,15 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out["loadouts"] = loadouts
 	# v14 → v15 → v16: selected_look. v15는 문자열 하나(통째 외형 id), v16은 부위별 {gender, hair, accessory}.
 	out["selected_look"] = _look_selection(out.get("selected_look", {}))
-	# v30 → v31: 외형 부위 9칸(머리쓰개·얼굴 등)과 산 외형(owned_looks). 옛 장식 칸의 머리쓰개·얼굴 장식은 제 칸으로 옮기고,
-	# 이제 재화로 사야 하는 옛 무료 장식을 쓰고 있었으면 산 것으로 둔다.
+	# v31 → v32: 머리 모양도 일부만 무료. 이제 재화로 사야 하는 옛 무료 외형(머리·장식)을 쓰고 있었으면 산 것으로 둔다.
 	out["owned_looks"] = _string_list(out.get("owned_looks", []))
+	if _non_negative_int(data.get("version", 0)) < 32:
+		for worn in out["selected_look"].values():
+			if OLD_FREE_LOOKS.has(worn) and not out["owned_looks"].has(worn):
+				out["owned_looks"].append(worn)
+	# v30 → v31: 외형 부위 9칸(머리쓰개·얼굴 등)과 산 외형(owned_looks). 옛 장식 칸의 머리쓰개·얼굴 장식은 제 칸으로 옮긴다.
 	if _non_negative_int(data.get("version", 0)) < 31:
 		var old: String = out["selected_look"]["accessory"]
-		if OLD_FREE_LOOKS.has(old) and not out["owned_looks"].has(old):
-			out["owned_looks"].append(old)
 		for key in MOVED_LOOKS:
 			if MOVED_LOOKS[key].has(old):
 				out["selected_look"][key] = old

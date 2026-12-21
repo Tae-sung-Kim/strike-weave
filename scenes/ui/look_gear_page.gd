@@ -180,13 +180,8 @@ func _refresh() -> void:
 
 
 func _refresh_summary() -> void:
-	var items: Array = SaveManager.get_accessory_items()
-	var lines: PackedStringArray = []
-	for it in AccessoryBonus.worn_items(items, _pending):
-		var def: AccessoryData = AccessoryBonus.find(run.accessories, it["id"])
-		if def != null:
-			lines.append(AccessoryBonus.describe(def, it))
-			lines.append_array(AccessoryBonus.option_texts(it))
+	# 같은 능력치는 더해서 한 번만 보인다(예: 이동 속도 세 개 → 하나).
+	var lines: PackedStringArray = AccessoryBonus.total_texts(run.accessories, SaveManager.get_accessory_items(), _pending)
 	_summary.text = tr("ACC_TOTAL_TITLE") + ": " + (" · ".join(lines) if not lines.is_empty() else tr("ACC_NO_EFFECT"))
 
 
