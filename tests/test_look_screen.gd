@@ -115,7 +115,7 @@ func test_buy_dialog_unchecked_look_is_dropped() -> void:
 	s._buy_dialog._checks[1].button_pressed = false
 	s._buy_dialog._buy.pressed.emit()
 	assert_eq(SaveManager.get_currency(), 5000 - (load("res://data/looks/long_hair.tres") as LookData).price, "체크한 것만 산다")
-	assert_eq(s._pending["face"], "", "뺀 안경은 저장된 값으로 되돌림")
+	assert_eq(s._pending["accessory"], "", "뺀 안경은 저장된 값으로 되돌림")
 	assert_false(s._buy_button.visible, "더 살 것 없음")
 	s.close()
 

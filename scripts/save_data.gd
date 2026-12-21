@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 32
+const VERSION: int = 33
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -141,6 +141,12 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if MOVED_LOOKS[key].has(old):
 				out["selected_look"][key] = old
 				out["selected_look"]["accessory"] = ""
+	# v32 → v33: 얼굴 칸을 장식 칸에 합침. 얼굴 장식만 쓰고 있었으면 장식 칸으로 옮긴다(둘 다 쓰고 있었으면 장식 칸 것을 남긴다).
+	if _non_negative_int(data.get("version", 0)) < 33:
+		var face: String = out["selected_look"]["face"]
+		if face != "" and out["selected_look"]["accessory"] == "":
+			out["selected_look"]["accessory"] = face
+		out["selected_look"]["face"] = ""
 	# v16 → v17: upgrade_fails(연속 실패 횟수, "w:무기id"·"s:스킬id" → 0 이상 정수).
 	var fails: Dictionary = {}
 	var raw_fails: Variant = out.get("upgrade_fails", {})

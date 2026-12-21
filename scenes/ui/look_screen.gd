@@ -29,6 +29,7 @@ var _options: Control
 var _preview_row: Control
 var _tab_look: Button = Button.new()
 var _tab_gear: Button = Button.new()
+var _tab_store: Button = Button.new()
 ## 고르는 중인 값(적용 전). 부위 키(LookSelect.KEYS) → 외형 id, 그리고 무기.
 var _pending: Dictionary = {}
 var _pending_weapon: WeaponData
@@ -298,11 +299,12 @@ func _refresh() -> void:
 	_apply_button.text = "EQUIP_APPLY"
 	_tab_look.text = "ACC_TAB_LOOK"
 	_tab_gear.text = "ACC_TAB_GEAR"
+	_tab_store.text = "ACC_MANAGE_TITLE"
 	_refresh_weapons()
 	_picker.refresh(run.looks, _pending)
 
 
-## 미리보기 칸 위쪽(무기 드롭다운 밑)에 외형 / 장신구 탭 버튼.
+## 미리보기 칸 위쪽(무기 드롭다운 밑)에 외형 / 장신구 / 보관함 탭 버튼.
 func _build_tabs(preview: Control) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -310,18 +312,20 @@ func _build_tabs(preview: Control) -> void:
 	row.offset_bottom = 54.0
 	row.add_theme_constant_override("separation", 4)
 	var group: ButtonGroup = ButtonGroup.new()
-	for tab: Button in [_tab_look, _tab_gear]:
+	for tab: Button in [_tab_look, _tab_gear, _tab_store]:
 		tab.toggle_mode = true
 		tab.button_group = group
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(tab)
-	ListTabs.style_buttons([_tab_look, _tab_gear], 12)
+	ListTabs.style_buttons([_tab_look, _tab_gear, _tab_store], 12)
 	_tab_look.pressed.connect(_show_tab.bind(0))
 	_tab_gear.pressed.connect(_show_tab.bind(1))
+	_tab_store.pressed.connect(_show_tab.bind(2))
 	preview.add_child(row)
 
 
 func _show_tab(index: int) -> void:
 	_options.visible = index == 0
 	_preview_row.visible = index == 0
-	_gear.visible = index == 1
+	_gear.visible = index >= 1
+	_gear.show_storage(index == 2)

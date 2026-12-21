@@ -117,7 +117,7 @@ func test_migrate_look_selection() -> void:
 	var female: Dictionary = SaveData.migrate({"version": 15, "selected_look": "female"})
 	assert_eq(female["selected_look"], blank.merged({"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}, true))
 	assert_eq(female["owned_looks"], ["twin_tails"], "옛 무료 외형(이제 판매)을 쓰고 있었으면 산 것으로 둔다, 리본은 지금도 무료")
-	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], blank.merged({"gender": "male", "hair": "short_hair", "face": "eyepatch"}, true), "얼굴 장식은 얼굴 칸으로")
+	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], blank.merged({"gender": "male", "hair": "short_hair", "accessory": "eyepatch"}, true), "얼굴 장식은 장식 칸으로(v33)")
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": 3})["selected_look"], blank, "모르는 값은 기본")
 	assert_eq(SaveData.migrate({"version": 16, "selected_look": {"gender": "female", "hair": 5}})["selected_look"], blank.merged({"gender": "female"}, true))
 
@@ -166,3 +166,10 @@ func test_v30_muted_and_quiet_default_volume() -> void:
 	assert_eq(old["settings"]["muted"], false, "옛 세이브는 음소거 꺼짐")
 	assert_almost_eq(old["settings"]["volume"], 0.8, 0.001, "저장된 음량은 그대로")
 	assert_eq(SaveData.migrate({"settings": {"muted": true}})["settings"]["muted"], true)
+
+
+func test_v33_merges_face_into_accessory() -> void:
+	var only_face: Dictionary = SaveData.migrate({"version": 32, "selected_look": {"face": "glasses"}})["selected_look"]
+	assert_eq([only_face["accessory"], only_face["face"]], ["glasses", ""], "얼굴만 쓰면 장식 칸으로")
+	var both: Dictionary = SaveData.migrate({"version": 32, "selected_look": {"accessory": "ribbon", "face": "glasses"}})["selected_look"]
+	assert_eq([both["accessory"], both["face"]], ["ribbon", ""], "둘 다면 장식 칸 것을 남긴다")

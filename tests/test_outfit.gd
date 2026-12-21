@@ -124,21 +124,21 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 53, "31 + 망토 5 + 장갑 5 + 신발 5 + 무기 모양 4 + 남성 머리 장식 3")
+	assert_eq(run.looks.size(), 52, "얼굴 \"없음\" 뺌")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
 	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
-	assert_eq(LookSelect.of_slot(run.looks, a).size(), 11, "없음 + 여성 4 + 남성 3 + 업적 3")
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 15, "없음 + 여성 4 + 남성 3 + 업적 3 + 얼굴 장식 4")
 	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.HEADGEAR).size(), 9, "기본 모자 + 8")
-	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.FACE).size(), 5, "없음 + 4")
+	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.FACE).size(), 0, "얼굴 칸은 장식 칸에 합침")
 	assert_eq(LookSelect.pick(run.looks, LookData.Slot.HEADGEAR, "").id, &"headgear_none", "머리쓰개 기본은 무기 모자")
 	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
 	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
 	assert_eq(LookSelect.shifted(run.looks, g, "male", -1).id, &"female", "양 끝은 이어진다")
 	assert_eq(LookSelect.shifted(run.looks, h, "bun", 1).id, &"short_hair")
-	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "face": "eyepatch"})
-	assert_eq([parts[0].id, parts[1].id, parts[4].id], [&"female", &"long_hair", &"eyepatch"])
-	assert_eq(LookSelect.parts(run.looks, {}).size(), 9, "빈 선택도 부위 9칸마다 첫 항목")
+	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
+	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
+	assert_eq(LookSelect.parts(run.looks, {}).size(), 8, "빈 선택도 부위(얼굴 빼고 8칸)마다 첫 항목")
 
 func test_looks_have_matching_colors_and_name_keys() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")

@@ -32,8 +32,9 @@ var _picked: Array = []
 var _fuse_button: Button = Button.new()
 var _message: Label = Label.new()
 var _built: bool = false
-## 장착 줄·지금 효과(조합 재료를 고르는 동안 접어서 보관함 목록을 넓힌다).
+## 장착 화면(부위 드롭다운·지금 효과)과 보관함 화면(목록·판매·조합). 외형 창의 탭으로 하나만 보인다.
 var _equip_part: Array[Control] = []
+var _store_part: Array[Control] = []
 
 
 func _ready() -> void:
@@ -63,14 +64,9 @@ func _ready() -> void:
 	_summary.add_theme_constant_override("h_separation", 3)
 	_summary.add_theme_constant_override("v_separation", 3)
 	add_child(_summary)
-	var rule: HSeparator = HSeparator.new()
-	add_child(rule)
-	_equip_part.append_array([_summary_title, _summary, rule])
+	_equip_part.append_array([_summary_title, _summary])
 	var head: HBoxContainer = HBoxContainer.new()
-	var manage_title: Label = Label.new()
-	manage_title.text = "ACC_MANAGE_TITLE"
-	manage_title.add_theme_color_override("font_color", title_color)
-	head.add_child(manage_title)
+	# 제목("보관함")은 외형 창의 탭 이름이 대신한다.
 	for slot in AccessoryBonus.KEYS.size():
 		var b: Button = Button.new()
 		b.toggle_mode = true
@@ -101,6 +97,7 @@ func _ready() -> void:
 	_message.add_theme_font_size_override("font_size", row_font_size)
 	foot.add_child(_message)
 	add_child(foot)
+	_store_part.append_array([head, scroll, foot])
 	_built = true
 
 
@@ -271,13 +268,14 @@ func _refresh_list() -> void:
 		_list.add_child(card)
 	_fuse_button.text = tr("ACC_FUSE") % [_picked.size(), rules.fuse_count, rules.fuse_cost]
 	_fuse_button.disabled = not SaveManager.acc.can_fuse(_picked, run.accessories)
-	_fold_equip()
 
 
-## 조합 재료를 하나라도 고르면 위쪽 장착 칸을 접어 목록을 더 보이게 한다.
-func _fold_equip() -> void:
+## 장착 화면 또는 보관함 화면만 보인다(보관함은 높이를 다 써서 목록이 많이 보이게).
+func show_storage(on: bool) -> void:
 	for c in _equip_part:
-		c.visible = _picked.is_empty()
+		c.visible = not on
+	for c in _store_part:
+		c.visible = on
 
 
 func _row_label(value: String, color: Color) -> Label:
@@ -336,7 +334,6 @@ func _on_check(on: bool, uid: int) -> void:
 	var rules: AccessoryRules = AccessoryBonus.RULES
 	_fuse_button.text = tr("ACC_FUSE") % [_picked.size(), rules.fuse_count, rules.fuse_cost]
 	_fuse_button.disabled = not SaveManager.acc.can_fuse(_picked, run.accessories)
-	_fold_equip()
 
 
 func _on_sell(uid: int) -> void:

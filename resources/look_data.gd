@@ -4,7 +4,7 @@ extends Resource
 # 도형은 PlayerOutfit이 옷 장식과 같은 방식(얼굴 밑)으로 얹는다.
 
 ## 부위. 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
-## ACCESSORY = 머리 장식(리본·머리핀 등). 머리쓰개(HEADGEAR)는 무기 기본 모자를 대신할 수 있다.
+## ACCESSORY = 장식(리본·머리핀·안경·안대 등). 투구(HEADGEAR)는 무기 기본 모자를 대신할 수 있다. FACE는 v33에서 ACCESSORY에 합쳐 비어 있다(세이브 키·번호 유지용).
 enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPON_SKIN }
 
 @export var id: StringName
