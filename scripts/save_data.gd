@@ -3,9 +3,9 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 29
+const VERSION: int = 30
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.8, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 
 
 static func defaults() -> Dictionary:
@@ -45,12 +45,13 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 	var raw_settings: Variant = out.get("settings", {})
 	if raw_settings is Dictionary:
-		for key in ["shake", "hitstop", "kill_fx", "damage_numbers", "dodge_fx", "fullscreen"]:
+		for key in ["shake", "hitstop", "kill_fx", "damage_numbers", "dodge_fx", "fullscreen", "muted"]:
 			if raw_settings.get(key) is bool:
 				settings[key] = raw_settings[key]
 		var volume: Variant = raw_settings.get("volume")
 		if volume is int or volume is float:
 			settings["volume"] = clampf(float(volume), 0.0, 1.0)
+		# v29 → v30: muted(음량 값은 두고 소리만 끈다). 기본 음량은 0.3(이미 저장된 음량은 그대로).
 		# v4 → v5: language("" = OS 언어 따름). 모르는 언어 코드는 "".
 		var language: Variant = raw_settings.get("language")
 		if language is String and GameSettings.LANGUAGES.has(language):

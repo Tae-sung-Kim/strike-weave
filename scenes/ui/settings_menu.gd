@@ -26,6 +26,9 @@ var _keys: KeybindScreen
 var _tutorial_button: CheckButton
 var _numbers_button: CheckButton
 var _dodge_button: CheckButton
+var _mute_button: CheckButton
+## 음량 숫자(0~100%).
+var _volume_value: Label
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
 ## 탭 버튼과 탭마다 보일 카드(같은 순서).
@@ -44,6 +47,17 @@ func _ready() -> void:
 	kill_fx_check.toggled.connect(_on_toggled.bind("kill_fx"))
 	fullscreen_check.toggled.connect(_on_toggled.bind("fullscreen"))
 	volume_slider.value_changed.connect(_on_volume_changed)
+	# 음량 숫자와 음소거(음량 값은 그대로 두고 소리만 끈다).
+	_volume_value = Label.new()
+	_volume_value.add_theme_font_size_override("font_size", 11)
+	_volume_value.custom_minimum_size.x = 30.0
+	_volume_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	$Root/Panel/Volume.add_child(_volume_value)
+	_mute_button = CheckButton.new()
+	_mute_button.text = "SET_MUTE"
+	_mute_button.add_theme_font_size_override("font_size", 11)
+	_mute_button.toggled.connect(_on_toggled.bind("muted"))
+	$Root/Panel/Volume.add_child(_mute_button)
 	# 항목 글자는 번역 키(LANG_AUTO 등), 순서는 GameSettings.LANGUAGES와 같다.
 	for code in GameSettings.LANGUAGES:
 		language_option.add_item("LANG_" + (code.to_upper() if code != "" else "AUTO"))
@@ -89,6 +103,8 @@ func open() -> void:
 	_dodge_button.set_pressed_no_signal(SaveManager.get_setting("dodge_fx"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
+	_show_volume(volume_slider.value)
+	_mute_button.set_pressed_no_signal(SaveManager.get_setting("muted"))
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
 	_tutorial_button.set_pressed_no_signal(not SaveManager.get_setting("tutorial_done"))
@@ -234,6 +250,11 @@ func _on_toggled(value: bool, key: String) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	SaveManager.set_setting("volume", value / volume_slider.max_value)
+	_show_volume(value)
+
+
+func _show_volume(value: float) -> void:
+	_volume_value.text = "%d%%" % roundi(value / volume_slider.max_value * 100.0)
 
 
 func _on_language_selected(index: int) -> void:
@@ -251,6 +272,6 @@ func _refit() -> void:
 		get_tree().process_frame.connect(_fit_width, CONNECT_ONE_SHOT)
 
 
-func _notificati6on(what: int) -> void:
+func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refit()

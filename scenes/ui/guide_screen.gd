@@ -8,6 +8,8 @@ signal closed
 @export var run: RunData
 @export var combo_table: ComboTable
 @export var font_size: int = 10
+## 제목·여러 줄 묶음 사이 빈 칸(px).
+@export var block_gap: float = 6.0
 @export var head_color: Color = Color(1, 0.86, 0.5)
 @export var text_color: Color = Color(0.78, 0.78, 0.86)
 @export var row_color: Color = Color(0.95, 0.95, 1.0)
@@ -62,6 +64,11 @@ func _redraw() -> void:
 		list.remove_child(old)
 		old.queue_free()
 	for entry in GuideText.section(_tabs.current_tab, combo_table, run, RunManager.MODES):
+		# 제목과 여러 줄 묶음 앞에는 빈 칸을 둬서 덩어리가 나뉘어 보이게.
+		if list.get_child_count() > 0 and (entry["kind"] == GuideText.HEAD or (entry["text"].contains("\n") and not entry["text"].begins_with("·"))):
+			var gap: Control = Control.new()
+			gap.custom_minimum_size.y = block_gap
+			list.add_child(gap)
 		list.add_child(_label(entry))
 	scroll.scroll_vertical = 0
 

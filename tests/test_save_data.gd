@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none"}, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "mode_tiers": {}, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": true, "volume": 0.5, "language": "en", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}}
+	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none"}, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "mode_tiers": {}, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": true, "volume": 0.5, "muted": true, "language": "en", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -148,3 +148,11 @@ func test_migrate_v25_drops_boss_rush_records_only() -> void:
 	assert_true(out["records"].has("MODE_STAGE#default"))
 	var fresh: Dictionary = SaveData.migrate({"version": SaveData.VERSION, "records": {"MODE_BOSS_RUSH#default": [row]}})
 	assert_true(fresh["records"].has("MODE_BOSS_RUSH#default"))
+
+
+func test_v30_muted_and_quiet_default_volume() -> void:
+	assert_almost_eq(SaveData.DEFAULT_SETTINGS["volume"], 0.3, 0.001, "새 세이브 기본 음량 30%")
+	var old: Dictionary = SaveData.migrate({"version": 29, "settings": {"volume": 0.8}})
+	assert_eq(old["settings"]["muted"], false, "옛 세이브는 음소거 꺼짐")
+	assert_almost_eq(old["settings"]["volume"], 0.8, 0.001, "저장된 음량은 그대로")
+	assert_eq(SaveData.migrate({"settings": {"muted": true}})["settings"]["muted"], true)

@@ -14,7 +14,7 @@ static func apply(settings: Dictionary) -> void:
 	if DisplayServer.window_get_mode() != mode:
 		DisplayServer.window_set_mode(mode)
 	var volume: float = settings["volume"]
-	AudioServer.set_bus_mute(MASTER_BUS, volume <= 0.0)
+	AudioServer.set_bus_mute(MASTER_BUS, volume <= 0.0 or settings["muted"])
 	AudioServer.set_bus_volume_db(MASTER_BUS, linear_to_db(maxf(volume, 0.0001)))
 	Keybinds.apply(settings["keybinds"])
 	Padbinds.apply(settings["padbinds"])
