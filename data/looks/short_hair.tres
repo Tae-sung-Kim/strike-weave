@@ -9,5 +9,5 @@ slot = 1
 display_name = "LOOK_SHORT_HAIR"
 extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-5.8, -2, -3.6, -3.2, -3.6, 0, -5.2, 1.6, -6.4, 0.8), PackedVector2Array(5.8, -2, 6.4, 0.8, 5.2, 1.6, 3.6, 0, 3.6, -3.2)])
 extra_colors = PackedColorArray(0.3, 0.2, 0.14, 1, 0.3, 0.2, 0.14, 1)
-front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.3, -3.3, 3.3, -3.3, 3, -2.6, 1.6, -3, 0.2, -2.4, -1.4, -3, -2.9, -2.6)])
-front_colors = PackedColorArray(0.3, 0.2, 0.14, 1)
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.3, -3.3, 3.3, -3.3, 3, -2.6, 1.6, -3, 0.2, -2.4, -1.4, -3, -2.9, -2.6), PackedVector2Array(-3.5, -3.1, -2.5, -2.8, -2.9, 0.0, -3.4, 0.0), PackedVector2Array(3.5, -3.1, 3.4, 0.0, 2.9, 0.0, 2.5, -2.8), PackedVector2Array(-2.3, -3.3, -0.5, -3.3, -0.8, -3.0, -2.1, -3.0)])
+front_colors = PackedColorArray(0.3, 0.2, 0.14, 1, 0.3, 0.2, 0.14, 1, 0.3, 0.2, 0.14, 1, 0.55, 0.4, 0.3, 0.9)

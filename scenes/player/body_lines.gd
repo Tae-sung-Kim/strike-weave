@@ -20,11 +20,16 @@ static func refresh(body: Polygon2D) -> void:
 		var part: Polygon2D = child as Polygon2D
 		if part == null or part.name in SKIP:
 			continue
-		_outline(part)
+		outline(part, true, true)
 
 
-static func _outline(part: Polygon2D) -> void:
+## on = false면 선을 숨긴다. check_size = true면 아주 작은 조각은 두르지 않는다.
+static func outline(part: Polygon2D, on: bool, check_size: bool) -> void:
 	var line: Polygon2D = part.get_node_or_null(LINE) as Polygon2D
+	if not on:
+		if line != null:
+			line.visible = false
+		return
 	if line == null:
 		line = Polygon2D.new()
 		line.name = LINE
@@ -35,7 +40,7 @@ static func _outline(part: Polygon2D) -> void:
 	var grown: Array[PackedVector2Array] = []
 	if part.polygon.size() >= 3:
 		grown = Geometry2D.offset_polygon(part.polygon, WIDTH, Geometry2D.JOIN_ROUND)
-	line.visible = part.visible and not grown.is_empty() and _big_enough(part.polygon)
+	line.visible = part.visible and not grown.is_empty() and (not check_size or _big_enough(part.polygon))
 	if line.visible:
 		line.polygon = grown[0]
 

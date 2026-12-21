@@ -93,10 +93,16 @@ func _show_extras(polys: Array[PackedVector2Array], colors: PackedColorArray) ->
 func _show_fronts(looks: Array[LookData]) -> void:
 	var polys: Array[PackedVector2Array] = []
 	var colors: PackedColorArray = PackedColorArray()
-	for look in looks:
+	var lined: Array[bool] = []
+	# 성별 얼굴(눈썹·속눈썹)은 앞머리 위에 보이게 맨 마지막에 둔다.
+	var ordered: Array[LookData] = looks.filter(func(l: LookData) -> bool: return l.slot != LookData.Slot.GENDER)
+	ordered.append_array(looks.filter(func(l: LookData) -> bool: return l.slot == LookData.Slot.GENDER))
+	for look in ordered:
 		for i in look.front_polygons.size():
 			polys.append(look.front_polygons[i])
 			colors.append(look.front_colors[i] if i < look.front_colors.size() else Color.WHITE)
+			# 장식만 외곽선을 둘러 작은 장식도 얼굴 위에서 또렷하게. 앞머리·얼굴은 선 없이.
+			lined.append(look.slot == LookData.Slot.ACCESSORY)
 	while _fronts.size() < polys.size():
 		var front: Polygon2D = Polygon2D.new()
 		front.use_parent_material = true
@@ -108,3 +114,5 @@ func _show_fronts(looks: Array[LookData]) -> void:
 			body.move_child(_fronts[i], body.get_child_count() - 1)
 			_fronts[i].polygon = polys[i]
 			_fronts[i].color = colors[i]
+		# 반투명(안경알 등)은 선이 비쳐 보여서 두르지 않는다.
+		BodyLines.outline(_fronts[i], i < polys.size() and lined[i] and colors[i].a >= 0.95, false)
