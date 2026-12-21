@@ -96,7 +96,7 @@ static func combos(table: ComboTable) -> Array[Dictionary]:
 	return out
 
 
-## 속성 반응: 원리(속성 → 상태) + 상태마다 한 줄("화상 + 물 · 바람 · 독 ×1.5"). 배율은 1보다 클 때만.
+## 속성 반응: 설명 → "속성이 남기는 상태"(세 개씩 한 줄) → "반응"(상태마다 한 줄, 대미지가 오르는 반응만 배율).
 static func reactions(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_REACTION_INTRO"), TEXT)]
 	var causes: PackedStringArray = []
@@ -105,14 +105,17 @@ static func reactions(table: ComboTable, run: RunData) -> Array[Dictionary]:
 			if fx != null and fx.tag != &"":
 				causes.append("%s → %s" % [_tag(e.tag), _tag(fx.tag)])
 	if not causes.is_empty():
-		out.append(line(_tr("GUIDE_REACTION_CAUSES") % "  ·  ".join(causes), TEXT))
+		out.append(line(_tr("GUIDE_REACTION_CAUSES"), HEAD))
+		for i in range(0, causes.size(), 3):
+			out.append(line("       ".join(causes.slice(i, i + 3))))
+	out.append(line(_tr("GUIDE_REACTION_LIST"), HEAD))
 	var by_status: Dictionary = {}
 	for r in table.reactions:
 		if not by_status.has(r.status_tag):
 			by_status[r.status_tag] = PackedStringArray()
-		by_status[r.status_tag].append(_tag(r.element_tag) + ("(×%s)" % String.num(r.multiplier, 1) if r.multiplier > 1.0 else ""))
+		by_status[r.status_tag].append(_tag(r.element_tag) + (" ×%s" % String.num(r.multiplier, 1) if r.multiplier > 1.0 else ""))
 	for status in by_status:
-		out.append(line(_tr("GUIDE_REACTION_ROW") % [_tag(status), "  ·  ".join(by_status[status])], GOOD))
+		out.append(line(_tr("GUIDE_REACTION_ROW") % [_tag(status), ",  ".join(by_status[status])], GOOD))
 	return out
 
 

@@ -154,19 +154,28 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	_roll_loot(data, at)
 
 
+## shortcut: 드랍 확인용 임시 배율(에디터 F5에서만, 헤드리스 테스트·내보낸 게임은 1배). 확인이 끝나면 1.0으로 되돌린다.
+const TEST_DROP_SCALE: float = 10.0
+
+
+func _drop_chance(chance: float) -> float:
+	var boost: bool = OS.is_debug_build() and DisplayServer.get_name() != "headless"
+	return minf(1.0, chance * (TEST_DROP_SCALE if boost else 1.0))
+
+
 ## 드랍 판정. 스킬은 조각, 룬·장신구는 보관함으로 가므로(판이 끝날 때) 이미 가진 것도 나온다.
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	var runes: Array[ElementData] = ZoneBias.rune_pool(_rune_pool, _zone.element, _zone.rune_weight) if _zone != null else _rune_pool
 	var normal: Array[AccessoryData] = Loot.accessories_of(RUN.accessories, false)
-	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
+	var item: Resource = Loot.roll(_drop_chance(data.drop_chance * tier().drop_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
 	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
 	if data.is_boss and mode().stage_spec != null:
 		item = Loot.pick_accessory(normal, _rng)
 	# 보스 러시의 보스는 낮은 확률로 보스 전리품(한 판 확률을 보스 수로 나눠 굴린다).
-	if data.is_boss and mode().boss_trophies and _rng.randf() < Loot.per_try(mode().trophy_run_chance(tier_index()), mode().waves.size()):
+	if data.is_boss and mode().boss_trophies and _rng.randf() < _drop_chance(Loot.per_try(mode().trophy_run_chance(tier_index()), mode().waves.size())):
 		item = Loot.pick_accessory(Loot.accessories_of(RUN.accessories, true), _rng)
 	# 보스 전리품 스킬 조각(장신구가 안 나왔을 때만 따로 굴린다).
-	elif data.is_boss and mode().boss_trophies and not RUN.trophy_skills.is_empty() and _rng.randf() < Loot.per_try(mode().shard_run_chance(tier_index()), mode().waves.size()):
+	elif data.is_boss and mode().boss_trophies and not RUN.trophy_skills.is_empty() and _rng.randf() < _drop_chance(Loot.per_try(mode().shard_run_chance(tier_index()), mode().waves.size())):
 		item = RUN.trophy_skills[_rng.randi_range(0, RUN.trophy_skills.size() - 1)]
 	if item != null:
 		Events.loot_dropped.emit(item, at)
@@ -183,7 +192,7 @@ func _roll_element_shard(at: Vector2) -> void:
 	if m.element_shard_chance <= 0.0 or Loot.shard_candidates(RUN.element_skills, ids, shards).is_empty():
 		return
 	var bonus: float = Pity.bonus(SaveManager.tx.fail_streak(ELEMENT_SHARD_KEY), m.element_shard_pity_step, m.element_shard_pity_cap)
-	var shard: SkillData = Loot.element_shard(RUN.element_skills, ids, shards, Pity.apply(m.element_shard_chance, bonus), _rng)
+	var shard: SkillData = Loot.element_shard(RUN.element_skills, ids, shards, _drop_chance(Pity.apply(m.element_shard_chance, bonus)), _rng)
 	SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, shard != null)
 	if shard != null:
 		Events.loot_dropped.emit(shard, at + Vector2(14, 0))

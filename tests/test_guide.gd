@@ -32,7 +32,7 @@ func test_rule_tabs_are_summaries() -> void:
 	var statuses: Dictionary = {}
 	for r in _table.reactions:
 		statuses[r.status_tag] = true
-	assert_eq(GuideText.reactions(_table, _run).size(), 2 + statuses.size(), "설명 + 속성→상태 + 상태마다 한 줄")
+	assert_eq(GuideText.reactions(_table, _run).size(), 5 + statuses.size(), "설명 + 상태 제목·두 줄 + 반응 제목 + 상태마다 한 줄")
 	var aff: Array[Dictionary] = GuideText.affinity(_table)
 	assert_lt(aff.size(), _table.affinity_rules.size() + 1, "상성은 표보다 짧은 규칙으로")
 	assert_string_contains(aff[1]["text"], "×1.5")
