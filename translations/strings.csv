@@ -327,6 +327,7 @@ DETAIL_EXCLUSIVE,◆ 합성 무기 전용 스킬,◆ Fused-weapon exclusive skil
 DETAIL_FIXED_ELEMENT,고정 속성: %s (룬 불가),Fixed element: %s (no runes)
 TAB_SKILLS_EXCLUSIVE,전용 스킬,Exclusive
 DETAIL_FUSED,★ 조합으로 만든 스킬,★ Fused skill
+DETAIL_BLOCK_COUNTER,막기에 성공하면 주변을 밀쳐내며 폭발(막을 때마다 한 번),Blocking a hit blasts nearby enemies away (once per block)
 SKILL_RAPID_FIRE,연속 사격,Rapid Fire
 SKILL_STORM_ARROWS,폭우 사격,Storm of Arrows
 SKILL_SHATTER_ARROW,파쇄 화살,Shatter Arrow

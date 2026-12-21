@@ -82,6 +82,8 @@ enum Motion { SWING, THRUST }
 @export var focus_burst: float = 0.0
 ## 막는 범위(도). 커서 방향 기준 앞쪽.
 @export var block_arc_deg: float = 180.0
+## 막는 동안 처음 막았을 때 내 주변(area)을 한 번 친다(반발 결계). 대미지는 damage_multiplier.
+@export var block_counter: bool = false
 
 @export_group("Ranged Only")
 @export var projectile_scene: PackedScene

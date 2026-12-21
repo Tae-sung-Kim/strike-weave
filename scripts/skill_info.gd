@@ -17,6 +17,8 @@ static func text(skill: SkillData, rune: ElementData = null) -> String:
 		lines.append(TranslationServer.translate("DETAIL_EXCLUSIVE"))
 	elif skill.fused:
 		lines.append(TranslationServer.translate("DETAIL_FUSED"))
+	if skill.block_counter:
+		lines.append(TranslationServer.translate("DETAIL_BLOCK_COUNTER"))
 	var stats: PackedStringArray = []
 	if skill.damage_multiplier > 0.0:
 		stats.append("%s ×%.2f" % [TranslationServer.translate("DETAIL_DAMAGE"), skill.damage_multiplier])

@@ -56,6 +56,8 @@ var _slam_skill: SkillData
 var _slam_dir: Vector2 = Vector2.RIGHT
 var _slam_left: float = 0.0
 var _block_left: float = 0.0
+## 이번 막기에서 반격 폭발을 이미 썼나(막기마다 한 번).
+var _countered: bool = false
 ## 집중 무기 쌓임.
 var focus: FocusTracker = FocusTracker.new()
 ## 콤보 연속과 지금 쓴 스킬의 강화 효과(use에서 정함, 맞는 순간 SkillHit이 씀). 낙하처럼 늦게 맞는 것은 _rain_impact가 자기 값으로 잠깐 바꿔 끼운다.
@@ -108,6 +110,7 @@ func use(skill: SkillData, aim: float) -> float:
 		SkillData.Action.BLOCK:
 			_block_skill = skill
 			_block_left = skill.block_time
+			_countered = false
 			effects.show_guard(skill)
 			return skill.block_time
 		_:
@@ -164,6 +167,10 @@ func try_block(from: Vector2, aim: float) -> bool:
 		return false
 	effects.flash_guard()
 	Sfx.play(_block_skill.hit_sfx)
+	if _block_skill.block_counter and not _countered:
+		_countered = true
+		_hit.strike(_block_skill, Vector2.ZERO)
+		effects.play_explosion(_block_skill.color(), global_position, _block_skill.area)
 	return true
 
 
