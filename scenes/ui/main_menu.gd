@@ -64,6 +64,7 @@ var _stripes: Array[Panel] = []
 ## 각성 규칙 한 줄(보스 러시에서만 단계 줄 자리에 보인다).
 var _rules_label: Label
 var _currency_chip: Panel
+var _top_bar: MenuTopBar
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var guide_button: Button = $Buttons/Guide
@@ -305,15 +306,14 @@ func _show_version() -> void:
 
 func _layout_top() -> void:
 	var top: Array[Button] = [guide_button, achievements_button, records_button, settings_button, quit_button]
-	for b in top:
-		b.add_theme_font_size_override("font_size", top_font_size)
-	var origin: float = records_button.get_parent().global_position.x
-	var x: float = get_viewport_rect().size.x - top_margin - origin
-	for i in range(top.size() - 1, -1, -1):
-		var w: float = maxf(top[i].get_combined_minimum_size().x + row_pad, row_min_width)
-		top[i].offset_right = x
-		top[i].offset_left = x - w
-		x -= w + 4.0
+	if _top_bar == null:
+		_top_bar = MenuTopBar.new()
+		_top_bar.font_size = top_font_size
+		guide_button.get_parent().add_child(_top_bar)
+		guide_button.get_parent().move_child(_top_bar, guide_button.get_index())
+		_top_bar.style_buttons(top)
+	var origin: float = guide_button.get_parent().global_position.x
+	_top_bar.arrange(top, get_viewport_rect().size.x - top_margin - origin, top.find(settings_button))
 
 
 func _notification(what: int) -> void:
