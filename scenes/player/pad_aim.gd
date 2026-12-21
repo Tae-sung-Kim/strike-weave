@@ -15,6 +15,8 @@ var active: bool = false
 var _angle: float = 0.0
 var _was_active: bool = false
 var _mouse_moved_msec: int = -1000000
+## 적 위치 목록(매 프레임 새로 만들지 않게 다시 쓴다).
+var _points: Array[Vector2] = []
 
 
 func _input(event: InputEvent) -> void:
@@ -61,14 +63,14 @@ func _keyboard_auto_point(from: Vector2, mouse: Vector2) -> Vector2:
 
 
 func _enemy_points() -> Array[Vector2]:
-	var points: Array[Vector2] = []
+	_points.clear()
 	if not is_inside_tree():
-		return points
+		return _points
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
 		if enemy != null and not enemy.is_dead():
-			points.append(enemy.global_position)
-	return points
+			_points.append(enemy.global_position)
+	return _points
 
 
 ## 패드 회피 방향: 왼쪽 스틱을 기울였으면 그 방향, 아니면 가까운 적의 반대쪽. 마우스 조작 중이거나 정할 수 없으면 ZERO(무기별 기본 방향을 쓴다).

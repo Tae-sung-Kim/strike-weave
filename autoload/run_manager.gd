@@ -158,7 +158,7 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	var runes: Array[ElementData] = ZoneBias.rune_pool(_rune_pool, _zone.element, _zone.rune_weight) if _zone != null else _rune_pool
 	var normal: Array[AccessoryData] = Loot.accessories_of(RUN.accessories, false)
-	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, {}, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
+	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
 	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
 	if data.is_boss and mode().stage_spec != null:
 		item = Loot.pick_accessory(normal, _rng)
@@ -254,7 +254,10 @@ func _retry_stage() -> void:
 		return
 	_ended = true
 	SaveManager.set_selected_stage(weapon_id(), _ledger.last_cleared)
+	# 방금 깬 단계도 지나온 웨이브로 센다(아직 다음 웨이브로 안 넘어갔으므로).
+	_wave_index += 1
 	_grant_reward(false)
+	Achievements.record_run(mode(), false, tier_index(), clear_time(), _kills, _wave_index)
 	_go_to(ARENA_SCENE)
 
 

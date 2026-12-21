@@ -20,7 +20,6 @@ static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: G
 
 ## cleared = 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 돌려주는 값: changed = 기록이 새로 생기거나 갱신됨, new_best = 이전 기록이 있던 모드에서 더 높은 단계를 처음 깼거나 같은 단계를 더 빨리 깸.
 ## 단계를 깰 때마다 그 단계 기록을 남기고 저장한다. 전체 목록(모드)과 무기별 목록(모드#무기) 둘 다에서 같은 단계 줄은 가장 빠른 기록으로만 갱신한다.
-## cleared = 깬 단계(또는 보스 수), clear_time = 그 단계를 깨는 데 걸린 시간(초). 신기록이면 true: 이전 기록이 있던 모드에서 더 높은 단계를 처음 깼거나 같은 단계를 더 빨리 깼다.
 static func record(mode: GameMode, weapon_id: String, tier_index: int, cleared: int, clear_time: float, kills: int, victory: bool) -> Dictionary:
 	var none: Dictionary = {"changed": false, "new_best": false}
 	if cleared <= 0:

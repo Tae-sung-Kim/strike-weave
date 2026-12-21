@@ -72,6 +72,9 @@ func test_retry_selects_the_cleared_stage_as_start() -> void:
 	Events.stage_clear_chosen.emit(true)
 	await get_tree().process_frame
 	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 3, "방금 깬 3단계부터 다시")
+	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	assert_eq(SaveManager.get_currency(), expected, "방금 깬 3단계까지 웨이브 보상에 들어간다")
+	assert_eq(SaveManager.data["achievements"]["stats"].get(AchievementRules.RUNS, 0.0), 1.0, "다시 도전도 판 수에 센다")
 
 
 func _finish_after_clearing(start_selected: int, cleared_stage: int, unlocked: int) -> int:
