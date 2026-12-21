@@ -35,16 +35,32 @@ var _built: bool = false
 ## 장착 화면(부위 드롭다운·지금 효과)과 보관함 화면(목록·판매·조합). 외형 창의 탭으로 하나만 보인다.
 var _equip_part: Array[Control] = []
 var _store_part: Array[Control] = []
+## 부위 이름 글자와 장착 낱개 칸(부위 순서).
+var _titles: Array[Label] = []
+var _details: Array[HBoxContainer] = []
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 3)
+	add_theme_constant_override("separation", 4)
+	# 장착 화면은 세로 스크롤 안에(옵션이 많아 칩이 줄바꿈돼도 아래 버튼을 밀지 않게).
+	var equip_scroll: ScrollContainer = ScrollContainer.new()
+	equip_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	equip_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var equip_box: VBoxContainer = VBoxContainer.new()
+	equip_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	equip_box.add_theme_constant_override("separation", 4)
+	equip_scroll.add_child(equip_box)
+	add_child(equip_scroll)
+	_equip_part.append(equip_scroll)
+	# 부위마다 카드 하나: 위 = 부위 이름 + 드롭다운, 아래 = 장착한 낱개의 아이콘·능력치 칩(드롭다운은 글자가 잘리니 전부 보이게).
 	for slot in AccessoryBonus.KEYS.size():
+		var card_box: VBoxContainer = VBoxContainer.new()
+		card_box.add_theme_constant_override("separation", 3)
 		var row: HBoxContainer = HBoxContainer.new()
 		var title: Label = Label.new()
 		title.add_theme_color_override("font_color", title_color)
 		title.custom_minimum_size.x = 44.0
-		title.set_meta("slot", slot)
+		_titles.append(title)
 		row.add_child(title)
 		var pick: OptionButton = OptionButton.new()
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -53,18 +69,24 @@ func _ready() -> void:
 		pick.add_theme_font_size_override("font_size", row_font_size)
 		pick.item_selected.connect(_on_picked.bind(slot))
 		row.add_child(pick)
-		add_child(row)
-		_equip_part.append(row)
+		card_box.add_child(row)
+		var detail: HBoxContainer = HBoxContainer.new()
+		detail.add_theme_constant_override("separation", 6)
+		card_box.add_child(detail)
+		_details.append(detail)
+		equip_box.add_child(_card(card_box))
 		_dropdowns.append(pick)
 		_uids.append([])
 	_summary_title.text = "ACC_TOTAL_TITLE"  # 키 그대로(자동 번역)
 	_summary_title.add_theme_color_override("font_color", title_color)
 	_summary_title.add_theme_font_size_override("font_size", row_font_size)
-	add_child(_summary_title)
+	var total_box: VBoxContainer = VBoxContainer.new()
+	total_box.add_theme_constant_override("separation", 3)
+	total_box.add_child(_summary_title)
 	_summary.add_theme_constant_override("h_separation", 3)
 	_summary.add_theme_constant_override("v_separation", 3)
-	add_child(_summary)
-	_equip_part.append_array([_summary_title, _summary])
+	total_box.add_child(_summary)
+	equip_box.add_child(_card(total_box))
 	var head: HBoxContainer = HBoxContainer.new()
 	# 제목("보관함")은 외형 창의 탭 이름이 대신한다.
 	for slot in AccessoryBonus.KEYS.size():
@@ -106,6 +128,7 @@ func load_from_save() -> void:
 	_pending = SaveManager.get_equipped_accessories().duplicate()
 	_picked.clear()
 	_message.text = ""
+	_new_uid = 0  # "새로" 표시는 창을 다시 열 때까지만
 	_refresh()
 
 
@@ -169,10 +192,8 @@ func _items_of(slot: int) -> Array:
 func _refresh() -> void:
 	if not _built:
 		return
-	for row in get_children():
-		for child in row.get_children():
-			if child is Label and child.has_meta("slot"):
-				child.text = tr("ACC_SLOT_" + AccessoryBonus.KEYS[child.get_meta("slot")].to_upper())
+	for slot in _titles.size():
+		_titles[slot].text = tr("ACC_SLOT_" + AccessoryBonus.KEYS[slot].to_upper())
 	for slot in _dropdowns.size():
 		var key: String = AccessoryBonus.KEYS[slot]
 		var pick: OptionButton = _dropdowns[slot]
@@ -203,6 +224,7 @@ func _refresh_summary() -> void:
 		lines.append(tr("ACC_NO_EFFECT"))
 	for line in lines:
 		_summary.add_child(_chip(line))
+	_refresh_details()
 
 
 ## 관리 목록: 낱개마다 조합 선택 칸(이름·수치)과 판매 버튼. 장착 중(저장된 것·고르는 중인 것)은 고를 수도 팔 수도 없다.
@@ -251,9 +273,21 @@ func _refresh_list() -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_constant_override("separation", 0)
 		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var tags: String = (" " + tr("ACC_WORN_TAG") if worn else "") + (" " + tr("ACC_NEW_TAG") if uid == _new_uid else "")
+		var tags: String = " " + tr("ACC_WORN_TAG") if worn else ""
 		var name_color: Color = PickupLook.TROPHY_GOLD if def.boss_trophy else Color.WHITE
-		text.add_child(_row_label(def.label_text() + tags, Color(name_color, 0.5) if worn else name_color))
+		var name_row: HBoxContainer = HBoxContainer.new()
+		name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var name_label: Label = _row_label(def.label_text() + tags, Color(name_color, 0.5) if worn else name_color)
+		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF  # 이름은 짧다, 배지가 바로 옆에 붙게
+		name_row.add_child(name_label)
+		# 방금 조합한 낱개: 이름 옆 금색 배지(이름이 아니라 표시만, 창을 다시 열면 사라진다).
+		if uid == _new_uid:
+			var badge: PanelContainer = _chip(tr("ACC_NEW_TAG"))
+			(badge.get_child(0) as Label).add_theme_color_override("font_color", Color(0.1, 0.08, 0.02))
+			(badge.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = PickupLook.TROPHY_GOLD
+			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			name_row.add_child(badge)
+		text.add_child(name_row)
 		var stats: PackedStringArray = [AccessoryBonus.describe(def, it)]
 		stats.append_array(AccessoryBonus.option_texts(it))
 		text.add_child(_row_label(" · ".join(stats), Color(0.75, 0.78, 0.86, 0.5 if worn else 0.9)))
@@ -357,3 +391,45 @@ func _on_fuse() -> void:
 	_refresh()
 	changed.emit()
 	fused.emit(made)
+
+
+## 부위 카드 아래 칸: 장착(고르는 중)한 낱개의 아이콘과 능력치 칩. 없으면 흐린 "없음".
+func _refresh_details() -> void:
+	var items: Array = SaveManager.get_accessory_items()
+	for slot in _details.size():
+		var detail: HBoxContainer = _details[slot]
+		for c in detail.get_children():
+			detail.remove_child(c)
+			c.queue_free()
+		var uid: int = int(_pending.get(AccessoryBonus.KEYS[slot], 0))
+		var item: Dictionary = {}
+		for it in items:
+			if int(it["uid"]) == uid:
+				item = it
+		var def: AccessoryData = AccessoryBonus.find(run.accessories, item["id"]) if not item.is_empty() else null
+		if def == null:
+			detail.add_child(_row_label(tr("ACC_NONE"), Color(1, 1, 1, 0.4)))
+			continue
+		var icon: AccessoryIcon = AccessoryIcon.new()
+		icon.setup(def)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		detail.add_child(icon)
+		var chips: HFlowContainer = HFlowContainer.new()
+		chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chips.add_theme_constant_override("h_separation", 3)
+		chips.add_theme_constant_override("v_separation", 3)
+		var stats: PackedStringArray = [AccessoryBonus.describe(def, item)]
+		stats.append_array(AccessoryBonus.option_texts(item))
+		for line in stats:
+			chips.add_child(_chip(line))
+		detail.add_child(chips)
+
+
+## 옅은 테두리 카드(장착 부위·지금 효과).
+func _card(content: Control) -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = SectionBox.box_style(Color(1, 1, 1, 0.03), Color(1, 1, 1, 0.12))
+	style.set_content_margin_all(6)
+	card.add_theme_stylebox_override("panel", style)
+	card.add_child(content)
+	return card

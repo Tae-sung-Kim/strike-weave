@@ -608,7 +608,7 @@ ACC_FUSE,조합 %d/%d (%d),Fuse %d/%d (%d)
 ACC_SOLD,%d 재화를 받았어요,Received %d
 ACC_FUSE_RESULT,조합 완료! 새 장신구,Fused! New accessory
 ACC_FUSE_OK,확인,OK
-ACC_NEW_TAG,(새로),(new)
+ACC_NEW_TAG,NEW,NEW
 SET_DAMAGE_NUMBERS,대미지 숫자 표시,Show damage numbers
 MENU_GUIDE,가이드,Guide
 GUIDE_TITLE,가이드,Guide
