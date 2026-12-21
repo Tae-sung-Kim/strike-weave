@@ -7,6 +7,8 @@ const RUN: RunData = preload("res://data/waves/run_default.tres")
 const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/boss_rush.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
+## 고유 속성 스킬 조각 실패 보정 키(세이브 upgrade_fails).
+const ELEMENT_SHARD_KEY: String = "drop:element"
 
 ## 판이 끝난 뒤(승리·패배) 결과 화면이 뜰 때까지 기다리는 시간(초). 마지막 순간을 보여 준다.
 @export var result_delay: float = 1.0
@@ -168,6 +170,23 @@ func _roll_loot(data: EnemyData, at: Vector2) -> void:
 		item = RUN.trophy_skills[_rng.randi_range(0, RUN.trophy_skills.size() - 1)]
 	if item != null:
 		Events.loot_dropped.emit(item, at)
+	if data.is_boss:
+		_roll_element_shard(at)
+
+
+## 고유 속성 스킬 조각(보스마다, 두 모드 모두). 못 나오면 다음 확률이 조금 오른다(세이브에 남는 실패 보정).
+func _roll_element_shard(at: Vector2) -> void:
+	var m: GameMode = mode()
+	var ids: Array = SaveManager.unlocked_skill_ids()
+	var shards: Dictionary = SaveManager.data["stash"]["shards"]
+	# 나올 게 없으면 굴리지 않는다(실패 보정이 헛되이 쌓이지 않게).
+	if m.element_shard_chance <= 0.0 or Loot.shard_candidates(RUN.element_skills, ids, shards).is_empty():
+		return
+	var bonus: float = Pity.bonus(SaveManager.tx.fail_streak(ELEMENT_SHARD_KEY), m.element_shard_pity_step, m.element_shard_pity_cap)
+	var shard: SkillData = Loot.element_shard(RUN.element_skills, ids, shards, Pity.apply(m.element_shard_chance, bonus), _rng)
+	SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, shard != null)
+	if shard != null:
+		Events.loot_dropped.emit(shard, at + Vector2(14, 0))
 
 
 func _on_loot_picked(item: Resource) -> void:

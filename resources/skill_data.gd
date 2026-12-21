@@ -15,7 +15,7 @@ enum RangeType { MELEE, RANGED }
 ## RAIN = 커서 쪽에 rain_count개가 시간차로 떨어져 반지름 area 원으로 터진다(Rain 항목).
 ## LEAP = 돌진처럼 커서 쪽으로 dash_distance를 날아가며(몸은 jump_height만큼 포물선) 착지 때 내 주변 반지름 area 원을 친다.
 enum Action { STRIKE, DASH_STRIKE, SPIN, BLOCK, SLAM, LEAP, RAIN }
-enum RainStyle { ROCK, COMET, STAR }
+enum RainStyle { ROCK, COMET, STAR, SHARD, BOLT }
 ## 칼 모션. 회전·내려찍기·막기는 action으로 정해진다.
 enum Motion { SWING, THRUST }
 
@@ -53,6 +53,8 @@ enum Motion { SWING, THRUST }
 @export var effect_color: Color = Color(1, 1, 1, 0.7)
 ## 칸에 끼운 속성 룬(불 베기 = 베기 + 불). 비우면 무속성. 칸의 복사본에서 바꿔 끼운다(with_element).
 @export var element: ElementData
+## true면 element가 고정 속성: 룬을 끼울 수 없고(with_element가 무시), 이름 앞에 속성이 붙지 않는다. 한 칸 구성에 하나만 장착(LoadoutSetup).
+@export var element_locked: bool = false
 
 ## 베기·찌르기 부채꼴의 반각(도). 0 = 기본(무기 계열 기본값).
 @export var slash_half_angle_deg: float = 0.0
@@ -141,13 +143,19 @@ func color() -> Color:
 ## 속성 룬을 바꿔 끼운 복사본. 원본(.tres)은 그대로. e = null이면 속성을 뺀다.
 func with_element(e: ElementData) -> SkillData:
 	var copy: SkillData = duplicate()
-	copy.element = e
+	if not element_locked:
+		copy.element = e
 	return copy
 
 
 ## 합성 무기 전용 스킬이면 true(weapon_types에 합성 무기 종류가 있음).
 func is_trophy() -> bool:
 	return trophy_shards > 0
+
+
+## 조각을 다 모은 뒤 재화도 내야 열리는 전리품 스킬(고유 속성 스킬). 조각만으로 열리는 보스 러시 전리품은 unlock_cost 0.
+func needs_payment() -> bool:
+	return is_trophy() and unlock_cost > 0
 
 
 func is_exclusive() -> bool:
@@ -166,13 +174,13 @@ func name_text(marked: bool = true) -> String:
 
 ## 보이는 이름(번역): 룬 이름 + 스킬 이름(불 베기, Fire Slash). 룬이 없으면 스킬 이름. display_name은 번역 키.
 func title(marked: bool = true) -> String:
-	return "%s %s" % [element.name_text(), name_text(marked)] if element != null else name_text(marked)
+	return "%s %s" % [element.name_text(), name_text(marked)] if element != null and not element_locked else name_text(marked)
 
 
 ## 화면에 보일 태그: 콤보 태그에서 룬 속성 태그를 뺀다(이름 앞에 이미 "번개 사슬"처럼 붙어 있어 겹쳐 보이지 않게).
 func shown_tags() -> Array[StringName]:
 	var result: Array[StringName] = combo_tags()
-	if element != null:
+	if element != null and not element_locked:
 		result.erase(element.tag)
 	return result
 

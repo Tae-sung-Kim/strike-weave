@@ -35,6 +35,19 @@ static func equip_skill(entries: Array, slot: int, skill_id: String) -> Array:
 	return out
 
 
+## 고유 속성 스킬(element_locked)은 한 구성에 하나만. slot 말고 다른 칸에 다른 고유 속성 스킬이 있으면 true(그 스킬을 slot에 끼울 수 없다).
+static func locked_taken(entries: Array, slot: int, skill: SkillData, skills: Array[SkillData]) -> bool:
+	if not skill.element_locked:
+		return false
+	for i in entries.size():
+		if i == slot or entries[i]["skill"] == String(skill.id):
+			continue
+		for s in skills:
+			if s.element_locked and String(s.id) == entries[i]["skill"]:
+				return true
+	return false
+
+
 ## 이 장착 변경으로 사라지는 룬 id(없으면 ""). skill_id가 ""이면 slot을 비우는 것, 아니면 그 스킬을 slot에 끼우는 것.
 ## 같은 칸에서 다른 스킬로 바꾸면 룬은 칸에 남는다. 칸을 비우거나 스킬을 다른 칸에서 옮겨 오면 룬은 사라진다.
 static func lost_rune(entries: Array, slot: int, skill_id: String) -> String:
@@ -89,10 +102,12 @@ static func _refund_new_rune(entries: Array, slot: int, stash: Dictionary, added
 static func resolve(entries: Array, skills: Array[SkillData], runes: Array[ElementData], unlocked_ids: Array, weapon_type: WeaponData.WeaponType = WeaponData.WeaponType.DEFAULT) -> Array[SkillData]:
 	var out: Array[SkillData] = []
 	var taken: Dictionary = {}
+	var locked_used: bool = false
 	for e in entries:
 		var skill: SkillData = null
 		for s in skills:
-			if String(s.id) == e["skill"] and not taken.has(e["skill"]) and SkillUnlock.is_unlocked(s, unlocked_ids) and s.usable_with(weapon_type):
+			if String(s.id) == e["skill"] and not taken.has(e["skill"]) and SkillUnlock.is_unlocked(s, unlocked_ids) and s.usable_with(weapon_type) and not (s.element_locked and locked_used):
+				locked_used = locked_used or s.element_locked
 				taken[e["skill"]] = true
 				skill = s
 				break
@@ -110,6 +125,7 @@ static func all_skills(run: RunData) -> Array[SkillData]:
 	var out: Array[SkillData] = run.skill_pool.duplicate()
 	out.append_array(SkillUnlock.fusion_results(run.fusions))
 	out.append_array(run.trophy_skills)
+	out.append_array(run.element_skills)
 	return out
 
 

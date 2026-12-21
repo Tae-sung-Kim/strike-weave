@@ -147,7 +147,7 @@ func add_drops(items: Array) -> void:
 
 ## 보스 전리품 스킬: 조각이 다 모이면 그만큼 쓰고 해금한다(이미 해금됐으면 조각은 강화용으로 남는다).
 func _unlock_trophy(skill: SkillData) -> void:
-	if not skill.is_trophy() or data["unlocked_skills"].has(String(skill.id)):
+	if not skill.is_trophy() or skill.needs_payment() or data["unlocked_skills"].has(String(skill.id)):
 		return
 	if stash_count("shards", skill.id) >= skill.trophy_shards:
 		add_stash("shards", skill.id, -skill.trophy_shards)

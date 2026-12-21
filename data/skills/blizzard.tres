@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/ice.tres" id="2_el"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"blizzard"
+weapon_types = Array[int]([1])
+display_name = "SKILL_BLIZZARD"
+range_type = 1
+action = 6
+element = ExtResource("2_el")
+element_locked = true
+trophy_shards = 3
+unlock_cost = 3000
+tags = Array[StringName]([&"magic", &"area"])
+damage_multiplier = 0.35
+area = 18.0
+motion_time = 0.35
+knockback = 30.0
+cooldown = 10.0
+effect_color = Color(0.7, 0.95, 1, 1)
+cast_sfx = &"magic_cast"
+hit_sfx = &"hit"
+rain_count = 12
+rain_scatter = 80.0
+rain_delay = 0.4
+rain_interval = 0.06
+rain_range = 240.0
+rain_style = 3
+combo_extra_count = 4
+combo_damage_scale = 0.8

@@ -167,7 +167,7 @@ func _on_loot_picked(item: Resource) -> void:
 	var acc: AccessoryData = item as AccessoryData
 	if acc != null and acc.boss_trophy:
 		_toast.show_trophy(acc.display_name)
-	elif item is SkillData and RunManager.RUN.trophy_skills.has(item):
+	elif item is SkillData and (item as SkillData).is_trophy():
 		_toast.show_trophy((item as SkillData).display_name)
 
 

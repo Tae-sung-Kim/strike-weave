@@ -41,3 +41,21 @@ static func accessories_of(accessories: Array[AccessoryData], trophy: bool) -> A
 		if a != null and a.boss_trophy == trophy:
 			out.append(a)
 	return out
+
+
+## 고유 속성 스킬 조각: 아직 안 열렸고 조각도 덜 모은 스킬 중 하나를 chance 확률로. 없으면 null.
+## shards = 보관 중인 조각 수(스킬 id → 개수).
+static func element_shard(skills: Array[SkillData], unlocked_ids: Array, shards: Dictionary, chance: float, rng: RandomNumberGenerator) -> SkillData:
+	var open: Array[SkillData] = shard_candidates(skills, unlocked_ids, shards)
+	if open.is_empty() or rng.randf() >= chance:
+		return null
+	return open[rng.randi_range(0, open.size() - 1)]
+
+
+## 조각이 나올 수 있는 고유 속성 스킬(아직 안 열렸고 조각도 덜 모음).
+static func shard_candidates(skills: Array[SkillData], unlocked_ids: Array, shards: Dictionary) -> Array[SkillData]:
+	var open: Array[SkillData] = []
+	for s in skills:
+		if s != null and not unlocked_ids.has(String(s.id)) and shards.get(String(s.id), 0) < s.trophy_shards:
+			open.append(s)
+	return open

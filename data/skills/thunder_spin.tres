@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/lightning.tres" id="2_el"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"thunder_spin"
+weapon_types = Array[int]([0])
+display_name = "SKILL_THUNDER_SPIN"
+range_type = 0
+action = 2
+element = ExtResource("2_el")
+element_locked = true
+trophy_shards = 3
+unlock_cost = 3000
+tags = Array[StringName]([&"slash", &"area"])
+damage_multiplier = 1.3
+area = 40.0
+motion_time = 0.45
+knockback = 180.0
+cooldown = 8.0
+effect_color = Color(1, 0.95, 0.5, 0.7)
+cast_sfx = &"spin"
+hit_sfx = &"sword_hit"

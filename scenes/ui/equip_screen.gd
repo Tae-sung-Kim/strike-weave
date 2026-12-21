@@ -16,6 +16,7 @@ const Rows = preload("res://scenes/ui/equip_rows.gd")
 @export var remove_lost_text: String = "EQUIP_REMOVE_LOST"
 @export var remove_return_text: String = "EQUIP_REMOVE_RETURN"
 @export var rune_first_text: String = "EQUIP_RUNE_FIRST"
+@export var one_fixed_text: String = "EQUIP_ONE_FIXED"
 @export var tab_skill_keys: Array[String] = ["TAB_BASIC", "TAB_FUSED"]
 @export var tab_rune_keys: Array[String] = ["TAB_BASIC", "TAB_RUNE_FUSED"]
 @export var apply_text: String = "EQUIP_APPLY"
@@ -165,7 +166,7 @@ func on_slot_pressed(i: int) -> void:
 ## 고른 칸에 스킬을 끼운다(화면에서만 바뀜, "적용"을 눌러야 저장). 이미 그 칸에 있는 스킬을 다시 누르면 비운다.
 ## 룬이 사라지는 동작(칸 비우기, 룬이 박힌 다른 칸에서 옮겨 오기)은 막혀 있다: 먼저 룬을 뺀다.
 func on_skill_pressed(skill: SkillData) -> void:
-	if would_lose_rune(skill):
+	if blocked_reason(skill) != "":
 		return
 	var id: String = String(skill.id)
 	entries = LoadoutSetup.equip_skill(entries, selected, "" if entries[selected]["skill"] == id else id)
@@ -178,8 +179,28 @@ func would_lose_rune(skill: SkillData) -> bool:
 	return LoadoutSetup.lost_rune(entries, selected, "" if entries[selected]["skill"] == id else id) != ""
 
 
+## 이 스킬을 고른 칸에 못 누르는 까닭(번역 키), 누를 수 있으면 "". 룬이 사라지는 동작, 룬이 박힌 칸에 고유 속성 스킬 넣기, 고유 속성 스킬 두 개.
+func blocked_reason(skill: SkillData) -> String:
+	var here: bool = entries[selected]["skill"] == String(skill.id)
+	if would_lose_rune(skill) or (skill.element_locked and not here and entries[selected]["rune"] != ""):
+		return rune_first_text
+	if LoadoutSetup.locked_taken(entries, selected, skill, _skills()):
+		return one_fixed_text
+	return ""
+
+
+## 고른 칸의 스킬이 고유 속성 스킬인가(룬을 박을 수 없다).
+func selected_locked() -> bool:
+	for s in _skills():
+		if String(s.id) == entries[selected]["skill"]:
+			return s.element_locked
+	return false
+
+
 ## 룬을 박는다(편집 중인 보관함에서 1개 소비). rune_id가 ""이면 박힌 룬을 뺀다: 이번 편집에서 새로 박은 룬은 보관함으로 돌아오고, 저장 전부터 박혀 있던 룬은 적용하면 사라진다.
 func on_rune_pressed(rune_id: String) -> void:
+	if rune_id != "" and selected_locked():
+		return
 	var result: Dictionary = LoadoutSetup.equip_rune(entries, selected, rune_id, _stash, added)
 	entries = result["entries"]
 	_stash = result["stash"]

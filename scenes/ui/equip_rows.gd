@@ -71,9 +71,10 @@ func make_skill_row(skill: SkillData) -> HBoxContainer:
 	button.tooltip_text = _info_with_rune(skill, row_rune)
 	s.tip.bind(button, button.tooltip_text)
 	# 룬이 박힌 스킬은 룬을 먼저 빼야 비우거나 옮길 수 있다(룬이 같이 사라지는 사고를 막는다).
-	if s.would_lose_rune(skill):
+	var reason: String = s.blocked_reason(skill)
+	if reason != "":
 		button.disabled = true
-		button.text = prefix + skill.name_text() + " · " + tr(s.rune_first_text)
+		button.text = prefix + skill.name_text() + " · " + tr(reason)
 	if at == s.selected:
 		_apply_style(button, _box_style(s.select_bg, s.select_border, 2))
 	elif at >= 0:
@@ -121,7 +122,7 @@ func make_rune_row(rune: ElementData, stash: Dictionary) -> HBoxContainer:
 	button.text = tr(s.rune_format) % [rune.name_text(), left]
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	button.disabled = left <= 0 or s.entries[s.selected]["skill"] == "" or s.entries[s.selected]["rune"] != ""
+	button.disabled = left <= 0 or s.entries[s.selected]["skill"] == "" or s.entries[s.selected]["rune"] != "" or s.selected_locked()
 	var style: StyleBoxFlat = _box_style(Color(rune.color, s.chip_alpha), rune.color, 1)
 	_apply_style(button, style)
 	button.add_theme_stylebox_override("disabled", _box_style(Color(rune.color, s.chip_alpha * 0.5), Color(rune.color, 0.4), 1))

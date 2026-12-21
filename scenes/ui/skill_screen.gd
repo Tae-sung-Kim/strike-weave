@@ -249,6 +249,7 @@ func _report(result: Fusion.Result, ok_key: String, fail_key: String) -> void:
 func _listed_skills(ids: Array) -> Array[SkillData]:
 	var out: Array[SkillData] = run.skill_pool.duplicate()
 	out.append_array(run.trophy_skills)
+	out.append_array(run.element_skills)
 	for r in SkillUnlock.fusion_results(run.fusions):
 		if SkillUnlock.is_unlocked(r, ids) and not out.has(r):
 			out.append(r)

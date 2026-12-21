@@ -46,6 +46,10 @@ extends Resource
 @export var shard_base_chance: float = 0.0
 @export var shard_step_chance: float = 0.0
 @export var shard_max_chance: float = 0.0
+## 고유 속성 스킬 조각이 보스 한 마리에서 나올 확률(두 모드 모두). 못 나올 때마다 pity_step씩 올라 pity_cap까지 더한다(실패 보정, 나오면 처음으로).
+@export var element_shard_chance: float = 0.0
+@export var element_shard_pity_step: float = 0.0
+@export var element_shard_pity_cap: float = 0.0
 
 
 ## 난이도 단계(tier)에서 보스 전리품 스킬 조각이 한 판 동안 나올 확률.

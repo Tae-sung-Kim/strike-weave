@@ -15,6 +15,8 @@ extends Resource
 @export var skill_pool: Array[SkillData] = []
 ## 보스 전리품 스킬(SkillData.trophy_shards > 0). 보스 러시 보스만 조각을 떨구고, 다 모으면 해금된다.
 @export var trophy_skills: Array[SkillData] = []
+## 고유 속성 스킬(element_locked, trophy_shards > 0, unlock_cost > 0). 단계 모드 보스와 보스 러시 보스가 조각을 떨구고, 조각을 다 모은 뒤 재화로 연다.
+@export var element_skills: Array[SkillData] = []
 
 @export_group("Drop")
 ## 떨어질 수 있는 속성 룬. 스킬은 skill_pool 중 해금된 것(둘 다 판이 끝나면 보관함으로).

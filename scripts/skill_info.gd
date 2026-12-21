@@ -11,6 +11,8 @@ static func text(skill: SkillData, rune: ElementData = null) -> String:
 	var lines: PackedStringArray = [skill.title()]
 	var tags: String = skill.tag_text(" · ")
 	lines.append("%s · %s" % [kind, tags] if tags != "" else kind)
+	if skill.element_locked and skill.element != null:
+		lines.append(TranslationServer.translate("DETAIL_FIXED_ELEMENT") % skill.element.name_text())
 	if skill.is_exclusive():
 		lines.append(TranslationServer.translate("DETAIL_EXCLUSIVE"))
 	elif skill.fused:

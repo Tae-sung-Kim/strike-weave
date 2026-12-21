@@ -10,3 +10,6 @@ grants_tier = false
 result_format = "RESULT_STAGE_BODY"
 random_zone = true
 stage_spec = ExtResource("2_spec")
+element_shard_chance = 0.05
+element_shard_pity_step = 0.01
+element_shard_pity_cap = 0.12

@@ -19,7 +19,7 @@ func pity_bonus(key: String, run: RunData) -> float:
 	return Pity.bonus(fail_streak(key), run.pity_step, run.pity_cap) if run != null else 0.0
 
 
-func _record_attempt(key: String, success: bool) -> void:
+func record_attempt(key: String, success: bool) -> void:
 	if success:
 		s.data["upgrade_fails"].erase(key)
 	else:
@@ -40,7 +40,7 @@ func try_upgrade_weapon(weapon: WeaponData, rng: RandomNumberGenerator = null, r
 	var result: WeaponUpgrade.Result = WeaponUpgrade.roll(weapon, level, _roller(rng), pity_bonus(key, run))
 	var before: Dictionary = s.data.duplicate(true)
 	s.data["currency"] -= WeaponUpgrade.cost(weapon, level)
-	_record_attempt(key, result == WeaponUpgrade.Result.SUCCESS)
+	record_attempt(key, result == WeaponUpgrade.Result.SUCCESS)
 	s.data["weapon_levels"][String(weapon.id)] = WeaponUpgrade.next_level(level, result)
 	if not s.save():
 		s.data = before
@@ -50,10 +50,12 @@ func try_upgrade_weapon(weapon: WeaponData, rng: RandomNumberGenerator = null, r
 
 ## 재화를 내고 해금한 뒤 바로 저장한다. 이미 해금·기본·모자람·저장 실패(되돌림)면 false.
 func try_unlock_skill(skill: SkillData, step: float = 0.0, max_scale: float = 99.0) -> bool:
-	if not SkillUnlock.can_unlock(s.get_currency(), skill, s.unlocked_skill_ids(), step, max_scale):
+	if not SkillUnlock.can_unlock(s.get_currency(), skill, s.unlocked_skill_ids(), step, max_scale, s.stash_count("shards", skill.id)):
 		return false
 	var before: Dictionary = s.data.duplicate(true)
 	s.data["currency"] -= SkillUnlock.price(skill, s.unlocked_skill_ids(), step, max_scale)
+	if skill.is_trophy():
+		s.add_stash("shards", skill.id, -skill.trophy_shards)
 	s.data["unlocked_skills"].append(String(skill.id))
 	if not s.save():
 		s.data = before
@@ -105,7 +107,7 @@ func try_upgrade_skill(skill: SkillData, run: RunData, rng: RandomNumberGenerato
 	s.add_stash("shards", skill.id, -SkillUpgrade.shards_needed(level))
 	var key: String = "s:" + String(skill.id)
 	var success: bool = _roller(rng).randf() < SkillUpgrade.success_rate(run, level, pity_bonus(key, run))
-	_record_attempt(key, success)
+	record_attempt(key, success)
 	if success:
 		s.data["skill_levels"][String(skill.id)] = level + 1
 	if not s.save():

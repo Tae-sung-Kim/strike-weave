@@ -134,6 +134,14 @@ func _draw_falling(style: int, pos: Vector2, head: Vector2, p: float, color: Col
 		SkillData.RainStyle.STAR:
 			_draw_star(head, rock_radius + 3.0 + 2.0 * p, color.lightened(0.5), 0.0)
 			draw_line(head, head + Vector2(0.0, -12.0 * (1.0 - p)), Color(color, 0.5), 1.0)
+		SkillData.RainStyle.SHARD:
+			var r: float = rock_radius + 1.0
+			draw_colored_polygon(PackedVector2Array([head + Vector2(0, r * 1.8), head + Vector2(r * 0.6, 0), head + Vector2(0, -r * 1.2), head + Vector2(-r * 0.6, 0)]), color.lightened(0.5))
+			draw_line(head, head + Vector2(0.0, -14.0 * (1.0 - p)), Color(color, 0.45), 1.0)
+		SkillData.RainStyle.BOLT:
+			# 번개는 떨어지지 않고 끝 무렵에 번쩍 내리친다.
+			if p > 0.75:
+				_draw_bolt(pos, fall_height, Color(color.lightened(0.6), (p - 0.75) * 4.0))
 		_:
 			draw_circle(head, rock_radius + 2.0 * p, color.lightened(0.3))
 			draw_line(head, head + Vector2(0.0, -10.0 * (1.0 - p)), Color(color, 0.6), 2.0)
@@ -148,6 +156,12 @@ func _draw_burst(style: int, pos: Vector2, radius: float, t: float, color: Color
 			draw_line(pos + d * radius * 0.4, pos + d * radius * (0.7 + 0.6 * t), Color(color.lightened(0.3), fade), 2.0)
 	elif style == SkillData.RainStyle.STAR:
 		_draw_star(pos, radius * (0.5 + 0.5 * t), Color(color.lightened(0.5), fade * 0.9), PI / 4.0)
+	elif style == SkillData.RainStyle.SHARD:
+		for i in 6:
+			var d: Vector2 = Vector2.from_angle(TAU * float(i) / 6.0)
+			draw_line(pos + d * radius * 0.2, pos + d * radius * (0.5 + 0.4 * t), Color(color.lightened(0.6), fade), 1.5)
+	elif style == SkillData.RainStyle.BOLT:
+		_draw_bolt(pos, fall_height, Color(1, 1, 1, fade))
 
 
 func _draw_star(center: Vector2, size: float, color: Color, angle: float) -> void:
@@ -155,3 +169,13 @@ func _draw_star(center: Vector2, size: float, color: Color, angle: float) -> voi
 	for i in 8:
 		pts.append(center + Vector2.from_angle(angle + TAU * float(i) / 8.0 - PI / 2.0) * (size if i % 2 == 0 else size * 0.3))
 	draw_colored_polygon(pts, color)
+
+
+## 위에서 pos까지 내리치는 지그재그 번개 줄기(모양은 자리마다 고정, 매 프레임 할당 없이 그린다).
+func _draw_bolt(pos: Vector2, height: float, color: Color) -> void:
+	var prev: Vector2 = pos + Vector2(0.0, -height)
+	for i in range(1, 6):
+		var k: float = float(i) / 5.0
+		var next: Vector2 = pos + Vector2(0.0 if i == 5 else sin(pos.x * 0.37 + float(i) * 2.1) * 7.0, -height * (1.0 - k))
+		draw_line(prev, next, color, 2.0)
+		prev = next

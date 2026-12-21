@@ -24,8 +24,11 @@ static func price(skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_
 		return skill.unlock_cost
 	return roundi(skill.unlock_cost * minf(1.0 + step * unlocked_ids.size(), max_scale) / 10.0) * 10
 
-static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0) -> bool:
-	return not skill.is_trophy() and not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step, max_scale)
+## 전리품 스킬: 조각만으로 열리는 것(unlock_cost 0)은 살 수 없고, 고유 속성 스킬(needs_payment)은 조각 shards가 다 모였을 때 재화로 연다.
+static func can_unlock(currency: int, skill: SkillData, unlocked_ids: Array, step: float = 0.0, max_scale: float = 99.0, shards: int = 0) -> bool:
+	if skill.is_trophy() and (not skill.needs_payment() or shards < skill.trophy_shards):
+		return false
+	return not is_unlocked(skill, unlocked_ids) and currency >= price(skill, unlocked_ids, step, max_scale)
 
 
 ## 조합표 결과 스킬들(조합으로만 해금되므로 skill_pool에는 없다).

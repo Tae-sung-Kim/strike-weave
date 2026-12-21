@@ -184,6 +184,7 @@ TAG_MUD,진흙,Mud
 TAG_VOLCANO,화산,Volcano
 TAG_PERMAFROST,동토,Permafrost
 EQUIP_RUNE_FIRST,룬 박힘 · 먼저 룬 빼기,Has rune · remove it first
+EQUIP_ONE_FIXED,고유 속성 스킬은 하나만,Only one fixed-element skill
 EQUIP_APPLY,적용,Apply
 EQUIP_CANCEL,취소,Cancel
 TAB_BASIC,기본,Basic
@@ -256,7 +257,12 @@ TAG_BREAKER,방패깨기,Shield Break
 HUD_REWARD,획득 재화 %s,Gold earned %s
 WEAPON_SECTION_BONUS,단계 보너스,Level bonuses
 WEAPON_SECTION_STATS,능력치,Stats
-SKILL_METEOR,메테오,Meteor
+SKILL_METEOR,낙성,Skyfall
+SKILL_METEOR_FIRE,메테오,Meteor
+SKILL_BLIZZARD,블리자드,Blizzard
+SKILL_THUNDERSTORM,썬더스톰,Thunderstorm
+SKILL_THUNDER_SPIN,뇌전 회전베기,Thunder Whirl
+SKILL_FROST_VOLLEY,빙결 화살비,Frost Volley
 SKILL_ARROW_RAIN,화살비,Arrow Rain
 HAZARD_SLOW,느려짐,Slow
 HUD_CHAIN,스킬 연속 %d,Skill chain %d
@@ -308,6 +314,7 @@ SKILL_PHANTOM_BLADES,환영검,Phantom Blades
 SKILL_ARCANE_RICOCHET,마도 연사,Arcane Ricochet
 SKILL_PHANTOM_VORTEX,환영검 소용돌이,Phantom Vortex
 DETAIL_EXCLUSIVE,◆ 합성 무기 전용 스킬,◆ Fused-weapon exclusive skill
+DETAIL_FIXED_ELEMENT,고정 속성: %s (룬 불가),Fixed element: %s (no runes)
 TAB_SKILLS_EXCLUSIVE,전용 스킬,Exclusive
 DETAIL_FUSED,★ 조합으로 만든 스킬,★ Fused skill
 SKILL_RAPID_FIRE,연속 사격,Rapid Fire
@@ -568,6 +575,7 @@ SKILL_EXECUTION_LANCE,처형의 창,Execution Lance
 SKILL_SOVEREIGN_FALL,군주의 낙뢰,Sovereign's Fall
 SKILL_TROPHY_SHARDS,조각 %d/%d,Shards %d/%d
 SKILL_TROPHY_HINT,보스 전리품 스킬: 보스 러시 보스가 떨구는 조각을 모으면 열려요,Boss trophy skill: collect shards dropped by Boss Rush bosses to unlock
+SKILL_ELEMENT_HINT,"고유 속성 스킬: 단계 모드·보스 러시 보스가 떨구는 조각을 모은 뒤 재화로 열어요. 한 번에 하나만 장착","Fixed-element skill: collect shards from Stage and Boss Rush bosses, then unlock with currency. Only one can be equipped"
 ACC_STAT_ELEMENT_DAMAGE,%s 스킬 대미지 +%s%%,%s skill damage +%s%%
 ACC_MANAGE_TITLE,보관함,Storage
 ACC_COUNT,%d / %d개,%d / %d

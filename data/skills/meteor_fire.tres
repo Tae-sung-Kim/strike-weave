@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SkillData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://resources/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/elements/fire.tres" id="2_el"]
+
+[resource]
+script = ExtResource("1_skill")
+id = &"meteor_fire"
+weapon_types = Array[int]([1])
+display_name = "SKILL_METEOR_FIRE"
+range_type = 1
+action = 6
+element = ExtResource("2_el")
+element_locked = true
+trophy_shards = 3
+unlock_cost = 3000
+tags = Array[StringName]([&"magic", &"area"])
+damage_multiplier = 2.4
+area = 44.0
+motion_time = 0.4
+knockback = 220.0
+hit_strength = 2
+cooldown = 9.0
+effect_color = Color(1, 0.45, 0.15, 1)
+cast_sfx = &"magic_cast"
+hit_sfx = &"slam"
+rain_count = 1
+rain_scatter = 40.0
+rain_delay = 0.8
+rain_range = 240.0
+rain_style = 1
+combo_extra_count = 1
+combo_area_scale = 1.2

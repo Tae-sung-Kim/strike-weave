@@ -102,4 +102,7 @@ trophy_max_chance = 0.05
 shard_base_chance = 0.03
 shard_step_chance = 0.02
 shard_max_chance = 0.15
+element_shard_chance = 0.06
+element_shard_pity_step = 0.01
+element_shard_pity_cap = 0.12
 result_format = "RESULT_BOSS_BODY"
