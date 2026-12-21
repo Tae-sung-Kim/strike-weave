@@ -136,10 +136,11 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 	var out: Array[Dictionary] = []
 	for m in modes:
 		out.append(line(_tr(m.display_name), HEAD))
+		out.append(line(_tr("GUIDE_MODE_STAGE") if m.stage_spec != null else _tr("GUIDE_MODE_RUSH") % m.waves.size(), TEXT))
+		if m.element_shard_chance > 0.0:
+			out.append(line(_tr("GUIDE_ELEMENT_SHARD") % [_pct(m.element_shard_chance), _pct(m.element_shard_pity_step), _pct(m.element_shard_pity_cap)], GOOD))
 		if m.stage_spec != null:
-			out.append(line(_tr("GUIDE_MODE_STAGE"), TEXT))
 			continue
-		out.append(line(_tr("GUIDE_MODE_RUSH") % m.waves.size(), TEXT))
 		if m.tier_count > 0:
 			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.tier_power_step * 100.0), roundi(m.tier_power_step * 100.0 * (m.tier_count - 1))], TEXT))
 			if m.awaken_mixed_from > 0:

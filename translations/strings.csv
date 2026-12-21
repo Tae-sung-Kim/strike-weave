@@ -636,6 +636,7 @@ GUIDE_MODE_STAGE,"단계를 하나씩 깨며 내려가요. 죽을 때까지 이�
 GUIDE_MODE_RUSH,"보스 %d마리를 연달아 잡는 도전이에요. 기록은 판 전체 시간이에요.","Fight %d bosses back to back. The record is your total time."
 GUIDE_AWAKEN,"각성 1~%d: 한 단계마다 보스 +%d%% (최대 +%d%%). 보스 러시를 이기면 다음 각성이 열려요.","Awakening 1-%d: bosses +%d%% per level (up to +%d%%). Win a Boss Rush to unlock the next level."
 GUIDE_TROPHY,"보스 전리품 장신구: 한 판 확률 %s%% + 각성마다 %s%%, 최대 %s%%","Boss trophy accessory: %s%% per run + %s%% per awakening, up to %s%%"
+GUIDE_ELEMENT_SHARD,"고유 속성 스킬 조각: 보스마다 %s%%, 안 나올 때마다 +%s%%(최대 +%s%%), 나오면 처음으로","Fixed-element shard: %s%% per boss, +%s%% per miss (up to +%s%%), resets when one drops"
 GUIDE_SHARD,"전리품 스킬 조각: 한 판 확률 %s%% + 각성마다 %s%%, 최대 %s%%. 조각 %d개로 전용 스킬 해금","Trophy skill shard: %s%% per run + %s%% per awakening, up to %s%%. %d shards unlock a trophy skill"
 GUIDE_ANY_TAG,아무 스킬,Any skill
 TAG_GUST,돌풍,Gust
