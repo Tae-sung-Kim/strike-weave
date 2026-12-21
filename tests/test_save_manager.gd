@@ -206,7 +206,7 @@ func test_tampered_file_restores_last_good_backup() -> void:
 	assert_true(FileAccess.file_exists(PATH + ".bak"), "직전 정상본")
 	# 암호화 파일 한가운데 바이트를 바꾼다(손으로 고친 것과 같음).
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(PATH)
-	bytes[bytes.size() - 5] ^= 0xFF
+	bytes[bytes.size() / 2] ^= 0xFF  # 끝쪽은 세이브 길이에 따라 채움(padding) 바이트일 수 있어 한가운데를 바꾼다.
 	var f: FileAccess = FileAccess.open(PATH, FileAccess.WRITE)
 	f.store_buffer(bytes)
 	f.close()
@@ -214,3 +214,23 @@ func test_tampered_file_restores_last_good_backup() -> void:
 	assert_eq(SaveManager.get_currency(), 10, "고친 파일 대신 직전 정상본")
 	assert_engine_error("md5", "엔진이 내용 검사 실패를 알림")
 	assert_true(FileAccess.file_exists(PATH + ".bad"))
+
+
+func test_buy_looks_pays_once_and_rolls_back() -> void:
+	SaveManager.data = SaveData.defaults()
+	var ribbon: LookData = load("res://data/looks/ribbon.tres")
+	var crown: LookData = load("res://data/looks/crown.tres")
+	var worn: Array[LookData] = [ribbon, crown]
+	SaveManager.add_currency(ribbon.price - 1)
+	assert_false(SaveManager.tx.try_buy_looks(worn), "재화가 모자라면 못 산다")
+	assert_eq(SaveManager.owned_look_ids(), [])
+	SaveManager.add_currency(1)
+	SaveManager._save_blocked = true
+	assert_false(SaveManager.tx.try_buy_looks(worn), "저장 실패")
+	assert_eq(SaveManager.get_currency(), ribbon.price, "저장 실패면 되돌림")
+	SaveManager._save_blocked = false
+	assert_true(SaveManager.tx.try_buy_looks(worn))
+	assert_eq(SaveManager.get_currency(), 0, "업적 보상(왕관)은 값 없음")
+	assert_eq(SaveManager.owned_look_ids(), ["ribbon"])
+	assert_true(SaveManager.tx.try_buy_looks(worn), "산 것은 다시 안 낸다")
+	assert_eq(SaveManager.get_currency(), 0)

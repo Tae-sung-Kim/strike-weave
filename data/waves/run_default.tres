@@ -87,6 +87,8 @@
 [ext_resource type="Resource" path="res://data/zones/poison.tres" id="101_zpoison"]
 [ext_resource type="Resource" uid="uid://bnw7g77flaqpp" path="res://data/skills/arrow_rain.tres" id="102_arrow_rain"]
 [ext_resource type="Resource" path="res://data/looks/none.tres" id="102_lnone"]
+[ext_resource type="Resource" path="res://data/looks/headgear_none.tres" id="102_lhatnone"]
+[ext_resource type="Resource" path="res://data/looks/face_none.tres" id="102_lfacenone"]
 [ext_resource type="Resource" path="res://data/zones/earth.tres" id="102_zearth"]
 [ext_resource type="Resource" path="res://data/skills/ice_lance.tres" id="103_ice_lance"]
 [ext_resource type="Resource" path="res://data/looks/ribbon.tres" id="103_lribbon"]
@@ -391,7 +393,7 @@ rune_fusions = Array[ExtResource("44_runerecipe")]([ExtResource("45_plasma"), Ex
 option_unlock_levels = null
 skill_upgrade_rates = null
 weapons = Array[ExtResource("58_wscript")]([ExtResource("56_wdef"), ExtResource("57_wstaff"), ExtResource("59_wbow"), ExtResource("70_bm"), ExtResource("75_sc"), ExtResource("71_sn")])
-looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns"), ExtResource("213_look_halo"), ExtResource("214_look_sword_pin"), ExtResource("215_look_feathers"), ExtResource("216_look_mana_orb"), ExtResource("217_look_spell_circlet"), ExtResource("218_look_scope_lens"), ExtResource("219_look_scepter_tiara")])
+looks = Array[ExtResource("96_lscript")]([ExtResource("97_lmale"), ExtResource("98_lfemale"), ExtResource("99_lshort"), ExtResource("100_ltwin"), ExtResource("101_llong"), ExtResource("102_lnone"), ExtResource("102_lhatnone"), ExtResource("102_lfacenone"), ExtResource("103_lribbon"), ExtResource("104_lpin"), ExtResource("105_lpatch"), ExtResource("106_lscar"), ExtResource("201_look_ponytail"), ExtResource("202_look_bob"), ExtResource("203_look_spiky"), ExtResource("204_look_bun"), ExtResource("205_look_glasses"), ExtResource("206_look_headband"), ExtResource("207_look_cat_ears"), ExtResource("208_look_flower"), ExtResource("209_look_earring"), ExtResource("210_look_crown"), ExtResource("211_look_laurel"), ExtResource("212_look_horns"), ExtResource("213_look_halo"), ExtResource("214_look_sword_pin"), ExtResource("215_look_feathers"), ExtResource("216_look_mana_orb"), ExtResource("217_look_spell_circlet"), ExtResource("218_look_scope_lens"), ExtResource("219_look_scepter_tiara")])
 weapon_unlock_costs = null
 weapon_recipes = Array[ExtResource("72_rs")]([ExtResource("73_r1"), ExtResource("74_r2"), ExtResource("76_r3")])
 difficulties = Array[ExtResource("50_diffscript")]([ExtResource("51_d0"), ExtResource("52_d1"), ExtResource("53_d2"), ExtResource("54_d3"), ExtResource("55_d4")])

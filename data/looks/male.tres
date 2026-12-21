@@ -11,3 +11,4 @@ front_polygons = Array[PackedVector2Array]([PackedVector2Array(-2.8, -2.95, -0.9
 front_colors = PackedColorArray(0.22, 0.15, 0.1, 1, 0.22, 0.15, 0.1, 1)
 shoulder_scale = 1.16
 hem_scale = 0.95
+eye_scale = Vector2(1, 0.86)

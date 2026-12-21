@@ -349,7 +349,12 @@ func weapon() -> WeaponData:
 
 ## 지금 입는 외형 부위 목록(성별·머리·장식, 그 뒤에 장착한 장신구 도형. 세이브에서 고른 것, 없으면 각 부위 첫 항목).
 func look() -> Array[LookData]:
-	var parts: Array[LookData] = LookSelect.parts(RUN.looks, SaveManager.get_selected_look())
+	# 세이브를 손으로 고쳐 안 연 외형을 골라 놓았으면 그 부위는 기본(첫 항목)을 입는다.
+	var selected: Dictionary = SaveManager.get_selected_look().duplicate()
+	for look in RUN.looks:
+		if not Achievements.look_unlocked(look) and selected.get(LookSelect.KEYS[look.slot], "") == String(look.id):
+			selected[LookSelect.KEYS[look.slot]] = ""
+	var parts: Array[LookData] = LookSelect.parts(RUN.looks, selected)
 	parts.append_array(AccessoryBonus.looks(RUN.accessories, SaveManager.get_accessory_items(), SaveManager.get_equipped_accessories()))
 	return parts
 

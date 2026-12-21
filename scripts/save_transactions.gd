@@ -147,3 +147,22 @@ func try_unlock_weapon(weapon: WeaponData, costs: PackedInt32Array = PackedInt32
 		s.data = before
 		return false
 	return true
+
+
+## worn 가운데 아직 안 산 판매 외형을 모두 사고 저장한다. 살 것이 없으면 true, 재화가 모자라거나 저장 실패(되돌림)면 false.
+func try_buy_looks(worn: Array[LookData]) -> bool:
+	var owned: Array = s.data["owned_looks"]
+	var total: int = LookSelect.cost(worn, owned)
+	if total <= 0:
+		return true
+	if s.get_currency() < total:
+		return false
+	var before: Dictionary = s.data.duplicate(true)
+	s.data["currency"] -= total
+	for look in worn:
+		if LookSelect.for_sale(look) and not owned.has(String(look.id)):
+			owned.append(String(look.id))
+	if not s.save():
+		s.data = before
+		return false
+	return true

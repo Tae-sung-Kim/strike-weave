@@ -1,10 +1,11 @@
 class_name LookData
 extends Resource
-# 책임: 캐릭터 외형 부위 하나(성별 얼굴 / 머리 모양 / 장식). 세 부위를 하나씩 골라 겹쳐 입는다. 능력 차이는 없고 겉모습만 다르다. 몸 윤곽과 옷은 OutfitData가 정한다.
+# 책임: 캐릭터 외형 부위 하나(성별·머리 모양·머리 장식·머리쓰개·얼굴·망토·장갑·신발·무기 모양). 부위마다 하나씩 골라 겹쳐 입는다. 능력 차이는 없고 겉모습만 다르다. 몸 윤곽과 옷은 OutfitData가 정한다.
 # 도형은 PlayerOutfit이 옷 장식과 같은 방식(얼굴 밑)으로 얹는다.
 
 ## 부위. 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
-enum Slot { GENDER, HAIR, ACCESSORY }
+## ACCESSORY = 머리 장식(리본·머리핀 등). 머리쓰개(HEADGEAR)는 무기 기본 모자를 대신할 수 있다.
+enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPON_SKIN }
 
 @export var id: StringName
 @export var slot: Slot = Slot.GENDER
@@ -21,3 +22,9 @@ enum Slot { GENDER, HAIR, ACCESSORY }
 @export var hem_scale: float = 1.0
 ## 비어 있지 않으면 이 업적(AchievementData.id)을 달성해야 고를 수 있다(업적 보상 외형).
 @export var achievement: StringName = &""
+## 0보다 크면 재화로 사야 고를 수 있다(업적 보상이 아닐 때). 0이고 업적도 없으면 처음부터 있다.
+@export var price: int = 0
+## 머리쓰개: 켜면 무기 옷의 기본 모자(투구·고깔·후드)를 벗기고 이것만 쓴다.
+@export var replaces_hat: bool = false
+## 성별 눈 크기 배율(각 눈 가운데 기준). 1이면 그대로.
+@export var eye_scale: Vector2 = Vector2.ONE

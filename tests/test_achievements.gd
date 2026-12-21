@@ -98,7 +98,8 @@ func test_reward_look_locked_until_done() -> void:
 	assert_false(Achievements.look_unlocked(crown))
 	SaveManager.data["achievements"]["done"].append(String(crown.achievement))
 	assert_true(Achievements.look_unlocked(crown))
-	assert_true(Achievements.look_unlocked(load("res://data/looks/hairpin.tres")), "업적 없는 외형은 늘 열림")
+	assert_true(Achievements.look_unlocked(load("res://data/looks/short_hair.tres")), "업적·값 없는 외형은 늘 열림")
+	assert_false(Achievements.look_unlocked(load("res://data/looks/hairpin.tres")), "판매 외형은 사야 열림")
 
 
 func test_migrate_cleans_achievements() -> void:

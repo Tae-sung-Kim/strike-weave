@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"headgear_none"
+slot = 3
+display_name = "LOOK_HAT_DEFAULT"

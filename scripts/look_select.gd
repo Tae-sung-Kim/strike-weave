@@ -1,9 +1,11 @@
 class_name LookSelect
 extends RefCounted
-# 순수 함수: 외형 부위 고르기. 부위(성별·머리·장식)마다 저장된 id가 있으면 그것, 없으면 그 부위 첫 항목.
+# 순수 함수: 외형 부위 고르기. 부위마다 저장된 id가 있으면 그것, 없으면 그 부위 첫 항목(기본).
 
 ## 세이브 `selected_look` 딕셔너리의 부위별 키(LookData.Slot 순서).
-const KEYS: Array[String] = ["gender", "hair", "accessory"]
+const KEYS: Array[String] = ["gender", "hair", "accessory", "headgear", "face", "cloak", "gloves", "shoes", "weapon_skin"]
+## 외형 창에 보이는 부위 순서(LookData.Slot 값).
+const ORDER: Array[int] = [0, 1, 3, 4, 2, 5, 6, 7, 8]
 
 
 ## 이 부위의 선택지(목록 순서).
@@ -32,7 +34,7 @@ static func shifted(looks: Array[LookData], slot: LookData.Slot, current_id: Str
 	return options[posmod(index + step, options.size())]
 
 
-## 저장된 선택(selected: 키 → id)으로 입을 부위 목록(성별, 머리, 장식 순서).
+## 저장된 선택(selected: 키 → id)으로 입을 부위 목록(LookData.Slot 순서). 선택지가 없는 부위는 빠진다.
 static func parts(looks: Array[LookData], selected: Dictionary) -> Array[LookData]:
 	var out: Array[LookData] = []
 	for slot in KEYS.size():
@@ -40,3 +42,17 @@ static func parts(looks: Array[LookData], selected: Dictionary) -> Array[LookDat
 		if look != null:
 			out.append(look)
 	return out
+
+
+## 재화로 사야 하는 외형인가(업적 보상이 아니고 값이 있다).
+static func for_sale(look: LookData) -> bool:
+	return look.achievement == &"" and look.price > 0
+
+
+## worn 가운데 아직 안 산(owned에 없는) 판매 외형의 값 합.
+static func cost(worn: Array[LookData], owned: Array) -> int:
+	var total: int = 0
+	for look in worn:
+		if for_sale(look) and not owned.has(String(look.id)):
+			total += look.price
+	return total

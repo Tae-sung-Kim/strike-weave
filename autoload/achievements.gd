@@ -52,8 +52,11 @@ func is_done(id: StringName) -> bool:
 
 
 ## 업적 보상 외형을 고를 수 있나(업적이 없는 외형은 늘 된다).
+## 고를 수 있는 외형: 업적 보상이면 달성, 판매 외형이면 산 것, 아니면 처음부터.
 func look_unlocked(look: LookData) -> bool:
-	return look.achievement == &"" or is_done(look.achievement)
+	if look.achievement != &"":
+		return is_done(look.achievement)
+	return not LookSelect.for_sale(look) or SaveManager.owned_look_ids().has(String(look.id))
 
 
 ## 지금 기록: 저장한 기록 + 세이브에서 바로 셀 수 있는 것(최고 단계, 전리품, 무기).

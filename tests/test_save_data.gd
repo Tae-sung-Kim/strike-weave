@@ -3,7 +3,7 @@ extends GutTest
 
 
 func test_defaults() -> void:
-	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(SaveData.defaults(), {"version": SaveData.VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_parse_broken_returns_null() -> void:
@@ -13,7 +13,7 @@ func test_parse_broken_returns_null() -> void:
 
 
 func test_roundtrip() -> void:
-	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none"}, "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "mode_tiers": {}, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": true, "volume": 0.5, "muted": true, "language": "en", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}}
+	var d: Dictionary = {"version": SaveData.VERSION, "selected_look": {"gender": "female", "hair": "long_hair", "accessory": "none", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "unlocked_weapons": ["staff"], "selected_weapon": "staff", "unlocked_tier": 1, "selected_tier": 1, "mode_tiers": {}, "loadouts": {"staff": [{"skill": "slam", "rune": "fire"}]}, "skill_levels": {"slam": 2}, "currency": 42, "weapon_levels": {"default": 3}, "unlocked_skills": ["dash_slash"], "stash": {"runes": {"fire": 2}, "shards": {"slam": 3}}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": {"shake": false, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": true, "volume": 0.5, "muted": true, "language": "en", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}}
 	assert_eq(SaveData.migrate(SaveData.parse(SaveData.stringify(d))), d)
 
 
@@ -38,7 +38,7 @@ func test_migrate_does_not_change_input() -> void:
 
 func test_migrate_v1_to_v2() -> void:
 	var out: Dictionary = SaveData.migrate({"version": 1, "currency": 7})
-	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": SaveData.DEFAULT_SETTINGS})
+	assert_eq(out, {"version": SaveData.VERSION, "currency": 7, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": SaveData.DEFAULT_SETTINGS})
 
 
 func test_migrate_sanitizes_weapon_levels() -> void:
@@ -112,12 +112,22 @@ func test_migrate_v11_loadout_goes_to_selected_weapon() -> void:
 
 
 func test_migrate_look_selection() -> void:
-	var blank: Dictionary = {"gender": "", "hair": "", "accessory": ""}
+	var blank: Dictionary = {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}
 	assert_eq(SaveData.migrate({"version": 14})["selected_look"], blank)
-	assert_eq(SaveData.migrate({"version": 15, "selected_look": "female"})["selected_look"], {"gender": "female", "hair": "twin_tails", "accessory": "ribbon"})
-	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], {"gender": "male", "hair": "short_hair", "accessory": "eyepatch"})
+	var female: Dictionary = SaveData.migrate({"version": 15, "selected_look": "female"})
+	assert_eq(female["selected_look"], blank.merged({"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}, true))
+	assert_eq(female["owned_looks"], ["ribbon"], "옛 무료 장식을 쓰고 있었으면 산 것으로 둔다")
+	assert_eq(SaveData.migrate({"version": 15, "selected_look": "scarred"})["selected_look"], blank.merged({"gender": "male", "hair": "short_hair", "face": "eyepatch"}, true), "얼굴 장식은 얼굴 칸으로")
 	assert_eq(SaveData.migrate({"version": 15, "selected_look": 3})["selected_look"], blank, "모르는 값은 기본")
-	assert_eq(SaveData.migrate({"version": 16, "selected_look": {"gender": "female", "hair": 5}})["selected_look"], {"gender": "female", "hair": "", "accessory": ""})
+	assert_eq(SaveData.migrate({"version": 16, "selected_look": {"gender": "female", "hair": 5}})["selected_look"], blank.merged({"gender": "female"}, true))
+
+
+func test_v31_moves_headgear_and_keeps_owned() -> void:
+	var out: Dictionary = SaveData.migrate({"version": 30, "selected_look": {"gender": "male", "hair": "spiky", "accessory": "crown"}, "owned_looks": ["flower", 3, "flower"]})
+	assert_eq(out["selected_look"]["headgear"], "crown", "머리쓰개는 제 칸으로")
+	assert_eq(out["selected_look"]["accessory"], "", "옛 장식 칸은 비움")
+	assert_eq(out["owned_looks"], ["flower"], "문자열만, 겹침 없이")
+	assert_eq(SaveData.migrate(out), out, "다시 변환해도 그대로")
 
 
 func test_migrate_v18_drops_endless_keys() -> void:

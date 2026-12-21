@@ -124,18 +124,21 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 29, "기본 19 + 업적 보상 10")
+	assert_eq(run.looks.size(), 31, "29 + 머리쓰개·얼굴 \"없음\" 2")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
 	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
-	assert_eq(LookSelect.of_slot(run.looks, a).size(), 20, "기본 10 + 업적 보상 10")
+	assert_eq(LookSelect.of_slot(run.looks, a).size(), 8, "없음 + 판매 4 + 업적 3")
+	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.HEADGEAR).size(), 9, "기본 모자 + 8")
+	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.FACE).size(), 5, "없음 + 4")
+	assert_eq(LookSelect.pick(run.looks, LookData.Slot.HEADGEAR, "").id, &"headgear_none", "머리쓰개 기본은 무기 모자")
 	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
 	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
 	assert_eq(LookSelect.shifted(run.looks, g, "male", -1).id, &"female", "양 끝은 이어진다")
 	assert_eq(LookSelect.shifted(run.looks, h, "bun", 1).id, &"short_hair")
-	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
-	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
-	assert_eq(LookSelect.parts(run.looks, {}).size(), 3, "빈 선택도 부위마다 첫 항목")
+	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "face": "eyepatch"})
+	assert_eq([parts[0].id, parts[1].id, parts[4].id], [&"female", &"long_hair", &"eyepatch"])
+	assert_eq(LookSelect.parts(run.looks, {}).size(), 5, "빈 선택도 선택지가 있는 부위(5칸)마다 첫 항목")
 
 func test_looks_have_matching_colors_and_name_keys() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
@@ -171,6 +174,29 @@ func test_looks_have_front_shapes_that_differ() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	for look in run.looks:
 		assert_eq(look.front_colors.size(), look.front_polygons.size(), String(look.id))
-		if look.id != &"none" and look.id != &"ribbon":
+		if not [&"none", &"ribbon", &"headgear_none", &"face_none"].has(look.id):
 			assert_gt(look.front_polygons.size(), 0, "%s는 얼굴 앞 도형이 있다" % look.id)
 	assert_ne(run.looks[0].front_polygons.size(), run.looks[1].front_polygons.size(), "남성·여성 얼굴이 다르다")
+
+
+func test_look_cost_counts_unowned_for_sale_only() -> void:
+	var ribbon: LookData = load("res://data/looks/ribbon.tres")
+	var crown: LookData = load("res://data/looks/crown.tres")
+	var hair: LookData = load("res://data/looks/short_hair.tres")
+	var worn: Array[LookData] = [hair, ribbon, crown]
+	assert_eq(LookSelect.cost(worn, []), ribbon.price, "업적 보상·무료는 값 없음")
+	assert_eq(LookSelect.cost(worn, ["ribbon"]), 0, "산 것은 값 없음")
+
+
+func test_headgear_replaces_weapon_hat() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
+	var head: Node = player.get_node("Visual/Body/Head")
+	var run: RunData = load("res://data/waves/run_default.tres")
+	outfit.apply(_weapon("default").outfit, LookSelect.parts(run.looks, {"headgear": "crown"}))
+	assert_false(head.get_node("HoodTip").visible, "머리쓰개를 쓰면 기본 모자를 벗는다")
+	assert_true(head.get_node("HairCap").visible, "정수리 머리카락")
+	outfit.apply(_weapon("default").outfit, LookSelect.parts(run.looks, {}))
+	assert_true(head.get_node("HoodTip").visible, "기본 모자로 돌아온다")
+	assert_false(head.get_node("HairCap").visible)

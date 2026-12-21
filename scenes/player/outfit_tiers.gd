@@ -182,6 +182,9 @@ func _hem_points() -> PackedVector2Array:
 
 ## 모자 도형에서 가장 높은 점.
 func _hat_tip() -> Vector2:
+	# 머리쓰개로 기본 모자를 벗었으면 정수리 위.
+	if not (body.get_node("Head/HoodTip") as CanvasItem).visible:
+		return (body.get_node("Head") as Node2D).transform * Vector2(0, -6.2)
 	var tip: Vector2 = Vector2.ZERO
 	for p in (body.get_node("Head/HoodTip") as Polygon2D).polygon:
 		if p.y < tip.y:

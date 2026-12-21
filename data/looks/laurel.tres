@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1_look")
 id = &"laurel"
-slot = 2
+slot = 3
 display_name = "LOOK_LAUREL"
 front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.9, -2.2, -3.4, -3.9, -1.6, -4.7, -1.4, -4.1, -2.9, -3.4, -3.2, -2.1), PackedVector2Array(3.9, -2.2, 3.4, -3.9, 1.6, -4.7, 1.4, -4.1, 2.9, -3.4, 3.2, -2.1)])
 front_colors = PackedColorArray(0.45, 0.8, 0.35, 1, 0.45, 0.8, 0.35, 1)
 achievement = &"stage_50"
+replaces_hat = true

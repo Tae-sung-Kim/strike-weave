@@ -357,7 +357,7 @@ LOOK_EYEPATCH,안대,Eyepatch
 LOOK_SCAR,흉터,Scar
 LOOK_SLOT_GENDER,성별,Gender
 LOOK_SLOT_HAIR,머리,Hair
-LOOK_SLOT_ACCESSORY,장식,Accessory
+LOOK_SLOT_ACCESSORY,머리 장식,Hair accessory
 LOOK_PREVIEW_TITLE,강화 미리보기,Upgrade preview
 LOOK_PREVIEW_LEVEL,%d강,+%d
 STAGE_THEME_RUSH,돌격 떼,Rush swarm
@@ -791,3 +791,13 @@ SET_TAB_GENERAL,일반,General
 ACH_AWAKEN_20,각성의 끝,Peak of Awakening
 ACH_AWAKEN_20_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 GUIDE_AWAKEN_RULES,"· 각성 %d부터 보스가 빨라져요 (+%d%%).\n· 각성 %d부터 웨이브 사이 회복이 없어요.\n· 각성 %d부터 보스마다 %d초 제한, 넘기면 다음 보스가 합류해요 (마지막 보스 제외).","· From awakening %d bosses get faster (+%d%%).\n· From awakening %d there is no healing between waves.\n· From awakening %d each boss has a %d-second limit; past it the next boss joins (except the last)."
+LOOK_HAT_DEFAULT,기본 모자,Default hat
+LOOK_SLOT_HEADGEAR,머리쓰개,Headwear
+LOOK_SLOT_FACE,얼굴,Face
+LOOK_SLOT_CLOAK,망토,Cloak
+LOOK_SLOT_GLOVES,장갑,Gloves
+LOOK_SLOT_SHOES,신발,Shoes
+LOOK_SLOT_WEAPON_SKIN,무기 모양,Weapon look
+LOOK_PRICE_TAG,%s · %s,%s · %s
+LOOK_FOR_SALE,재화 %s로 살 수 있어요,Buy for %s
+LOOK_APPLY_COST,적용 (재화 %s),Apply (%s)

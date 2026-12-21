@@ -270,6 +270,11 @@ func get_selected_look_id(slot: LookData.Slot) -> String:
 	return String(data["selected_look"].get(LookSelect.KEYS[slot], ""))
 
 
+## 재화로 산 외형 id(복사본).
+func owned_look_ids() -> Array:
+	return data["owned_looks"].duplicate()
+
+
 ## 고른 외형을 바로 저장한다. 저장 실패(되돌림)면 false.
 func set_selected_look(look: LookData) -> bool:
 	var before: Dictionary = data["selected_look"].duplicate()

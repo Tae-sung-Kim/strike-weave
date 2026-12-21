@@ -3,13 +3,16 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 30
+const VERSION: int = 31
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
+## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
+const MOVED_LOOKS: Dictionary = {"headgear": ["crown", "laurel", "horns", "halo", "cat_ears", "headband", "spell_circlet", "scepter_tiara"], "face": ["glasses", "eyepatch", "scar", "scope_lens"]}
+const OLD_FREE_LOOKS: Array[String] = ["ribbon", "hairpin", "flower", "earring", "glasses", "eyepatch", "scar", "cat_ears", "headband"]
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": ""}, "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -125,6 +128,17 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out["loadouts"] = loadouts
 	# v14 → v15 → v16: selected_look. v15는 문자열 하나(통째 외형 id), v16은 부위별 {gender, hair, accessory}.
 	out["selected_look"] = _look_selection(out.get("selected_look", {}))
+	# v30 → v31: 외형 부위 9칸(머리쓰개·얼굴 등)과 산 외형(owned_looks). 옛 장식 칸의 머리쓰개·얼굴 장식은 제 칸으로 옮기고,
+	# 이제 재화로 사야 하는 옛 무료 장식을 쓰고 있었으면 산 것으로 둔다.
+	out["owned_looks"] = _string_list(out.get("owned_looks", []))
+	if _non_negative_int(data.get("version", 0)) < 31:
+		var old: String = out["selected_look"]["accessory"]
+		if OLD_FREE_LOOKS.has(old) and not out["owned_looks"].has(old):
+			out["owned_looks"].append(old)
+		for key in MOVED_LOOKS:
+			if MOVED_LOOKS[key].has(old):
+				out["selected_look"][key] = old
+				out["selected_look"]["accessory"] = ""
 	# v16 → v17: upgrade_fails(연속 실패 횟수, "w:무기id"·"s:스킬id" → 0 이상 정수).
 	var fails: Dictionary = {}
 	var raw_fails: Variant = out.get("upgrade_fails", {})
@@ -228,7 +242,7 @@ static func _clean_loadout(raw: Variant) -> Array:
 
 ## 외형 선택 값을 부위별 딕셔너리로. 옛 문자열(v15 이전 통째 외형)은 비슷한 조합으로 옮긴다. 모르는 값은 빈 선택(각 부위 첫 항목).
 static func _look_selection(value: Variant) -> Dictionary:
-	var out: Dictionary = {"gender": "", "hair": "", "accessory": ""}
+	var out: Dictionary = {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}
 	if value is Dictionary:
 		for key in out:
 			var part: Variant = value.get(key, "")
@@ -237,11 +251,21 @@ static func _look_selection(value: Variant) -> Dictionary:
 		return out
 	match value:
 		"male":
-			return {"gender": "male", "hair": "short_hair", "accessory": "none"}
+			return out.merged({"gender": "male", "hair": "short_hair", "accessory": "none"}, true)
 		"female":
-			return {"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}
+			return out.merged({"gender": "female", "hair": "twin_tails", "accessory": "ribbon"}, true)
 		"long_hair":
-			return {"gender": "female", "hair": "long_hair", "accessory": "hairpin"}
+			return out.merged({"gender": "female", "hair": "long_hair", "accessory": "hairpin"}, true)
 		"scarred":
-			return {"gender": "male", "hair": "short_hair", "accessory": "eyepatch"}
+			return out.merged({"gender": "male", "hair": "short_hair", "accessory": "eyepatch"}, true)
+	return out
+
+
+## 문자열만 남긴 목록(겹치는 것은 하나만).
+static func _string_list(value: Variant) -> Array:
+	var out: Array = []
+	if value is Array:
+		for item in value:
+			if item is String and not out.has(item):
+				out.append(item)
 	return out
