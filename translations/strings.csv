@@ -415,9 +415,6 @@ ACC_STAT_DODGE_COOLDOWN,회피 쿨타임 -%s%%,Dodge cooldown -%s%%
 SKILL_OPTION_TITLE,옵션,Option
 SKILL_OPTION_NONE,없음,None
 SKILL_OPTION_LOCKED,%d강에서 열림,Unlocks at Lv %d
-HELP_PAD_MOVE,패드: 왼쪽 스틱 이동 · 오른쪽 스틱 조준,Pad: L stick move · R stick aim
-HELP_PAD_BUTTONS,"%s 평타 · %s 회피 · %s 스킬","%s attack · %s dodge · %s skills"
-HELP_PAD_MENU,메뉴: 방향키·왼쪽 스틱 이동 · %s 확인 · %s 뒤로,Menu: D-pad / L stick move · %s confirm · %s back
 KEY_MOUSE_1,좌클릭,LMB
 KEY_MOUSE_2,우클릭,RMB
 TIP_HINT,스킬을 선택하면 설명이 여기에 나와요,Select a skill to see its details here
@@ -852,4 +849,8 @@ STAGE_CLEAR_KEEP_HINT_ITEMS,✓ 재화와 아이템을 받았어요 (아이템�
 PAUSE_QUIT_LOSES,"다시 하기나 메인으로를 누르면 지금 단계에서 얻은 %s는 사라져요","Try again or Main Menu loses %s from this stage"
 PAUSE_QUIT_GOLD,재화 %s,%s gold
 PAUSE_QUIT_ITEMS,아이템 %d개,%d items
-HUD_PAUSE_HINT,%s 일시정지,%s Pause
+HUD_PAUSE_HINT,일시정지,Pause
+HELP_PAD_ATTACK,%s 평타(누르고 있으면 연속) · %s 조준,%s: attack (hold to repeat) · %s: aim
+HELP_PAD_LSTICK,왼쪽 스틱,Left stick
+HELP_PAD_RSTICK,오른쪽 스틱,Right stick
+TUT_MOVE_PAD,%s: 이동 (%s로 조준),%s: Move (%s to aim)

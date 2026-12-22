@@ -11,6 +11,8 @@ var _step: int = 0
 var _has_skills: bool = false
 var _panel: PanelContainer
 var _label: Label
+## 마지막에 쓴 입력 장치(true = 패드). 안내 글자의 버튼 이름이 따라간다.
+var _pad: bool = false
 
 
 func _ready() -> void:
@@ -38,6 +40,7 @@ func _ready() -> void:
 	skip.pressed.connect(_finish)
 	row.add_child(skip)
 	Events.skill_slots_changed.connect(_on_slots)
+	Events.input_device_changed.connect(_on_device_changed)
 	_show_step()
 
 
@@ -81,6 +84,9 @@ func _show_step() -> void:
 	var action: StringName = TutorialSteps.ORDER[_step]
 	match action:
 		TutorialSteps.MOVE:
+			if _pad:
+				_label.text = tr("TUT_MOVE_PAD") % [tr("HELP_PAD_LSTICK"), tr("HELP_PAD_RSTICK")]
+				return
 			var keyboard: bool = Keybinds.code_of(SaveManager.get_setting("keybinds"), &"move_up") != 0
 			if keyboard:
 				var dirs: PackedStringArray = []
@@ -90,14 +96,23 @@ func _show_step() -> void:
 			else:
 				_label.text = tr("TUT_MOVE") % InputHint.text(&"move_to", false)
 		TutorialSteps.ATTACK:
-			_label.text = tr("TUT_ATTACK") % InputHint.text(&"attack", false)
+			_label.text = tr("TUT_ATTACK") % _hint(&"attack")
 		TutorialSteps.SKILL:
 			var keys: PackedStringArray = []
 			for skill_action in Player.SKILL_ACTIONS:
-				keys.append(InputHint.text(skill_action, false))
+				keys.append(_hint(skill_action))
 			_label.text = tr("TUT_SKILL") % "/".join(keys) if _has_skills else tr("TUT_NO_SKILL")
 		TutorialSteps.DODGE:
-			_label.text = tr("TUT_DODGE") % InputHint.text(&"dodge", false)
+			_label.text = tr("TUT_DODGE") % _hint(&"dodge")
+
+
+func _hint(action: StringName) -> String:
+	return InputHint.text(action, _pad, InputHint.joy_name() if _pad else "")
+
+
+func _on_device_changed(pad: bool) -> void:
+	_pad = pad
+	_show_step()
 
 
 func _finish() -> void:

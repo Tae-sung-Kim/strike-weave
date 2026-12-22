@@ -60,6 +60,8 @@ var _flash_tween: Tween
 @onready var boss_label: Label = $BossBar/BossLabel
 @onready var combo_label: Label = $ComboLabel
 @onready var hit_label: Label = $HitLabel
+var _pause_key: Label
+
 @onready var combo_flash: ColorRect = $ComboFlash
 
 
@@ -96,22 +98,47 @@ func _ready() -> void:
 	_on_skill_slots_changed([])
 
 
-## 오른쪽 아래 구석의 흐린 "Esc 일시정지"(패드면 Start). 마지막에 쓴 장치를 따라 바뀐다.
+## 오른쪽 아래 구석의 "[Esc] 일시정지"(키 모양 칸 + 글자, 패드면 Start). 마지막에 쓴 장치를 따라 바뀐다.
 func _build_pause_hint() -> void:
-	var hint: Label = Label.new()
-	hint.position = Vector2(506, 340)
-	hint.size = Vector2(98, 12)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hint.add_theme_font_size_override("font_size", 9)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
-	hint.add_theme_color_override("font_outline_color", Color.BLACK)
-	hint.add_theme_constant_override("outline_size", 2)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hint)
-	var refresh: Callable = func(pad: bool) -> void:
-		hint.text = tr("HUD_PAUSE_HINT") % InputHint.text(&"pause", pad, InputHint.joy_name() if pad else "").replace("Escape", "Esc")
-	refresh.call(false)
-	Events.input_device_changed.connect(refresh)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_right = -36.0
+	row.offset_bottom = -6.0
+	add_child(row)
+	var cap: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(0.1, 0.1, 0.15, 0.85)
+	style.border_color = Color(1, 0.85, 0.5, 0.7)
+	style.set_border_width_all(1)
+	style.border_width_bottom = 2
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	cap.add_theme_stylebox_override("panel", style)
+	row.add_child(cap)
+	_pause_key = Label.new()
+	var key: Label = _pause_key
+	key.add_theme_font_size_override("font_size", 9)
+	key.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
+	cap.add_child(key)
+	var text: Label = Label.new()
+	text.text = "HUD_PAUSE_HINT"
+	text.add_theme_font_size_override("font_size", 9)
+	text.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	text.add_theme_color_override("font_outline_color", Color.BLACK)
+	text.add_theme_constant_override("outline_size", 2)
+	row.add_child(text)
+	_refresh_pause_key(false)
+	# 메서드로 이어야 HUD가 사라질 때 연결도 같이 끊긴다(람다는 남아서 오류).
+	Events.input_device_changed.connect(_refresh_pause_key)
+
+
+func _refresh_pause_key(pad: bool) -> void:
+	_pause_key.text = InputHint.text(&"pause", pad, InputHint.joy_name() if pad else "").replace("Escape", "Esc")
 
 
 func _process(delta: float) -> void:

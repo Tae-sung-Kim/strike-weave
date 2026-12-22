@@ -140,10 +140,11 @@ func _refresh_help() -> void:
 		var joy: String = InputHint.joy_name()
 		var skills: PackedStringArray = []
 		for action in Player.SKILL_ACTIONS:
-			skills.append(InputHint.text(action, true, joy))
-		lines.append(tr("HELP_PAD_MOVE"))
-		lines.append(tr("HELP_PAD_BUTTONS") % [InputHint.text(&"attack", true, joy), InputHint.text(&"dodge", true, joy), " / ".join(skills)])
-		lines.append(tr("HELP_PAD_MENU") % [InputHint.text(&"ui_accept", true, joy), InputHint.text(&"ui_cancel", true, joy)])
+			skills.append(_key(InputHint.text(action, true, joy)))
+		# 키보드와 같은 세 줄(이동·회피 / 평타·조준 / 스킬), 버튼 이름은 같은 금색.
+		lines.append(tr("HELP_KEY_MOVE") % [_key(tr("HELP_PAD_LSTICK")), _key(InputHint.text(&"dodge", true, joy))])
+		lines.append(tr("HELP_PAD_ATTACK") % [_key(InputHint.text(&"attack", true, joy)), _key(tr("HELP_PAD_RSTICK"))])
+		lines.append(tr("HELP_KEY_SKILLS") % " / ".join(skills))
 	else:
 		var skill_keys: PackedStringArray = []
 		for action in Player.SKILL_ACTIONS:
