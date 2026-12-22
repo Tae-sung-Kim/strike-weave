@@ -844,3 +844,7 @@ RUNE_FUSE_WARN_LOST,재료 룬은 사라져요,The material runes are used up
 STAGE_CLEAR_REWARD,이번 판 재화 +%s (보유 %s → %s),Run gold +%s (%s → %s)
 STAGE_CLEAR_ITEMS,주운 아이템,Items found
 ITEM_RUNE,%s 룬,%s Rune
+STAGE_CLEAR_PART_KILLS,처치 +%s,Kills +%s
+STAGE_CLEAR_PART_STAGES,단계 보상 +%s,Stage reward +%s
+STAGE_CLEAR_PART_FIRST,첫 클리어 보너스 +%s,First clear bonus +%s
+STAGE_CLEAR_KEEP_HINT,지금 나가면 모두 받아요. 다음 단계에서 그만두면 잃어요,Leave now to keep all of this. Quitting during the next stage loses it

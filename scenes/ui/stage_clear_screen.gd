@@ -24,6 +24,8 @@ var _next: Button
 var _retry: Button
 var _menu: Button
 var _reward: Label
+var _parts: Label
+var _keep_hint: Label
 var _items_title: Label
 var _items: HFlowContainer
 
@@ -89,16 +91,26 @@ func _build_loot_card() -> PanelContainer:
 	_reward = _label(&"")
 	_reward.add_theme_color_override("font_color", title_color)
 	inner.add_child(_reward)
-	_items_title = _label(&"")
-	_items_title.add_theme_font_size_override("font_size", 9)
-	_items_title.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	_parts = _small_label(Color(1, 1, 1, 0.75))
+	inner.add_child(_parts)
+	_items_title = _small_label(Color(1, 1, 1, 0.55))
 	inner.add_child(_items_title)
 	_items = HFlowContainer.new()
 	_items.alignment = FlowContainer.ALIGNMENT_CENTER
 	_items.add_theme_constant_override("h_separation", 4)
 	_items.add_theme_constant_override("v_separation", 4)
 	inner.add_child(_items)
+	_keep_hint = _small_label(Color(1, 0.6, 0.5, 0.85))
+	_keep_hint.text = "STAGE_CLEAR_KEEP_HINT"
+	inner.add_child(_keep_hint)
 	return card
+
+
+func _small_label(color: Color) -> Label:
+	var label: Label = _label(&"")
+	label.add_theme_font_size_override("font_size", 9)
+	label.add_theme_color_override("font_color", color)
+	return label
 
 
 func _label(variation: StringName) -> Label:
@@ -146,6 +158,7 @@ func _fill_loot(info: Dictionary) -> void:
 	var reward: int = info.get("reward", 0)
 	var owned: int = info.get("currency", 0)
 	_reward.text = tr("STAGE_CLEAR_REWARD") % [NumberFormat.group(reward), NumberFormat.group(owned), NumberFormat.group(owned + reward)]
+	_parts.text = "  ·  ".join(reward_parts(info, tr("STAGE_CLEAR_PART_KILLS"), tr("STAGE_CLEAR_PART_STAGES"), tr("STAGE_CLEAR_PART_FIRST")))
 	for child in _items.get_children():
 		child.queue_free()
 	var groups: Array[Dictionary] = item_counts(info.get("drops", []))
@@ -155,6 +168,18 @@ func _fill_loot(info: Dictionary) -> void:
 	for group in groups:
 		var text: String = _item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"])
 		_items.add_child(UiSkin.chip(text, _item_color(group["item"]), chip_bg, 10))
+
+
+## 재화 내역 줄(순수 계산): 처치, 단계 보상, 첫 클리어 보너스. 0인 것은 뺀다. 합이 reward와 같다.
+static func reward_parts(info: Dictionary, kills_format: String, stages_format: String, first_format: String) -> Array[String]:
+	var kills: int = info.get("kill_reward", 0)
+	var first: int = info.get("first_bonus", 0)
+	var stages: int = int(info.get("reward", 0)) - kills - first
+	var out: Array[String] = []
+	for part in [[kills_format, kills], [stages_format, stages], [first_format, first]]:
+		if part[1] > 0:
+			out.append(part[0] % NumberFormat.group(part[1]))
+	return out
 
 
 ## 같은 아이템(같은 리소스)을 묶어 주운 순서대로 돌려준다(순수 계산). [{item, count}]

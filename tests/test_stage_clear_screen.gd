@@ -145,3 +145,11 @@ func test_clear_window_reward_counts_the_cleared_stage() -> void:
 	Events.stage_clear_chosen.emit(&"menu")
 	await get_tree().process_frame
 	assert_eq(SaveManager.get_currency(), expected, "창에 보인 만큼 받는다")
+
+
+func test_reward_parts_split_kills_stages_and_first_bonus() -> void:
+	var info: Dictionary = {"reward": 76, "kill_reward": 6, "first_bonus": 60}
+	assert_eq(StageClearScreen.reward_parts(info, "K%s", "S%s", "F%s"), ["K6", "S10", "F60"] as Array[String])
+	info["first_bonus"] = 0
+	info["reward"] = 16
+	assert_eq(StageClearScreen.reward_parts(info, "K%s", "S%s", "F%s"), ["K6", "S10"] as Array[String], "보너스가 없으면 뺀다")

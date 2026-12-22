@@ -244,7 +244,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 func _offer_stage_clear(run_id: int) -> StringName:
 	_choosing = true
 	get_tree().paused = true
-	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false), "reward": pending_reward(true), "currency": SaveManager.get_currency(), "drops": _drops.duplicate()})
+	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false), "reward": pending_reward(true), "kill_reward": RunReward.total(_kills, 0, false, RUN, mode(), tier(), tier_index()), "first_bonus": _stage_bonus, "currency": SaveManager.get_currency(), "drops": _drops.duplicate()})
 	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != _run_id:
 		return &"stale"
