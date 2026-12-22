@@ -18,7 +18,7 @@
 | 플랫폼 | PC (Windows). 웹 데모(itch.io)는 선택 |
 | 조작 | 마우스 + 키보드 (좌클릭 이동, 우클릭 회피, Space 평타, Q/W/E/R/F 스킬). 게임패드 지원. 키 설정 가능 |
 | 언어 | 한국어, 영어 |
-| 화면 | 가로 640x360 기준, 정수 배율 확대, 픽셀 아트 |
+| 화면 | 가로 640x360 기준, 정수 배율 확대. 그림은 Godot 안에서 도형(Polygon2D·셰이더)으로 만든 단순한 스타일(픽셀 아트 아님) |
 | 엔진 | Godot 4.7 (Compatibility 렌더러) |
 | 버전 | 0.1.0 (데모 전) |
 | 개발 | 1인 개발 |
@@ -66,3 +66,10 @@ Five skill slots. Order is damage. Slash into Thrust, Ice into Fire: the order y
 - 최종 이름과 상표 검색.
 - 스토어 큰 그림, 스크린샷, 짧은 영상.
 - 정식판 가격.
+
+## 내보내기와 배포 (개발자용)
+
+- Godot 에디터 → 편집기 → 내보내기 템플릿 관리에서 4.7.2 템플릿을 설치한 뒤 `export_presets.cfg`의 "Windows Desktop"·"Web"으로 내보낸다. 결과는 `builds/`(git 제외). 명령: `godot --headless --export-release "Windows Desktop" builds/windows/strikeweave.exe`, `godot --headless --export-release "Web" builds/web/index.html`.
+- 테스트·GUT·docs·.claude는 빌드에서 빠진다(`exclude_filter`). PCK 암호화는 엔진을 직접 빌드해야 해서 쓰지 않는다. 세이브는 따로 암호화된다.
+- Web은 Compatibility 렌더러·단일 스레드라 itch.io의 SharedArrayBuffer 옵션은 끈다. 파티클·셰이더·소리, 브라우저 세이브 유지를 직접 확인한다.
+- **배포 zip에는 `assets/CREDITS.txt`를 같이 넣는다**(나눔고딕 SIL OFL 1.1은 폰트를 배포할 때 라이선스 전문을 함께 줘야 한다). Windows: `strikeweave.exe` + `CREDITS.txt`. Web: `builds/web` 안의 파일 + `CREDITS.txt`.

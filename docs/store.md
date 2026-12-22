@@ -19,7 +19,11 @@ Strikeweave는 직접 조작하는 탑다운 액션 로그라이트다. 자동 �
 
 **지역마다 다른 전장.** 불, 물, 번개, 독, 땅, 바람 지역이 있고 지형이 전투에 영향을 준다. 불 지형은 태우고, 독 지형은 겹겹이 쌓이고, 바람 지형은 밀어낸다. 지역의 몬스터와 보스는 그 속성을 띤다.
 
-**성장은 판 밖에서.** 판 안에서 레벨업은 없다. 얻은 룬, 스킬 조각, 장신구, 재화로 무기와 스킬을 강화하고, 룬을 합성하고, 스킬 칸을 짠다. 단계를 하나씩 깨며 점점 강한 적과 보스에 도전한다.
+**성장은 판 밖에서.** 판 안에서 레벨업은 없다. 얻은 룬, 스킬 조각, 장신구, 재화로 무기와 스킬을 강화하고, 해금한 스킬 둘을 조합하고, 룬을 합성하고, 스킬 칸을 짠다. 무기 둘을 충분히 키우면 둘을 합친 합성 무기가 열린다.
+
+**두 가지 도전.** 단계 모드에서는 무기마다 단계를 하나씩 깨며 점점 강한 적과 보스에 도전한다. 보스 러시에서는 보스 여섯을 연달아 쓰러뜨리고, 이길 때마다 열리는 각성 단계에서 더 사나워진 보스와 새 규칙에 맞선다.
+
+**모으는 재미.** 보스만 떨구는 전리품 장신구와 스킬 조각, 속성이 정해진 고유 스킬, 업적을 달성해야만 얻는 망토와 무기 모양이 있다. 외형은 겉모습만 바꾸고 능력치에는 영향을 주지 않는다.
 
 ### 조작
 
@@ -45,7 +49,11 @@ Strikeweave is a hands-on top-down action roguelike. There is no auto-attack: yo
 
 **A different battlefield per zone.** Fire, water, lightning, poison, earth and wind zones reshape the fight with terrain: fire burns, poison stacks, wind pushes you around. Monsters and bosses in a zone take on its element.
 
-**Growth happens between runs.** There is no in-run leveling. Runes, skill shards, accessories and currency go into permanent weapon and skill upgrades, rune fusion and slot setup. Clear stages one by one against stronger enemies and bosses.
+**Growth happens between runs.** There is no in-run leveling. Runes, skill shards, accessories and currency go into permanent weapon and skill upgrades, fusing two unlocked skills into a new one, rune fusion and slot setup. Raise two weapons far enough and you can fuse them into a new weapon.
+
+**Two ways to play.** In Stage mode each weapon clears stages one by one against stronger enemies and bosses. In Boss Rush you take down six bosses back to back, and every win opens a new Awakening level with fiercer bosses and new rules.
+
+**Things to collect.** Boss-only trophy accessories and skill shards, fixed-element skills, and cloaks and weapon looks earned only through achievements. Looks are cosmetic and never change your stats.
 
 ### Controls
 
@@ -59,9 +67,11 @@ Strikeweave is a hands-on top-down action roguelike. There is no auto-attack: yo
 
 ## 태그 후보
 
-action, roguelite, top-down, combo, pixel art(그림 스타일이 정해지면), singleplayer
+action, roguelite, top-down, combo, boss-rush, minimalist, singleplayer, offline (그림은 Godot 도형이라 pixel art는 쓰지 않는다)
 
 ## 메모
+
+- 배포 zip에는 `CREDITS.txt`(에셋 출처와 나눔고딕 SIL OFL 1.1 전문)를 같이 넣는다. 원본은 `assets/CREDITS.txt`.
 
 - 스크린샷과 GIF는 `.claude/shot.sh`로 뽑을 수 있다. 올리기 전에 사람이 고른다.
 - 이름 확정 전 상표 확인: KIPRIS(한국), EUIPO(유럽), USPTO(미국)에서 직접 검색한다. 2026-12-15 웹 검색에서는 같은 이름이 나오지 않았다.
