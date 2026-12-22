@@ -52,7 +52,8 @@ static func skill_kinds(run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_SKILL_KINDS"), HEAD)]
 	out.append(line(_tr("GUIDE_KIND_BASIC"), TEXT))
 	out.append(line(_tr("GUIDE_KIND_FUSION") % run.fusions.size(), TEXT))
-	out.append(line(_tr("GUIDE_KIND_EXCLUSIVE"), TEXT))
+	var recipe: WeaponRecipe = run.weapon_recipes[0] if not run.weapon_recipes.is_empty() else WeaponRecipe.new()
+	out.append(line(_tr("GUIDE_KIND_EXCLUSIVE") % [recipe.min_level, recipe.min_stage, NumberFormat.group(recipe.cost)], TEXT))
 	var trophy_shards: int = run.trophy_skills[0].trophy_shards if not run.trophy_skills.is_empty() else 0
 	out.append(line(_tr("GUIDE_KIND_TROPHY") % [run.trophy_skills.size(), trophy_shards], GOOD))
 	if not run.element_skills.is_empty():
@@ -77,6 +78,7 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_NO_RUNE") % roundi((table.no_rune_damage_scale - 1.0) * 100.0), TEXT))
 	out.append(line(_tr("GUIDE_BASIC_ATTACK"), TEXT))
 	out.append(line(_tr("GUIDE_DODGE"), TEXT))
+	out.append(line(_tr("GUIDE_QUIT"), TEXT))
 	return out
 
 
@@ -158,8 +160,18 @@ static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 				var name: String = _tr("ACC_TROPHY_TAG") % acc.name_text() if acc.boss_trophy else acc.name_text()
 				out.append(line("%s: %s" % [name, AccessoryBonus.range_text(acc.stat, acc.value_min, acc.value_max)], GOOD if acc.boss_trophy else ROW))
 	out.append(line(_tr("GUIDE_GEAR_AFFIXES"), HEAD))
+	# 속성 스킬 대미지는 범위가 같으면 한 줄로(불·물·번개… 스킬 대미지).
+	var elements: PackedStringArray = []
+	var element_affix: AccessoryAffix = null
 	for a in rules.affixes:
-		out.append(line(AccessoryBonus.range_text(a.stat, a.value_min, a.value_max, a.element)))
+		if a.stat == AccessoryBonus.ELEMENT_DAMAGE and (element_affix == null or (a.value_min == element_affix.value_min and a.value_max == element_affix.value_max)):
+			element_affix = a
+			elements.append(_tag(a.element))
+		else:
+			out.append(line(AccessoryBonus.range_text(a.stat, a.value_min, a.value_max, a.element)))
+	if element_affix != null:
+		var shown: String = AccessoryBonus.range_text(element_affix.stat, element_affix.value_min, element_affix.value_max, element_affix.element)
+		out.append(line(shown.replace(_tag(element_affix.element), "·".join(elements))))
 	return out
 
 
@@ -174,7 +186,7 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 		if m.stage_spec != null:
 			continue
 		if m.tier_count > 0:
-			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.power_bonus(1, null) * 100.0), roundi(m.power_bonus(m.tier_count - 1, null) * 100.0)], TEXT))
+			out.append(line(_tr("GUIDE_AWAKEN") % [m.tier_count - 1, roundi(m.power_bonus(1, null) * 100.0), roundi(m.power_bonus(m.tier_count - 1, null) * 100.0), roundi(m.tier_reward_step * 100.0)], TEXT))
 			if m.awaken_mixed_from > 0:
 				out.append(line(_tr("GUIDE_AWAKEN_BOSS") % [m.awaken_mixed_from, m.awaken_full_from], TEXT))
 			if m.haste_from > 0:

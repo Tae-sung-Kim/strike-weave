@@ -620,11 +620,11 @@ GUIDE_TAB_GEAR,장신구,Accessories
 GUIDE_TAB_SKILLS,스킬 종류,Skill Types
 GUIDE_SKILL_KINDS,스킬 종류 5가지,Five kinds of skills
 GUIDE_KIND_BASIC,"기본 스킬\n· 무기마다 따로 있어요.\n· 재화로 해금하고, 4강부터 옵션 칸이 열려요.","Basic skills\n· Each weapon has its own.\n· Unlock with gold. Upgrading opens an option slot from +4."
-GUIDE_KIND_FUSION,"조합 스킬 (%d가지)\n· 태그가 맞는 해금 스킬 두 개 + 재화로 조합해요.\n· 실패할 수 있어요. 성공하면 영구 해금, 재료는 그대로예요.","Fusion skills (%d recipes)\n· Combine two unlocked skills with matching tags, plus gold.\n· It may fail. Success unlocks it for good, and the ingredients stay."
-GUIDE_KIND_EXCLUSIVE,"◆ 합성 무기 전용 스킬\n· 마검·석궁·홀에서만 써요.\n· 그 무기를 얻으면 해금할 수 있어요.","◆ Fused-weapon skills\n· Only for the Spellblade, Crossbow and Scepter.\n· Unlock them once you own that weapon."
+GUIDE_KIND_FUSION,"조합 스킬 (%d가지)\n· 태그가 맞는 해금 스킬 두 개 + 재화로 조합해요. 결과는 지금 고른 무기 계열에 따라 달라요.\n· 실패할 수 있어요. 성공하면 영구 해금, 재료는 그대로예요.\n· 조합 스킬은 합성 무기(마검·저격 석궁·마도 홀)에서만 써요.","Fusion skills (%d recipes)\n· Combine two unlocked skills with matching tags, plus gold. The result depends on the chosen weapon line.\n· It may fail. Success unlocks it for good, and the ingredients stay.\n· Fusion skills are used only by fused weapons (Spellblade, Sniper Crossbow, Arcane Scepter)."
+GUIDE_KIND_EXCLUSIVE,"◆ 합성 무기 전용 스킬\n· 마검·저격 석궁·마도 홀에서만 써요. 그 무기를 얻으면 해금할 수 있어요.\n· 합성 무기: 재료 무기 둘을 모두 %d강·%d단계 이상 올리고 재화 %s로 만들어요 (재료 무기는 남아요).","◆ Fused-weapon skills\n· Only for the Spellblade, Sniper Crossbow and Arcane Scepter. Unlock them once you own that weapon.\n· Fused weapon: raise both parent weapons to +%d and stage %d, then pay %s gold (the parents stay)."
 GUIDE_KIND_TROPHY,"◈ 보스 전리품 스킬 (%d가지)\n· 보스 러시 보스가 떨구는 조각 %d개를 모으면 바로 열려요.\n· 모든 무기가 같이 써요.","◈ Boss trophy skills (%d)\n· Collect %d shards from Boss Rush bosses and they unlock at once.\n· Every weapon can use them."
-GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬 (%d가지)\n· 속성이 정해져 있어 룬을 못 끼워요. 한 번에 하나만 장착해요.\n· 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요.\n· 보스 러시에서 조금 더 잘 나오고, 안 나올수록 조금씩 잘 나와요.\n· 합성 무기는 부모 무기 것을 같이 쓰고, 마검·석궁·홀 전용도 하나씩 있어요.","◈ Fixed-element skills (%d)\n· Their element is fixed, so no runes. Only one can be equipped.\n· Collect %d boss shards, then unlock with %s gold.\n· Boss Rush drops a bit more, and each miss raises the chance a little.\n· Fused weapons share their parent's, and the Spellblade, Crossbow and Scepter have one each."
-GUIDE_KIND_RUNE,"룬\n· 스킬 칸에 룬을 박으면 속성이 붙어요 (불 베기 = 베기 + 불 룬).\n· 고유 속성 스킬에는 못 박아요.\n· 스킬 → 룬 탭에서 더 강한 룬으로 합쳐요.","Runes\n· Set a rune in a skill slot to give it an element (Fire Slash = Slash + Fire rune).\n· Fixed-element skills take no runes.\n· Combine runes into stronger ones under Skills → Runes."
+GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬 (%d가지)\n· 속성이 정해져 있어 룬을 못 끼워요. 한 번에 하나만 장착해요.\n· 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요.\n· 합성 무기는 부모 무기 것을 같이 쓰고, 마검·저격 석궁·마도 홀 전용도 하나씩 있어요.","◈ Fixed-element skills (%d)\n· Their element is fixed, so no runes. Only one can be equipped.\n· Collect %d boss shards, then unlock with %s gold.\n· Boss Rush drops a bit more, and each miss raises the chance a little.\n· Fused weapons share their parent's, and the Spellblade, Crossbow and Scepter have one each."
+GUIDE_KIND_RUNE,"룬\n· 스킬 칸에 룬을 박으면 속성이 붙어요 (불 베기 = 베기 + 불 룬).\n· 고유 속성 스킬에는 못 박아요.\n· 스킬 → 룬 탭에서 더 강한 룬으로 합쳐요. 실패하면 재료 룬과 재화를 잃어요.","Runes\n· Set a rune in a skill slot to give it an element (Fire Slash = Slash + Fire rune).\n· Fixed-element skills take no runes.\n· Combine runes into stronger ones under Skills → Runes."
 GUIDE_TAB_MODES,모드,Modes
 GUIDE_CONTROLS,조작 (설정 → 조작 설정에서 바꿀 수 있어요),Controls (change them in Settings → Controls)
 GUIDE_SKILL_KEYS,스킬 1~5: %s,Skills 1-5: %s
@@ -636,6 +636,7 @@ GUIDE_BOOST,"· 스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스
 GUIDE_NO_RUNE,"· 룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","· Skills without a rune deal %d%% more damage."
 GUIDE_BASIC_ATTACK,"· 평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","· Basic attacks deal fixed damage and do not affect combo order."
 GUIDE_DODGE,"· 회피하는 순간 아주 짧게 무적이 돼요.\n· 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요.","· Dodging grants a brief moment of invincibility.\n· Dodge right as an attack lands for a Perfect Dodge (brief slow-motion)."
+GUIDE_QUIT,"· 일시정지에서 그만두면 그 판에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요).","· Quitting from the pause menu forfeits the gold and items from that run (falling in battle keeps them)."
 GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요.\n초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag.\nGreen raises, red lowers."
 GUIDE_REACTION_INTRO,"상태가 걸린 적에게 다른 속성을 맞히면 반응이 터져요. ×는 대미지 배율이에요.","Hit a status-afflicted enemy with another element to trigger a reaction. × is the damage multiplier."
 GUIDE_REACTION_CAUSES,속성 공격이 남기는 상태,Status left by each element
@@ -646,13 +647,13 @@ GUIDE_AFFINITY_ROW,%s 공격 → %s 적  ×%s,%s attack → %s enemy  ×%s
 GUIDE_AFFINITY_STRONG,%s 공격 → %s 적  ×%s,%s attack → %s enemy  ×%s
 GUIDE_AFFINITY_REVERSE,위 관계를 거꾸로 맞히면 ×%s,The reverse of the above  ×%s
 GUIDE_GEAR_INTRO,"장신구는 하나하나 수치가 달라요.\n· 기본 능력치는 범위 안에서 정해져요.\n· 추가 옵션: 드롭 %d~%d개, 보스 전리품·조합 결과 %d~%d개","Every accessory rolls its own stats.\n· The base stat rolls within its range.\n· Extra options: drops %d-%d, boss trophies and fusions %d-%d"
-GUIDE_GEAR_RULES,"· 판매: 일반 %d · 전리품 %d 재화\n· 조합: 같은 부위 %d개 + %d 재화 → 같은 부위 새 장신구\n· 보관: 최대 %d개 (넘치면 자동 판매)","· Sell: %d normal · %d trophy\n· Fuse: %d of the same slot + %d gold → a new one of that slot\n· Storage: up to %d (extra is sold)"
+GUIDE_GEAR_RULES,"· 판매: 일반 %d · 전리품 %d 재화\n· 조합: 같은 부위 %d개 + %d 재화 → 같은 부위 새 장신구 (재료가 모두 보스 전리품이면 전리품)\n· 보관: 최대 %d개 (넘치면 자동 판매)","· Sell: %d normal · %d trophy\n· Fuse: %d of the same slot + %d gold → a new one of that slot (a trophy if all three are trophies)\n· Storage: up to %d (extra is sold)"
 GUIDE_GEAR_AFFIXES,추가 옵션 종류,Extra options
 GUIDE_MODE_STAGE,"단계를 하나씩 깨며 내려가요.\n· 죽을 때까지 이어지고, 무기마다 진행이 따로 저장돼요.\n· 보스 단계를 깨면 다음 시련이 열려요.","Clear stages one by one until you fall.\n· Progress is saved per weapon.\n· Beating a boss stage unlocks the next trial."
 GUIDE_MODE_RUSH,"보스 %d마리를 연달아 잡는 도전이에요.\n· 기록은 판 전체 시간이에요.","Fight %d bosses back to back.\n· The record is your total time."
-GUIDE_AWAKEN,"· 각성 1~%d: 한 단계마다 보스가 %d%%씩 곱으로 세져요 (최대 +%d%%).\n· 보스 러시를 이기면 다음 각성이 열려요.","· Awakening 1-%d: bosses grow %d%% stronger per level, compounding (up to +%d%%).\n· Win a Boss Rush to unlock the next level."
+GUIDE_AWAKEN,"· 각성 1~%d: 한 단계마다 보스가 %d%%씩 곱으로 세져요 (최대 +%d%%).\n· 판 보상은 각성마다 +%d%%씩 더해져요.\n· 보스 러시를 이기면 다음 각성이 열려요.","· Awakening 1-%d: bosses grow %d%% stronger per level, compounding (up to +%d%%).\n· Run rewards gain +%d%% per level.\n· Win a Boss Rush to unlock the next level."
 GUIDE_TROPHY,"· 보스 전리품 장신구: 한 판 %s%% + 각성마다 %s%%, 최대 %s%%","· Boss trophy accessory: %s%% per run + %s%% per awakening, up to %s%%"
-GUIDE_ELEMENT_SHARD,"· 고유 속성 스킬 조각: 보스마다 %s%%, 안 나올 때마다 +%s%% (최대 +%s%%), 나오면 처음으로","· Fixed-element shard: %s%% per boss, +%s%% per miss (up to +%s%%), resets when one drops"
+GUIDE_ELEMENT_SHARD,"· 고유 속성 스킬 조각: 보스마다 %s%%, 안 나올 때마다 +%s%% (최대 +%s%%), 받으면 처음으로","· Fixed-element shard: %s%% per boss, +%s%% per miss (up to +%s%%), resets once you receive one"
 GUIDE_SHARD,"· 전리품 스킬 조각: 한 판 %s%% + 각성마다 %s%%, 최대 %s%%\n· 조각 %d개로 전리품 스킬 해금","· Trophy skill shard: %s%% per run + %s%% per awakening, up to %s%%\n· %d shards unlock a trophy skill"
 GUIDE_ANY_TAG,아무 스킬,Any skill
 TAG_GUST,돌풍,Gust

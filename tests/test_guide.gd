@@ -40,7 +40,9 @@ func test_rule_tabs_are_summaries() -> void:
 
 func test_gear_lists_every_accessory_and_affix() -> void:
 	var lines: Array[Dictionary] = GuideText.gear(_run, AccessoryBonus.RULES)
-	assert_eq(lines.size(), 2 + 3 + _run.accessories.size() + 1 + AccessoryBonus.RULES.affixes.size())
+	var elements: int = AccessoryBonus.RULES.affixes.filter(func(a: AccessoryAffix) -> bool: return a.stat == AccessoryBonus.ELEMENT_DAMAGE).size()
+	assert_eq(lines.size(), 2 + 3 + _run.accessories.size() + 1 + AccessoryBonus.RULES.affixes.size() - elements + 1, "속성 스킬 대미지 옵션은 한 줄로")
+	assert_string_contains(lines[-1]["text"], tr("ELEMENT_POISON"), "마지막 줄에 속성들이 모두")
 
 
 func test_range_text() -> void:
