@@ -5,6 +5,8 @@ extends CanvasLayer
 @export var pop_from_scale: float = 0.9
 ## 메뉴·스킬 목록·조작 안내를 합친 덩어리를 화면 가운데에 놓는다(안내 줄 수가 달라져도 가운데 유지).
 @export var center_layout: bool = true
+@export var warn_color: Color = Color(0.95, 0.68, 0.45)
+@export var warn_bg: Color = Color(0.95, 0.5, 0.3, 0.1)
 
 var _pop_tween: Tween
 ## 지금 장착한 스킬(칸 순서, 빈 칸은 null). 일시정지 때 목록으로 보여 준다.
@@ -16,6 +18,8 @@ var _pad: bool = false
 var _layout: Control
 var _help_box: PanelContainer
 var _help_lines: VBoxContainer
+var _warn_box: PanelContainer
+var _warn_label: Label
 ## 지금 단계에서 아직 받지 않은 재화·아이템 수. 그만두면 잃는다는 안내에 쓴다.
 var _at_risk_gold: int = 0
 var _at_risk_items: int = 0
@@ -117,8 +121,12 @@ func _build_help() -> void:
 	var style: StyleBoxFlat = SectionBox.box_style(Color(0.1, 0.11, 0.16, 0.9))
 	style.set_content_margin_all(6)
 	_help_box.add_theme_stylebox_override("panel", style)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	_help_box.add_child(column)
 	_help_lines = VBoxContainer.new()
-	_help_box.add_child(_help_lines)
+	column.add_child(_help_lines)
+	column.add_child(_build_warning())
 	_layout.add_child(_help_box)
 
 
@@ -144,8 +152,8 @@ func _refresh_help() -> void:
 		lines.append(tr("HELP_KEY_ATTACK") % _key(InputHint.text(&"attack", false)))
 		lines.append(tr("HELP_KEY_SKILLS") % [" / ".join(skill_keys), _key(InputHint.text(&"pause", false).replace("Escape", "Esc"))])
 	var warning: String = quit_warning(_at_risk_gold, _at_risk_items, tr("PAUSE_QUIT_LOSES"), tr("PAUSE_QUIT_GOLD"), tr("PAUSE_QUIT_ITEMS"))
-	if warning != "":
-		lines.append("[color=#e8a080]%s[/color]" % warning)
+	_warn_label.text = warning
+	_warn_box.visible = warning != ""
 	for text in lines:
 		var line: RichTextLabel = RichTextLabel.new()
 		line.bbcode_enabled = true
@@ -155,6 +163,27 @@ func _refresh_help() -> void:
 		line.add_theme_font_size_override("normal_font_size", 10)
 		line.text = text
 		_help_lines.add_child(line)
+
+
+## 그만두면 잃는 것 안내 칸: 조작 안내 아래, 왼쪽에 주황 띠가 있는 옅은 칸.
+func _build_warning() -> PanelContainer:
+	_warn_box = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = warn_bg
+	style.border_color = warn_color
+	style.border_width_left = 3
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 8
+	style.content_margin_right = 6
+	style.content_margin_top = 3
+	style.content_margin_bottom = 3
+	_warn_box.add_theme_stylebox_override("panel", style)
+	_warn_label = Label.new()
+	_warn_label.add_theme_font_size_override("font_size", 9)
+	_warn_label.add_theme_color_override("font_color", warn_color)
+	_warn_box.add_child(_warn_label)
+	_warn_box.hide()
+	return _warn_box
 
 
 ## 그만두면 잃는 것 안내(순수 계산). 잃을 게 없으면 빈 글자.
