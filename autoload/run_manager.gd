@@ -20,6 +20,9 @@ var _wave_index: int = 0
 var _start_index: int = 0
 ## 이번 판에서 처음 깬 단계의 보너스 합.
 var _stage_bonus: int = 0
+## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
+var _banked_kills: int = 0
+var _banked_waves: int = 0
 ## 판을 시작할 때 열려 있던 시련 단계(보스 단계를 깨면 판 도중에 열려서, 결과 화면의 "새 시련" 표시에 쓴다).
 var _tier_at_start: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
@@ -116,6 +119,8 @@ func _on_arena_ready() -> void:
 	_tier_at_start = SaveManager.get_unlocked_tier(mode())
 	_stage_bonus = 0
 	_kills = 0
+	_banked_kills = 0
+	_banked_waves = 0
 	_run_started_at = _game_time
 	_ledger.reset()
 	_drops.clear()
@@ -137,7 +142,12 @@ func clear_time() -> float:
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외). just_cleared = 방금 깬 웨이브(아직 다음으로 안 넘어감)도 센다.
 func pending_reward(just_cleared: bool = false) -> int:
-	return RunReward.total(_kills, _wave_index - _start_index + (1 if just_cleared else 0), false, RUN, mode(), tier(), tier_index()) + _stage_bonus
+	return RunReward.total(_kills - _banked_kills, _unbanked_waves(just_cleared), false, RUN, mode(), tier(), tier_index()) + _stage_bonus
+
+
+## 아직 받지 않은 지나온 웨이브 수.
+func _unbanked_waves(just_cleared: bool = false) -> int:
+	return _wave_index - _start_index - _banked_waves + (1 if just_cleared else 0)
 
 
 func _start_wave() -> void:
@@ -214,6 +224,8 @@ func _on_wave_cleared(wave_index: int) -> void:
 	if choice != &"next":
 		_leave_cleared_stage(choice == &"retry")
 		return
+	if mode().stage_spec != null:
+		_bank_cleared_stage()
 	# 높은 각성(no_heal_from)부터는 웨이브 사이 회복이 없다.
 	if not GameMode.rule_on(mode().no_heal_from, tier_index()):
 		Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
@@ -244,7 +256,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 func _offer_stage_clear(run_id: int) -> StringName:
 	_choosing = true
 	get_tree().paused = true
-	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false), "reward": pending_reward(true), "kill_reward": RunReward.total(_kills, 0, false, RUN, mode(), tier(), tier_index()), "first_bonus": _stage_bonus, "currency": SaveManager.get_currency(), "drops": _drops.duplicate()})
+	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false), "reward": pending_reward(true), "kill_reward": RunReward.total(_kills - _banked_kills, 0, false, RUN, mode(), tier(), tier_index()), "first_bonus": _stage_bonus, "currency": SaveManager.get_currency(), "drops": _drops.duplicate()})
 	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != _run_id:
 		return &"stale"
@@ -304,13 +316,24 @@ func _end_run(victory: bool) -> void:
 
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
-func _grant_reward(victory: bool) -> int:
+func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
 	for item in _drops:
 		if item is SkillData and RUN.element_skills.has(item):
 			SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, true)
 			break
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index - _start_index, victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
+	return RunSettlement.grant(_kills - _banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
+
+
+## 단계를 깨고 "다음 단계"로 갈 때: 지금까지 번 재화·아이템을 바로 받는다. 다음 단계에서 그만두면 그 단계 것만 잃는다.
+func _bank_cleared_stage() -> void:
+	_grant_reward(false, true)
+	_banked_kills = _kills
+	_banked_waves = _wave_index - _start_index + 1
+	_stage_bonus = 0
+	_drops.clear()
+	Events.bag_changed.emit(_drops)
+	Events.reward_changed.emit(pending_reward(true))
 
 
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.

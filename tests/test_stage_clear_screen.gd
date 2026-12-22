@@ -153,3 +153,25 @@ func test_reward_parts_split_kills_stages_and_first_bonus() -> void:
 	info["first_bonus"] = 0
 	info["reward"] = 16
 	assert_eq(StageClearScreen.reward_parts(info, "K%s", "S%s", "F%s"), ["K6", "S10"] as Array[String], "보너스가 없으면 뺀다")
+
+
+func test_next_stage_pays_out_and_quitting_later_loses_only_the_new_stage() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	SaveManager.data["weapon_stages"][RunManager.weapon_id()] = {"unlocked": 5, "selected": 5}
+	RunManager._wave_index = 2
+	RunManager._start_index = 2
+	RunManager._drops.append(load("res://data/elements/acid.tres"))
+	Events.wave_cleared.emit(2)
+	await get_tree().process_frame
+	var paid: int = _offered[0]["reward"]
+	Events.stage_clear_chosen.emit(&"next")
+	await get_tree().process_frame
+	assert_eq(SaveManager.get_currency(), paid, "다음 단계를 고르면 깬 단계까지 바로 받는다")
+	assert_true(RunManager._drops.is_empty(), "주운 아이템은 보관함으로 갔다")
+	assert_eq(RunManager.pending_reward(), 0, "새 단계는 0부터")
+	Events.run_abandoned.emit(false)
+	await get_tree().process_frame
+	assert_eq(SaveManager.get_currency(), paid, "그만둬도 받은 것은 남는다")

@@ -636,7 +636,7 @@ GUIDE_BOOST,"· 스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스
 GUIDE_NO_RUNE,"· 룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","· Skills without a rune deal %d%% more damage."
 GUIDE_BASIC_ATTACK,"· 평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","· Basic attacks deal fixed damage and do not affect combo order."
 GUIDE_DODGE,"· 회피하는 순간 아주 짧게 무적이 돼요.\n· 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요.","· Dodging grants a brief moment of invincibility.\n· Dodge right as an attack lands for a Perfect Dodge (brief slow-motion)."
-GUIDE_QUIT,"· 일시정지에서 그만두면 그 판에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요).","· Quitting from the pause menu forfeits the gold and items from that run (falling in battle keeps them)."
+GUIDE_QUIT,"· 일시정지에서 그만두면 지금 단계에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요). 단계를 깰 때마다 그때까지 번 것은 바로 받아요.","· Quitting from the pause menu forfeits the gold and items from the current stage (falling in battle keeps them). Each stage you clear pays out right away."
 GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요.\n초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag.\nGreen raises, red lowers."
 GUIDE_REACTION_INTRO,"상태가 걸린 적에게 다른 속성을 맞히면 반응이 터져요. ×는 대미지 배율이에요.","Hit a status-afflicted enemy with another element to trigger a reaction. × is the damage multiplier."
 GUIDE_REACTION_CAUSES,속성 공격이 남기는 상태,Status left by each element
@@ -841,10 +841,10 @@ CONFIRM_COST,비용: 재화 %s,Cost: %s gold
 CONFIRM_FAIL_GOLD,성공 확률 %d%%. 실패하면 재화를 잃어요,Success %d%%. Gold is lost on failure
 CONFIRM_FAIL_RUNES,성공 확률 %d%%. 실패하면 재료 룬과 재화를 잃어요,Success %d%%. Runes and gold are lost on failure
 RUNE_FUSE_WARN_LOST,재료 룬은 사라져요,The material runes are used up
-STAGE_CLEAR_REWARD,이번 판 재화 +%s (보유 %s → %s),Run gold +%s (%s → %s)
+STAGE_CLEAR_REWARD,받은 재화 +%s (보유 %s → %s),Gold received +%s (%s → %s)
 STAGE_CLEAR_ITEMS,주운 아이템,Items found
 ITEM_RUNE,%s 룬,%s Rune
 STAGE_CLEAR_PART_KILLS,처치 +%s,Kills +%s
 STAGE_CLEAR_PART_STAGES,단계 보상 +%s,Stage reward +%s
 STAGE_CLEAR_PART_FIRST,첫 클리어 보너스 +%s,First clear bonus +%s
-STAGE_CLEAR_KEEP_HINT,지금 나가면 모두 받아요. 다음 단계에서 그만두면 잃어요,Leave now to keep all of this. Quitting during the next stage loses it
+STAGE_CLEAR_KEEP_HINT,여기까지 번 것은 지금 받아요. 다음 단계에서 그만두면 그 단계에서 번 것만 잃어요,Everything so far is yours now. Quitting during the next stage only loses what you earn there
