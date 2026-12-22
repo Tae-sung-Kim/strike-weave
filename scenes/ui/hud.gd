@@ -76,6 +76,7 @@ func _ready() -> void:
 	var reward: RewardIndicator = RewardIndicator.new()
 	reward.position = Vector2(8, 40)
 	add_child(reward)
+	_build_pause_hint()
 	Events.player_health_changed.connect(_on_player_health_changed)
 	add_child(ZoneChip.new())
 	Events.wave_started.connect(_on_wave_started)
@@ -93,6 +94,24 @@ func _ready() -> void:
 	_hits = ComboCounter.new(hit_chain_time)
 	hit_label.hide()
 	_on_skill_slots_changed([])
+
+
+## 오른쪽 아래 구석의 흐린 "Esc 일시정지"(패드면 Start). 마지막에 쓴 장치를 따라 바뀐다.
+func _build_pause_hint() -> void:
+	var hint: Label = Label.new()
+	hint.position = Vector2(506, 340)
+	hint.size = Vector2(98, 12)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.add_theme_font_size_override("font_size", 9)
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.45))
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint.add_theme_constant_override("outline_size", 2)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint)
+	var refresh: Callable = func(pad: bool) -> void:
+		hint.text = tr("HUD_PAUSE_HINT") % InputHint.text(&"pause", pad, InputHint.joy_name() if pad else "").replace("Escape", "Esc")
+	refresh.call(false)
+	Events.input_device_changed.connect(refresh)
 
 
 func _process(delta: float) -> void:

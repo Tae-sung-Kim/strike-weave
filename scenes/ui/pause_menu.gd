@@ -142,7 +142,7 @@ func _refresh_help() -> void:
 		for action in Player.SKILL_ACTIONS:
 			skills.append(InputHint.text(action, true, joy))
 		lines.append(tr("HELP_PAD_MOVE"))
-		lines.append(tr("HELP_PAD_BUTTONS") % [InputHint.text(&"attack", true, joy), InputHint.text(&"dodge", true, joy), " / ".join(skills), InputHint.text(&"pause", true, joy)])
+		lines.append(tr("HELP_PAD_BUTTONS") % [InputHint.text(&"attack", true, joy), InputHint.text(&"dodge", true, joy), " / ".join(skills)])
 		lines.append(tr("HELP_PAD_MENU") % [InputHint.text(&"ui_accept", true, joy), InputHint.text(&"ui_cancel", true, joy)])
 	else:
 		var skill_keys: PackedStringArray = []
@@ -150,7 +150,7 @@ func _refresh_help() -> void:
 			skill_keys.append(_key(InputHint.text(action, false)))
 		lines.append(tr("HELP_KEY_MOVE") % [_move_keys(), _key(InputHint.text(&"dodge", false))])
 		lines.append(tr("HELP_KEY_ATTACK") % _key(InputHint.text(&"attack", false)))
-		lines.append(tr("HELP_KEY_SKILLS") % [" / ".join(skill_keys), _key(InputHint.text(&"pause", false).replace("Escape", "Esc"))])
+		lines.append(tr("HELP_KEY_SKILLS") % " / ".join(skill_keys))
 	var warning: String = quit_warning(_at_risk_gold, _at_risk_items, tr("PAUSE_QUIT_LOSES"), tr("PAUSE_QUIT_GOLD"), tr("PAUSE_QUIT_ITEMS"))
 	_warn_label.text = warning
 	_warn_box.visible = warning != ""
