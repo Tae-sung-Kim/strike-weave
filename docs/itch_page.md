@@ -103,7 +103,7 @@ The browser version saves in your browser's storage. Clearing site data resets y
 
 ---
 
-Made solo by bigStar with Godot 4. Sound effects: Kenney (CC0). Font: Nanum Gothic (SIL OFL 1.1). Full credits are in `CREDITS.txt` inside each download.
+Made solo by bigStar with Godot 4, with the help of generative AI for code, text and in-engine graphics. Sound effects: Kenney (CC0). Font: Nanum Gothic (SIL OFL 1.1). Full credits are in `CREDITS.txt` inside each download.
 
 ## 나머지 칸
 
@@ -127,7 +127,7 @@ Made solo by bigStar with Godot 4. Sound effects: Kenney (CC0). Font: Nanum Goth
 | Accessibility | Color-blind friendly, Configurable controls |
 | Average session | About a half-hour |
 | Made with | Godot |
-| AI generation disclosure | 사람이 정한다(코드·문서에 AI 도움을 받았으면 itch 기준에 맞게 표시) |
+| AI generation disclosure | **Yes** (생성형 AI를 써서 만들었다고 표시, 2026-12-22 결정). 항목: Code, Text and dialogue, Graphics(그림을 그리는 코드도 AI로 작성). Sound는 체크하지 않음(Kenney CC0 효과음) |
 
 ## 그림 (`builds/dist/itch/`)
 
