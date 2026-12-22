@@ -26,6 +26,7 @@ func _on_reward_changed(amount: int) -> void:
 		if _tween != null and _tween.is_valid():
 			_tween.kill()
 		scale = Vector2.ONE * punch_scale
-		_tween = create_tween()
+		# 단계 클리어 창이 게임을 멈춰도 커진 채로 남지 않게 끝까지 돈다.
+		_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		_tween.tween_property(self, "scale", Vector2.ONE, punch_time)
 	_shown = amount

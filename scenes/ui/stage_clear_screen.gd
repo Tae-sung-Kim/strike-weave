@@ -100,7 +100,7 @@ func _build_loot_card() -> PanelContainer:
 	_items.add_theme_constant_override("h_separation", 4)
 	_items.add_theme_constant_override("v_separation", 4)
 	inner.add_child(_items)
-	_keep_hint = _small_label(Color(1, 0.6, 0.5, 0.85))
+	_keep_hint = _small_label(Color(0.6, 0.9, 0.7, 0.7))
 	_keep_hint.text = "STAGE_CLEAR_KEEP_HINT"
 	inner.add_child(_keep_hint)
 	return card

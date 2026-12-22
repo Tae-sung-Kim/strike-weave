@@ -847,4 +847,4 @@ ITEM_RUNE,%s 룬,%s Rune
 STAGE_CLEAR_PART_KILLS,처치 +%s,Kills +%s
 STAGE_CLEAR_PART_STAGES,단계 보상 +%s,Stage reward +%s
 STAGE_CLEAR_PART_FIRST,첫 클리어 보너스 +%s,First clear bonus +%s
-STAGE_CLEAR_KEEP_HINT,여기까지 번 것은 지금 받아요. 다음 단계에서 그만두면 그 단계에서 번 것만 잃어요,Everything so far is yours now. Quitting during the next stage only loses what you earn there
+STAGE_CLEAR_KEEP_HINT,✓ 여기까지 번 것은 모두 받았어요,✓ Everything so far is yours
