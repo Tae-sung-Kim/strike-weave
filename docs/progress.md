@@ -2422,3 +2422,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 한 일: 내보내기 템플릿 4.7.2 설치(사용자). 개발자 이름 bigStar(`export_presets.cfg` `company_name`·`copyright`, GAME_INFO). `.gutconfig.json` 내보내기 제외. 단계 클리어 창에 "메인으로" 버튼(`Events.stage_clear_chosen` bool → `&"next"/&"retry"/&"menu"`, `RunManager._leave_cleared_stage`: 깬 단계까지 보상·판 수 정산, 다음 단계를 골라 두고 메인으로), 테스트 1개(GUT 588). 시작 그림을 Godot 로고 대신 게임 아이콘(`boot_splash/image` = icon_256, 원래 크기). Windows·Web 내보내고 `builds/dist/strikeweave-win.zip`·`strikeweave-web.zip`(CREDITS.txt 포함).
 - 다음 할 일: 사용자 F5·exe 확인 → itch.io Draft.
 - 막힌 점: 에디터를 켠 채 명령줄 내보내기를 하면 에디터에 `SaveData` 클래스 못 찾음 오류가 잠깐 뜰 수 있음(추측, 프로젝트 다시 불러오기로 해결).
+- 단계 클리어 버튼 130x30 → 80x24(결과 화면 버튼과 같은 크기).

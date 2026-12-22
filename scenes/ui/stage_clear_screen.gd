@@ -6,7 +6,8 @@ extends CanvasLayer
 @export var dim_color: Color = Color(0.02, 0.02, 0.05, 0.7)
 @export var title_color: Color = Color(1, 0.86, 0.5)
 @export var new_record_color: Color = Color(1.0, 0.9, 0.4)
-@export var button_size: Vector2 = Vector2(130, 30)
+## 결과 화면 버튼과 같은 크기.
+@export var button_size: Vector2 = Vector2(80, 24)
 ## 열린 뒤 이 시간(초) 동안은 선택 입력을 무시한다(연타 방지).
 @export var input_guard_time: float = 0.8
 
