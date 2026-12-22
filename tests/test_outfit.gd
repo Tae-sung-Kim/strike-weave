@@ -201,3 +201,10 @@ func test_headgear_replaces_weapon_hat() -> void:
 	outfit.apply(_weapon("default").outfit, LookSelect.parts(run.looks, {}))
 	assert_true(head.get_node("HoodTip").visible, "기본 모자로 돌아온다")
 	assert_false(head.get_node("HairCap").visible)
+
+
+func test_fit_gender_drops_other_gender_looks() -> void:
+	var run: RunData = load("res://data/waves/run_default.tres")
+	var out: Dictionary = LookSelect.fit_gender(run.looks, {"gender": "male", "accessory": "ribbon", "hair": "long_hair"})
+	assert_eq([out["accessory"], out["hair"]], ["", "long_hair"], "남성의 여성 전용 리본은 기본, 공용 머리는 그대로")
+	assert_eq(LookSelect.fit_gender(run.looks, {"gender": "female", "accessory": "ribbon"})["accessory"], "ribbon")

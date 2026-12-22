@@ -35,18 +35,7 @@ func open(def: AccessoryData, item: Dictionary) -> void:
 	var stats: PackedStringArray = [AccessoryBonus.describe(def, item)]
 	stats.append_array(AccessoryBonus.option_texts(item))
 	for line in stats:
-		var chip: PanelContainer = PanelContainer.new()
-		var style: StyleBoxFlat = StyleBoxFlat.new()
-		style.bg_color = CHIP_BG
-		style.set_corner_radius_all(4)
-		style.content_margin_left = 5
-		style.content_margin_right = 5
-		chip.add_theme_stylebox_override("panel", style)
-		var label: Label = Label.new()
-		label.text = line
-		label.add_theme_font_size_override("font_size", 10)
-		label.add_theme_color_override("font_color", STAT_COLOR)
-		chip.add_child(label)
+		var chip: PanelContainer = UiSkin.chip(line, STAT_COLOR, CHIP_BG, 10)
 		chip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		text.add_child(chip)
 	_card.add_child(text)

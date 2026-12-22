@@ -216,7 +216,7 @@ func test_look_screen_gear_tab_picks_applies_and_sells() -> void:
 	assert_eq(SaveManager.get_equipped_accessories()["earring"], first, "적용 전에는 그대로")
 	screen._apply()
 	assert_ne(SaveManager.get_equipped_accessories()["earring"], first)
-	screen._gear._on_sell(first)
+	screen._gear.storage._on_sell(first)
 	assert_eq(SaveManager.get_accessory_items().size(), 1, "장착 안 한 것은 팔린다")
 	screen._gear._dropdowns[0].item_selected.emit(0)
 	screen._apply()

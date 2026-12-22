@@ -46,3 +46,22 @@ static func empty_hint(text: String, font_size: int = 11) -> Label:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.custom_minimum_size.y = 60.0
 	return label
+
+
+## 작은 칩(둥근 바탕 + 글자 한 줄). 능력치·배지에 쓴다.
+static func chip(text: String, color: Color, bg: Color, font_size: int) -> PanelContainer:
+	var chip_box: PanelContainer = PanelContainer.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = bg
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	chip_box.add_theme_stylebox_override("panel", style)
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	chip_box.add_child(label)
+	return chip_box

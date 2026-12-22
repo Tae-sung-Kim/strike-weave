@@ -184,7 +184,9 @@ func _roll_element_shard(at: Vector2) -> void:
 		return
 	var bonus: float = Pity.bonus(SaveManager.tx.fail_streak(ELEMENT_SHARD_KEY), m.element_shard_pity_step, m.element_shard_pity_cap)
 	var shard: SkillData = Loot.element_shard(RUN.element_skills, ids, shards, Pity.apply(m.element_shard_chance, bonus), _rng)
-	SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, shard != null)
+	# 실패 보정은 받을 때(판 정산) 초기화한다. 떨어진 조각을 못 받고 그만두면 보정이 남는다.
+	if shard == null:
+		SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, false)
 	if shard != null:
 		Events.loot_dropped.emit(shard, at + Vector2(14, 0))
 
@@ -300,6 +302,10 @@ func _end_run(victory: bool) -> void:
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool) -> int:
+	for item in _drops:
+		if item is SkillData and RUN.element_skills.has(item):
+			SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, true)
+			break
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	return RunSettlement.grant(_kills, waves().size() if victory else _wave_index - _start_index, victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
 
@@ -349,8 +355,8 @@ func weapon() -> WeaponData:
 
 ## 지금 입는 외형 부위 목록(성별·머리·장식, 그 뒤에 장착한 장신구 도형. 세이브에서 고른 것, 없으면 각 부위 첫 항목).
 func look() -> Array[LookData]:
-	# 세이브를 손으로 고쳐 안 연 외형을 골라 놓았으면 그 부위는 기본(첫 항목)을 입는다.
-	var selected: Dictionary = SaveManager.get_selected_look().duplicate()
+	# 세이브를 손으로 고쳐 안 연 외형을 골라 놓았거나 성별이 안 맞는 외형(옛 세이브)이면 그 부위는 기본(첫 항목)을 입는다.
+	var selected: Dictionary = LookSelect.fit_gender(RUN.looks, SaveManager.get_selected_look())
 	for look in RUN.looks:
 		if not Achievements.look_unlocked(look) and selected.get(LookSelect.KEYS[look.slot], "") == String(look.id):
 			selected[LookSelect.KEYS[look.slot]] = ""

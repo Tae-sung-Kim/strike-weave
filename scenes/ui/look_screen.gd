@@ -52,12 +52,12 @@ func _ready() -> void:
 	_buy_dialog.confirmed.connect(_buy)
 	add_child(_fuse_dialog)
 	add_child(_confirm)
-	_gear.confirm = _confirm
+	_gear.storage.confirm = _confirm
 	_build()
 
 
 func open() -> void:
-	_pending = SaveManager.get_selected_look().duplicate()
+	_pending = LookSelect.fit_gender(run.looks, SaveManager.get_selected_look())
 	_picker.lock()
 	_pending_weapon = RunManager.weapon()
 	_gear.load_from_save()
@@ -269,7 +269,7 @@ func _apply() -> void:
 		var look: LookData = LookSelect.pick(run.looks, slot as LookData.Slot, String(_pending.get(LookSelect.KEYS[slot], "")))
 		if look != null and look != LookSelect.pick(run.looks, slot as LookData.Slot, SaveManager.get_selected_look_id(slot as LookData.Slot)):
 			SaveManager.set_selected_look(look)
-	_pending = SaveManager.get_selected_look().duplicate()
+	_pending = LookSelect.fit_gender(run.looks, SaveManager.get_selected_look())
 	_pending_weapon = RunManager.weapon()
 	_picker.lock()
 	_refresh()

@@ -139,8 +139,8 @@ func test_fuse_asks_first_and_warns_about_trophy() -> void:
 	var uids: Array = [SaveManager.acc.gain(trophy)["uid"], SaveManager.acc.gain(normal)["uid"], SaveManager.acc.gain(normal)["uid"]]
 	SaveManager.acc.unequip("earring")  # 첫 낱개는 빈 칸에 자동 장착될 수 있다
 	s.open()
-	s._gear._picked = uids
-	s._gear._fuse_button.pressed.emit()
+	s._gear.storage._picked = uids
+	s._gear.storage._fuse_button.pressed.emit()
 	assert_true(s._confirm.visible, "조합 전에 확인 창")
 	assert_eq(SaveManager.get_accessory_items().size(), 3, "확인 전에는 재료가 그대로")
 	var text: String = ""
@@ -151,7 +151,7 @@ func test_fuse_asks_first_and_warns_about_trophy() -> void:
 	assert_string_contains(text, tr("ACC_FUSE_WARN_MIXED"), "섞임 경고")
 	s._confirm._cancel.pressed.emit()
 	assert_eq(SaveManager.get_accessory_items().size(), 3, "취소하면 그대로")
-	s._gear._fuse_button.pressed.emit()
+	s._gear.storage._fuse_button.pressed.emit()
 	s._confirm._ok.pressed.emit()
 	assert_eq(SaveManager.get_accessory_items().size(), 1, "확인하면 조합")
 	s.close()

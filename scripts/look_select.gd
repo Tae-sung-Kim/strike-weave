@@ -69,3 +69,13 @@ static func worn_in(worn: Array[LookData], slot: LookData.Slot) -> LookData:
 ## 고른 성별(id)에 맞는 외형인가(성별 전용이 아니면 늘 맞음).
 static func fits_gender(look: LookData, gender_id: String) -> bool:
 	return look.gender == &"" or String(look.gender) == gender_id
+
+
+## 고른 값(부위 키 → id)에서 고른 성별에 안 맞는 외형을 기본("")으로 바꾼 복사본. 옛 세이브(남녀 공용이던 장식)용.
+static func fit_gender(looks: Array[LookData], selected: Dictionary) -> Dictionary:
+	var out: Dictionary = selected.duplicate()
+	var gender: String = String(pick(looks, LookData.Slot.GENDER, String(out.get("gender", ""))).id)
+	for look in looks:
+		if not fits_gender(look, gender) and out.get(KEYS[look.slot], "") == String(look.id):
+			out[KEYS[look.slot]] = ""
+	return out
