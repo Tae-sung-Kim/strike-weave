@@ -22,7 +22,8 @@ signal door_offered(zones: Array)
 signal door_chosen(index: int)
 ## 단계 모드에서 단계를 깬 직후: 클리어 시간·기록을 보여 주고 다음 단계로 갈지 다시 도전할지 고르게 한다(info: stage, time, best, new_record).
 signal stage_clear_offered(info: Dictionary)
-signal stage_clear_chosen(retry: bool)
+## choice: &"next" 다음 단계, &"retry" 다시 도전, &"menu" 메인으로.
+signal stage_clear_chosen(choice: StringName)
 ## 다음 방의 속성 지역이 정해졌다(null = 지역 없음, 기본 맵). 웨이브가 시작되기 전에 보낸다.
 signal zone_changed(zone: RoomZone)
 ## 방 전환 암전이 걷히며 새 방이 보일 때(지역 이름 표시용).

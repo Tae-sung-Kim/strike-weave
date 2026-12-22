@@ -62,7 +62,7 @@ Five skill slots. Order is damage. Slash into Thrust, Ice into Fire: the order y
 
 ## 공개 전에 사람이 정할 것
 
-- 개발자(회사) 표기 이름: 실행 파일 `application/company_name`, `copyright`에 넣는다. 지금은 비워 둠.
+- 개발자 표기 이름: bigStar (2026-12-22 결정, `application/company_name`, `copyright`에 넣음).
 - 최종 이름과 상표 검색.
 - 스토어 큰 그림, 스크린샷, 짧은 영상.
 - 정식판 가격.

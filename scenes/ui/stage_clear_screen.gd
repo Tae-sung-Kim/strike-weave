@@ -1,7 +1,7 @@
 class_name StageClearScreen
 extends CanvasLayer
-# 책임: 단계를 깬 직후 클리어 시간과 기록을 보여 주고 "다음 단계 / 다시 도전"을 고르게 한다.
-# Events.stage_clear_offered를 받아 열고, 고르면 Events.stage_clear_chosen(retry)로 알린다. 게임이 멈춘 동안 동작한다(PROCESS_MODE_ALWAYS).
+# 책임: 단계를 깬 직후 클리어 시간과 기록을 보여 주고 "다음 단계 / 다시 도전 / 메인으로"를 고르게 한다.
+# Events.stage_clear_offered를 받아 열고, 고르면 Events.stage_clear_chosen(choice)로 알린다. 게임이 멈춘 동안 동작한다(PROCESS_MODE_ALWAYS).
 
 @export var dim_color: Color = Color(0.02, 0.02, 0.05, 0.7)
 @export var title_color: Color = Color(1, 0.86, 0.5)
@@ -15,6 +15,7 @@ var _title: Label
 var _info: Label
 var _next: Button
 var _retry: Button
+var _menu: Button
 
 
 func _ready() -> void:
@@ -50,9 +51,11 @@ func _build() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
 	box.add_child(buttons)
-	_next = _button("STAGE_CLEAR_NEXT", false)
-	_retry = _button("STAGE_CLEAR_RETRY", true)
-	# 다시 도전은 왼쪽, 진행(다음 단계)은 오른쪽.
+	_next = _button("STAGE_CLEAR_NEXT", &"next")
+	_retry = _button("STAGE_CLEAR_RETRY", &"retry")
+	_menu = _button("TO_MENU", &"menu")
+	# 메인으로·다시 도전은 왼쪽, 진행(다음 단계)은 오른쪽.
+	buttons.add_child(_menu)
 	buttons.add_child(_retry)
 	buttons.add_child(_next)
 
@@ -65,11 +68,11 @@ func _label(variation: StringName) -> Label:
 	return label
 
 
-func _button(text_key: String, retry: bool) -> Button:
+func _button(text_key: String, choice: StringName) -> Button:
 	var button: Button = Button.new()
 	button.text = text_key
 	button.custom_minimum_size = button_size
-	button.pressed.connect(_choose.bind(retry))
+	button.pressed.connect(_choose.bind(choice))
 	button.mouse_entered.connect(button.grab_focus)
 	return button
 
@@ -92,12 +95,13 @@ func _on_offered(info: Dictionary) -> void:
 	_info.add_theme_color_override("font_color", new_record_color if info["new_record"] else Color.WHITE)
 	_next.text = "STAGE_CLEAR_NEXT"
 	_retry.text = "STAGE_CLEAR_RETRY"
+	_menu.text = "TO_MENU"
 	show()
 	_next.grab_focus()
 
 
-func _choose(retry: bool) -> void:
+func _choose(choice: StringName) -> void:
 	if not InputGuard.is_open_for_input(_opened_msec, Time.get_ticks_msec(), input_guard_time):
 		return
 	hide()
-	Events.stage_clear_chosen.emit(retry)
+	Events.stage_clear_chosen.emit(choice)

@@ -54,7 +54,7 @@ func test_clearing_a_stage_opens_the_window_and_pauses() -> void:
 	assert_eq(_offered[0]["stage"], 1)
 	assert_true(get_tree().paused, "고르는 동안 게임이 멈춘다")
 	assert_true(_offered[0]["new_record"], "처음 깬 단계는 기록이 생긴다")
-	Events.stage_clear_chosen.emit(false)
+	Events.stage_clear_chosen.emit(&"next")
 	await get_tree().process_frame
 	assert_false(get_tree().paused)
 
@@ -69,12 +69,30 @@ func test_retry_selects_the_cleared_stage_as_start() -> void:
 	RunManager._start_index = 0
 	Events.wave_cleared.emit(2)
 	await get_tree().process_frame
-	Events.stage_clear_chosen.emit(true)
+	Events.stage_clear_chosen.emit(&"retry")
 	await get_tree().process_frame
 	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 3, "방금 깬 3단계부터 다시")
 	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
 	assert_eq(SaveManager.get_currency(), expected, "방금 깬 3단계까지 웨이브 보상에 들어간다")
 	assert_eq(SaveManager.data["achievements"]["stats"].get(AchievementRules.RUNS, 0.0), 1.0, "다시 도전도 판 수에 센다")
+
+
+func test_menu_keeps_rewards_and_selects_next_stage() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	SaveManager.data["weapon_stages"][RunManager.weapon_id()] = {"unlocked": 5, "selected": 5}
+	RunManager._wave_index = 2
+	RunManager._start_index = 0
+	Events.wave_cleared.emit(2)
+	await get_tree().process_frame
+	Events.stage_clear_chosen.emit(&"menu")
+	await get_tree().process_frame
+	assert_true(RunManager._ended, "메인으로 고르면 판이 끝난다")
+	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 4, "다음에 시작하면 4단계부터")
+	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	assert_eq(SaveManager.get_currency(), expected, "깬 단계까지 보상은 받는다")
 
 
 func _finish_after_clearing(start_selected: int, cleared_stage: int, unlocked: int) -> int:

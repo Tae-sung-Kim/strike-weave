@@ -206,10 +206,11 @@ func _on_wave_cleared(wave_index: int) -> void:
 		_end_run(true)
 		return
 	var run_id: int = _run_id
-	if mode().stage_spec != null and await _offer_stage_clear(run_id):
-		_retry_stage()
-		return
+	var choice: StringName = await _offer_stage_clear(run_id) if mode().stage_spec != null else &"next"
 	if run_id != _run_id:
+		return
+	if choice != &"next":
+		_leave_cleared_stage(choice == &"retry")
 		return
 	# 높은 각성(no_heal_from)부터는 웨이브 사이 회복이 없다.
 	if not GameMode.rule_on(mode().no_heal_from, tier_index()):
@@ -237,30 +238,30 @@ func _on_wave_cleared(wave_index: int) -> void:
 		Events.room_entered.emit(_zone)
 
 
-## 단계를 깬 직후 클리어 시간·기록을 보여 주고 다시 도전할지 고르게 한다(게임이 멈춘 채 기다린다). 다시 도전이면 true.
-func _offer_stage_clear(run_id: int) -> bool:
+## 단계를 깬 직후 클리어 시간·기록을 보여 주고 다음 단계·다시 도전·메인으로를 고르게 한다(게임이 멈춘 채 기다린다). 판이 바뀌었으면 &"stale".
+func _offer_stage_clear(run_id: int) -> StringName:
 	_choosing = true
 	get_tree().paused = true
 	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false)})
-	var retry: bool = await Events.stage_clear_chosen
+	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != _run_id:
-		return false
+		return &"stale"
 	_choosing = false
 	get_tree().paused = false
-	return retry
+	return choice
 
 
-## 방금 깬 단계를 처음부터 다시 한다: 이 단계를 시작 단계로 두고 판을 새로 시작한다(지금까지 번 보상은 정산된다).
-func _retry_stage() -> void:
+## 단계를 깬 뒤 판을 끝낸다(지금까지 번 보상은 정산된다). 다시 도전이면 이 단계를 시작 단계로 두고 새로 시작, 아니면 다음 단계를 골라 두고 메인으로.
+func _leave_cleared_stage(retry: bool) -> void:
 	if _ended:
 		return
 	_ended = true
-	SaveManager.set_selected_stage(weapon_id(), _ledger.last_cleared)
+	SaveManager.set_selected_stage(weapon_id(), _ledger.last_cleared if retry else _ledger.last_cleared + 1)
 	# 방금 깬 단계도 지나온 웨이브로 센다(아직 다음 웨이브로 안 넘어갔으므로).
 	_wave_index += 1
 	_grant_reward(false)
 	Achievements.record_run(mode(), false, tier_index(), clear_time(), _kills, _wave_index)
-	_go_to(ARENA_SCENE)
+	_go_to(ARENA_SCENE if retry else MENU_SCENE)
 
 
 

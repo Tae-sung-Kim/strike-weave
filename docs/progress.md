@@ -2417,3 +2417,8 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 한 일: `docs/playtest.md` 다시 씀(판 안 선택 없음, 단계 모드·보스 러시·각성, 그만두기 보상 없음, 판 밖 성장·합성 무기·모으기, 게임패드 기본 배치(사용자 확인함), 피드백 질문 7개), 개발자용 내보내기 메모는 `docs/GAME_INFO.md` "내보내기와 배포"로 옮김. `docs/store.md`에 두 가지 도전·모으는 재미(한·영) 추가, 태그에서 pixel art 빼고 boss-rush·minimalist·offline. `GAME_INFO.md` 화면 설명 "픽셀 아트" → 도형 그림. 배포 zip용 `assets/CREDITS.txt`(효과음 CC0, 나눔고딕 SIL OFL 1.1 전문, Godot 엔진 MIT 라이선스와 구성 요소 표기 `Engine.get_license_text/get_copyright_info`) 만들고 CREDITS.md에 안내. 게임패드는 사용자가 확인함.
 - 다음 할 일: 내보내기 템플릿 설치(사용자) → 개발자 이름 정하기(사용자) → 내보내기·실행 확인 → itch.io Draft.
 - 막힌 점: 없음.
+
+## 2026-12-22 (첫 내보내기, 단계 클리어 메인으로, 시작 그림)
+- 한 일: 내보내기 템플릿 4.7.2 설치(사용자). 개발자 이름 bigStar(`export_presets.cfg` `company_name`·`copyright`, GAME_INFO). `.gutconfig.json` 내보내기 제외. 단계 클리어 창에 "메인으로" 버튼(`Events.stage_clear_chosen` bool → `&"next"/&"retry"/&"menu"`, `RunManager._leave_cleared_stage`: 깬 단계까지 보상·판 수 정산, 다음 단계를 골라 두고 메인으로), 테스트 1개(GUT 588). 시작 그림을 Godot 로고 대신 게임 아이콘(`boot_splash/image` = icon_256, 원래 크기). Windows·Web 내보내고 `builds/dist/strikeweave-win.zip`·`strikeweave-web.zip`(CREDITS.txt 포함).
+- 다음 할 일: 사용자 F5·exe 확인 → itch.io Draft.
+- 막힌 점: 에디터를 켠 채 명령줄 내보내기를 하면 에디터에 `SaveData` 클래스 못 찾음 오류가 잠깐 뜰 수 있음(추측, 프로젝트 다시 불러오기로 해결).
