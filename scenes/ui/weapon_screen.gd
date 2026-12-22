@@ -126,7 +126,7 @@ func _selected_weapon() -> WeaponData:
 	return WeaponSelect.pick(run.weapons, SaveManager.get_selected_weapon_id(), SaveManager.unlocked_weapon_ids())
 
 
-## 무기 카드: 3열 격자(윗줄 기본 무기, 아랫줄 합성 무기가 자기 계열 아래), 같은 폭 카드(쓰는 무기는 √, 안 산 무기는 잠김 글자). 보고 있는 카드는 금색 굵은 테두리.
+## 무기 카드: 3열 격자(윗줄 기본 무기, 아랫줄 합성 무기가 자기 계열 아래), 같은 폭 카드(쓰는 무기는 "(장착)", 안 산 무기는 잠김 글자). 보고 있는 카드는 금색 굵은 테두리.
 func _rebuild_cards(unlocked: Array) -> void:
 	for child in cards.get_children():
 		cards.remove_child(child)

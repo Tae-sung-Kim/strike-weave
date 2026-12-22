@@ -104,7 +104,7 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 	_add_row(detail_grid, tr(weapon.trait_name), trait_text(weapon), name_color)
 	for i in weapon.bonus_levels.size():
 		var reached: bool = owned and level >= weapon.bonus_levels[i]
-		_add_row(_bonus_grid, ("√ +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
+		_add_row(_bonus_grid, ("● +%d" if reached else "+%d") % weapon.bonus_levels[i], bonus_text(weapon, i), name_color if reached else dim_color)
 	_warn_label.text = ""
 	_warn_label.add_theme_color_override("font_color", drop_warn_color)
 	if not owned:
