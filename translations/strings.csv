@@ -847,4 +847,8 @@ ITEM_RUNE,%s 룬,%s Rune
 STAGE_CLEAR_PART_KILLS,처치 +%s,Kills +%s
 STAGE_CLEAR_PART_STAGES,단계 보상 +%s,Stage reward +%s
 STAGE_CLEAR_PART_FIRST,첫 클리어 보너스 +%s,First clear bonus +%s
-STAGE_CLEAR_KEEP_HINT,✓ 여기까지 번 것은 모두 받았어요,✓ Everything so far is yours
+STAGE_CLEAR_KEEP_HINT,✓ 재화를 받았어요,✓ Gold received
+STAGE_CLEAR_KEEP_HINT_ITEMS,✓ 재화와 아이템을 받았어요 (아이템은 보관함으로),✓ Gold and items received (items go to storage)
+PAUSE_QUIT_LOSES,다시 하기·메인으로: 지금 단계에서 얻은 %s는 받지 못해요,Try again or Main Menu: you lose this stage's %s
+PAUSE_QUIT_GOLD,재화 %s,%s gold
+PAUSE_QUIT_ITEMS,아이템 %d개,%d items

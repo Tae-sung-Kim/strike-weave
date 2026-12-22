@@ -2426,4 +2426,5 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 재화 표시 정리: 단계를 깨면 그 단계 웨이브 보상(+10)이 다음 웨이브가 시작될 때에야 HUD에 더해져서, "획득 재화 6"인데 메인으로 가면 16을 받는 어긋남이 있었다. `RunManager.pending_reward(just_cleared)`로 깬 직후 바로 반영. HUD는 "재화 보유 (+이번 판)"(`HUD_REWARD`)로 항상 보유 재화를 보여 준다. 단계 클리어 창에 보상 카드(이번 판 재화 +N (보유 A → B), 주운 아이템 칩, 같은 것은 ×N) 추가(`StageClearScreen.item_counts`). 테스트 2개(GUT 590).
 - 단계 클리어 카드에 재화 내역(처치 · 단계 보상 · 첫 클리어 보너스, 0이면 뺌, `StageClearScreen.reward_parts`)과 경고 "지금 나가면 모두 받아요. 다음 단계에서 그만두면 잃어요"(`STAGE_CLEAR_KEEP_HINT`) 추가. 테스트 1개(GUT 591).
 - 규칙 변경(사용자 결정 2026-12-22): 단계 모드에서 "다음 단계"를 고르면 그때까지 번 재화·아이템을 바로 받는다(`RunManager._bank_cleared_stage`, `_banked_kills`·`_banked_waves`). 일시정지에서 그만두면 지금 단계에서 번 것만 잃는다. 클리어 카드 "받은 재화", 경고 문구, `GUIDE_QUIT`, playtest, GDD 판 수·일시정지 줄 고침. 테스트 1개(GUT 592).
-- HUD 재화가 단계 클리어 때 커진 채 멈추던 것 고침(튀는 Tween을 `TWEEN_PAUSE_PROCESS`로). 클리어 카드 경고를 연한 초록 "✓ 여기까지 번 것은 모두 받았어요"로 줄임.
+- HUD 재화가 단계 클리어 때 커진 채 멈추던 것 고침(튀는 Tween을 `TWEEN_PAUSE_PROCESS`로). 클리어 카드 경고를 연한 초록 "✓ 재화를 받았어요" (아이템이 있으면 "✓ 재화와 아이템을 받았어요 (아이템은 보관함으로)")로 줄임.
+- 일시정지 안내 상자 맨 아래에 잃을 게 있을 때만 붉은 줄 "다시 하기·메인으로: 지금 단계에서 얻은 재화 +N · 아이템 N개는 받지 못해요"(`PauseMenu.quit_warning`, `reward_changed`·`bag_changed`로 받음). 테스트 `test_pause_quit_warning.gd`(GUT 594).

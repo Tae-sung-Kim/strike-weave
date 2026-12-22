@@ -101,7 +101,6 @@ func _build_loot_card() -> PanelContainer:
 	_items.add_theme_constant_override("v_separation", 4)
 	inner.add_child(_items)
 	_keep_hint = _small_label(Color(0.6, 0.9, 0.7, 0.7))
-	_keep_hint.text = "STAGE_CLEAR_KEEP_HINT"
 	inner.add_child(_keep_hint)
 	return card
 
@@ -165,6 +164,7 @@ func _fill_loot(info: Dictionary) -> void:
 	_items_title.text = "STAGE_CLEAR_ITEMS"
 	_items_title.visible = not groups.is_empty()
 	_items.visible = not groups.is_empty()
+	_keep_hint.text = "STAGE_CLEAR_KEEP_HINT" if groups.is_empty() else "STAGE_CLEAR_KEEP_HINT_ITEMS"
 	for group in groups:
 		var text: String = _item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"])
 		_items.add_child(UiSkin.chip(text, _item_color(group["item"]), chip_bg, 10))

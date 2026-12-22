@@ -16,6 +16,9 @@ var _pad: bool = false
 var _layout: Control
 var _help_box: PanelContainer
 var _help_lines: VBoxContainer
+## 지금 단계에서 아직 받지 않은 재화·아이템 수. 그만두면 잃는다는 안내에 쓴다.
+var _at_risk_gold: int = 0
+var _at_risk_items: int = 0
 
 @onready var root: Control = $Root
 @onready var frame_panel: Control = $Root/Frame
@@ -38,6 +41,8 @@ func _ready() -> void:
 	Events.pause_changed.connect(_on_pause_changed)
 	Events.skill_slots_changed.connect(func(skills: Array[SkillData]) -> void: _skills = skills)
 	Events.input_device_changed.connect(func(pad: bool) -> void: _pad = pad)
+	Events.reward_changed.connect(func(amount: int) -> void: _at_risk_gold = amount)
+	Events.bag_changed.connect(func(items: Array) -> void: _at_risk_items = items.size())
 	_build_skill_list()
 	_build_help()
 	resume_button.pressed.connect(Events.pause_requested.emit)
@@ -138,6 +143,9 @@ func _refresh_help() -> void:
 		lines.append(tr("HELP_KEY_MOVE") % [_move_keys(), _key(InputHint.text(&"dodge", false))])
 		lines.append(tr("HELP_KEY_ATTACK") % _key(InputHint.text(&"attack", false)))
 		lines.append(tr("HELP_KEY_SKILLS") % [" / ".join(skill_keys), _key(InputHint.text(&"pause", false).replace("Escape", "Esc"))])
+	var warning: String = quit_warning(_at_risk_gold, _at_risk_items, tr("PAUSE_QUIT_LOSES"), tr("PAUSE_QUIT_GOLD"), tr("PAUSE_QUIT_ITEMS"))
+	if warning != "":
+		lines.append("[color=#e8a080]%s[/color]" % warning)
 	for text in lines:
 		var line: RichTextLabel = RichTextLabel.new()
 		line.bbcode_enabled = true
@@ -147,6 +155,18 @@ func _refresh_help() -> void:
 		line.add_theme_font_size_override("normal_font_size", 10)
 		line.text = text
 		_help_lines.add_child(line)
+
+
+## 그만두면 잃는 것 안내(순수 계산). 잃을 게 없으면 빈 글자.
+static func quit_warning(gold: int, items: int, line_format: String, gold_format: String, items_format: String) -> String:
+	if gold <= 0 and items <= 0:
+		return ""
+	var parts: PackedStringArray = []
+	if gold > 0:
+		parts.append(gold_format % ("+" + NumberFormat.group(gold)))
+	if items > 0:
+		parts.append(items_format % items)
+	return line_format % " · ".join(parts)
 
 
 ## 키 이름을 금색으로 강조하는 글자(BBCode).
