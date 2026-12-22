@@ -2432,3 +2432,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - Esc 안내: 일시정지 창의 조작 안내에서 빼고, 게임 중 HUD 오른쪽 아래에 키 모양 칸 "[Esc] 일시정지"(패드면 Start, `HUD_PAUSE_HINT`).
 - HUD Esc 안내를 키 모양 칸으로, 시그널은 람다 대신 메서드(`_refresh_pause_key`, HUD가 사라질 때 끊기게). 패드 화면을 키보드와 맞춤: 일시정지 조작 안내를 같은 세 줄(이동·회피 / 평타·조준 / 스킬)과 금색 버튼 이름으로(`HELP_PAD_ATTACK`·`LSTICK`·`RSTICK`, 옛 `HELP_PAD_MOVE/BUTTONS/MENU` 지움). 첫 판 안내(`tutorial_hint.gd`)가 패드면 패드 버튼 이름을 보이게(`TUT_MOVE_PAD`).
 - 출시 준비: itch.io 커버(`builds/dist/itch/cover_630x500.png`, 메인 메뉴 캐릭터 그림 + 제목)와 스크린샷 5장(메뉴·스킬·외형·가이드·전투) 만듦. itch 페이지 입력값을 `docs/itch_page.md`로 정리(기본 칸, 업로드, Embed, 영·한 소개글, SmartScreen 안내, 태그, 메타데이터).
+- 웹 빌드 첫 실행(itch Draft, 사용자): 소리·실행 정상. "✓"가 나눔고딕에 없어 웹에서 네모(2713)로 보임 → "√"로 바꿈(번역 3곳, `weapon_detail.gd`). 전체 글자 검사에서 빠진 글자는 이것뿐. 다시 내보내고 zip 갱신.
