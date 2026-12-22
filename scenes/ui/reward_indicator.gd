@@ -1,6 +1,6 @@
 class_name RewardIndicator
 extends Label
-# 책임: 이번 판에 쌓인 재화 표시. Events.reward_changed를 받아 "획득 재화 N"을 보이고, 늘 때 작게 튄다.
+# 책임: 보유 재화와 이번 판에 쌓인 재화 표시. Events.reward_changed를 받아 "재화 보유 (+이번 판)"을 보이고, 늘 때 작게 튄다.
 
 @export var text_format: String = "HUD_REWARD"
 @export var color: Color = Color(1.0, 0.85, 0.3)
@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func _on_reward_changed(amount: int) -> void:
-	text = tr(text_format) % NumberFormat.group(amount)
+	text = tr(text_format) % [NumberFormat.group(SaveManager.get_currency()), NumberFormat.group(amount)]
 	if amount > _shown and _shown >= 0:
 		if _tween != null and _tween.is_valid():
 			_tween.kill()

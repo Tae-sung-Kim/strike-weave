@@ -117,3 +117,31 @@ func test_run_without_a_clear_keeps_the_chosen_stage() -> void:
 
 func test_next_start_never_passes_the_unlocked_stage() -> void:
 	assert_eq(await _finish_after_clearing(2, 6, 6), 6)
+
+
+func test_item_counts_groups_same_item_in_pick_order() -> void:
+	var a: Resource = Resource.new()
+	var b: Resource = Resource.new()
+	var groups: Array[Dictionary] = StageClearScreen.item_counts([a, b, a])
+	assert_eq(groups.size(), 2)
+	assert_eq(groups[0]["item"], a)
+	assert_eq(groups[0]["count"], 2)
+	assert_eq(groups[1]["count"], 1)
+	assert_true(StageClearScreen.item_counts([]).is_empty())
+
+
+func test_clear_window_reward_counts_the_cleared_stage() -> void:
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	SaveManager.data["weapon_stages"][RunManager.weapon_id()] = {"unlocked": 5, "selected": 5}
+	RunManager._wave_index = 2
+	RunManager._start_index = 2
+	Events.wave_cleared.emit(2)
+	await get_tree().process_frame
+	var expected: int = RunReward.total(RunManager._kills, 1, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	assert_eq(_offered[0]["reward"], expected, "방금 깬 단계 보상이 창에 바로 보인다")
+	Events.stage_clear_chosen.emit(&"menu")
+	await get_tree().process_frame
+	assert_eq(SaveManager.get_currency(), expected, "창에 보인 만큼 받는다")

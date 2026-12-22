@@ -135,9 +135,9 @@ func clear_time() -> float:
 	return _game_time - (_wave_started_at if mode().stage_spec != null else _run_started_at)
 
 
-## 지금까지 쌓인 판 보상(승리 보너스 제외).
-func pending_reward() -> int:
-	return RunReward.total(_kills, _wave_index - _start_index, false, RUN, mode(), tier(), tier_index()) + _stage_bonus
+## 지금까지 쌓인 판 보상(승리 보너스 제외). just_cleared = 방금 깬 웨이브(아직 다음으로 안 넘어감)도 센다.
+func pending_reward(just_cleared: bool = false) -> int:
+	return RunReward.total(_kills, _wave_index - _start_index + (1 if just_cleared else 0), false, RUN, mode(), tier(), tier_index()) + _stage_bonus
 
 
 func _start_wave() -> void:
@@ -202,6 +202,8 @@ func _on_wave_cleared(wave_index: int) -> void:
 		return
 	_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, clear_time(), _kills, is_last_wave(_wave_index))
 	_record_stage_clear()
+	# 방금 깬 웨이브 보상까지 바로 보여 준다(그만둬도 이만큼 받는다).
+	Events.reward_changed.emit(pending_reward(true))
 	if is_last_wave(_wave_index):
 		_end_run(true)
 		return
@@ -242,7 +244,7 @@ func _on_wave_cleared(wave_index: int) -> void:
 func _offer_stage_clear(run_id: int) -> StringName:
 	_choosing = true
 	get_tree().paused = true
-	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false)})
+	Events.stage_clear_offered.emit({"stage": _ledger.last_cleared, "time": _ledger.last_clear_time, "best": _ledger.best_time(mode(), weapon_id()), "new_record": _ledger.last_hit.get("changed", false), "reward": pending_reward(true), "currency": SaveManager.get_currency(), "drops": _drops.duplicate()})
 	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != _run_id:
 		return &"stale"
@@ -465,7 +467,6 @@ func _record_stage_clear() -> void:
 	var stage: int = _wave_index + 1
 	if SaveManager.record_stage_clear(weapon_id(), stage):
 		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
-		Events.reward_changed.emit(pending_reward())
 	# 보스 단계를 깨면 지금 고른 시련이 가장 높은 열린 시련일 때 다음 시련이 열린다.
 	if StageGen.is_boss(stage, spec):
 		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), true)

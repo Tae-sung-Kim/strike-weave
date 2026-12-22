@@ -8,6 +8,12 @@ extends CanvasLayer
 @export var new_record_color: Color = Color(1.0, 0.9, 0.4)
 ## 결과 화면 버튼과 같은 크기.
 @export var button_size: Vector2 = Vector2(80, 24)
+@export var loot_card_size: Vector2 = Vector2(240, 0)
+@export var card_color: Color = Color(0.08, 0.08, 0.13, 0.85)
+@export var card_border_color: Color = Color(0.85, 0.7, 0.4, 0.5)
+@export var chip_bg: Color = Color(0.16, 0.16, 0.24)
+@export var skill_chip_color: Color = Color(0.6, 0.85, 1.0)
+@export var accessory_chip_color: Color = Color(1.0, 0.85, 0.55)
 ## 열린 뒤 이 시간(초) 동안은 선택 입력을 무시한다(연타 방지).
 @export var input_guard_time: float = 0.8
 
@@ -17,6 +23,9 @@ var _info: Label
 var _next: Button
 var _retry: Button
 var _menu: Button
+var _reward: Label
+var _items_title: Label
+var _items: HFlowContainer
 
 
 func _ready() -> void:
@@ -48,6 +57,7 @@ func _build() -> void:
 	box.add_child(_title)
 	_info = _label(&"")
 	box.add_child(_info)
+	box.add_child(_build_loot_card())
 	var buttons: HBoxContainer = HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
@@ -59,6 +69,36 @@ func _build() -> void:
 	buttons.add_child(_menu)
 	buttons.add_child(_retry)
 	buttons.add_child(_next)
+
+
+## 이번 판 보상 카드: 재화 한 줄, 그 아래 주운 아이템 칩(같은 것은 ×N으로 묶음).
+func _build_loot_card() -> PanelContainer:
+	var card: PanelContainer = PanelContainer.new()
+	card.custom_minimum_size = loot_card_size
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = card_color
+	style.border_color = card_border_color
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", style)
+	var inner: VBoxContainer = VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 4)
+	card.add_child(inner)
+	_reward = _label(&"")
+	_reward.add_theme_color_override("font_color", title_color)
+	inner.add_child(_reward)
+	_items_title = _label(&"")
+	_items_title.add_theme_font_size_override("font_size", 9)
+	_items_title.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	inner.add_child(_items_title)
+	_items = HFlowContainer.new()
+	_items.alignment = FlowContainer.ALIGNMENT_CENTER
+	_items.add_theme_constant_override("h_separation", 4)
+	_items.add_theme_constant_override("v_separation", 4)
+	inner.add_child(_items)
+	return card
 
 
 func _label(variation: StringName) -> Label:
@@ -94,11 +134,56 @@ func _on_offered(info: Dictionary) -> void:
 	_title.text = text[0]
 	_info.text = "\n".join(text.slice(1))
 	_info.add_theme_color_override("font_color", new_record_color if info["new_record"] else Color.WHITE)
+	_fill_loot(info)
 	_next.text = "STAGE_CLEAR_NEXT"
 	_retry.text = "STAGE_CLEAR_RETRY"
 	_menu.text = "TO_MENU"
 	show()
 	_next.grab_focus()
+
+
+func _fill_loot(info: Dictionary) -> void:
+	var reward: int = info.get("reward", 0)
+	var owned: int = info.get("currency", 0)
+	_reward.text = tr("STAGE_CLEAR_REWARD") % [NumberFormat.group(reward), NumberFormat.group(owned), NumberFormat.group(owned + reward)]
+	for child in _items.get_children():
+		child.queue_free()
+	var groups: Array[Dictionary] = item_counts(info.get("drops", []))
+	_items_title.text = "STAGE_CLEAR_ITEMS"
+	_items_title.visible = not groups.is_empty()
+	_items.visible = not groups.is_empty()
+	for group in groups:
+		var text: String = _item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"])
+		_items.add_child(UiSkin.chip(text, _item_color(group["item"]), chip_bg, 10))
+
+
+## 같은 아이템(같은 리소스)을 묶어 주운 순서대로 돌려준다(순수 계산). [{item, count}]
+static func item_counts(items: Array) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for item in items:
+		var found: bool = false
+		for group in out:
+			if group["item"] == item:
+				group["count"] += 1
+				found = true
+				break
+		if not found:
+			out.append({"item": item, "count": 1})
+	return out
+
+
+func _item_text(item: Resource) -> String:
+	if item is SkillData:
+		return (item as SkillData).title()
+	if item is AccessoryData:
+		return (item as AccessoryData).label_text()
+	return tr("ITEM_RUNE") % (item as ElementData).name_text()
+
+
+func _item_color(item: Resource) -> Color:
+	if item is ElementData:
+		return Color((item as ElementData).color, 1.0)
+	return skill_chip_color if item is SkillData else accessory_chip_color
 
 
 func _choose(choice: StringName) -> void:

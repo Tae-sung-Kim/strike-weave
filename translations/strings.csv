@@ -265,7 +265,7 @@ WEAPON_BONUS_FOCUS,집중 최대 +%s%%p,Max focus +%s%%
 SKILL_ARCANE_BARRIER,마법 방벽,Arcane Barrier
 SKILL_FOCUS_BURST,집중 폭발,Focus Burst
 TAG_BREAKER,방패깨기,Shield Break
-HUD_REWARD,획득 재화 %s,Gold earned %s
+HUD_REWARD,재화 %s (+%s),Gold %s (+%s)
 WEAPON_SECTION_BONUS,단계 보너스,Level bonuses
 WEAPON_SECTION_STATS,능력치,Stats
 SKILL_METEOR,낙성,Skyfall
@@ -841,3 +841,6 @@ CONFIRM_COST,비용: 재화 %s,Cost: %s gold
 CONFIRM_FAIL_GOLD,성공 확률 %d%%. 실패하면 재화를 잃어요,Success %d%%. Gold is lost on failure
 CONFIRM_FAIL_RUNES,성공 확률 %d%%. 실패하면 재료 룬과 재화를 잃어요,Success %d%%. Runes and gold are lost on failure
 RUNE_FUSE_WARN_LOST,재료 룬은 사라져요,The material runes are used up
+STAGE_CLEAR_REWARD,이번 판 재화 +%s (보유 %s → %s),Run gold +%s (%s → %s)
+STAGE_CLEAR_ITEMS,주운 아이템,Items found
+ITEM_RUNE,%s 룬,%s Rune
