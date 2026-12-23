@@ -56,6 +56,9 @@ func _on_run_result_ready(result: Dictionary) -> void:
 	var victory: bool = result["victory"]
 	title.text = tr(result["end_text"] if result["end_text"] != "" else (victory_text if victory else defeat_text))
 	title.add_theme_color_override("font_color", victory_color if victory or result["end_text"] != "" else defeat_color)
+	# 무한 모드는 늘 쓰러져 끝나므로 신기록이면 제목으로 크게 알린다.
+	if result.get("endless_new_best", false):
+		title.text = tr(new_record_text)
 	_result = result
 	_body_template = tr(body_format)
 	_show_count(0.0)
@@ -113,6 +116,9 @@ func _show_count_text(t: float) -> void:
 	var tier_line: String = tr(tier_base_text) if _result["tier"] == 0 else tr(tier_format if RunManager.mode().stage_spec != null else tier_format + "_RUSH") % _result["tier"]
 	if _result["tier_unlocked"]:
 		tier_line += "\n" + tr(tier_unlocked_text)
+	if _result.get("endless", false):
+		body.text = tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], endless_block(), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
+		return
 	var record_line: String = record_block()
 	if _result["result_format"] != "":
 		body.text = record_line + tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
@@ -148,6 +154,15 @@ func record_block() -> String:
 		if last[0] > 0:
 			lines.append(tr("RESULT_LAST_CLEAR") % [tr(unit) % last[0], RunRecords.time_text(last[1])])
 	return "\n".join(lines) + "\n\n" if not lines.is_empty() else ""
+
+## 무한 모드 결과 가운데 글자: 판 시간·처치, 새로 열린 시작 지점(있으면).
+func endless_block() -> String:
+	var lines: PackedStringArray = [tr("RESULT_ENDLESS_STATS") % [RunRecords.time_text(_result.get("run_time", 0.0)), _result["kills"]]]
+	if _result.get("items", 0) > 0:
+		lines.append(tr("RESULT_ENDLESS_ITEMS") % _result["items"])
+	if _result.get("new_start", 0) > 0:
+		lines.append(tr("RESULT_ENDLESS_START") % _result["new_start"])
+	return "\n".join(lines)
 
 ## 제목 밑 가로 구분선(다른 창과 같은 모양).
 func _add_title_rule(at: Vector2, width: float) -> void:

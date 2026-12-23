@@ -857,3 +857,8 @@ TUT_MOVE_PAD,%s: 이동 (%s로 조준),%s: Move (%s to aim)
 MODE_ENDLESS,무한 모드,Endless Mode
 MENU_ENDLESS_LOCKED,"무한 모드 (단계 모드 %d단계 클리어 시 해금)","Endless Mode (clear stage %d in Stage Mode)"
 ENDLESS_STAGE_LABEL,시작 %d단계 / 최고 %d단계,Start %d / Best %d
+RESULT_ENDLESS_TITLE,도전 종료,Run Over
+RESULT_ENDLESS_BODY,"클리어 %d단계 (최고 %d단계)\n%s\n\n재화 +%s (보유 %s)","Cleared stage %d (best %d)\n%s\n\nGold +%s (Total %s)"
+RESULT_ENDLESS_STATS,시간 %s · 처치 %d,Time %s · Kills %d
+RESULT_ENDLESS_START,새 시작 지점: %d단계부터 도전 가능!,New start point: stage %d!
+RESULT_ENDLESS_ITEMS,아이템 %d개 획득 (보관함으로),%d items (sent to storage)

@@ -28,6 +28,9 @@ var _failed_waves: int = 0
 var _run_best: int = 0
 ## 무한 모드: 방금 깬 단계가 아직 다음 단계로 안 넘어감(쉬는 동안 끝나도 그 단계 보상을 받게).
 var _cleared_pending: bool = false
+## 무한 모드 결과 화면용: 판 시작 때 최고 기록, 이번 판에 새로 열린 시작 지점(0이면 없음).
+var _endless_best_before: int = 0
+var _new_start: int = 0
 ## 판을 시작할 때 열려 있던 시련 단계(보스 단계를 깨면 판 도중에 열려서, 결과 화면의 "새 시련" 표시에 쓴다).
 var _tier_at_start: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
@@ -103,15 +106,15 @@ func _set_menu_paused(paused: bool) -> void:
 
 
 ## 일시정지 메뉴에서 그만둔다: 포기라서 보상이 없다(이번 판에 주운 아이템·재화도 사라진다). 결과 화면 없이 넘어간다.
-## 무한 모드는 쓰러진 것과 같이 번 것을 모두 받고 끝난다.
+## 무한 모드는 쓰러진 것과 같이 번 것을 모두 받고 결과 화면을 연다(다시 하기·메인으로는 결과 화면에서).
 func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
-	_ended = true
 	if mode().endless:
-		_grant_reward(false)
-		_go_to(ARENA_SCENE if retry else MENU_SCENE)
+		_set_menu_paused(false)
+		_end_run(false, true)
 		return
+	_ended = true
 	_ledger.remember_stage(mode(), weapon_id())
 	_drops.clear()
 	_go_to(ARENA_SCENE if retry else MENU_SCENE)
@@ -134,6 +137,8 @@ func _on_arena_ready() -> void:
 	_failed_waves = 0
 	_run_best = 0
 	_cleared_pending = false
+	_new_start = 0
+	_endless_best_before = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
 	_run_started_at = _game_time
 	_ledger.reset()
 	_drops.clear()
@@ -320,7 +325,8 @@ func _on_player_died() -> void:
 	_end_run(false)
 
 
-func _end_run(victory: bool) -> void:
+## quit = 무한 모드에서 일시정지로 나감(판 수·업적에는 안 센다).
+func _end_run(victory: bool, quit: bool = false) -> void:
 	if _ended:
 		return
 	_ended = true
@@ -329,8 +335,10 @@ func _end_run(victory: bool) -> void:
 	Events.run_ended.emit(victory)
 	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
+	var items: int = _drops.size()
 	var reward: int = _grant_reward(victory)
-	Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
+	if not quit:
+		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
@@ -338,6 +346,11 @@ func _end_run(victory: bool) -> void:
 	if mode().endless:
 		result["cleared"] = _run_best
 		result["total_waves"] = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
+		result["endless"] = true
+		result["endless_new_best"] = _run_best > _endless_best_before
+		result["run_time"] = _game_time - _run_started_at
+		result["new_start"] = _new_start
+		result["items"] = items
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
@@ -534,7 +547,9 @@ func _record_stage_clear() -> void:
 	if mode().endless:
 		_run_best = stage
 		_cleared_pending = true
-		EndlessProgress.record_clear(entries, weapon_id(), stage, StageGen.is_boss(stage, spec))
+		var opened: int = EndlessProgress.record_clear(entries, weapon_id(), stage, StageGen.is_boss(stage, spec))
+		if opened > 0:
+			_new_start = opened
 		SaveManager.save()
 		return
 	if not SaveManager.record_stage_clear(weapon_id(), stage):
