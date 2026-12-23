@@ -633,7 +633,7 @@ GUIDE_BOOST,"· 스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스
 GUIDE_NO_RUNE,"· 룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","· Skills without a rune deal %d%% more damage."
 GUIDE_BASIC_ATTACK,"· 평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","· Basic attacks deal fixed damage and do not affect combo order."
 GUIDE_DODGE,"· 회피하는 순간 아주 짧게 무적이 돼요.\n· 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요.","· Dodging grants a brief moment of invincibility.\n· Dodge right as an attack lands for a Perfect Dodge (brief slow-motion)."
-GUIDE_QUIT,"· 일시정지에서 그만두면 지금 단계에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요). 단계를 깰 때마다 그때까지 번 것은 바로 받아요.","· Quitting from the pause menu forfeits the gold and items from the current stage (falling in battle keeps them). Each stage you clear pays out right away."
+GUIDE_QUIT,"· 단계 모드: 일시정지에서 그만두면 지금 단계에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요). 단계를 깰 때마다 그때까지 번 것은 바로 받아요.\n· 무한 모드: 나가도 번 것을 모두 받아요.","· Stage Mode: quitting from the pause menu forfeits the gold and items from the current stage (falling in battle keeps them). Each stage you clear pays out right away.\n· Endless Mode: quitting keeps everything you earned."
 GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요.\n초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag.\nGreen raises, red lowers."
 GUIDE_REACTION_INTRO,"상태가 걸린 적에게 다른 속성을 맞히면 반응이 터져요. ×는 대미지 배율이에요.","Hit a status-afflicted enemy with another element to trigger a reaction. × is the damage multiplier."
 GUIDE_REACTION_CAUSES,속성 공격이 남기는 상태,Status left by each element
@@ -866,3 +866,6 @@ RESULT_OK,확인,OK
 RESULT_ITEMS_MORE,외 %d종,+%d more
 MENU_ENDLESS_RULES,보스를 잡으면 다음 시작 지점이 열려요,Beat a boss to open the next start point
 ACC_STAT_LIFE_STEAL,흡혈 +%s%% (스킬),Life steal +%s%% (skills)
+GUIDE_MODE_ENDLESS,"클리어 창 없이 단계가 쉬지 않고 이어져요.\n· 단계 모드 %d단계를 깨면 열려요. 시련은 없어요.\n· 보스(%d단계마다)를 잡으면 체력이 모두 차고, 그다음 단계가 시작 지점으로 열려요.\n· 단계 사이에는 회복이 없어요.\n· 단계 보상·아이템 드랍은 단계 모드의 %d%%예요. 첫 클리어 보너스는 두 모드가 같이 써요 (한 번만).\n· 쓰러지거나 나가면 번 것을 모두 받아요. 기록은 클리어한 가장 높은 단계예요.","Stages continue non-stop with no clear window.\n· Unlocks after clearing stage %d in Stage Mode. No trials.\n· Beating a boss (every %d stages) fully heals you and opens the next stage as a start point.\n· No healing between stages.\n· Stage rewards and item drops are %d%% of Stage Mode. First-clear bonuses are shared between both modes (once).\n· Falling or quitting keeps everything you earned. Your record is the highest stage cleared."
+GUIDE_STAGE_TIME,"· 제한 시간 = 적 수 × %s초 + %d초 (최대 %d초). 넘기면 남은 적과 함께 다음 단계로 넘어가지만 그 단계는 실패예요 (열리지 않고 단계 보상 없음).","· Time limit = enemies × %ss + %ds (max %ds). Running out moves you on with the leftovers, but that stage counts as failed (no unlock, no stage reward)."
+GUIDE_LIFE_STEAL,"   평타·반응 제외 · 합계 최대 %s%% · 적 한 마리당 최대 체력 %s%% (보스 %s%%) · 1초에 최대 %s%%","   No basic attacks or reactions · up to %s%% total · %s%% of max HP per enemy (%s%% per boss hit) · %s%% per second"

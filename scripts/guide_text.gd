@@ -168,19 +168,28 @@ static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 			element_affix = a
 			elements.append(_tag(a.element))
 		else:
-			out.append(line(AccessoryBonus.range_text(a.stat, a.value_min, a.value_max, a.element)))
+			var text: String = AccessoryBonus.range_text(a.stat, a.value_min, a.value_max, a.element)
+			# 흡혈은 상한을 같은 줄 아래에 붙인다.
+			if a.stat == AccessoryBonus.LIFE_STEAL:
+				text += "\n" + _tr("GUIDE_LIFE_STEAL") % [_pct(rules.life_steal_cap), _pct(rules.life_steal_hit_cap), _pct(rules.life_steal_boss_hit_cap), _pct(rules.life_steal_per_second)]
+			out.append(line(text))
 	if element_affix != null:
 		var shown: String = AccessoryBonus.range_text(element_affix.stat, element_affix.value_min, element_affix.value_max, element_affix.element)
 		out.append(line(shown.replace(_tag(element_affix.element), "·".join(elements))))
 	return out
 
 
-## 모드: 단계 모드와 보스 러시(각성·전리품 확률).
+## 모드: 단계 모드, 무한 모드, 보스 러시(각성·전리품 확률).
 static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for m in modes:
 		out.append(line(_tr(m.display_name), HEAD))
-		out.append(line(_tr("GUIDE_MODE_STAGE") if m.stage_spec != null else _tr("GUIDE_MODE_RUSH") % m.waves.size(), TEXT))
+		if m.endless:
+			out.append(line(_tr("GUIDE_MODE_ENDLESS") % [m.unlock_after_stage, m.stage_spec.boss_every, roundi(m.loot_scale * 100.0)], TEXT))
+		else:
+			out.append(line(_tr("GUIDE_MODE_STAGE") if m.stage_spec != null else _tr("GUIDE_MODE_RUSH") % m.waves.size(), TEXT))
+		if m.stage_spec != null:
+			out.append(line(_tr("GUIDE_STAGE_TIME") % [String.num(m.stage_spec.spawn_interval, 1), roundi(m.stage_spec.time_margin), roundi(m.stage_spec.time_limit)], TEXT))
 		if m.element_shard_chance > 0.0:
 			out.append(line(_tr("GUIDE_ELEMENT_SHARD") % [_pct(m.element_shard_chance), _pct(m.element_shard_pity_step), _pct(m.element_shard_pity_cap)], GOOD))
 		if m.stage_spec != null:
