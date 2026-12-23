@@ -2,16 +2,23 @@ extends GutTest
 
 
 func test_heal_rounds_up_and_caps_ratio() -> void:
-	assert_eq(LifeSteal.heal(40, 0.02, 0.05, 100, 0, 0.03), 1, "0.8 → 올림 1")
-	assert_eq(LifeSteal.heal(1000, 0.10, 0.05, 10000, 0, 0.03), 50, "합계는 5%에서 자름")
-	assert_eq(LifeSteal.heal(0, 0.02, 0.05, 100, 0, 0.03), 0)
-	assert_eq(LifeSteal.heal(100, 0.0, 0.05, 100, 0, 0.03), 0)
+	assert_eq(LifeSteal.heal(40, 0.02, 0.05, 100, 0.01, 0, 0.1), 1, "0.8 → 올림 1")
+	assert_eq(LifeSteal.heal(1000, 0.10, 0.05, 10000, 1.0, 0, 1.0), 50, "합계는 5%에서 자름")
+	assert_eq(LifeSteal.heal(0, 0.02, 0.05, 100, 0.01, 0, 0.1), 0)
+	assert_eq(LifeSteal.heal(100, 0.0, 0.05, 100, 0.01, 0, 0.1), 0)
+
+
+func test_heal_caps_per_enemy_and_boss() -> void:
+	assert_eq(LifeSteal.heal(1000, 0.05, 0.05, 116, 0.01, 0, 0.1), 2, "한 마리당 최대 체력 1%(올림)")
+	assert_eq(LifeSteal.heal(1000, 0.05, 0.05, 116, 0.03, 0, 0.1), 4, "보스는 3%")
 
 
 func test_heal_respects_per_second_cap() -> void:
-	assert_eq(LifeSteal.heal(1000, 0.05, 0.05, 100, 0, 0.03), 3, "1초에 최대 체력 3%")
-	assert_eq(LifeSteal.heal(1000, 0.05, 0.05, 100, 2, 0.03), 1)
-	assert_eq(LifeSteal.heal(1000, 0.05, 0.05, 100, 3, 0.03), 0)
+	# 범위 스킬 10마리: 마리마다 2씩, 1초 상한 11(10%)에서 멈춘다.
+	var used: int = 0
+	for i in 10:
+		used += LifeSteal.heal(1000, 0.05, 0.05, 116, 0.01, used, 0.1)
+	assert_eq(used, 11)
 
 
 func test_affix_exists_with_low_weight() -> void:
@@ -46,8 +53,8 @@ func test_player_health_steals_only_from_skills() -> void:
 	h._hp = 10
 	h._steal_used = 0
 	Events.damage_dealt.emit(100, Vector2.ZERO, 1.0, false)
-	assert_eq(h._hp, 10, "평타·반응 튀김은 흡혈 없음")
-	Events.damage_dealt.emit(100, Vector2.ZERO, 1.0, true)
+	assert_eq(h._hp, 10, "평타·반응 튀김은 흡혈 없음(스킬 신호만 받음)")
+	Events.skill_damage_dealt.emit(100, false)
 	assert_gt(h._hp, 10, "스킬 대미지로 회복")
 
 

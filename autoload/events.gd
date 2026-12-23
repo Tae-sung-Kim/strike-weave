@@ -49,6 +49,8 @@ signal player_hurt(amount: int)
 signal combo_landed(multiplier: float, at: Vector2)
 ## 플레이어 공격(평타 포함)이 적에게 amount 대미지를 줬다. multiplier = 최종 콤보 배율, is_skill = 스킬(평타 아님). 대미지 숫자·작은 흔들림용.
 signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
+## 스킬이 적 한 마리에게 대미지를 줬다(평타·반응 튀김 제외). 흡혈이 쓴다.
+signal skill_damage_dealt(amount: int, is_boss: bool)
 ## 타격 강도(SkillData.HitStrength 값)와 그 타격에 적이 죽었는지. 히트스톱이 쓴다.
 ## 콤보 연속이 강화 단계에 들어섰다(연속 수, 단계).
 signal combo_boosted(chain: int, level: int)

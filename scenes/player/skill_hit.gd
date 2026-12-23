@@ -70,6 +70,8 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	if caster.weapon.focus_per_hit > 0.0:
 		caster.focus.carry_if_killed(enemy)
 	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
+	if not tags.is_empty():
+		Events.skill_damage_dealt.emit(amount, enemy.data.is_boss)
 	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else strength, enemy.is_dead())
 	caster.play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.

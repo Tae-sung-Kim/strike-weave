@@ -67,12 +67,12 @@ func _ready() -> void:
 	Events.player_health_changed.emit.call_deferred(_hp, max_hp)
 	Events.player_heal_granted.connect(_on_heal_granted)
 	Events.enemy_died.connect(_on_enemy_died_boss_heal)
-	Events.damage_dealt.connect(_on_damage_dealt)
+	Events.skill_damage_dealt.connect(_on_skill_damage_dealt)
 
 
 func _physics_process(delta: float) -> void:
 	_invuln_left = maxf(0.0, _invuln_left - delta)
-	# shortcut: 고정 1초 구간이라 구간 경계에서 잠깐 최대 2배(6%)까지 찰 수 있다. 문제가 되면 시간에 따라 줄어드는 방식으로.
+	# shortcut: 고정 1초 구간이라 구간 경계에서 잠깐 1초 상한의 2배까지 찰 수 있다. 문제가 되면 시간에 따라 줄어드는 방식으로.
 	_steal_window -= delta
 	if _steal_window <= 0.0:
 		_steal_window = 1.0
@@ -262,11 +262,11 @@ func _on_enemy_died_boss_heal(data: EnemyData, _at: Vector2) -> void:
 
 
 ## 흡혈: 스킬 대미지(평타·반응 튀김 제외)의 일부를 회복한다(LifeSteal, 상한은 장신구 rules).
-func _on_damage_dealt(amount: int, _at: Vector2, _multiplier: float, is_skill: bool) -> void:
-	if not is_skill or life_steal <= 0.0 or _hp <= 0 or _hp >= max_hp:
+func _on_skill_damage_dealt(amount: int, is_boss: bool) -> void:
+	if life_steal <= 0.0 or _hp <= 0 or _hp >= max_hp:
 		return
 	var rules: AccessoryRules = AccessoryBonus.RULES
-	var gain: int = LifeSteal.heal(amount, life_steal, rules.life_steal_cap, max_hp, _steal_used, rules.life_steal_per_second)
+	var gain: int = LifeSteal.heal(amount, life_steal, rules.life_steal_cap, max_hp, rules.life_steal_boss_hit_cap if is_boss else rules.life_steal_hit_cap, _steal_used, rules.life_steal_per_second)
 	if gain <= 0:
 		return
 	_steal_used += gain
