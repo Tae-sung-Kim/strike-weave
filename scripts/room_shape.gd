@@ -55,3 +55,18 @@ static func edge_point(points: PackedVector2Array, inset: float, rng: RandomNumb
 			return on_edge + on_edge.direction_to(center) * inset
 		pick -= len
 	return center
+
+
+## 모양이 바뀌어 p가 벽 밖(또는 가장자리 margin 안)에 갇혔으면 모양 중심 쪽으로 끌어당긴 안쪽 점, 이미 안이면 p 그대로.
+static func pull_inside(points: PackedVector2Array, p: Vector2, margin: float) -> Vector2:
+	if contains(points, p, margin):
+		return p
+	var center: Vector2 = Vector2.ZERO
+	for q in points:
+		center += q
+	center /= points.size()
+	for i in range(1, 21):
+		var q: Vector2 = p.lerp(center, i / 20.0)
+		if contains(points, q, margin):
+			return q
+	return center

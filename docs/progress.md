@@ -2450,3 +2450,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - (같은 날 추가) 흡혈 상한 다시(사용자: 너무 약함, 보스전에도 의미 있게): 한 마리당 최대 체력 1%(보스 3%), 1초 상한 10%, 합계 5%(`rules.tres` life_steal_hit_cap/boss_hit_cap/per_second). 범위 스킬은 마리 수만큼 찬다. 새 신호 `Events.skill_damage_dealt(amount, is_boss)`(SkillHit, 스킬만). 테스트 세이브(save.json)에 흡혈 장신구 3개(uid 101~103) 넣음. GUT 611.
 - (같은 날 추가) 가이드 갱신: 모드 탭에 무한 모드 설명(`GUIDE_MODE_ENDLESS`: 해금·보스 회복·시작 지점·회복 없음·보상 60%·공유 보너스·기록), 단계형 모드에 제한 시간 공식(`GUIDE_STAGE_TIME`), 장신구 탭에 흡혈 상한(`GUIDE_LIFE_STEAL`), 기본 탭 그만두기 문구에 무한 모드(`GUIDE_QUIT`). 수치는 데이터에서 읽음. 스크린샷 확인.
 - (같은 날 추가) 무한 모드 마무리: HUD 위 단계 줄 오른쪽이 "최고 N단계"(`HUD_ENDLESS_BEST`, 클리어 뒤 갱신), 보스를 잡아 시작 지점이 열리면 `Events.checkpoint_opened(stage)` → ZoneBanner가 금색 "체크포인트 해금! 다음부터 N단계에서 시작할 수 있어요"를 2.4초. GUT 611, 스크린샷 확인.
+- (같은 날 추가) 버그(사용자 발견): 방 모양이 바뀌는 단계(큰 맵 → 지역 모양 방)에서 벽 밖에 있던 캐릭터가 갇힘 → `RoomShape.pull_inside`(중심 쪽으로 끌어당김)로 맵을 다시 만들 때 플레이어·살아 있는 적을 안쪽으로 옮김(`arena.gd _rebuild_map`). 테스트 추가, GUT 612.

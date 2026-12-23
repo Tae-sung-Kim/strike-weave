@@ -267,6 +267,12 @@ func _rebuild_map(wave: WaveData) -> void:
 	# 방 모양: 지역에 모양이 있고 보스 방이 아니면 모양 밖을 벽으로 막는다.
 	_shape = zone.shape_points if zone != null and not wave.is_boss_wave else PackedVector2Array()
 	room_walls.set_shape(ROOM_BOUNDS, _shape)
+	# 방 모양이 바뀌면 벽 밖에 남은 플레이어·적을 안쪽으로 옮긴다(갇힘 방지).
+	player.global_position = RoomShape.pull_inside(_shape, player.global_position, SHAPE_MARGIN)
+	for child in pool.get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy.visible and not enemy.is_dead():
+			enemy.global_position = RoomShape.pull_inside(_shape, enemy.global_position, SHAPE_MARGIN)
 	_map.place_obstacles()
 	_map.place_terrain()
 	player.caster.rain.clear()

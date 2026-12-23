@@ -38,3 +38,11 @@ func test_edge_points_stay_inside() -> void:
 	rng.seed = 7
 	for i in 50:
 		assert_true(RoomShape.contains(OCTAGON, RoomShape.edge_point(OCTAGON, 12.0, rng)), "스폰 지점은 모양 안")
+
+
+func test_pull_inside_moves_trapped_point_toward_center() -> void:
+	var square: PackedVector2Array = [Vector2(100, 100), Vector2(300, 100), Vector2(300, 300), Vector2(100, 300)]
+	assert_eq(RoomShape.pull_inside(square, Vector2(200, 200), 22.0), Vector2(200, 200), "안이면 그대로")
+	var out: Vector2 = RoomShape.pull_inside(square, Vector2(10, 350), 22.0)
+	assert_true(RoomShape.contains(square, out, 22.0), "벽 밖(왼쪽 아래)이면 안쪽으로")
+	assert_eq(RoomShape.pull_inside(PackedVector2Array(), Vector2(10, 350), 22.0), Vector2(10, 350), "모양 없으면 그대로")
