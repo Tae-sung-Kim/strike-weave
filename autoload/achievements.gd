@@ -64,6 +64,10 @@ func stats() -> Dictionary:
 	var out: Dictionary = _store()["stats"].duplicate()
 	out[AchievementRules.REACTIONS] = _store()["reactions"].size()
 	out[AchievementRules.BEST_STAGE] = SaveManager.best_stage_cleared()
+	var endless: int = 0
+	for id in SaveManager.data["weapon_stages"]:
+		endless = maxi(endless, EndlessProgress.best(SaveManager.data["weapon_stages"], id))
+	out[AchievementRules.ENDLESS_BEST] = endless
 	var trophy_ids: Dictionary = {}
 	for it in SaveManager.get_accessory_items():
 		var def: AccessoryData = AccessoryBonus.find(run.accessories, it["id"])
@@ -114,6 +118,8 @@ func check(save: bool = false) -> Array[AchievementData]:
 	for def in LIST.items:
 		if not is_done(def.id) and AchievementRules.is_done(def, now, all):
 			_store()["done"].append(String(def.id))
+			if def.reward_currency > 0:
+				SaveManager.add_currency(def.reward_currency)
 			fresh.append(def)
 			achieved.emit(def)
 	if save:
@@ -124,9 +130,15 @@ func check(save: bool = false) -> Array[AchievementData]:
 ## 판이 끝났을 때(RunManager). 기록을 고치고 달성을 확인한 뒤 저장한다.
 func record_run(mode: GameMode, victory: bool, tier: int, clear_time: float, kills: int, stage_index: int) -> void:
 	var store: Dictionary = _store()
-	store["stats"] = AchievementRules.after_run(store["stats"], mode.tier_count > 0, mode.stage_spec != null, victory, tier, clear_time, kills, stage_index)
+	store["stats"] = AchievementRules.after_run(store["stats"], mode.tier_count > 0, mode.stage_spec != null and not mode.endless, victory, tier, clear_time, kills, stage_index)
 	if mode.tier_count > 0 and victory and SaveManager.get_equipped_accessories().is_empty():
 		store["stats"][AchievementRules.NO_GEAR_RUSH] = 1.0
+	check(true)
+
+
+## 무한 모드 판이 끝났을 때(RunManager, 나가기 포함). 기록을 고치고 달성을 확인한 뒤 저장한다.
+func record_endless(start: int, cleared: int, kills: int, fell_first: bool) -> void:
+	_store()["stats"] = AchievementRules.after_endless(_store()["stats"], start, cleared, kills, fell_first)
 	check(true)
 
 

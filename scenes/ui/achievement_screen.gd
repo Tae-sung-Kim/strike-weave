@@ -89,6 +89,8 @@ func _card(def: AchievementData, done: bool, stats: Dictionary, totals: Dictiona
 	var reward: LookData = _reward_of(def)
 	if reward != null:
 		texts.add_child(_text(tr("ACH_REWARD_LOOK") % tr(reward.display_name), font_size - 1, Color(0.6, 0.9, 1.0)))
+	if def.reward_currency > 0 and not secret:
+		texts.add_child(_text(tr("ACH_REWARD_CURRENCY") % NumberFormat.group(def.reward_currency), font_size - 1, Color(1.0, 0.85, 0.4)))
 	var right: Label = _text(tr("ACH_DONE") if done else ("" if secret else AchievementRules.progress_text(def, stats, totals)), font_size, done_border if done else Color(0.7, 0.7, 0.78))
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	right.autowrap_mode = TextServer.AUTOWRAP_OFF

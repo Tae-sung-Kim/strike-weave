@@ -78,6 +78,8 @@ func _next() -> void:
 	_title.text = entry[1]
 	_badge.setup(def, true)
 	_name.text = tr(def.display_name)
+	if def.reward_currency > 0:
+		_name.text += "  " + tr("ACH_TOAST_CURRENCY") % NumberFormat.group(def.reward_currency)
 	_panel.reset_size()
 	var w: float = _panel.get_combined_minimum_size().x
 	var x: float = (get_viewport().get_visible_rect().size.x - w) / 2.0

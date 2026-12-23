@@ -871,3 +871,18 @@ GUIDE_STAGE_TIME,"· 제한 시간 = 적 수 × %s초 + %d초 (최대 %d초). �
 GUIDE_LIFE_STEAL,"   평타·반응 제외 · 합계 최대 %s%% · 적 한 마리당 최대 체력 %s%% (보스 %s%%) · 1초에 최대 %s%%","   No basic attacks or reactions · up to %s%% total · %s%% of max HP per enemy (%s%% per boss hit) · %s%% per second"
 HUD_ENDLESS_BEST,최고 %d단계,Best stage %d
 BANNER_CHECKPOINT,체크포인트 해금! 다음부터 %d단계에서 시작할 수 있어요,Checkpoint! You can now start from stage %d
+ACH_REWARD_CURRENCY,보상: 재화 %s,Reward: %s gold
+ACH_TOAST_CURRENCY,+%s 재화,+%s gold
+ACH_ENDLESS_FIRST,끝없는 길,The Endless Road
+ACH_ENDLESS_FIRST_DESC,무한 모드 한 판 하기,Play a run of Endless Mode
+ACH_ENDLESS_20,끝없는 하강,Endless Descent
+ACH_ENDLESS_20_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
+ACH_ENDLESS_50,심연을 걷는 자,Abyss Walker
+ACH_ENDLESS_50_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
+ACH_ENDLESS_MARATHON,쉼 없는 자,The Restless
+ACH_ENDLESS_MARATHON_DESC,무한 모드 1단계부터 시작해 한 판에 %s단계 클리어,Clear stage %s in one Endless run started from stage 1
+ACH_ENDLESS_KILLS,피의 축제,Feast of Blood
+ACH_ENDLESS_KILLS_DESC,무한 모드 한 판에 적 %s마리 처치,Defeat %s enemies in one Endless run
+ACH_ENDLESS_EARLY,한 걸음도 못 가고,Not Even One Step
+ACH_ENDLESS_EARLY_DESC,무한 모드 1단계에서 쓰러지기,Fall on stage 1 of Endless Mode
+LOOK_CLOAK_ABYSS,심연의 망토,Abyss Cloak

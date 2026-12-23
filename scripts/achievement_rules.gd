@@ -37,6 +37,12 @@ const NO_HIT_BOSS: String = "no_hit_boss"
 const LOW_HP_BOSS: String = "low_hp_boss"
 const BASIC_ONLY: String = "basic_only"
 const NO_GEAR_RUSH: String = "no_gear_rush"
+## 무한 모드: 판 수, 최고 클리어 단계(세이브에서 계산), 1단계부터 시작한 한 판 클리어 단계, 한 판 처치, 1단계에서 쓰러짐.
+const ENDLESS_RUNS: String = "endless_runs"
+const ENDLESS_BEST: String = "endless_best"
+const ENDLESS_FROM_ONE: String = "endless_from_one"
+const ENDLESS_KILLS: String = "endless_kills"
+const ENDLESS_EARLY: String = "endless_early"
 
 
 ## 업적이 보는 기록 값. 보스 러시 시간은 min_tier 이상 각성 기록 중 가장 빠른 것(각성별 기록 rush_time_<각성>).
@@ -113,3 +119,15 @@ static func after_run(stats: Dictionary, rush: bool, stage_mode: bool, victory: 
 ## 무기별 최대 강화 업적의 기록 이름(max_ + 무기 id, 값 0/1).
 static func weapon_max_key(weapon_id: StringName) -> String:
 	return "max_" + String(weapon_id)
+
+
+## 무한 모드 판이 끝났을 때 기록을 고친 새 stats. start = 시작 단계(1부터), cleared = 이번 판에 클리어한 가장 높은 단계, fell_first = 1단계에서 쓰러졌나(나가기·시간 초과로 넘긴 뒤는 false).
+static func after_endless(stats: Dictionary, start: int, cleared: int, kills: int, fell_first: bool) -> Dictionary:
+	var out: Dictionary = stats.duplicate(true)
+	out[ENDLESS_RUNS] = float(out.get(ENDLESS_RUNS, 0.0)) + 1.0
+	out[ENDLESS_KILLS] = maxi(int(out.get(ENDLESS_KILLS, 0)), kills)
+	if start == 1:
+		out[ENDLESS_FROM_ONE] = maxi(int(out.get(ENDLESS_FROM_ONE, 0)), cleared)
+		if fell_first:
+			out[ENDLESS_EARLY] = 1
+	return out

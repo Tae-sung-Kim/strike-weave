@@ -471,6 +471,67 @@ category = 4
 stat = &"no_gear_rush"
 hidden = true
 
+[sub_resource type="Resource" id="a56"]
+script = ExtResource("2_ach")
+id = &"endless_first"
+display_name = "ACH_ENDLESS_FIRST"
+description = "ACH_ENDLESS_FIRST_DESC"
+category = 0
+stat = &"endless_runs"
+target = 1.0
+reward_currency = 300
+
+[sub_resource type="Resource" id="a57"]
+script = ExtResource("2_ach")
+id = &"endless_20"
+display_name = "ACH_ENDLESS_20"
+description = "ACH_ENDLESS_20_DESC"
+category = 1
+stat = &"endless_best"
+target = 20.0
+reward_currency = 1000
+
+[sub_resource type="Resource" id="a58"]
+script = ExtResource("2_ach")
+id = &"endless_50"
+display_name = "ACH_ENDLESS_50"
+description = "ACH_ENDLESS_50_DESC"
+category = 1
+stat = &"endless_best"
+target = 50.0
+reward_currency = 3000
+
+[sub_resource type="Resource" id="a59"]
+script = ExtResource("2_ach")
+id = &"endless_marathon"
+display_name = "ACH_ENDLESS_MARATHON"
+description = "ACH_ENDLESS_MARATHON_DESC"
+category = 1
+stat = &"endless_from_one"
+target = 30.0
+reward_currency = 2000
+
+[sub_resource type="Resource" id="a60"]
+script = ExtResource("2_ach")
+id = &"endless_kills"
+display_name = "ACH_ENDLESS_KILLS"
+description = "ACH_ENDLESS_KILLS_DESC"
+category = 5
+stat = &"endless_kills"
+target = 500.0
+reward_currency = 800
+
+[sub_resource type="Resource" id="a61"]
+script = ExtResource("2_ach")
+id = &"endless_early"
+display_name = "ACH_ENDLESS_EARLY"
+description = "ACH_ENDLESS_EARLY_DESC"
+category = 4
+stat = &"endless_early"
+target = 1.0
+reward_currency = 50
+hidden = true
+
 [resource]
 script = ExtResource("1_list")
-items = Array[ExtResource("2_ach")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a48"), SubResource("a8"), SubResource("a49"), SubResource("a50"), SubResource("a51"), SubResource("a52"), SubResource("a53"), SubResource("a54"), SubResource("a55"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a47"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a34"), SubResource("a35"), SubResource("a36"), SubResource("a37"), SubResource("a38"), SubResource("a39"), SubResource("a40"), SubResource("a41"), SubResource("a42"), SubResource("a43"), SubResource("a44"), SubResource("a45"), SubResource("a46")])
+items = Array[ExtResource("2_ach")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a48"), SubResource("a8"), SubResource("a49"), SubResource("a50"), SubResource("a51"), SubResource("a52"), SubResource("a53"), SubResource("a54"), SubResource("a55"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a47"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a34"), SubResource("a35"), SubResource("a36"), SubResource("a37"), SubResource("a38"), SubResource("a39"), SubResource("a40"), SubResource("a41"), SubResource("a42"), SubResource("a43"), SubResource("a44"), SubResource("a45"), SubResource("a46"), SubResource("a56"), SubResource("a57"), SubResource("a58"), SubResource("a59"), SubResource("a60"), SubResource("a61")])

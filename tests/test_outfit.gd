@@ -124,7 +124,7 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 52, "얼굴 \"없음\" 뺌")
+	assert_eq(run.looks.size(), 53, "얼굴 \"없음\" 뺌 + 심연의 망토")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
 	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
 	assert_eq(LookSelect.of_slot(run.looks, a).size(), 15, "없음 + 여성 4 + 남성 3 + 업적 3 + 얼굴 장식 4")

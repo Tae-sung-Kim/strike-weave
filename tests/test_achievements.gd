@@ -221,3 +221,35 @@ func test_trophy_pickup_shows_toast() -> void:
 	Achievements._on_loot_picked(trophy)
 	var after: int = Achievements._toast._queue.size() + (1 if Achievements._toast._busy else 0)
 	assert_eq(after, before + 1, "전리품만 알림")
+
+
+func test_after_endless_records_from_one_kills_and_early() -> void:
+	var s: Dictionary = AchievementRules.after_endless({}, 1, 0, 12, true)
+	assert_eq(int(s[AchievementRules.ENDLESS_EARLY]), 1, "1단계에서 쓰러짐")
+	s = AchievementRules.after_endless(s, 11, 25, 600, true)
+	assert_eq(int(s.get(AchievementRules.ENDLESS_FROM_ONE, 0)), 0, "체크포인트 시작은 1단계부터 기록에 안 들어감")
+	assert_eq(int(s[AchievementRules.ENDLESS_KILLS]), 600)
+	s = AchievementRules.after_endless(s, 1, 31, 5, false)
+	assert_eq(int(s[AchievementRules.ENDLESS_FROM_ONE]), 31)
+	assert_eq(int(s[AchievementRules.ENDLESS_RUNS]), 3)
+	var quit: Dictionary = AchievementRules.after_endless({}, 1, 0, 0, false)
+	assert_false(quit.has(AchievementRules.ENDLESS_EARLY), "나가기는 쓰러짐이 아님")
+	var timed_out: Dictionary = AchievementRules.after_endless({}, 1, 0, 3, false)
+	assert_false(timed_out.has(AchievementRules.ENDLESS_EARLY), "시간 초과로 넘긴 뒤 쓰러짐은 1단계가 아님")
+
+
+func test_currency_reward_paid_once() -> void:
+	var before: int = SaveManager.data["currency"]
+	Achievements.record_endless(1, 0, 0, false)
+	assert_true(Achievements.is_done(&"endless_first"))
+	assert_eq(SaveManager.data["currency"], before + 300, "첫 판 업적 재화")
+	Achievements.record_endless(1, 0, 0, false)
+	assert_eq(SaveManager.data["currency"], before + 300, "두 번 주지 않음")
+
+
+func test_endless_best_comes_from_save() -> void:
+	SaveManager.data["weapon_stages"]["sword"] = {"unlocked": 11, "endless_best": 20}
+	assert_eq(int(Achievements.stats()[AchievementRules.ENDLESS_BEST]), 20)
+	Achievements.check()
+	assert_true(Achievements.is_done(&"endless_20"))
+	assert_false(Achievements.is_done(&"endless_50"))

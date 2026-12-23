@@ -21,3 +21,5 @@ enum Category { PROGRESS, RECORD, COMBO, COLLECT, SECRET, BATTLE }
 @export var min_tier: int = 0
 ## true면 달성 전에는 이름·설명을 숨긴다.
 @export var hidden: bool = false
+## 처음 달성할 때 한 번 주는 재화(0 = 없음).
+@export var reward_currency: int = 0

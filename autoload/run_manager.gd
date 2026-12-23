@@ -327,7 +327,7 @@ func _on_player_died() -> void:
 	_end_run(false)
 
 
-## after = 무한 모드에서 일시정지로 나갈 때 고른 곳(&"retry"·&"menu"). 판 수·업적에는 안 세고, 결과 화면은 확인 단추 하나로 그곳에 간다.
+## after = 무한 모드에서 일시정지로 나갈 때 고른 곳(&"retry"·&"menu"). 일반 판 수·업적에는 안 세고(무한 모드 업적은 센다), 결과 화면은 확인 단추 하나로 그곳에 간다.
 func _end_run(victory: bool, after: StringName = &"") -> void:
 	if _ended:
 		return
@@ -341,6 +341,9 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 	var reward: int = _grant_reward(victory)
 	if after == &"":
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
+	# 무한 모드 업적은 나가기도 센다(판이 끝난 것). 결과 화면 보유 재화에 업적 재화가 들어가게 result 전에.
+	if mode().endless:
+		Achievements.record_endless(_start_index + 1, _run_best, _kills, after == &"" and _wave_index == 0)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
