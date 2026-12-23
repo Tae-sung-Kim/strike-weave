@@ -67,6 +67,16 @@ func show_trophy(name: String) -> void:
 		_next()
 
 
+## 옛 세이브에서 이미 달성한 업적의 재화를 한꺼번에 받았을 때 한 번 알린다.
+func show_reward(amount: int) -> void:
+	var def: AchievementData = AchievementData.new()
+	def.display_name = "ACH_RETRO_NAME"
+	def.reward_currency = amount
+	_queue.append([def, "ACH_RETRO_TITLE"])
+	if not _busy:
+		_next()
+
+
 func _next() -> void:
 	if _queue.is_empty():
 		_busy = false

@@ -106,9 +106,9 @@ func test_migrate_cleans_achievements() -> void:
 	var old: Dictionary = SaveData.defaults()
 	old["version"] = 28
 	old.erase("achievements")
-	assert_eq(SaveData.migrate(old)["achievements"], {"done": [], "stats": {}, "reactions": []})
+	assert_eq(SaveData.migrate(old)["achievements"], {"done": [], "stats": {}, "reactions": [], "paid": []})
 	old["achievements"] = {"done": ["a", "a", 3], "stats": {"best_mult": 2, "bad": "x", "neg": -1}, "reactions": "no"}
-	assert_eq(SaveData.migrate(old)["achievements"], {"done": ["a"], "stats": {"best_mult": 2.0, "neg": 0.0}, "reactions": []})
+	assert_eq(SaveData.migrate(old)["achievements"], {"done": ["a"], "stats": {"best_mult": 2.0, "neg": 0.0}, "reactions": [], "paid": []})
 
 
 func test_screen_opens() -> void:
@@ -253,3 +253,20 @@ func test_endless_best_comes_from_save() -> void:
 	Achievements.check()
 	assert_true(Achievements.is_done(&"endless_20"))
 	assert_false(Achievements.is_done(&"endless_50"))
+
+
+func test_old_save_gets_past_rewards_once() -> void:
+	SaveManager.data["achievements"]["done"].append_array(["stage_10", "early_fall"])
+	var before: int = SaveManager.data["currency"]
+	Achievements.check()
+	assert_eq(SaveManager.data["currency"], before + 100 + 50, "이미 달성한 업적 재화를 소급")
+	assert_true(SaveManager.data["achievements"]["paid"].has("stage_10"))
+	Achievements.check()
+	assert_eq(SaveManager.data["currency"], before + 150, "다시 주지 않음")
+
+
+func test_v34_save_starts_with_nothing_paid() -> void:
+	var old: Dictionary = SaveData.defaults()
+	old["version"] = 34
+	old["achievements"] = {"done": ["stage_10", "endless_first"], "stats": {}, "reactions": []}
+	assert_eq(SaveData.migrate(old)["achievements"]["paid"], ["endless_first"], "v34 무한 업적은 이미 받음, 나머지는 소급")

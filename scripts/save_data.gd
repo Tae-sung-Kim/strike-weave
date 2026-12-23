@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 34
+const VERSION: int = 35
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -12,7 +12,7 @@ const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses"
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": [], "paid": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -200,10 +200,11 @@ static func migrate(data: Dictionary) -> Dictionary:
 				mode_tiers[str(key)] = {"unlocked_tier": unlocked_mode, "selected_tier": mini(_non_negative_int(raw_tiers[key].get("selected_tier", 0)), unlocked_mode)}
 	out["mode_tiers"] = mode_tiers
 	# v28 → v29: achievements(달성한 업적 id, 기록 값, 본 반응 키).
-	var ach: Dictionary = {"done": [], "stats": {}, "reactions": []}
+	# v34 → v35: paid(재화 보상을 이미 받은 업적 id). 옛 세이브는 비어 있어 달성한 업적 재화를 한 번 소급해 받는다.
+	var ach: Dictionary = {"done": [], "stats": {}, "reactions": [], "paid": []}
 	var raw_ach: Variant = out.get("achievements", {})
 	if raw_ach is Dictionary:
-		for list_key in ["done", "reactions"]:
+		for list_key in ["done", "reactions", "paid"]:
 			var raw_list: Variant = raw_ach.get(list_key, [])
 			if raw_list is Array:
 				for v in raw_list:
@@ -214,6 +215,11 @@ static func migrate(data: Dictionary) -> Dictionary:
 			for k in raw_stats:
 				if raw_stats[k] is float or raw_stats[k] is int:
 					ach["stats"][str(k)] = maxf(0.0, float(raw_stats[k]))
+	# v34에서 무한 모드 업적(endless_*)은 달성 즉시 재화를 받았다. 소급에서 두 번 받지 않게 받은 것으로 둔다.
+	if int(data.get("version", 0)) == 34:
+		for id in ach["done"]:
+			if id.begins_with("endless_") and not ach["paid"].has(id):
+				ach["paid"].append(id)
 	out["achievements"] = ach
 	out["version"] = VERSION
 	return out

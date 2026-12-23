@@ -11,6 +11,9 @@ func before_each() -> void:
 	_orig_data = SaveManager.data.duplicate(true)
 	SaveManager.save_path = "user://zz_test_stage_clear.json"
 	SaveManager.data = SaveData.defaults()
+	# 업적 재화 보상(평타만 클리어 등)이 판 보상 계산에 섞이지 않게 모두 받은 것으로 둔다.
+	for def in Achievements.LIST.items:
+		SaveManager.data["achievements"]["paid"].append(String(def.id))
 	RunManager.selected_mode = 0
 	RunManager._wave_index = 0
 	RunManager._start_index = 0

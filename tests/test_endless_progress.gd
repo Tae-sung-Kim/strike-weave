@@ -92,7 +92,7 @@ func test_run_manager_endless_rules() -> void:
 	RunManager._wave_index = 0
 	RunManager._start_index = 0
 	RunManager._banked_waves = 0
-	RunManager._failed_waves = 0
+	RunManager._endless.failed = 0
 	RunManager._stage_bonus = 0
 	RunManager._on_wave_timed_out(0)
 	assert_eq(RunManager._wave_index, 1)

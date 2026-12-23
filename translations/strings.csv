@@ -886,3 +886,5 @@ ACH_ENDLESS_KILLS_DESC,무한 모드 한 판에 적 %s마리 처치,Defeat %s en
 ACH_ENDLESS_EARLY,한 걸음도 못 가고,Not Even One Step
 ACH_ENDLESS_EARLY_DESC,무한 모드 1단계에서 쓰러지기,Fall on stage 1 of Endless Mode
 LOOK_CLOAK_ABYSS,심연의 망토,Abyss Cloak
+ACH_RETRO_TITLE,업적 보상,Achievement rewards
+ACH_RETRO_NAME,지난 업적 보상,Past achievements

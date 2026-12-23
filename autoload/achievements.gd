@@ -1,6 +1,6 @@
 extends Node
 # 책임: 업적 기록과 달성 판정, 달성 알림. 판 중 기록(최고 배율·본 반응·연속 강화)은 Events로 받고, 판 끝 기록은 RunManager가 record_run으로 넘긴다.
-# 세이브의 achievements = {"done": [id], "stats": {기록: 값}, "reactions": [반응 키]}. 파일 저장은 SaveManager.save()로만 한다.
+# 세이브의 achievements = {"done": [id], "stats": {기록: 값}, "reactions": [반응 키], "paid": [재화 보상을 받은 id]}. 파일 저장은 SaveManager.save()로만 한다.
 # 판 중에 달성하면 알림만 띄우고, 저장은 판이 끝날 때(record_run) 한다.
 
 signal achieved(def: AchievementData)
@@ -118,13 +118,30 @@ func check(save: bool = false) -> Array[AchievementData]:
 	for def in LIST.items:
 		if not is_done(def.id) and AchievementRules.is_done(def, now, all):
 			_store()["done"].append(String(def.id))
-			if def.reward_currency > 0:
-				SaveManager.add_currency(def.reward_currency)
 			fresh.append(def)
 			achieved.emit(def)
+	# 새로 달성한 것은 알림에 "+N 재화"가 붙는다. 그 밖(옛 세이브 소급)은 합쳐서 알림 한 번.
+	var retro: int = _pay_rewards()
+	for def in fresh:
+		retro -= def.reward_currency
+	if retro > 0:
+		_toast.show_reward(retro)
 	if save:
 		SaveManager.save()
 	return fresh
+
+
+## 달성했지만 아직 안 준 업적 재화를 준다(새 달성과 옛 세이브 소급 모두, 업적마다 한 번). 준 합을 돌려준다.
+func _pay_rewards() -> int:
+	var paid: Array = _store()["paid"]
+	var total: int = 0
+	for def in LIST.items:
+		if def.reward_currency > 0 and is_done(def.id) and not paid.has(String(def.id)):
+			paid.append(String(def.id))
+			total += def.reward_currency
+	if total > 0:
+		SaveManager.add_currency(total)
+	return total
 
 
 ## 판이 끝났을 때(RunManager). 기록을 고치고 달성을 확인한 뒤 저장한다.

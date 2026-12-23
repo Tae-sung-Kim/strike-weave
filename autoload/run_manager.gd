@@ -7,8 +7,6 @@ const RUN: RunData = preload("res://data/waves/run_default.tres")
 const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/endless.tres"), preload("res://data/modes/boss_rush.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
-## 고유 속성 스킬 조각 실패 보정 키(세이브 upgrade_fails).
-const ELEMENT_SHARD_KEY: String = "drop:element"
 
 ## 판이 끝난 뒤(승리·패배) 결과 화면이 뜰 때까지 기다리는 시간(초). 마지막 순간을 보여 준다.
 @export var result_delay: float = 1.0
@@ -23,14 +21,8 @@ var _stage_bonus: int = 0
 ## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
 var _banked_kills: int = 0
 var _banked_waves: int = 0
-## 무한 모드: 시간 초과로 넘긴 단계 수(단계 보상 없음), 이번 판에 클리어한 가장 높은 단계.
-var _failed_waves: int = 0
-var _run_best: int = 0
-## 무한 모드: 방금 깬 단계가 아직 다음 단계로 안 넘어감(쉬는 동안 끝나도 그 단계 보상을 받게).
-var _cleared_pending: bool = false
-## 무한 모드 결과 화면용: 판 시작 때 최고 기록, 이번 판에 새로 열린 시작 지점(0이면 없음).
-var _endless_best_before: int = 0
-var _new_start: int = 0
+## 무한 모드 한 판 상태(다른 모드에서는 비어 있다).
+var _endless: EndlessRun = EndlessRun.new()
 ## 판을 시작할 때 열려 있던 시련 단계(보스 단계를 깨면 판 도중에 열려서, 결과 화면의 "새 시련" 표시에 쓴다).
 var _tier_at_start: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
@@ -134,13 +126,7 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_banked_kills = 0
 	_banked_waves = 0
-	_failed_waves = 0
-	_run_best = 0
-	_cleared_pending = false
-	_new_start = 0
-	# 체크포인트(11·21…)에서 시작하면 그 앞 단계까지는 깬 것으로 친다(11단계에서 쓰러지면 10단계 기록).
-	_run_best = _start_index if mode().endless else 0
-	_endless_best_before = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
+	_endless.reset(mode().endless, _start_index, weapon_id())
 	_run_started_at = _game_time
 	_ledger.reset()
 	_drops.clear()
@@ -151,7 +137,7 @@ func _on_arena_ready() -> void:
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
 	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
-	_set_zone(_random_zone())
+	_set_zone(RunZones.first(mode(), RUN, _rng))
 	_start_wave()
 
 
@@ -167,11 +153,11 @@ func pending_reward(just_cleared: bool = false) -> int:
 
 ## 아직 받지 않은 지나온 웨이브 수.
 func _unbanked_waves(just_cleared: bool = false) -> int:
-	return _wave_index - _start_index - _banked_waves - _failed_waves + (1 if just_cleared or _cleared_pending else 0)
+	return _wave_index - _start_index - _banked_waves - _endless.failed + (1 if just_cleared or _endless.pending else 0)
 
 
 func _start_wave() -> void:
-	_cleared_pending = false
+	_endless.pending = false
 	_wave_started_at = _game_time
 	Events.reward_changed.emit(pending_reward())
 	Events.wave_started.emit(_wave_index, 0 if mode().open_ended() else waves().size(), wave_at(_wave_index))
@@ -185,42 +171,13 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	_roll_loot(data, at)
 
 
-## 드랍 판정. 스킬은 조각, 룬·장신구는 보관함으로 가므로(판이 끝날 때) 이미 가진 것도 나온다.
+## 드랍 판정(RunLoot).
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
-	var runes: Array[ElementData] = ZoneBias.rune_pool(_rune_pool, _zone.element, _zone.rune_weight) if _zone != null else _rune_pool
-	var normal: Array[AccessoryData] = Loot.accessories_of(RUN.accessories, false)
-	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale * mode().loot_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
-	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
-	if data.is_boss and mode().stage_spec != null:
-		item = Loot.pick_accessory(normal, _rng)
-	# 보스 러시의 보스는 낮은 확률로 보스 전리품(한 판 확률을 보스 수로 나눠 굴린다).
-	if data.is_boss and mode().boss_trophies and _rng.randf() < Loot.per_try(mode().trophy_run_chance(tier_index()), mode().waves.size()):
-		item = Loot.pick_accessory(Loot.accessories_of(RUN.accessories, true), _rng)
-	# 보스 전리품 스킬 조각(장신구가 안 나왔을 때만 따로 굴린다).
-	elif data.is_boss and mode().boss_trophies and not RUN.trophy_skills.is_empty() and _rng.randf() < Loot.per_try(mode().shard_run_chance(tier_index()), mode().waves.size()):
-		item = RUN.trophy_skills[_rng.randi_range(0, RUN.trophy_skills.size() - 1)]
-	if item != null:
-		Events.loot_dropped.emit(item, at)
-	if data.is_boss:
-		_roll_element_shard(at)
+	RunLoot.roll(data, at, mode(), tier(), tier_index(), _zone, RUN, _pool, _rune_pool, _rng)
 
 
-## 고유 속성 스킬 조각(보스마다, 두 모드 모두). 못 나오면 다음 확률이 조금 오른다(세이브에 남는 실패 보정).
 func _roll_element_shard(at: Vector2) -> void:
-	var m: GameMode = mode()
-	var ids: Array = SaveManager.unlocked_skill_ids()
-	var shards: Dictionary = SaveManager.data["stash"]["shards"]
-	# 나올 게 없으면 굴리지 않는다(실패 보정이 헛되이 쌓이지 않게).
-	if m.element_shard_chance <= 0.0 or Loot.shard_candidates(RUN.element_skills, ids, shards).is_empty():
-		return
-	var bonus: float = Pity.bonus(SaveManager.tx.fail_streak(ELEMENT_SHARD_KEY), m.element_shard_pity_step, m.element_shard_pity_cap)
-	var shard: SkillData = Loot.element_shard(RUN.element_skills, ids, shards, Pity.apply(m.element_shard_chance, bonus), _rng)
-	# 실패 보정은 받을 때(판 정산) 초기화한다. 떨어진 조각을 못 받고 그만두면 보정이 남는다.
-	if shard == null:
-		SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, false)
-	if shard != null:
-		Events.loot_dropped.emit(shard, at + Vector2(14, 0))
-
+	RunLoot.element_shard(at, mode(), RUN, _rng)
 
 func _on_loot_picked(item: Resource) -> void:
 	if not _ended:
@@ -318,7 +275,7 @@ func _on_wave_timed_out(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index or is_last_wave(_wave_index):
 		return
 	if mode().endless:
-		_failed_waves += 1
+		_endless.failed += 1
 	_wave_index += 1
 	_start_wave()
 
@@ -343,22 +300,15 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
 	# 무한 모드 업적은 나가기도 센다(판이 끝난 것). 결과 화면 보유 재화에 업적 재화가 들어가게 result 전에.
 	if mode().endless:
-		Achievements.record_endless(_start_index + 1, _run_best, _kills, after == &"" and _wave_index == 0)
+		Achievements.record_endless(_start_index + 1, _endless.best, _kills, after == &"" and _wave_index == 0)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
 	if mode().endless:
-		result["cleared"] = _run_best
-		result["total_waves"] = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
-		result["endless"] = true
-		result["endless_new_best"] = _run_best > _endless_best_before
 		# 기록판: 한 판 = 클리어한 가장 높은 단계 + 판 전체 시간(같은 단계면 빠른 판이 남는다).
-		RunSettlement.record(mode(), weapon_id(), 0, _run_best, _game_time - _run_started_at, _kills, false)
-		result["run_time"] = _game_time - _run_started_at
-		result["new_start"] = _new_start
-		result["drops"] = drops
-		result["after"] = after
+		RunSettlement.record(mode(), weapon_id(), 0, _endless.best, _game_time - _run_started_at, _kills, false)
+		_endless.fill_result(result, weapon_id(), _game_time - _run_started_at, drops, after)
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
@@ -370,10 +320,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
-	for item in _drops:
-		if item is SkillData and RUN.element_skills.has(item):
-			SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, true)
-			break
+	RunLoot.settle_shard_pity(_drops, RUN)
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	return RunSettlement.grant(_kills - _banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
 
@@ -488,7 +435,7 @@ func wave_time_limit(wave: WaveData) -> float:
 
 ## 다음 방(보스 방 제외)의 속성 지역을 정한다: 문 선택 모드면 고르게 하고(게임 멈춤), 무작위 모드면 지금과 다른 지역을 뽑는다.
 func _offer_doors(run_id: int) -> bool:
-	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty() or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
+	if not RunZones.used(mode(), RUN) or RunWaves.wave_at(mode(), RUN, _wave_index + 1).is_boss_wave:
 		return false
 	if not mode().door_choice:
 		_set_zone(RoomPick.next_zone(RUN.zones, _zone, _rng))
@@ -519,13 +466,6 @@ func _set_zone(zone: RoomZone) -> void:
 	Events.zone_changed.emit(zone)
 
 
-## 첫 방의 지역: 문 선택·무작위 지역 모드면 무작위, 아니면 없음.
-func _random_zone() -> RoomZone:
-	if not (mode().door_choice or mode().random_zone) or RUN.zones.is_empty():
-		return null
-	return RUN.zones[_rng.randi() % RUN.zones.size()]
-
-
 ## 지금 쓰는 무기 id 문자열(단계 진행의 키).
 func weapon_id() -> String:
 	return String(weapon().id)
@@ -553,13 +493,7 @@ func _record_stage_clear() -> void:
 	if EndlessProgress.claim_bonus(entries, weapon_id(), stage):
 		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
 	if mode().endless:
-		_run_best = stage
-		_cleared_pending = true
-		var opened: int = EndlessProgress.record_clear(entries, weapon_id(), stage, StageGen.is_boss(stage, spec))
-		if opened > 0:
-			_new_start = opened
-			Events.checkpoint_opened.emit(opened)
-		SaveManager.save()
+		_endless.record_clear(weapon_id(), stage, StageGen.is_boss(stage, spec))
 		return
 	if not SaveManager.record_stage_clear(weapon_id(), stage):
 		SaveManager.save()

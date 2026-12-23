@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_ach")
 id = &"stage_10"
+reward_currency = 100
 display_name = "ACH_STAGE_10"
 description = "ACH_STAGE_10_DESC"
 stat = &"best_stage"
@@ -14,6 +15,7 @@ target = 10.0
 [sub_resource type="Resource" id="a2"]
 script = ExtResource("2_ach")
 id = &"stage_30"
+reward_currency = 500
 display_name = "ACH_STAGE_30"
 description = "ACH_STAGE_30_DESC"
 stat = &"best_stage"
@@ -22,6 +24,7 @@ target = 30.0
 [sub_resource type="Resource" id="a3"]
 script = ExtResource("2_ach")
 id = &"stage_50"
+reward_currency = 750
 display_name = "ACH_STAGE_50"
 description = "ACH_STAGE_50_DESC"
 stat = &"best_stage"
@@ -30,6 +33,7 @@ target = 50.0
 [sub_resource type="Resource" id="a4"]
 script = ExtResource("2_ach")
 id = &"rush_clear"
+reward_currency = 100
 display_name = "ACH_RUSH_CLEAR"
 description = "ACH_RUSH_CLEAR_DESC"
 stat = &"rush_clears"
@@ -37,6 +41,7 @@ stat = &"rush_clears"
 [sub_resource type="Resource" id="a5"]
 script = ExtResource("2_ach")
 id = &"awaken_3"
+reward_currency = 100
 display_name = "ACH_AWAKEN_3"
 description = "ACH_AWAKEN_3_DESC"
 stat = &"rush_tier"
@@ -45,6 +50,7 @@ target = 3.0
 [sub_resource type="Resource" id="a6"]
 script = ExtResource("2_ach")
 id = &"awaken_6"
+reward_currency = 500
 display_name = "ACH_AWAKEN_6"
 description = "ACH_AWAKEN_6_DESC"
 stat = &"rush_tier"
@@ -53,6 +59,7 @@ target = 6.0
 [sub_resource type="Resource" id="a7"]
 script = ExtResource("2_ach")
 id = &"awaken_10"
+reward_currency = 250
 display_name = "ACH_AWAKEN_10"
 description = "ACH_AWAKEN_10_DESC"
 stat = &"rush_tier"
@@ -61,6 +68,7 @@ target = 10.0
 [sub_resource type="Resource" id="a48"]
 script = ExtResource("2_ach")
 id = &"awaken_20"
+reward_currency = 750
 display_name = "ACH_AWAKEN_20"
 description = "ACH_AWAKEN_20_DESC"
 stat = &"rush_tier"
@@ -69,6 +77,7 @@ target = 20.0
 [sub_resource type="Resource" id="a8"]
 script = ExtResource("2_ach")
 id = &"weapon_max"
+reward_currency = 500
 display_name = "ACH_WEAPON_MAX"
 description = "ACH_WEAPON_MAX_DESC"
 stat = &"weapon_max"
@@ -76,6 +85,7 @@ stat = &"weapon_max"
 [sub_resource type="Resource" id="a49"]
 script = ExtResource("2_ach")
 id = &"weapons_maxed"
+reward_currency = 750
 display_name = "ACH_WEAPONS_MAXED"
 description = "ACH_WEAPONS_MAXED_DESC"
 stat = &"weapons_maxed"
@@ -84,6 +94,7 @@ target = 0.0
 [sub_resource type="Resource" id="a50"]
 script = ExtResource("2_ach")
 id = &"max_default"
+reward_currency = 250
 display_name = "ACH_MAX_DEFAULT"
 description = "ACH_MAX_DEFAULT_DESC"
 stat = &"max_default"
@@ -91,6 +102,7 @@ stat = &"max_default"
 [sub_resource type="Resource" id="a51"]
 script = ExtResource("2_ach")
 id = &"max_bow"
+reward_currency = 250
 display_name = "ACH_MAX_BOW"
 description = "ACH_MAX_BOW_DESC"
 stat = &"max_bow"
@@ -98,6 +110,7 @@ stat = &"max_bow"
 [sub_resource type="Resource" id="a52"]
 script = ExtResource("2_ach")
 id = &"max_staff"
+reward_currency = 250
 display_name = "ACH_MAX_STAFF"
 description = "ACH_MAX_STAFF_DESC"
 stat = &"max_staff"
@@ -105,6 +118,7 @@ stat = &"max_staff"
 [sub_resource type="Resource" id="a53"]
 script = ExtResource("2_ach")
 id = &"max_battle_mage"
+reward_currency = 250
 display_name = "ACH_MAX_BATTLE_MAGE"
 description = "ACH_MAX_BATTLE_MAGE_DESC"
 stat = &"max_battle_mage"
@@ -112,6 +126,7 @@ stat = &"max_battle_mage"
 [sub_resource type="Resource" id="a54"]
 script = ExtResource("2_ach")
 id = &"max_sniper"
+reward_currency = 250
 display_name = "ACH_MAX_SNIPER"
 description = "ACH_MAX_SNIPER_DESC"
 stat = &"max_sniper"
@@ -119,6 +134,7 @@ stat = &"max_sniper"
 [sub_resource type="Resource" id="a55"]
 script = ExtResource("2_ach")
 id = &"max_scepter"
+reward_currency = 250
 display_name = "ACH_MAX_SCEPTER"
 description = "ACH_MAX_SCEPTER_DESC"
 stat = &"max_scepter"
@@ -126,6 +142,7 @@ stat = &"max_scepter"
 [sub_resource type="Resource" id="a9"]
 script = ExtResource("2_ach")
 id = &"skill_option"
+reward_currency = 100
 display_name = "ACH_SKILL_OPTION"
 description = "ACH_SKILL_OPTION_DESC"
 stat = &"skill_option"
@@ -133,6 +150,7 @@ stat = &"skill_option"
 [sub_resource type="Resource" id="a10"]
 script = ExtResource("2_ach")
 id = &"skill_max"
+reward_currency = 500
 display_name = "ACH_SKILL_MAX"
 description = "ACH_SKILL_MAX_DESC"
 stat = &"skill_max"
@@ -140,6 +158,7 @@ stat = &"skill_max"
 [sub_resource type="Resource" id="a11"]
 script = ExtResource("2_ach")
 id = &"rush_time_a3"
+reward_currency = 500
 display_name = "ACH_RUSH_TIME_A3"
 description = "ACH_RUSH_TIME_A3_DESC"
 category = 1
@@ -151,6 +170,7 @@ min_tier = 3
 [sub_resource type="Resource" id="a12"]
 script = ExtResource("2_ach")
 id = &"rush_time_a6"
+reward_currency = 500
 display_name = "ACH_RUSH_TIME_A6"
 description = "ACH_RUSH_TIME_A6_DESC"
 category = 1
@@ -162,6 +182,7 @@ min_tier = 6
 [sub_resource type="Resource" id="a13"]
 script = ExtResource("2_ach")
 id = &"rush_time_a10"
+reward_currency = 750
 display_name = "ACH_RUSH_TIME_A10"
 description = "ACH_RUSH_TIME_A10_DESC"
 category = 1
@@ -173,6 +194,7 @@ min_tier = 10
 [sub_resource type="Resource" id="a14"]
 script = ExtResource("2_ach")
 id = &"kills_300"
+reward_currency = 100
 display_name = "ACH_KILLS_300"
 description = "ACH_KILLS_300_DESC"
 category = 1
@@ -182,6 +204,7 @@ target = 300.0
 [sub_resource type="Resource" id="a15"]
 script = ExtResource("2_ach")
 id = &"kills_1000"
+reward_currency = 500
 display_name = "ACH_KILLS_1000"
 description = "ACH_KILLS_1000_DESC"
 category = 1
@@ -191,6 +214,7 @@ target = 1000.0
 [sub_resource type="Resource" id="a16"]
 script = ExtResource("2_ach")
 id = &"total_kills_1k"
+reward_currency = 100
 display_name = "ACH_TOTAL_KILLS_1K"
 description = "ACH_TOTAL_KILLS_1K_DESC"
 category = 1
@@ -200,6 +224,7 @@ target = 1000.0
 [sub_resource type="Resource" id="a17"]
 script = ExtResource("2_ach")
 id = &"total_kills_10k"
+reward_currency = 500
 display_name = "ACH_TOTAL_KILLS_10K"
 description = "ACH_TOTAL_KILLS_10K_DESC"
 category = 1
@@ -209,6 +234,7 @@ target = 10000.0
 [sub_resource type="Resource" id="a18"]
 script = ExtResource("2_ach")
 id = &"total_kills_100k"
+reward_currency = 1500
 display_name = "ACH_TOTAL_KILLS_100K"
 description = "ACH_TOTAL_KILLS_100K_DESC"
 category = 1
@@ -218,6 +244,7 @@ target = 100000.0
 [sub_resource type="Resource" id="a19"]
 script = ExtResource("2_ach")
 id = &"earned_10k"
+reward_currency = 100
 display_name = "ACH_EARNED_10K"
 description = "ACH_EARNED_10K_DESC"
 category = 1
@@ -227,6 +254,7 @@ target = 10000.0
 [sub_resource type="Resource" id="a20"]
 script = ExtResource("2_ach")
 id = &"earned_100k"
+reward_currency = 500
 display_name = "ACH_EARNED_100K"
 description = "ACH_EARNED_100K_DESC"
 category = 1
@@ -236,6 +264,7 @@ target = 100000.0
 [sub_resource type="Resource" id="a21"]
 script = ExtResource("2_ach")
 id = &"earned_1m"
+reward_currency = 1500
 display_name = "ACH_EARNED_1M"
 description = "ACH_EARNED_1M_DESC"
 category = 1
@@ -245,6 +274,7 @@ target = 1000000.0
 [sub_resource type="Resource" id="a22"]
 script = ExtResource("2_ach")
 id = &"play_1h"
+reward_currency = 100
 display_name = "ACH_PLAY_1H"
 description = "ACH_PLAY_1H_DESC"
 category = 1
@@ -254,6 +284,7 @@ target = 3600.0
 [sub_resource type="Resource" id="a23"]
 script = ExtResource("2_ach")
 id = &"play_10h"
+reward_currency = 250
 display_name = "ACH_PLAY_10H"
 description = "ACH_PLAY_10H_DESC"
 category = 1
@@ -263,6 +294,7 @@ target = 36000.0
 [sub_resource type="Resource" id="a24"]
 script = ExtResource("2_ach")
 id = &"play_50h"
+reward_currency = 1500
 display_name = "ACH_PLAY_50H"
 description = "ACH_PLAY_50H_DESC"
 category = 1
@@ -272,6 +304,7 @@ target = 180000.0
 [sub_resource type="Resource" id="a25"]
 script = ExtResource("2_ach")
 id = &"runs_10"
+reward_currency = 100
 display_name = "ACH_RUNS_10"
 description = "ACH_RUNS_10_DESC"
 category = 1
@@ -281,6 +314,7 @@ target = 10.0
 [sub_resource type="Resource" id="a26"]
 script = ExtResource("2_ach")
 id = &"runs_100"
+reward_currency = 500
 display_name = "ACH_RUNS_100"
 description = "ACH_RUNS_100_DESC"
 category = 1
@@ -290,6 +324,7 @@ target = 100.0
 [sub_resource type="Resource" id="a27"]
 script = ExtResource("2_ach")
 id = &"no_hit_boss"
+reward_currency = 250
 display_name = "ACH_NO_HIT_BOSS"
 description = "ACH_NO_HIT_BOSS_DESC"
 category = 5
@@ -298,6 +333,7 @@ stat = &"no_hit_boss"
 [sub_resource type="Resource" id="a28"]
 script = ExtResource("2_ach")
 id = &"low_hp_boss"
+reward_currency = 500
 display_name = "ACH_LOW_HP_BOSS"
 description = "ACH_LOW_HP_BOSS_DESC"
 category = 5
@@ -306,6 +342,7 @@ stat = &"low_hp_boss"
 [sub_resource type="Resource" id="a29"]
 script = ExtResource("2_ach")
 id = &"run_reactions_50"
+reward_currency = 250
 display_name = "ACH_RUN_REACTIONS_50"
 description = "ACH_RUN_REACTIONS_50_DESC"
 category = 5
@@ -315,6 +352,7 @@ target = 50.0
 [sub_resource type="Resource" id="a30"]
 script = ExtResource("2_ach")
 id = &"dodge_10"
+reward_currency = 100
 display_name = "ACH_DODGE_10"
 description = "ACH_DODGE_10_DESC"
 category = 5
@@ -324,6 +362,7 @@ target = 10.0
 [sub_resource type="Resource" id="a47"]
 script = ExtResource("2_ach")
 id = &"dodge_100"
+reward_currency = 250
 display_name = "ACH_DODGE_100"
 description = "ACH_DODGE_100_DESC"
 category = 5
@@ -333,6 +372,7 @@ target = 100.0
 [sub_resource type="Resource" id="a31"]
 script = ExtResource("2_ach")
 id = &"dodge_1000"
+reward_currency = 750
 display_name = "ACH_DODGE_1000"
 description = "ACH_DODGE_1000_DESC"
 category = 5
@@ -342,6 +382,7 @@ target = 1000.0
 [sub_resource type="Resource" id="a32"]
 script = ExtResource("2_ach")
 id = &"mult_2"
+reward_currency = 100
 display_name = "ACH_MULT_2"
 description = "ACH_MULT_2_DESC"
 category = 2
@@ -351,6 +392,7 @@ target = 2.0
 [sub_resource type="Resource" id="a33"]
 script = ExtResource("2_ach")
 id = &"mult_3"
+reward_currency = 250
 display_name = "ACH_MULT_3"
 description = "ACH_MULT_3_DESC"
 category = 2
@@ -360,6 +402,7 @@ target = 3.0
 [sub_resource type="Resource" id="a34"]
 script = ExtResource("2_ach")
 id = &"reactions_10"
+reward_currency = 100
 display_name = "ACH_REACTIONS_10"
 description = "ACH_REACTIONS_10_DESC"
 category = 2
@@ -369,6 +412,7 @@ target = 10.0
 [sub_resource type="Resource" id="a35"]
 script = ExtResource("2_ach")
 id = &"reactions_all"
+reward_currency = 750
 display_name = "ACH_REACTIONS_ALL"
 description = "ACH_REACTIONS_ALL_DESC"
 category = 2
@@ -378,6 +422,7 @@ target = 0.0
 [sub_resource type="Resource" id="a36"]
 script = ExtResource("2_ach")
 id = &"boost_max"
+reward_currency = 500
 display_name = "ACH_BOOST_MAX"
 description = "ACH_BOOST_MAX_DESC"
 category = 2
@@ -387,6 +432,7 @@ target = 2.0
 [sub_resource type="Resource" id="a37"]
 script = ExtResource("2_ach")
 id = &"trophy_accs"
+reward_currency = 1500
 display_name = "ACH_TROPHY_ACCS"
 description = "ACH_TROPHY_ACCS_DESC"
 category = 3
@@ -396,6 +442,7 @@ target = 0.0
 [sub_resource type="Resource" id="a38"]
 script = ExtResource("2_ach")
 id = &"trophy_skill"
+reward_currency = 500
 display_name = "ACH_TROPHY_SKILL"
 description = "ACH_TROPHY_SKILL_DESC"
 category = 3
@@ -404,6 +451,7 @@ stat = &"trophy_skills"
 [sub_resource type="Resource" id="a39"]
 script = ExtResource("2_ach")
 id = &"weapons_all"
+reward_currency = 750
 display_name = "ACH_WEAPONS_ALL"
 description = "ACH_WEAPONS_ALL_DESC"
 category = 3
@@ -413,6 +461,7 @@ target = 0.0
 [sub_resource type="Resource" id="a40"]
 script = ExtResource("2_ach")
 id = &"fuse_1"
+reward_currency = 100
 display_name = "ACH_FUSE_1"
 description = "ACH_FUSE_1_DESC"
 category = 3
@@ -421,6 +470,7 @@ stat = &"fusions"
 [sub_resource type="Resource" id="a41"]
 script = ExtResource("2_ach")
 id = &"fuse_10"
+reward_currency = 500
 display_name = "ACH_FUSE_10"
 description = "ACH_FUSE_10_DESC"
 category = 3
@@ -430,6 +480,7 @@ target = 10.0
 [sub_resource type="Resource" id="a42"]
 script = ExtResource("2_ach")
 id = &"two_options"
+reward_currency = 100
 display_name = "ACH_TWO_OPTIONS"
 description = "ACH_TWO_OPTIONS_DESC"
 category = 3
@@ -438,6 +489,7 @@ stat = &"two_options"
 [sub_resource type="Resource" id="a43"]
 script = ExtResource("2_ach")
 id = &"storage_full"
+reward_currency = 500
 display_name = "ACH_STORAGE_FULL"
 description = "ACH_STORAGE_FULL_DESC"
 category = 3
@@ -447,6 +499,7 @@ target = 0.0
 [sub_resource type="Resource" id="a44"]
 script = ExtResource("2_ach")
 id = &"early_fall"
+reward_currency = 50
 display_name = "ACH_EARLY_FALL"
 description = "ACH_EARLY_FALL_DESC"
 category = 4
@@ -456,6 +509,7 @@ hidden = true
 [sub_resource type="Resource" id="a45"]
 script = ExtResource("2_ach")
 id = &"basic_only"
+reward_currency = 50
 display_name = "ACH_BASIC_ONLY"
 description = "ACH_BASIC_ONLY_DESC"
 category = 4
@@ -465,6 +519,7 @@ hidden = true
 [sub_resource type="Resource" id="a46"]
 script = ExtResource("2_ach")
 id = &"no_gear_rush"
+reward_currency = 50
 display_name = "ACH_NO_GEAR_RUSH"
 description = "ACH_NO_GEAR_RUSH_DESC"
 category = 4
