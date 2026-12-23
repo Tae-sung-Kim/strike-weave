@@ -554,7 +554,7 @@ description = "ACH_ENDLESS_50_DESC"
 category = 1
 stat = &"endless_best"
 target = 50.0
-reward_currency = 3000
+reward_currency = 1500
 
 [sub_resource type="Resource" id="a59"]
 script = ExtResource("2_ach")
