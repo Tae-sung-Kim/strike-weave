@@ -2458,3 +2458,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - (같은 날 추가) 메인 메뉴 왼쪽 아래 "최고 클리어 N단계"(단계 모드만 보여서 헷갈림) 삭제. 모드별 기록은 모드 카드·기록판에 있음.
 - (같은 날 추가) 무한 업적 목표 낮춤: 끝없는 하강 20 → 15단계, 심연을 걷는 자 50 → 30단계, 쉼 없는 자(1단계부터 한 판) 30 → 20단계. 업적 id·번역 키도 endless_15·endless_30(ACH_ENDLESS_15·30)으로 바꿈(아직 배포 전이라 세이브 영향 없음).
 - (같은 날 추가) 감사 반영: (1) 첫 클리어 보너스 받음 표시(`weapon_stages.bonus`)를 클리어 순간이 아니라 재화를 줄 때(`_grant_reward`) 저장 → 판 도중 창을 닫거나 단계 모드에서 그만둬도 보너스를 잃지 않음(`EndlessProgress.bonus_due` 추가, `RunManager._bonus_stage`). (2) 테스트에서만 쓰던 `RunManager._roll_element_shard` 삭제(테스트는 `RunLoot.element_shard` 직접 호출). GUT 617.
+- (같은 날 추가) 0.2.0 내보내기: 버전 0.1.0 → 0.2.0(`project.godot`, `export_presets.cfg`), Windows·웹 다시 내보내고 `builds/dist/strikeweave-win.zip`·`strikeweave-web.zip` 갱신(웹 zip에서 .import 제외). 지난 내보내기 뒤 새 글자 없음(폰트 네모 걱정 없음). 패치노트 초안 `docs/patch_0.2.0.md`(한·영). 업로드는 사용자.
