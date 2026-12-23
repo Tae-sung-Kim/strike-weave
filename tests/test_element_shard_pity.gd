@@ -25,14 +25,14 @@ func after_each() -> void:
 
 func test_failed_roll_adds_pity() -> void:
 	RunManager.mode().element_shard_chance = 0.000001
-	RunManager._roll_element_shard(Vector2.ZERO)
+	RunLoot.element_shard(Vector2.ZERO, RunManager.mode(), RunManager.RUN, RunManager._rng)
 	assert_eq(SaveManager.tx.fail_streak(RunLoot.ELEMENT_SHARD_KEY), 1)
 
 
 func test_pity_resets_only_when_shard_is_granted() -> void:
 	RunManager.mode().element_shard_chance = 1.0
 	SaveManager.data["upgrade_fails"][RunLoot.ELEMENT_SHARD_KEY] = 3
-	RunManager._roll_element_shard(Vector2.ZERO)
+	RunLoot.element_shard(Vector2.ZERO, RunManager.mode(), RunManager.RUN, RunManager._rng)
 	assert_eq(SaveManager.tx.fail_streak(RunLoot.ELEMENT_SHARD_KEY), 3, "떨어졌을 뿐, 아직 안 받음")
 	RunManager._drops.append(RunManager.RUN.element_skills[0])
 	RunManager._grant_reward(false)

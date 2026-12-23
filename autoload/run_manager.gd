@@ -18,6 +18,8 @@ var _wave_index: int = 0
 var _start_index: int = 0
 ## 이번 판에서 처음 깬 단계의 보너스 합.
 var _stage_bonus: int = 0
+## 보너스를 쌓은 가장 높은 단계(0 = 없음). 세이브의 받음 표시는 재화를 줄 때(_grant_reward) 함께 쓴다(도중에 창을 닫아도 보너스가 남게).
+var _bonus_stage: int = 0
 ## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
 var _banked_kills: int = 0
 var _banked_waves: int = 0
@@ -123,6 +125,7 @@ func _on_arena_ready() -> void:
 	_wave_index = _start_index
 	_tier_at_start = SaveManager.get_unlocked_tier(mode())
 	_stage_bonus = 0
+	_bonus_stage = 0
 	_kills = 0
 	_banked_kills = 0
 	_banked_waves = 0
@@ -174,10 +177,6 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 ## 드랍 판정(RunLoot).
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	RunLoot.roll(data, at, mode(), tier(), tier_index(), _zone, RUN, _pool, _rune_pool, _rng)
-
-
-func _roll_element_shard(at: Vector2) -> void:
-	RunLoot.element_shard(at, mode(), RUN, _rng)
 
 func _on_loot_picked(item: Resource) -> void:
 	if not _ended:
@@ -321,6 +320,9 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
 	RunLoot.settle_shard_pity(_drops, RUN)
+	if _bonus_stage > 0:
+		EndlessProgress.claim_bonus(SaveManager.data["weapon_stages"], weapon_id(), _bonus_stage)
+		_bonus_stage = 0
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
 	return RunSettlement.grant(_kills - _banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, _stage_bonus)
 
@@ -490,8 +492,9 @@ func _record_stage_clear() -> void:
 	var stage: int = _wave_index + 1
 	var entries: Dictionary = SaveManager.data["weapon_stages"]
 	# 첫 클리어 보너스는 두 모드가 같이 쓴다(어느 쪽에서 깨든 한 번). 단계 열기보다 먼저 판정한다.
-	if EndlessProgress.claim_bonus(entries, weapon_id(), stage):
+	if stage > _bonus_stage and EndlessProgress.bonus_due(entries, weapon_id(), stage):
 		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
+		_bonus_stage = stage
 	if mode().endless:
 		_endless.record_clear(weapon_id(), stage, StageGen.is_boss(stage, spec))
 		return

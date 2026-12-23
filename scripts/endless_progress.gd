@@ -49,11 +49,15 @@ static func record_clear(entries: Dictionary, id: String, stage: int, boss: bool
 	return 0
 
 
+## 이 단계의 첫 클리어 보너스를 아직 안 받았나(세이브는 안 바꾼다).
+static func bonus_due(entries: Dictionary, id: String, stage: int) -> bool:
+	StageProgress.ensure(entries, id)
+	return stage > int(entries[id].get("bonus", int(entries[id]["unlocked"]) - 1))
+
+
 ## 첫 클리어 보너스를 받을 수 있으면 받은 것으로 적고 true. 단계 모드의 단계 열기보다 먼저 불러야 한다(키가 없는 옛 항목은 열린 단계 - 1까지 받은 것으로 본다).
 static func claim_bonus(entries: Dictionary, id: String, stage: int) -> bool:
-	StageProgress.ensure(entries, id)
-	var claimed: int = int(entries[id].get("bonus", int(entries[id]["unlocked"]) - 1))
-	if stage <= claimed:
+	if not bonus_due(entries, id, stage):
 		return false
 	entries[id]["bonus"] = stage
 	return true

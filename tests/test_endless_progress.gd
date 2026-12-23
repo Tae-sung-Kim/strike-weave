@@ -94,6 +94,7 @@ func test_run_manager_endless_rules() -> void:
 	RunManager._banked_waves = 0
 	RunManager._endless.failed = 0
 	RunManager._stage_bonus = 0
+	RunManager._bonus_stage = 0
 	RunManager._on_wave_timed_out(0)
 	assert_eq(RunManager._wave_index, 1)
 	assert_eq(RunManager._unbanked_waves(), 0, "시간 초과한 단계는 단계 보상 없음")
@@ -105,9 +106,12 @@ func test_run_manager_endless_rules() -> void:
 	var id: String = RunManager.weapon_id()
 	assert_eq(EndlessProgress.top(SaveManager.data["weapon_stages"], id), 11)
 	assert_gt(RunManager._stage_bonus, 0)
+	assert_eq(int(SaveManager.data["weapon_stages"][id]["bonus"]), 0, "받음 표시는 재화를 줄 때 쓴다(도중에 창을 닫아도 보너스가 남게)")
 	assert_eq(SaveManager.unlocked_stage(id), 1, "단계 모드 진행은 안 열림")
 	# 쉬는 동안 끝나도 방금 깬 단계 보상을 센다(지나온 9단계 - 실패 1 + 방금 깬 1).
 	assert_eq(RunManager._unbanked_waves(), 9)
+	RunManager._grant_reward(false)
+	assert_eq(int(SaveManager.data["weapon_stages"][id]["bonus"]), 10, "재화를 주면 받음 표시")
 	RunManager._ended = true
 	RunManager._run_id += 1
 	RunManager.selected_mode = 0
