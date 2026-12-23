@@ -138,6 +138,8 @@ func _on_arena_ready() -> void:
 	_run_best = 0
 	_cleared_pending = false
 	_new_start = 0
+	# 체크포인트(11·21…)에서 시작하면 그 앞 단계까지는 깬 것으로 친다(11단계에서 쓰러지면 10단계 기록).
+	_run_best = _start_index if mode().endless else 0
 	_endless_best_before = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
 	_run_started_at = _game_time
 	_ledger.reset()
@@ -348,6 +350,8 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 		result["total_waves"] = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
 		result["endless"] = true
 		result["endless_new_best"] = _run_best > _endless_best_before
+		# 기록판: 한 판 = 클리어한 가장 높은 단계 + 판 전체 시간(같은 단계면 빠른 판이 남는다).
+		RunSettlement.record(mode(), weapon_id(), 0, _run_best, _game_time - _run_started_at, _kills, false)
 		result["run_time"] = _game_time - _run_started_at
 		result["new_start"] = _new_start
 		result["drops"] = drops

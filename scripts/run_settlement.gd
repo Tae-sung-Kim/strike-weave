@@ -25,7 +25,7 @@ static func record(mode: GameMode, weapon_id: String, tier_index: int, cleared: 
 	if cleared <= 0:
 		return none
 	var before: Array = SaveManager.records(mode.display_name)
-	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, kills, victory, Time.get_date_string_from_system())
+	var entry: Dictionary = RunRecords.make(weapon_id, tier_index, cleared, clear_time, kills, victory, Time.get_datetime_string_from_system(false, true).left(16))
 	var overall: Dictionary = SaveManager.add_record(mode.display_name, entry)
 	var by_weapon: Dictionary = SaveManager.add_record(RunRecords.weapon_key(mode.display_name, weapon_id), entry)
 	if (overall["changed"] or by_weapon["changed"]) and not SaveManager.save():

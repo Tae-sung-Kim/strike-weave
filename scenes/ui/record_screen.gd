@@ -26,8 +26,7 @@ func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	var keys: Array[String] = []
-	# 무한 모드는 단계별 시간 기록이 없어 탭을 두지 않는다.
-	for mode in _tab_modes():
+	for mode in RunManager.MODES:
 		keys.append(mode.display_name)
 	_tabs.setup(keys, font_size)
 	_tabs.changed.connect(func(_i: int) -> void: _redraw())
@@ -69,8 +68,7 @@ func _redraw() -> void:
 		var old: Node = list.get_child(i)
 		list.remove_child(old)
 		old.queue_free()
-	var modes: Array[GameMode] = _tab_modes()
-	var mode: GameMode = modes[clampi(_tabs.current_tab, 0, modes.size() - 1)]
+	var mode: GameMode = RunManager.MODES[clampi(_tabs.current_tab, 0, RunManager.MODES.size() - 1)]
 	var records: Array = SaveManager.records(_list_key(mode))
 	if records.is_empty():
 		list.add_child(UiSkin.empty_hint(tr("RECORDS_EMPTY"), font_size))
@@ -107,7 +105,7 @@ func _row_card(rank: int, entry: Dictionary, is_stage_mode: bool) -> PanelContai
 	weapon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(weapon)
 	row.add_child(_cell(tier_text, 50.0, Color(0.7, 0.7, 0.75) if entry["tier"] == 0 else Color(1.0, 0.65, 0.4)))
-	var date: Label = _cell(entry["date"], 72.0, Color(0.55, 0.55, 0.62))
+	var date: Label = _cell(entry["date"], 104.0, Color(0.55, 0.55, 0.62))
 	date.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(date)
 	return card
@@ -152,11 +150,3 @@ func _label(text: String, color: Color) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
 
-
-## 기록 탭에 보일 모드(무한 모드 제외).
-func _tab_modes() -> Array[GameMode]:
-	var out: Array[GameMode] = []
-	for m in RunManager.MODES:
-		if not m.endless:
-			out.append(m)
-	return out
