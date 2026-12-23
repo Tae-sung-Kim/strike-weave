@@ -191,6 +191,10 @@ func _with_record(text: String) -> String:
 
 ## 이 단계(번호 stage)의 지금 무기 기록 시간을 읽어 둔다. 한 번도 못 깼으면 "--:--".
 func _update_record(stage: int) -> void:
+	# 무한 모드: 단계별 시간 대신 이 무기의 최고 클리어 단계.
+	if RunManager.mode().endless:
+		_record_text = tr("HUD_ENDLESS_BEST") % EndlessProgress.best(SaveManager.data["weapon_stages"], RunManager.weapon_id())
+		return
 	var time: float = RunRecords.UNKNOWN_TIME
 	for entry: Dictionary in SaveManager.records(RunRecords.weapon_key(RunManager.mode().display_name, RunManager.weapon_id())):
 		if entry["progress"] == stage:

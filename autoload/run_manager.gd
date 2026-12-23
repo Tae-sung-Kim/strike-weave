@@ -555,6 +555,7 @@ func _record_stage_clear() -> void:
 		var opened: int = EndlessProgress.record_clear(entries, weapon_id(), stage, StageGen.is_boss(stage, spec))
 		if opened > 0:
 			_new_start = opened
+			Events.checkpoint_opened.emit(opened)
 		SaveManager.save()
 		return
 	if not SaveManager.record_stage_clear(weapon_id(), stage):

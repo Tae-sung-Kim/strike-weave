@@ -98,8 +98,10 @@ func test_run_manager_endless_rules() -> void:
 	assert_eq(RunManager._wave_index, 1)
 	assert_eq(RunManager._unbanked_waves(), 0, "시간 초과한 단계는 단계 보상 없음")
 	# 10단계(보스)를 클리어: 체크포인트가 열리고 보너스를 받지만 단계 모드는 그대로.
+	watch_signals(Events)
 	RunManager._wave_index = 9
 	RunManager._record_stage_clear()
+	assert_signal_emitted_with_parameters(Events, "checkpoint_opened", [11])
 	var id: String = RunManager.weapon_id()
 	assert_eq(EndlessProgress.top(SaveManager.data["weapon_stages"], id), 11)
 	assert_gt(RunManager._stage_bonus, 0)

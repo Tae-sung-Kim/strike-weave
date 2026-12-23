@@ -51,6 +51,8 @@ signal combo_landed(multiplier: float, at: Vector2)
 signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 ## 스킬이 적 한 마리에게 대미지를 줬다(평타·반응 튀김 제외). 흡혈이 쓴다.
 signal skill_damage_dealt(amount: int, is_boss: bool)
+## 무한 모드에서 보스를 잡아 새 시작 지점(stage)이 열렸다.
+signal checkpoint_opened(stage: int)
 ## 타격 강도(SkillData.HitStrength 값)와 그 타격에 적이 죽었는지. 히트스톱이 쓴다.
 ## 콤보 연속이 강화 단계에 들어섰다(연속 수, 단계).
 signal combo_boosted(chain: int, level: int)
