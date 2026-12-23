@@ -251,8 +251,8 @@ func test_endless_best_comes_from_save() -> void:
 	SaveManager.data["weapon_stages"]["sword"] = {"unlocked": 11, "endless_best": 20}
 	assert_eq(int(Achievements.stats()[AchievementRules.ENDLESS_BEST]), 20)
 	Achievements.check()
-	assert_true(Achievements.is_done(&"endless_20"))
-	assert_false(Achievements.is_done(&"endless_50"))
+	assert_true(Achievements.is_done(&"endless_15"))
+	assert_false(Achievements.is_done(&"endless_30"))
 
 
 func test_old_save_gets_past_rewards_once() -> void:

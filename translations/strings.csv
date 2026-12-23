@@ -874,10 +874,10 @@ ACH_REWARD_CURRENCY,보상: 재화 %s,Reward: %s gold
 ACH_TOAST_CURRENCY,+%s 재화,+%s gold
 ACH_ENDLESS_FIRST,끝없는 길,The Endless Road
 ACH_ENDLESS_FIRST_DESC,무한 모드 한 판 하기,Play a run of Endless Mode
-ACH_ENDLESS_20,끝없는 하강,Endless Descent
-ACH_ENDLESS_20_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
-ACH_ENDLESS_50,심연을 걷는 자,Abyss Walker
-ACH_ENDLESS_50_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
+ACH_ENDLESS_15,끝없는 하강,Endless Descent
+ACH_ENDLESS_15_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
+ACH_ENDLESS_30,심연을 걷는 자,Abyss Walker
+ACH_ENDLESS_30_DESC,무한 모드 %s단계 클리어,Clear stage %s in Endless Mode
 ACH_ENDLESS_MARATHON,쉼 없는 자,The Restless
 ACH_ENDLESS_MARATHON_DESC,무한 모드 1단계부터 시작해 한 판에 %s단계 클리어,Clear stage %s in one Endless run started from stage 1
 ACH_ENDLESS_KILLS,피의 축제,Feast of Blood

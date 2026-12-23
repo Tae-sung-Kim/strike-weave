@@ -538,9 +538,9 @@ reward_currency = 300
 
 [sub_resource type="Resource" id="a57"]
 script = ExtResource("2_ach")
-id = &"endless_20"
-display_name = "ACH_ENDLESS_20"
-description = "ACH_ENDLESS_20_DESC"
+id = &"endless_15"
+display_name = "ACH_ENDLESS_15"
+description = "ACH_ENDLESS_15_DESC"
 category = 1
 stat = &"endless_best"
 target = 15.0
@@ -548,9 +548,9 @@ reward_currency = 1000
 
 [sub_resource type="Resource" id="a58"]
 script = ExtResource("2_ach")
-id = &"endless_50"
-display_name = "ACH_ENDLESS_50"
-description = "ACH_ENDLESS_50_DESC"
+id = &"endless_30"
+display_name = "ACH_ENDLESS_30"
+description = "ACH_ENDLESS_30_DESC"
 category = 1
 stat = &"endless_best"
 target = 30.0
