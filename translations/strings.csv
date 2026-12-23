@@ -862,3 +862,4 @@ RESULT_ENDLESS_BODY,"클리어 %d단계 (최고 %d단계)\n%s\n\n재화 +%s (보
 RESULT_ENDLESS_STATS,시간 %s · 처치 %d,Time %s · Kills %d
 RESULT_ENDLESS_START,새 시작 지점: %d단계부터 도전 가능!,New start point: stage %d!
 RESULT_ENDLESS_ITEMS,아이템 %d개 획득 (보관함으로),%d items (sent to storage)
+RESULT_OK,확인,OK

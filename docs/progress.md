@@ -2441,3 +2441,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 다음 할 일: ② 화면 — 체크포인트 해금 알림, HUD "단계 N · 최고 M", 결과 화면 전용 문구(지금 RESULT_STAGE_BODY라 "열린 N단계"로 나옴), 안내(`guide_text.gd` 무한 모드 설명), 난이도 줄 숨기기, 기록 창 최고 단계 표시.
 - 막힌 점/결정 필요: 시간 초과로 넘긴 단계의 첫 클리어 보너스는 영구히 못 받음(bonus가 최고값 하나). 무한 모드 보스도 장신구 확정 드랍(loot_scale 미적용). `run_manager.gd` 545줄·`main_menu.gd` 430줄 분리 필요. `test_stage_clear_screen`이 가끔 zone_chip await 오류로 실패(재실행 통과, 타이밍).
 - (같은 날 추가) 무한 모드 결과 화면: 제목 "도전 종료"(신기록이면 "신기록!"), 본문 클리어 N단계(최고 M) · 시간·처치 · 아이템 N개(보관함으로) · 새 시작 지점 · 재화(`RESULT_ENDLESS_*`, `result_screen.gd` endless_block). 일시정지 나가기도 결과 화면을 거침(`_end_run(false, true)`, 업적 판 수는 안 셈). GUT 603, verify OK, 스크린샷 확인.
+- (같은 날 추가) 단계 제한 시간 = 적 수 × spawn_interval + `time_margin`(30초), 최대 `time_limit`(120초)(`StageGen.time_for`, 1단계 약 34초, 단계·무한 모드 공통). 무한 모드 일시정지 나가기 결과 화면은 [확인] 하나(고른 곳으로 이동, `result["after"]`). `zone_chip.gd` await → 한 번 연결(`CONNECT_ONE_SHOT`)로 바꿔 테스트 중 "class instance is gone" 오류 제거. GUT 604 두 번 연속 통과.

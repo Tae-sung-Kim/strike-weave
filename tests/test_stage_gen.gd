@@ -100,3 +100,17 @@ func test_poison_enemies_appear_from_stage_7_in_every_band() -> void:
 		for e in StageGen.make(stage, spec).entries:
 			has_poison = has_poison or e.enemy.element == &"poison"
 		assert_true(has_poison, "단계 %d에 독 몬스터가 없다" % stage)
+
+
+func test_time_limit_follows_enemy_count_with_cap() -> void:
+	var spec: StageSpec = StageSpec.new()
+	spec.spawn_interval = 0.6
+	spec.time_margin = 30.0
+	spec.time_limit = 120.0
+	var e: WaveEntry = WaveEntry.new()
+	e.count = 6
+	assert_almost_eq(StageGen.time_for([e] as Array[WaveEntry], spec), 33.6, 0.01)
+	e.count = 500
+	assert_eq(StageGen.time_for([e] as Array[WaveEntry], spec), 120.0, "최대에서 멈춤")
+	spec.time_margin = 0.0
+	assert_eq(StageGen.time_for([e] as Array[WaveEntry], spec), 120.0, "여유 0이면 고정")

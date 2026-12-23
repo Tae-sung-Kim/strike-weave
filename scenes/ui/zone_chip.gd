@@ -49,7 +49,12 @@ func show_zone(zone: RoomZone) -> void:
 	add_theme_stylebox_override("panel", style)
 	# 크기는 다음 프레임에 정해지므로 가운데 맞춤을 미룬다. 지역이 바뀔 때 살짝 튄다.
 	reset_size()
-	await get_tree().process_frame
+	# await 대신 한 번만 연결: 그 사이 노드가 없어지면(씬 교체) 연결도 같이 사라져 오류가 없다.
+	if not get_tree().process_frame.is_connected(_pop):
+		get_tree().process_frame.connect(_pop, CONNECT_ONE_SHOT)
+
+
+func _pop() -> void:
 	position = Vector2(center_x - size.x / 2.0, top_y)
 	pivot_offset = Vector2(size.x / 2.0, 0.0)
 	if _tween != null and _tween.is_valid():

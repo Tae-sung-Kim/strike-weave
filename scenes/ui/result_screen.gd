@@ -48,7 +48,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.run_result_ready.connect(_on_run_result_ready)
-	retry_button.pressed.connect(Events.retry_requested.emit)
+	retry_button.pressed.connect(_on_retry_pressed)
 	menu_button.pressed.connect(Events.main_menu_requested.emit)
 
 
@@ -60,12 +60,23 @@ func _on_run_result_ready(result: Dictionary) -> void:
 	if result.get("endless_new_best", false):
 		title.text = tr(new_record_text)
 	_result = result
+	# 일시정지에서 나간 무한 모드: 고른 곳(다시 하기·메인으로)으로 가는 확인 단추 하나만.
+	var after: StringName = result.get("after", &"")
+	menu_button.visible = after == &""
+	retry_button.text = "RESULT_OK" if after != &"" else "RETRY"
 	_body_template = tr(body_format)
 	_show_count(0.0)
 	show()
 	_pop_in()
 	_count_up()
 	retry_button.grab_focus()
+
+
+func _on_retry_pressed() -> void:
+	if _result.get("after", &"") == &"menu":
+		Events.main_menu_requested.emit()
+	else:
+		Events.retry_requested.emit()
 
 
 ## 본문을 어두운 안쪽 상자에 넣고 줄 간격을 넓혀 읽기 쉽게 하며, 단추를 조금 키운다(.tscn은 그대로).

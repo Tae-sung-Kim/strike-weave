@@ -20,8 +20,9 @@ extends Resource
 ## 이 단계마다 동시 수 +1, 상한.
 @export var max_alive_step: int = 3
 @export var max_alive_cap: int = 30
-## 단계(전투) 제한 시간(초, 0이면 없음).
-@export var time_limit: float = 75.0
+## 단계(전투) 제한 시간 = 적 수 × spawn_interval(다 나오는 시간) + time_margin, 최대 time_limit초(0이면 제한 없음). time_margin이 0이면 time_limit 고정.
+@export var time_limit: float = 120.0
+@export var time_margin: float = 30.0
 
 @export_group("Power")
 ## 적 강함 배율 = 1 + linear × (단계 - 1) + quad × (단계 - 1)². 무기 강화 단계와 상관없이 단계로만 정해진다.

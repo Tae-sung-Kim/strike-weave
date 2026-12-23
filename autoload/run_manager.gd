@@ -112,7 +112,7 @@ func _on_run_abandoned(retry: bool) -> void:
 		return
 	if mode().endless:
 		_set_menu_paused(false)
-		_end_run(false, true)
+		_end_run(false, &"retry" if retry else &"menu")
 		return
 	_ended = true
 	_ledger.remember_stage(mode(), weapon_id())
@@ -325,8 +325,8 @@ func _on_player_died() -> void:
 	_end_run(false)
 
 
-## quit = 무한 모드에서 일시정지로 나감(판 수·업적에는 안 센다).
-func _end_run(victory: bool, quit: bool = false) -> void:
+## after = 무한 모드에서 일시정지로 나갈 때 고른 곳(&"retry"·&"menu"). 판 수·업적에는 안 세고, 결과 화면은 확인 단추 하나로 그곳에 간다.
+func _end_run(victory: bool, after: StringName = &"") -> void:
 	if _ended:
 		return
 	_ended = true
@@ -337,7 +337,7 @@ func _end_run(victory: bool, quit: bool = false) -> void:
 	var tier_before: int = _tier_at_start
 	var items: int = _drops.size()
 	var reward: int = _grant_reward(victory)
-	if not quit:
+	if after == &"":
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
 	var result: Dictionary = RunSettlement.result(victory, _wave_index, waves().size(), _kills, reward, tier_index(), tier_before, mode())
 	if mode().stage_spec != null:
@@ -351,6 +351,7 @@ func _end_run(victory: bool, quit: bool = false) -> void:
 		result["run_time"] = _game_time - _run_started_at
 		result["new_start"] = _new_start
 		result["items"] = items
+		result["after"] = after
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
