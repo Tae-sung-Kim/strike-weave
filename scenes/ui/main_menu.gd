@@ -55,7 +55,6 @@ extends Control
 var _mode_focus: Button
 var _tier_focus: Button
 var _stage_focus: Button
-var _best_label: Label
 var _stage_ready: bool = false
 var _version_label: Label
 ## 단계 줄 때문에 움직이는 노드들의 처음 세로 위치(노드 → [top, bottom]).
@@ -101,11 +100,6 @@ func _ready() -> void:
 	version.modulate = Color(1, 1, 1, 0.5)
 	version.position = Vector2(18, 298)
 	add_child(version)
-	_best_label = Label.new()
-	_best_label.add_theme_font_size_override("font_size", 9)
-	_best_label.modulate = Color(0.7, 1, 0.8, 0.7)
-	_best_label.position = Vector2(18, 284)
-	add_child(_best_label)
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _make_row_focus(mode_label, _change_mode)
 	_tier_focus = _make_row_focus(tier_label, _change_tier)
@@ -149,8 +143,6 @@ func _link(button: Button, open: Callable, closed: Signal) -> void:
 func _refresh() -> void:
 	# 창에서 사고 팔고 강화한 뒤 업적을 확인한다(달성하면 알림).
 	Achievements.check(true)
-	if _best_label != null:
-		_best_label.text = tr("MENU_BEST_STAGE") % SaveManager.best_stage_cleared()
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
 	_fit_currency_chip.call_deferred()
 	_refresh_tier()
