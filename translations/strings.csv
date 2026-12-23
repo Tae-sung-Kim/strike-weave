@@ -855,7 +855,7 @@ HELP_PAD_LSTICK,왼쪽 스틱,Left stick
 HELP_PAD_RSTICK,오른쪽 스틱,Right stick
 TUT_MOVE_PAD,%s: 이동 (%s로 조준),%s: Move (%s to aim)
 MODE_ENDLESS,무한 모드,Endless Mode
-MENU_ENDLESS_LOCKED,단계 모드 %d단계 클리어 시 열림,Clear stage %d in Stage Mode
+MENU_ENDLESS_LOCKED,단계 모드 %d단계 클리어 시 열려요,Clear stage %d in Stage Mode to unlock
 ENDLESS_STAGE_LABEL,시작 %d단계 / 최고 %d단계,Start %d / Best %d
 RESULT_ENDLESS_TITLE,도전 종료,Run Over
 RESULT_ENDLESS_BODY,"클리어 %d단계 (최고 %d단계)\n%s\n\n재화 +%s (보유 %s)","Cleared stage %d (best %d)\n%s\n\nGold +%s (Total %s)"
@@ -864,3 +864,4 @@ RESULT_ENDLESS_START,새 시작 지점: %d단계부터 도전 가능!,New start 
 RESULT_ENDLESS_ITEMS,"획득 아이템(보관함으로): %s","Items (to storage): %s"
 RESULT_OK,확인,OK
 RESULT_ITEMS_MORE,외 %d종,+%d more
+MENU_ENDLESS_RULES,보스를 잡으면 다음 시작 지점이 열려요,Beat a boss to open the next start point

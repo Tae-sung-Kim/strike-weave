@@ -134,7 +134,7 @@ func _ready() -> void:
 	mode_prev.pressed.connect(_change_mode.bind(-1))
 	mode_next.pressed.connect(_change_mode.bind(1))
 	_refresh()
-	start_button.grab_focus()
+	(_mode_focus if start_button.disabled else start_button).grab_focus()
 	_link_focus()
 	_float_title()
 
@@ -191,6 +191,7 @@ func _refresh_tier() -> void:
 	# 무한 모드는 시련이 없다: 이 줄을 시작 지점 줄로 쓴다(잠겨 있으면 여는 조건).
 	if RunManager.mode().endless:
 		_show_endless_row()
+		return
 	_rules_label.text = GuideText.awaken_rules(RunManager.mode(), tier)
 
 
@@ -207,6 +208,8 @@ func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	# 잠긴 모드(무한 모드)는 보여 주되 시작할 수 없다.
 	start_button.disabled = _endless_locked()
+	if start_button.disabled and start_button.has_focus():
+		_mode_focus.grab_focus()
 	mode_label.modulate.a = 0.55 if _endless_locked() else 1.0
 	_refresh_tier()
 	mode_prev.disabled = RunManager.selected_mode <= 0
@@ -284,7 +287,8 @@ func _change_stage(step: int) -> void:
 func _refresh_stage() -> void:
 	# 무한 모드는 난이도 줄 자리에 시작 지점을 보여 주므로 단계 줄이 없다.
 	var on: bool = RunManager.mode().stage_spec != null and not RunManager.mode().endless
-	var rules: bool = not on and RunManager.mode().tier_count > 0
+	# 단계 줄이 없는 모드(보스 러시·무한)는 그 자리에 규칙 한 줄을 보여 카드 모양이 모드마다 같다.
+	var rules: bool = not on and (RunManager.mode().tier_count > 0 or RunManager.mode().endless)
 	_shift_rows(0.0 if on or rules else -stage_row_height)
 	_rules_label.visible = rules
 	for c in [stage_title, stage_prev, stage_label, stage_next, _stage_focus]:
@@ -342,7 +346,7 @@ func _notification(what: int) -> void:
 ## 시작 버튼을 금빛으로 눈에 띄게 한다(모양은 코드로, 글자는 번역 키 그대로).
 func _style_start_button() -> void:
 	var gold: Color = Color(0.85, 0.68, 0.3)
-	for state in ["normal", "hover", "pressed", "focus"]:
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style: StyleBoxFlat = StyleBoxFlat.new()
 		style.set_corner_radius_all(5)
 		style.set_border_width_all(2)
@@ -352,6 +356,10 @@ func _style_start_button() -> void:
 		if state == "focus":
 			style.bg_color = Color(0.46, 0.34, 0.13)
 			style.border_color = Color(1, 0.85, 0.45)
+		# 잠긴 모드: 회색으로 눌리지 않는 것을 보인다.
+		if state == "disabled":
+			style.bg_color = Color(0.16, 0.16, 0.19)
+			style.border_color = Color(0.32, 0.32, 0.36)
 		start_button.add_theme_stylebox_override(state, style)
 	start_button.add_theme_color_override("font_color", Color(1, 0.93, 0.7))
 	start_button.add_theme_color_override("font_hover_color", Color(1, 1, 0.85))
@@ -432,14 +440,10 @@ func _show_endless_row() -> void:
 	var id: String = RunManager.weapon_id()
 	var entries: Dictionary = SaveManager.data["weapon_stages"]
 	($Buttons/TierTitle as Label).text = "MENU_STAGE_TITLE"
-	_rules_label.visible = false
-	if _endless_locked():
-		tier_label.text = tr("MENU_ENDLESS_LOCKED") % m.unlock_after_stage
-		tier_prev.disabled = true
-		tier_next.disabled = true
-		return
+	var locked: bool = _endless_locked()
+	_rules_label.text = tr("MENU_ENDLESS_LOCKED") % m.unlock_after_stage if locked else tr("MENU_ENDLESS_RULES")
 	var pick: int = EndlessProgress.selected(entries, id, m.stage_spec.boss_every)
 	tier_label.text = tr("ENDLESS_STAGE_LABEL") % [pick, EndlessProgress.best(entries, id)]
-	tier_prev.disabled = pick <= 1
-	tier_next.disabled = pick >= EndlessProgress.starts(entries, id, m.stage_spec.boss_every)[-1]
+	tier_prev.disabled = locked or pick <= 1
+	tier_next.disabled = locked or pick >= EndlessProgress.starts(entries, id, m.stage_spec.boss_every)[-1]
 	_link_focus()
