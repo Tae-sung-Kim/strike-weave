@@ -11,7 +11,7 @@ static func roll(def: AccessoryData, rules: AccessoryRules, rng: RandomNumberGen
 	var pool: Array[AccessoryAffix] = rules.affixes.duplicate()
 	var opts: Array = []
 	for i in mini(count, pool.size()):
-		var pick: AccessoryAffix = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+		var pick: AccessoryAffix = pool.pop_at(_weighted(pool, rng))
 		opts.append({"stat": String(pick.stat), "element": String(pick.element), "roll": rng.randf_range(floor_roll, 1.0)})
 	return {"id": String(def.id), "roll": rng.randf_range(floor_roll, 1.0), "opts": opts}
 
@@ -93,3 +93,12 @@ static func clean(raw_owned: Variant, raw_worn: Variant) -> Dictionary:
 			if uid > 0 and not find(items, uid).is_empty():
 				equipped[key] = uid
 	return {"items": items, "equipped": equipped}
+
+
+## 비중(weight)대로 옵션 하나의 번호를 고른다. 비중이 모두 0이면 균등.
+static func _weighted(pool: Array[AccessoryAffix], rng: RandomNumberGenerator) -> int:
+	var weights: PackedFloat32Array = []
+	for a in pool:
+		weights.append(maxf(0.0, a.weight))
+	var i: int = rng.rand_weighted(weights)
+	return i if i >= 0 else rng.randi_range(0, pool.size() - 1)

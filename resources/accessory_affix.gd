@@ -8,3 +8,5 @@ extends Resource
 @export var element: StringName = &""
 @export var value_min: float = 0.01
 @export var value_max: float = 0.05
+## 옵션을 뽑을 때의 비중(1 = 보통, 낮을수록 드물다).
+@export var weight: float = 1.0

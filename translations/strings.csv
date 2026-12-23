@@ -865,3 +865,4 @@ RESULT_ENDLESS_ITEMS,"획득 아이템(보관함으로): %s","Items (to storage)
 RESULT_OK,확인,OK
 RESULT_ITEMS_MORE,외 %d종,+%d more
 MENU_ENDLESS_RULES,보스를 잡으면 다음 시작 지점이 열려요,Beat a boss to open the next start point
+ACC_STAT_LIFE_STEAL,흡혈 +%s%% (스킬),Life steal +%s%% (skills)

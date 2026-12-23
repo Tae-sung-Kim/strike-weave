@@ -18,6 +18,8 @@ const BOSS_DAMAGE: StringName = &"boss_damage"
 const BOSS_GUARD: StringName = &"boss_guard"
 ## 보스를 잡을 때 최대 체력의 이 비율만큼 회복(보스 전리품).
 const BOSS_HEAL: StringName = &"boss_heal"
+## 흡혈: 스킬 대미지의 이 비율만큼 회복(LifeSteal, 상한은 rules).
+const LIFE_STEAL: StringName = &"life_steal"
 
 ## 세이브 `equipped_accessories`의 부위 키(AccessoryData.Slot 순서).
 const KEYS: Array[String] = ["earring", "ring", "bracelet"]
@@ -120,7 +122,9 @@ static func total_texts(accessories: Array[AccessoryData], items: Array, equippe
 			_add_sum(sums, StringName(o["stat"]), StringName(o["element"]), AccessoryItems.option_value(o, RULES))
 	var out: PackedStringArray = []
 	for key: Array in sums:
-		out.append(stat_text(key[0], sums[key], key[1]))
+		# 흡혈은 합계 상한까지만 실제로 쓰이므로 보이는 값도 자른다.
+		var value: float = minf(sums[key], RULES.life_steal_cap) if key[0] == LIFE_STEAL else sums[key]
+		out.append(stat_text(key[0], value, key[1]))
 	return out
 
 

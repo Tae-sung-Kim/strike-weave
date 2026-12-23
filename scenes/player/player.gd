@@ -111,6 +111,7 @@ func _ready() -> void:
 	caster.bonus_element = AccessoryBonus.element_bonus(owned, worn)
 	health.boss_guard = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.BOSS_GUARD)
 	health.boss_heal = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.BOSS_HEAL)
+	health.life_steal = AccessoryBonus.total(gear, owned, worn, AccessoryBonus.LIFE_STEAL)
 	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)
 	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MOVE)
 	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.ATTACK_SPEED)

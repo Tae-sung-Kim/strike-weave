@@ -4,6 +4,9 @@ extends Resource
 
 ## 붙을 수 있는 추가 옵션들(같은 장신구에 같은 옵션은 두 번 붙지 않는다).
 @export var affixes: Array[AccessoryAffix] = []
+## 흡혈(life_steal): 장착 합계 상한, 1초 동안 회복할 수 있는 최대 체력 비율.
+@export var life_steal_cap: float = 0.05
+@export var life_steal_per_second: float = 0.03
 ## 드랍으로 얻은 일반 장신구의 추가 옵션 개수 범위.
 @export var drop_options_min: int = 0
 @export var drop_options_max: int = 1

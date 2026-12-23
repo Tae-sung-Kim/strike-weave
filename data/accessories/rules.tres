@@ -77,6 +77,13 @@ element = &"poison"
 value_min = 0.02
 value_max = 0.08
 
+[sub_resource type="Resource" id="a13"]
+script = ExtResource("2_affix")
+stat = &"life_steal"
+value_min = 0.01
+value_max = 0.03
+weight = 0.25
+
 [resource]
 script = ExtResource("1_rules")
-affixes = Array[ExtResource("2_affix")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12")])
+affixes = Array[ExtResource("2_affix")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13")])
