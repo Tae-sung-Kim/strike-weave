@@ -185,6 +185,11 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier(RunManager.mode())
+	# 무한 모드는 시련이 기본으로 고정이다.
+	if RunManager.mode().endless:
+		tier_label.text = tr(tier_base_text)
+		tier_prev.disabled = true
+		tier_next.disabled = true
 	_rules_label.text = GuideText.awaken_rules(RunManager.mode(), tier)
 
 
@@ -199,6 +204,12 @@ func _change_mode(step: int) -> void:
 
 func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
+	# 잠긴 모드(무한 모드)는 보여 주되 시작할 수 없다.
+	var m: GameMode = RunManager.mode()
+	var locked: bool = m.endless and not EndlessProgress.is_open(SaveManager.data["weapon_stages"], RunManager.weapon_id(), m.unlock_after_stage)
+	if locked:
+		mode_label.text = tr("MENU_ENDLESS_LOCKED") % m.unlock_after_stage
+	start_button.disabled = locked
 	_refresh_tier()
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	var next: int = RunManager.selected_mode + 1
@@ -262,6 +273,11 @@ func _make_row_focus(label: Label, step: Callable) -> Button:
 ## 시작 단계는 단계 모드에서만 보인다. 지금 무기 기준으로 1~열린 단계 안에서 고른다.
 func _change_stage(step: int) -> void:
 	var id: String = RunManager.weapon_id()
+	if RunManager.mode().endless:
+		EndlessProgress.step(SaveManager.data["weapon_stages"], id, RunManager.mode().stage_spec.boss_every, step)
+		SaveManager.save()
+		_refresh_stage()
+		return
 	SaveManager.set_selected_stage(id, SaveManager.selected_stage(id) + step)
 	SaveManager.save()
 	_refresh_stage()
@@ -286,6 +302,14 @@ func _refresh_stage() -> void:
 	stage_label.text = tr("STAGE_LABEL") % [pick, top]
 	stage_prev.disabled = pick <= 1
 	stage_next.disabled = pick >= top
+	# 무한 모드: 시작 지점(1·11·21…)만 고르고, 오른쪽은 최고 기록.
+	if RunManager.mode().endless:
+		var entries: Dictionary = SaveManager.data["weapon_stages"]
+		var starts: Array[int] = EndlessProgress.starts(entries, id, RunManager.mode().stage_spec.boss_every)
+		pick = EndlessProgress.selected(entries, id, RunManager.mode().stage_spec.boss_every)
+		stage_label.text = tr("ENDLESS_STAGE_LABEL") % [pick, EndlessProgress.best(entries, id)]
+		stage_prev.disabled = pick <= 1
+		stage_next.disabled = pick >= starts[-1]
 	_link_focus()
 	_show_boss()
 

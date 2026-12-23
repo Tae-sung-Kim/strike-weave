@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GameMode" format=3]
+
+[ext_resource type="Script" path="res://resources/game_mode.gd" id="1_mode"]
+[ext_resource type="Resource" path="res://data/stages/default.tres" id="2_spec"]
+
+[resource]
+script = ExtResource("1_mode")
+display_name = "MODE_ENDLESS"
+heal_ratio = 0.0
+grants_tier = false
+result_format = "RESULT_STAGE_BODY"
+random_zone = true
+stage_spec = ExtResource("2_spec")
+element_shard_chance = 0.05
+element_shard_pity_step = 0.01
+element_shard_pity_cap = 0.12
+endless = true
+loot_scale = 0.6
+unlock_after_stage = 10

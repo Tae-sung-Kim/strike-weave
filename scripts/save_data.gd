@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 33
+const VERSION: int = 34
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -162,7 +162,9 @@ static func migrate(data: Dictionary) -> Dictionary:
 		for id in raw_stages:
 			var e: Variant = raw_stages[id]
 			if id is String and e is Dictionary:
-				stages[id] = {"unlocked": maxi(1, _non_negative_int(e.get("unlocked", 1))), "selected": _non_negative_int(e.get("selected", 0))}
+				var top: int = maxi(1, _non_negative_int(e.get("unlocked", 1)))
+				# v33 → v34: 무한 모드 진행(endless_*)과 두 모드 공유 첫 클리어 보너스(bonus, 옛 세이브는 열린 단계 - 1까지 받은 것으로).
+				stages[id] = {"unlocked": top, "selected": _non_negative_int(e.get("selected", 0)), "bonus": _non_negative_int(e.get("bonus", top - 1)), "endless_best": _non_negative_int(e.get("endless_best", 0)), "endless_top": maxi(1, _non_negative_int(e.get("endless_top", 1))), "endless_pick": _non_negative_int(e.get("endless_pick", 0))}
 	out["weapon_stages"] = stages
 	# v20 → v21: skill_options(스킬 id → 고른 옵션 id).
 	var picked: Dictionary = {}

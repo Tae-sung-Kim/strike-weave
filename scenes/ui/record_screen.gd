@@ -26,8 +26,10 @@ func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	var keys: Array[String] = []
+	# 무한 모드는 단계별 시간 기록이 없어 탭을 두지 않는다(MODES 맨 끝이라 탭 번호가 어긋나지 않는다).
 	for mode in RunManager.MODES:
-		keys.append(mode.display_name)
+		if not mode.endless:
+			keys.append(mode.display_name)
 	_tabs.setup(keys, font_size)
 	_tabs.changed.connect(func(_i: int) -> void: _redraw())
 	$Root/Panel.add_child(_tabs)

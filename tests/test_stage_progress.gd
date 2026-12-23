@@ -52,7 +52,7 @@ func test_migrate_v17_adds_weapon_stages() -> void:
 	var bad: Dictionary = SaveData.defaults()
 	bad["weapon_stages"] = {"sword": {"unlocked": 0.0, "selected": -2}, "x": 5, 3: {}}
 	var out: Dictionary = SaveData.migrate(bad)["weapon_stages"]
-	assert_eq(out["sword"], {"unlocked": 1, "selected": 0})
+	assert_eq(out["sword"], {"unlocked": 1, "selected": 0, "bonus": 0, "endless_best": 0, "endless_top": 1, "endless_pick": 0})
 	assert_false(out.has("x"))
 
 

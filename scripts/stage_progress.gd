@@ -30,7 +30,8 @@ static func selected(entries: Dictionary, id: String) -> int:
 ## 항목이 없으면 시작 단계로 만든다.
 static func ensure(entries: Dictionary, id: String) -> void:
 	if not entries.has(id):
-		entries[id] = {"unlocked": initial(entries), "selected": 0}
+		var start: int = initial(entries)
+		entries[id] = {"unlocked": start, "selected": 0, "bonus": start - 1}
 
 
 static func select(entries: Dictionary, id: String, stage: int) -> void:

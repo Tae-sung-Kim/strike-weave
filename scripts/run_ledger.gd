@@ -42,7 +42,7 @@ func best_time(mode: GameMode, weapon_id: String) -> float:
 
 ## 판이 끝나면 다음에 시작할 단계를 마지막으로 깬 단계의 다음 단계로 정해 둔다(열린 단계까지). 단계 모드가 아니거나 한 단계도 못 깼으면 그대로. 저장은 뒤따르는 보상 정산이 한다.
 func remember_stage(mode: GameMode, weapon_id: String) -> void:
-	if mode.stage_spec != null and last_cleared > 0:
+	if mode.stage_spec != null and not mode.endless and last_cleared > 0:
 		SaveManager.set_selected_stage(weapon_id, last_cleared + 1)
 
 

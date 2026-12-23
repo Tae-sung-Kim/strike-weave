@@ -154,7 +154,8 @@ func _refresh_help() -> void:
 		lines.append(tr("HELP_KEY_SKILLS") % " / ".join(skill_keys))
 	var warning: String = quit_warning(_at_risk_gold, _at_risk_items, tr("PAUSE_QUIT_LOSES"), tr("PAUSE_QUIT_GOLD"), tr("PAUSE_QUIT_ITEMS"))
 	_warn_label.text = warning
-	_warn_box.visible = warning != ""
+	# 무한 모드는 나가도 번 것을 모두 받으므로 잃는다는 경고가 없다.
+	_warn_box.visible = warning != "" and not RunManager.mode().endless
 	for text in lines:
 		var line: RichTextLabel = RichTextLabel.new()
 		line.bbcode_enabled = true

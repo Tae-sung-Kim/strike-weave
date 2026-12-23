@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/boss_rush.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/endless.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 ## 고유 속성 스킬 조각 실패 보정 키(세이브 upgrade_fails).
@@ -23,6 +23,11 @@ var _stage_bonus: int = 0
 ## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
 var _banked_kills: int = 0
 var _banked_waves: int = 0
+## 무한 모드: 시간 초과로 넘긴 단계 수(단계 보상 없음), 이번 판에 클리어한 가장 높은 단계.
+var _failed_waves: int = 0
+var _run_best: int = 0
+## 무한 모드: 방금 깬 단계가 아직 다음 단계로 안 넘어감(쉬는 동안 끝나도 그 단계 보상을 받게).
+var _cleared_pending: bool = false
 ## 판을 시작할 때 열려 있던 시련 단계(보스 단계를 깨면 판 도중에 열려서, 결과 화면의 "새 시련" 표시에 쓴다).
 var _tier_at_start: int = 0
 ## 씬이 다시 시작될 때마다 올린다. 쉬는 중이던 타이머·선택 대기가 새 판에 끼어들지 않게 한다.
@@ -98,10 +103,15 @@ func _set_menu_paused(paused: bool) -> void:
 
 
 ## 일시정지 메뉴에서 그만둔다: 포기라서 보상이 없다(이번 판에 주운 아이템·재화도 사라진다). 결과 화면 없이 넘어간다.
+## 무한 모드는 쓰러진 것과 같이 번 것을 모두 받고 끝난다.
 func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
 	_ended = true
+	if mode().endless:
+		_grant_reward(false)
+		_go_to(ARENA_SCENE if retry else MENU_SCENE)
+		return
 	_ledger.remember_stage(mode(), weapon_id())
 	_drops.clear()
 	_go_to(ARENA_SCENE if retry else MENU_SCENE)
@@ -121,6 +131,9 @@ func _on_arena_ready() -> void:
 	_kills = 0
 	_banked_kills = 0
 	_banked_waves = 0
+	_failed_waves = 0
+	_run_best = 0
+	_cleared_pending = false
 	_run_started_at = _game_time
 	_ledger.reset()
 	_drops.clear()
@@ -147,10 +160,11 @@ func pending_reward(just_cleared: bool = false) -> int:
 
 ## 아직 받지 않은 지나온 웨이브 수.
 func _unbanked_waves(just_cleared: bool = false) -> int:
-	return _wave_index - _start_index - _banked_waves + (1 if just_cleared else 0)
+	return _wave_index - _start_index - _banked_waves - _failed_waves + (1 if just_cleared or _cleared_pending else 0)
 
 
 func _start_wave() -> void:
+	_cleared_pending = false
 	_wave_started_at = _game_time
 	Events.reward_changed.emit(pending_reward())
 	Events.wave_started.emit(_wave_index, 0 if mode().open_ended() else waves().size(), wave_at(_wave_index))
@@ -168,7 +182,7 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
 	var runes: Array[ElementData] = ZoneBias.rune_pool(_rune_pool, _zone.element, _zone.rune_weight) if _zone != null else _rune_pool
 	var normal: Array[AccessoryData] = Loot.accessories_of(RUN.accessories, false)
-	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
+	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier().drop_scale * mode().loot_scale), _pool, runes, RUN.rune_drop_ratio, _rng, normal, RUN.accessory_drop_ratio)
 	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
 	if data.is_boss and mode().stage_spec != null:
 		item = Loot.pick_accessory(normal, _rng)
@@ -210,7 +224,11 @@ func _on_loot_picked(item: Resource) -> void:
 func _on_wave_cleared(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index:
 		return
-	_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, clear_time(), _kills, is_last_wave(_wave_index))
+	# 무한 모드는 단계별 시간 기록을 남기지 않는다(기록은 클리어한 가장 높은 단계).
+	if mode().endless:
+		_ledger.last_cleared = _wave_index + 1
+	else:
+		_ledger.clear(mode(), weapon_id(), tier_index(), _wave_index + 1, clear_time(), _kills, is_last_wave(_wave_index))
 	_record_stage_clear()
 	# 방금 깬 웨이브 보상까지 바로 보여 준다(그만둬도 이만큼 받는다).
 	Events.reward_changed.emit(pending_reward(true))
@@ -218,19 +236,23 @@ func _on_wave_cleared(wave_index: int) -> void:
 		_end_run(true)
 		return
 	var run_id: int = _run_id
-	var choice: StringName = await _offer_stage_clear(run_id) if mode().stage_spec != null else &"next"
+	var choice: StringName = await _offer_stage_clear(run_id) if _clear_window() else &"next"
 	if run_id != _run_id:
 		return
 	if choice != &"next":
 		_leave_cleared_stage(choice == &"retry")
 		return
-	if mode().stage_spec != null:
+	if _clear_window():
 		_bank_cleared_stage()
+	# 무한 모드: 단계 사이 회복은 없고, 보스를 잡으면 전부 회복하고 조금 길게 쉰다.
+	var boss_cleared: bool = mode().endless and StageGen.is_boss(wave_index + 1, mode().stage_spec)
+	if boss_cleared:
+		Events.player_heal_granted.emit(1.0)
 	# 높은 각성(no_heal_from)부터는 웨이브 사이 회복이 없다.
 	if not GameMode.rule_on(mode().no_heal_from, tier_index()):
 		Events.player_heal_granted.emit(mode().heal_ratio if mode().heal_ratio >= 0.0 else RUN.heal_ratio)
 	# 일시정지 중에는 쉬는 시간도 멈춘다(process_always = false).
-	await get_tree().create_timer(RUN.wave_break_time, false).timeout
+	await get_tree().create_timer(mode().boss_break if boss_cleared else RUN.wave_break_time, false).timeout
 	if run_id != _run_id:
 		return
 	# 쉬고 난 뒤에 문을 고르게 해서, 고르면 바로 다음 방이 시작된다.
@@ -250,6 +272,11 @@ func _on_wave_cleared(wave_index: int) -> void:
 		get_tree().paused = false
 		_fade.reveal()
 		Events.room_entered.emit(_zone)
+
+
+## 단계를 깬 뒤 클리어 창(다음·다시·메인)을 여는가: 단계 모드만(무한 모드는 바로 이어진다).
+func _clear_window() -> bool:
+	return mode().stage_spec != null and not mode().endless
 
 
 ## 단계를 깬 직후 클리어 시간·기록을 보여 주고 다음 단계·다시 도전·메인으로를 고르게 한다(게임이 멈춘 채 기다린다). 판이 바뀌었으면 &"stale".
@@ -283,6 +310,8 @@ func _leave_cleared_stage(retry: bool) -> void:
 func _on_wave_timed_out(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index or is_last_wave(_wave_index):
 		return
+	if mode().endless:
+		_failed_waves += 1
 	_wave_index += 1
 	_start_wave()
 
@@ -306,6 +335,9 @@ func _end_run(victory: bool) -> void:
 	if mode().stage_spec != null:
 		result["cleared"] = _wave_index + 1
 		result["total_waves"] = SaveManager.unlocked_stage(weapon_id())
+	if mode().endless:
+		result["cleared"] = _run_best
+		result["total_waves"] = EndlessProgress.best(SaveManager.data["weapon_stages"], weapon_id())
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
@@ -356,6 +388,8 @@ func _go_to(scene_path: String) -> void:
 
 ## 지금 고른 시련(난이도) 단계 번호와 데이터(없으면 기본값 데이터). Player·Arena가 적 강함에 곱한다.
 func tier_index() -> int:
+	if mode().endless:
+		return 0
 	return Difficulty.clamp_tier(SaveManager.get_selected_tier(mode()), tier_count())
 
 
@@ -422,6 +456,9 @@ func depth_power(index: int) -> float:
 
 ## 이 웨이브의 제한 시간(초, 0이면 없음).
 func wave_time_limit(wave: WaveData) -> float:
+	# 무한 모드의 보스 단계는 시간 초과 없이 보스를 잡아야 넘어간다.
+	if mode().endless and wave.is_boss_wave:
+		return 0.0
 	# 높은 각성(boss_time_from): 마지막이 아닌 보스 웨이브에 제한 시간(넘기면 다음 보스가 합류).
 	if wave.is_boss_wave and GameMode.rule_on(mode().boss_time_from, tier_index()) and wave != mode().waves[-1]:
 		return mode().boss_time_limit if wave.time_limit <= 0.0 else minf(wave.time_limit, mode().boss_time_limit)
@@ -478,6 +515,8 @@ func _begin_stage() -> int:
 	if mode().stage_spec == null:
 		return 0
 	SaveManager.begin_weapon_stage(weapon_id())
+	if mode().endless:
+		return EndlessProgress.selected(SaveManager.data["weapon_stages"], weapon_id(), mode().stage_spec.boss_every) - 1
 	return SaveManager.selected_stage(weapon_id()) - 1
 
 
@@ -488,8 +527,18 @@ func _record_stage_clear() -> void:
 	if spec == null:
 		return
 	var stage: int = _wave_index + 1
-	if SaveManager.record_stage_clear(weapon_id(), stage):
+	var entries: Dictionary = SaveManager.data["weapon_stages"]
+	# 첫 클리어 보너스는 두 모드가 같이 쓴다(어느 쪽에서 깨든 한 번). 단계 열기보다 먼저 판정한다.
+	if EndlessProgress.claim_bonus(entries, weapon_id(), stage):
 		_stage_bonus += StageGen.first_clear_bonus(stage, spec)
+	if mode().endless:
+		_run_best = stage
+		_cleared_pending = true
+		EndlessProgress.record_clear(entries, weapon_id(), stage, StageGen.is_boss(stage, spec))
+		SaveManager.save()
+		return
+	if not SaveManager.record_stage_clear(weapon_id(), stage):
+		SaveManager.save()
 	# 보스 단계를 깨면 지금 고른 시련이 가장 높은 열린 시련일 때 다음 시련이 열린다.
 	if StageGen.is_boss(stage, spec):
 		SaveManager.record_run_tier(tier_index(), RUN.difficulties.size(), true)

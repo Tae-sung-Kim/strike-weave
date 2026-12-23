@@ -67,6 +67,14 @@ func trophy_run_chance(tier: int) -> float:
 
 ## 있으면 단계 모드: 고정 단계(StageGen)를 하나씩 깨며 죽을 때까지 이어진다. 단계 진행은 무기별로 저장된다.
 @export var stage_spec: StageSpec
+## 무한 모드: 단계 클리어 창 없이 이어지고, 보스 다음 단계가 시작 지점으로 열린다(진행은 EndlessProgress). 시련은 기본으로 고정.
+@export var endless: bool = false
+## 단계 보상과 아이템 드랍 확률에 곱한다(무한 모드는 단계 모드보다 낮게).
+@export var loot_scale: float = 1.0
+## 단계 모드에서 이 단계까지 클리어해야 열린다(0이면 처음부터).
+@export var unlock_after_stage: int = 0
+## 무한 모드에서 보스를 잡은 뒤 다음 단계까지 쉬는 시간(초).
+@export var boss_break: float = 3.0
 
 
 ## 끝이 없는 모드인가(단계 모드).

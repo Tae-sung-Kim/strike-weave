@@ -854,3 +854,6 @@ HELP_PAD_ATTACK,%s 평타(누르고 있으면 연속) · %s 조준,%s: attack (h
 HELP_PAD_LSTICK,왼쪽 스틱,Left stick
 HELP_PAD_RSTICK,오른쪽 스틱,Right stick
 TUT_MOVE_PAD,%s: 이동 (%s로 조준),%s: Move (%s to aim)
+MODE_ENDLESS,무한 모드,Endless Mode
+MENU_ENDLESS_LOCKED,"무한 모드 (단계 모드 %d단계 클리어 시 해금)","Endless Mode (clear stage %d in Stage Mode)"
+ENDLESS_STAGE_LABEL,시작 %d단계 / 최고 %d단계,Start %d / Best %d
