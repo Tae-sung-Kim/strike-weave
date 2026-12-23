@@ -166,7 +166,7 @@ func _fill_loot(info: Dictionary) -> void:
 	_items.visible = not groups.is_empty()
 	_keep_hint.text = "STAGE_CLEAR_KEEP_HINT" if groups.is_empty() else "STAGE_CLEAR_KEEP_HINT_ITEMS"
 	for group in groups:
-		var text: String = _item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"])
+		var text: String = item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"])
 		_items.add_child(UiSkin.chip(text, _item_color(group["item"]), chip_bg, 10))
 
 
@@ -197,12 +197,13 @@ static func item_counts(items: Array) -> Array[Dictionary]:
 	return out
 
 
-func _item_text(item: Resource) -> String:
+## 아이템 이름(결과 화면도 쓴다).
+static func item_text(item: Resource) -> String:
 	if item is SkillData:
 		return (item as SkillData).title()
 	if item is AccessoryData:
 		return (item as AccessoryData).label_text()
-	return tr("ITEM_RUNE") % (item as ElementData).name_text()
+	return TranslationServer.translate("ITEM_RUNE") % (item as ElementData).name_text()
 
 
 func _item_color(item: Resource) -> Color:

@@ -14,7 +14,7 @@ func test_stage_mode_is_default_open_ended_and_protects_tier_grant() -> void:
 
 
 func test_boss_rush_is_all_boss_waves_and_protects_tier() -> void:
-	RunManager.selected_mode = 1
+	RunManager.selected_mode = RunManager.MODES.find(preload("res://data/modes/boss_rush.tres"))
 	var waves: Array[WaveData] = RunManager.waves()
 	assert_eq(waves.size(), 6)
 	for w in waves:
@@ -33,6 +33,6 @@ func test_depth_power_follows_stage_only_in_stage_mode() -> void:
 	RunManager.selected_mode = 0
 	assert_eq(RunManager.depth_power(0), 1.0)
 	assert_gt(RunManager.depth_power(9), RunManager.depth_power(1))
-	RunManager.selected_mode = 1
+	RunManager.selected_mode = RunManager.MODES.find(preload("res://data/modes/boss_rush.tres"))
 	assert_eq(RunManager.depth_power(9), 1.0)
 

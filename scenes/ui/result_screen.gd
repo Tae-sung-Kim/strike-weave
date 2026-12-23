@@ -169,8 +169,16 @@ func record_block() -> String:
 ## 무한 모드 결과 가운데 글자: 판 시간·처치, 새로 열린 시작 지점(있으면).
 func endless_block() -> String:
 	var lines: PackedStringArray = [tr("RESULT_ENDLESS_STATS") % [RunRecords.time_text(_result.get("run_time", 0.0)), _result["kills"]]]
-	if _result.get("items", 0) > 0:
-		lines.append(tr("RESULT_ENDLESS_ITEMS") % _result["items"])
+	var names: PackedStringArray = []
+	for group in StageClearScreen.item_counts(_result.get("drops", [])):
+		names.append(StageClearScreen.item_text(group["item"]) + ("" if group["count"] == 1 else " ×%d" % group["count"]))
+	# 많으면 상자가 넘치지 않게 앞 4종만 이름으로, 나머지는 개수로.
+	if names.size() > 4:
+		var rest: int = names.size() - 4
+		names = names.slice(0, 4)
+		names.append(tr("RESULT_ITEMS_MORE") % rest)
+	if not names.is_empty():
+		lines.append(tr("RESULT_ENDLESS_ITEMS") % ", ".join(names))
 	if _result.get("new_start", 0) > 0:
 		lines.append(tr("RESULT_ENDLESS_START") % _result["new_start"])
 	return "\n".join(lines)

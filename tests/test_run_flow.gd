@@ -18,7 +18,7 @@ func before_each() -> void:
 	# 앞선 테스트가 남긴 웨이브 번호가 아레나 준비(다음 프레임) 전에 남아 있지 않게.
 	RunManager._wave_index = 0
 	RunManager._start_index = 0
-	RunManager.selected_mode = 1
+	RunManager.selected_mode = RunManager.MODES.find(preload("res://data/modes/boss_rush.tres"))
 	_rush_waves = RunManager.mode().waves.duplicate()
 	RunManager.mode().waves = [RunManager.RUN.waves[0], RunManager.RUN.waves[1], RunManager.RUN.waves[1]]
 	gut.process_mode = Node.PROCESS_MODE_ALWAYS

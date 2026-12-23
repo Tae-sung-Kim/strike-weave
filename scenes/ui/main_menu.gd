@@ -169,6 +169,9 @@ func _float_title() -> void:
 
 
 func _change_tier(step: int) -> void:
+	if RunManager.mode().endless:
+		_change_stage(step)
+		return
 	SaveManager.set_selected_tier(SaveManager.get_selected_tier(RunManager.mode()) + step, RunManager.mode())
 	SaveManager.save()
 	_refresh_tier()
@@ -185,11 +188,9 @@ func _refresh_tier() -> void:
 	tier_label.text = tr(tier_base_text) if tier == 0 else tr(tier_format + ("_RUSH" if rush else "")) % [tier, bonus]
 	tier_prev.disabled = tier <= 0
 	tier_next.disabled = tier >= SaveManager.get_unlocked_tier(RunManager.mode())
-	# 무한 모드는 시련이 기본으로 고정이다.
+	# 무한 모드는 시련이 없다: 이 줄을 시작 지점 줄로 쓴다(잠겨 있으면 여는 조건).
 	if RunManager.mode().endless:
-		tier_label.text = tr(tier_base_text)
-		tier_prev.disabled = true
-		tier_next.disabled = true
+		_show_endless_row()
 	_rules_label.text = GuideText.awaken_rules(RunManager.mode(), tier)
 
 
@@ -205,11 +206,8 @@ func _change_mode(step: int) -> void:
 func _refresh_mode() -> void:
 	mode_label.text = tr(RunManager.mode().display_name)
 	# 잠긴 모드(무한 모드)는 보여 주되 시작할 수 없다.
-	var m: GameMode = RunManager.mode()
-	var locked: bool = m.endless and not EndlessProgress.is_open(SaveManager.data["weapon_stages"], RunManager.weapon_id(), m.unlock_after_stage)
-	if locked:
-		mode_label.text = tr("MENU_ENDLESS_LOCKED") % m.unlock_after_stage
-	start_button.disabled = locked
+	start_button.disabled = _endless_locked()
+	mode_label.modulate.a = 0.55 if _endless_locked() else 1.0
 	_refresh_tier()
 	mode_prev.disabled = RunManager.selected_mode <= 0
 	var next: int = RunManager.selected_mode + 1
@@ -276,7 +274,7 @@ func _change_stage(step: int) -> void:
 	if RunManager.mode().endless:
 		EndlessProgress.step(SaveManager.data["weapon_stages"], id, RunManager.mode().stage_spec.boss_every, step)
 		SaveManager.save()
-		_refresh_stage()
+		_show_endless_row()
 		return
 	SaveManager.set_selected_stage(id, SaveManager.selected_stage(id) + step)
 	SaveManager.save()
@@ -284,7 +282,8 @@ func _change_stage(step: int) -> void:
 
 
 func _refresh_stage() -> void:
-	var on: bool = RunManager.mode().stage_spec != null
+	# 무한 모드는 난이도 줄 자리에 시작 지점을 보여 주므로 단계 줄이 없다.
+	var on: bool = RunManager.mode().stage_spec != null and not RunManager.mode().endless
 	var rules: bool = not on and RunManager.mode().tier_count > 0
 	_shift_rows(0.0 if on or rules else -stage_row_height)
 	_rules_label.visible = rules
@@ -302,14 +301,6 @@ func _refresh_stage() -> void:
 	stage_label.text = tr("STAGE_LABEL") % [pick, top]
 	stage_prev.disabled = pick <= 1
 	stage_next.disabled = pick >= top
-	# 무한 모드: 시작 지점(1·11·21…)만 고르고, 오른쪽은 최고 기록.
-	if RunManager.mode().endless:
-		var entries: Dictionary = SaveManager.data["weapon_stages"]
-		var starts: Array[int] = EndlessProgress.starts(entries, id, RunManager.mode().stage_spec.boss_every)
-		pick = EndlessProgress.selected(entries, id, RunManager.mode().stage_spec.boss_every)
-		stage_label.text = tr("ENDLESS_STAGE_LABEL") % [pick, EndlessProgress.best(entries, id)]
-		stage_prev.disabled = pick <= 1
-		stage_next.disabled = pick >= starts[-1]
 	_link_focus()
 	_show_boss()
 
@@ -428,3 +419,27 @@ func _fit_currency_chip() -> void:
 	_currency_chip.position = Vector2(center - text_size.x / 2.0 - 14.0, currency_label.position.y - 4.0)
 	_currency_chip.size = Vector2(text_size.x + 28.0, text_size.y + 8.0)
 
+
+
+func _endless_locked() -> bool:
+	var m: GameMode = RunManager.mode()
+	return m.endless and not EndlessProgress.is_open(SaveManager.data["weapon_stages"], RunManager.weapon_id(), m.unlock_after_stage)
+
+
+## 무한 모드: 난이도 줄 = "단계" 줄. 시작 지점(1·11·21…)만 고르고 최고 기록을 같이 보인다. 잠겨 있으면 여는 조건.
+func _show_endless_row() -> void:
+	var m: GameMode = RunManager.mode()
+	var id: String = RunManager.weapon_id()
+	var entries: Dictionary = SaveManager.data["weapon_stages"]
+	($Buttons/TierTitle as Label).text = "MENU_STAGE_TITLE"
+	_rules_label.visible = false
+	if _endless_locked():
+		tier_label.text = tr("MENU_ENDLESS_LOCKED") % m.unlock_after_stage
+		tier_prev.disabled = true
+		tier_next.disabled = true
+		return
+	var pick: int = EndlessProgress.selected(entries, id, m.stage_spec.boss_every)
+	tier_label.text = tr("ENDLESS_STAGE_LABEL") % [pick, EndlessProgress.best(entries, id)]
+	tier_prev.disabled = pick <= 1
+	tier_next.disabled = pick >= EndlessProgress.starts(entries, id, m.stage_spec.boss_every)[-1]
+	_link_focus()

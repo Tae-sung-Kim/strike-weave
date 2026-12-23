@@ -4,7 +4,7 @@ extends Node
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
-const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/boss_rush.tres"), preload("res://data/modes/endless.tres")]
+const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/endless.tres"), preload("res://data/modes/boss_rush.tres")]
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 ## 고유 속성 스킬 조각 실패 보정 키(세이브 upgrade_fails).
@@ -335,7 +335,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 	Events.run_ended.emit(victory)
 	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
-	var items: int = _drops.size()
+	var drops: Array[Resource] = _drops.duplicate()
 	var reward: int = _grant_reward(victory)
 	if after == &"":
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
@@ -350,7 +350,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 		result["endless_new_best"] = _run_best > _endless_best_before
 		result["run_time"] = _game_time - _run_started_at
 		result["new_start"] = _new_start
-		result["items"] = items
+		result["drops"] = drops
 		result["after"] = after
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id

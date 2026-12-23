@@ -26,10 +26,9 @@ func _ready() -> void:
 	hide()
 	close_button.pressed.connect(close)
 	var keys: Array[String] = []
-	# 무한 모드는 단계별 시간 기록이 없어 탭을 두지 않는다(MODES 맨 끝이라 탭 번호가 어긋나지 않는다).
-	for mode in RunManager.MODES:
-		if not mode.endless:
-			keys.append(mode.display_name)
+	# 무한 모드는 단계별 시간 기록이 없어 탭을 두지 않는다.
+	for mode in _tab_modes():
+		keys.append(mode.display_name)
 	_tabs.setup(keys, font_size)
 	_tabs.changed.connect(func(_i: int) -> void: _redraw())
 	$Root/Panel.add_child(_tabs)
@@ -70,7 +69,8 @@ func _redraw() -> void:
 		var old: Node = list.get_child(i)
 		list.remove_child(old)
 		old.queue_free()
-	var mode: GameMode = RunManager.MODES[clampi(_tabs.current_tab, 0, RunManager.MODES.size() - 1)]
+	var modes: Array[GameMode] = _tab_modes()
+	var mode: GameMode = modes[clampi(_tabs.current_tab, 0, modes.size() - 1)]
 	var records: Array = SaveManager.records(_list_key(mode))
 	if records.is_empty():
 		list.add_child(UiSkin.empty_hint(tr("RECORDS_EMPTY"), font_size))
@@ -151,3 +151,12 @@ func _label(text: String, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return label
+
+
+## 기록 탭에 보일 모드(무한 모드 제외).
+func _tab_modes() -> Array[GameMode]:
+	var out: Array[GameMode] = []
+	for m in RunManager.MODES:
+		if not m.endless:
+			out.append(m)
+	return out

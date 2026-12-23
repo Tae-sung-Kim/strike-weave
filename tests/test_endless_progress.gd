@@ -82,7 +82,7 @@ func test_run_manager_endless_rules() -> void:
 	var orig_data: Dictionary = SaveManager.data.duplicate(true)
 	SaveManager.save_path = "user://zz_test_endless.json"
 	SaveManager.data = SaveData.defaults()
-	RunManager.selected_mode = RunManager.MODES.size() - 1
+	RunManager.selected_mode = RunManager.MODES.find(preload("res://data/modes/endless.tres"))
 	var m: GameMode = RunManager.mode()
 	assert_true(m.endless)
 	SaveManager.set_selected_tier(3)
