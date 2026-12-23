@@ -30,6 +30,9 @@ static func record(mode: GameMode, weapon_id: String, tier_index: int, cleared: 
 	var by_weapon: Dictionary = SaveManager.add_record(RunRecords.weapon_key(mode.display_name, weapon_id), entry)
 	if (overall["changed"] or by_weapon["changed"]) and not SaveManager.save():
 		push_warning("판 기록 저장 실패")
+	# 보스 러시를 끝까지 깨면 리더보드 점수(무한 모드는 RunManager가 판 끝에 따로 낸다).
+	if victory and mode.tier_count > 0:
+		LeaderboardScore.submit(mode, weapon_id, tier_index, cleared, cleared, clear_time)
 	var higher: bool = before.is_empty() or cleared > before[0]["progress"]
 	return {"changed": overall["changed"] or by_weapon["changed"], "new_best": overall["changed"] and not before.is_empty() and (overall["replaced"] or higher)}
 

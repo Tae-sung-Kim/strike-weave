@@ -80,6 +80,8 @@ is_boss_wave = true
 [resource]
 script = ExtResource("1_mode")
 display_name = "MODE_BOSS_RUSH"
+leaderboard_id = "boss_rush"
+leaderboard_min_seconds = 8.0
 waves = Array[ExtResource("2_wave")]([SubResource("wave_base"), SubResource("wave_fan"), SubResource("wave_dash"), SubResource("wave_summon"), SubResource("wave_chain"), SubResource("wave_nova")])
 heal_ratio = 0.5
 reward_scale = 1.5

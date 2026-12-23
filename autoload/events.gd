@@ -53,6 +53,8 @@ signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 signal skill_damage_dealt(amount: int, is_boss: bool)
 ## 무한 모드에서 보스를 잡아 새 시작 지점(stage)이 열렸다.
 signal checkpoint_opened(stage: int)
+## 리더보드에 올릴 점수가 나왔다(LeaderboardScore). 지금은 받는 곳이 없다(스팀을 붙일 때 받는다).
+signal leaderboard_score_ready(board: String, score: int, details: PackedInt32Array)
 ## 타격 강도(SkillData.HitStrength 값)와 그 타격에 적이 죽었는지. 히트스톱이 쓴다.
 ## 콤보 연속이 강화 단계에 들어섰다(연속 수, 단계).
 signal combo_boosted(chain: int, level: int)

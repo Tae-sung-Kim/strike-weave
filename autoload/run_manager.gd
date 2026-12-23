@@ -307,6 +307,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 	if mode().endless:
 		# 기록판: 한 판 = 클리어한 가장 높은 단계 + 판 전체 시간(같은 단계면 빠른 판이 남는다).
 		RunSettlement.record(mode(), weapon_id(), 0, _endless.best, _game_time - _run_started_at, _kills, false)
+		LeaderboardScore.submit(mode(), weapon_id(), 0, _endless.best, _endless.best - _start_index, _game_time - _run_started_at)
 		_endless.fill_result(result, weapon_id(), _game_time - _run_started_at, drops, after)
 	_ledger.fill_result(result, mode())
 	var run_id: int = _run_id

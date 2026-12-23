@@ -99,3 +99,6 @@ static func rule_on(from: int, tier: int) -> bool:
 func open_ended() -> bool:
 	return stage_spec != null
 
+## 리더보드(스팀 붙일 때 쓴다): 순위표 이름(""이면 순위 없음, 보스 러시는 뒤에 _각성 번호가 붙는다)과 말이 안 되는 기록을 거르는 최소 시간(한 단계·보스당 평균 초).
+@export var leaderboard_id: String = ""
+@export var leaderboard_min_seconds: float = 0.0

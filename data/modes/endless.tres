@@ -6,6 +6,8 @@
 [resource]
 script = ExtResource("1_mode")
 display_name = "MODE_ENDLESS"
+leaderboard_id = "endless"
+leaderboard_min_seconds = 5.0
 heal_ratio = 0.0
 grants_tier = false
 result_format = "RESULT_ENDLESS_BODY"
