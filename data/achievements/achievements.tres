@@ -543,7 +543,7 @@ display_name = "ACH_ENDLESS_20"
 description = "ACH_ENDLESS_20_DESC"
 category = 1
 stat = &"endless_best"
-target = 20.0
+target = 15.0
 reward_currency = 1000
 
 [sub_resource type="Resource" id="a58"]
@@ -553,7 +553,7 @@ display_name = "ACH_ENDLESS_50"
 description = "ACH_ENDLESS_50_DESC"
 category = 1
 stat = &"endless_best"
-target = 50.0
+target = 30.0
 reward_currency = 1500
 
 [sub_resource type="Resource" id="a59"]
@@ -563,7 +563,7 @@ display_name = "ACH_ENDLESS_MARATHON"
 description = "ACH_ENDLESS_MARATHON_DESC"
 category = 1
 stat = &"endless_from_one"
-target = 30.0
+target = 20.0
 reward_currency = 2000
 
 [sub_resource type="Resource" id="a60"]
