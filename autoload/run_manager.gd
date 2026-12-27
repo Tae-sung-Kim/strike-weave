@@ -325,7 +325,7 @@ func wave_time_limit(wave: WaveData) -> float:
 	if mode().endless and wave.is_boss_wave:
 		return 0.0
 	# 높은 각성(boss_time_from): 마지막이 아닌 보스 웨이브에 제한 시간(넘기면 다음 보스가 합류).
-	if wave.is_boss_wave and GameMode.rule_on(mode().boss_time_from, tier_index()) and wave != mode().waves[-1]:
+	if wave.is_boss_wave and GameMode.rule_on(mode().boss_time_from, tier_index()) and wave != mode().waves.back():
 		return mode().boss_time_limit if wave.time_limit <= 0.0 else minf(wave.time_limit, mode().boss_time_limit)
 	return wave.time_limit
 

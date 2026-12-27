@@ -887,3 +887,6 @@ ACH_ENDLESS_EARLY_DESC,무한 모드 1단계에서 쓰러지기,Fall on stage 1 
 LOOK_CLOAK_ABYSS,심연의 망토,Abyss Cloak
 ACH_RETRO_TITLE,업적 보상,Achievement rewards
 ACH_RETRO_NAME,지난 업적 보상,Past achievements
+DEBUG_FEEL_SAVE,저장 (default_feel.tres),Save (default_feel.tres)
+DEBUG_FEEL_SAVED,저장됨,Saved
+DEBUG_FEEL_SAVE_FAILED,저장 실패(%d),Save failed (%d)

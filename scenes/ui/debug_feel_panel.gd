@@ -22,7 +22,7 @@ func _ready() -> void:
 	_rows.add_theme_constant_override("separation", 1)
 	col.add_child(_rows)
 	var save: Button = Button.new()
-	save.text = "저장 (default_feel.tres)"
+	save.text = "DEBUG_FEEL_SAVE"
 	save.focus_mode = Control.FOCUS_NONE
 	save.pressed.connect(_on_save_pressed)
 	col.add_child(save)
@@ -84,4 +84,4 @@ func _fmt(v: float, step: float) -> String:
 
 func _on_save_pressed() -> void:
 	var err: int = ResourceSaver.save(Feel.config, Feel.CONFIG_PATH)
-	_status.text = "저장됨" if err == OK else "저장 실패(%d)" % err
+	_status.text = tr("DEBUG_FEEL_SAVED") if err == OK else tr("DEBUG_FEEL_SAVE_FAILED") % err
