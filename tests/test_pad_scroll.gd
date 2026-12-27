@@ -30,8 +30,8 @@ func test_attached_scroll_moves_unless_focus_is_inside() -> void:
 	add_child_autofree(scroll)
 	await get_tree().process_frame
 	Input.action_press("aim_down")
-	await get_tree().process_frame
-	await get_tree().process_frame
+	# 프레임 수가 아니라 시간으로 기다린다(헤드리스는 프레임이 아주 짧을 수 있다).
+	await wait_seconds(0.1)
 	var moved: int = scroll.scroll_vertical
 	assert_gt(moved, 0, "붙인 칸은 스틱으로 내려간다")
 	button.grab_focus()
@@ -40,3 +40,19 @@ func test_attached_scroll_moves_unless_focus_is_inside() -> void:
 	await get_tree().process_frame
 	Input.action_release("aim_down")
 	assert_eq(scroll.scroll_vertical, 0, "포커스가 칸 안에 있으면 포커스 이동에 맡긴다")
+
+
+func test_tiny_frames_still_scroll() -> void:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size = Vector2(100, 50)
+	var box: Control = Control.new()
+	box.custom_minimum_size = Vector2(80, 500)
+	scroll.add_child(box)
+	add_child_autofree(scroll)
+	await get_tree().process_frame
+	Input.action_press("aim_down")
+	var carry: float = 0.0
+	for i in 10:
+		carry = PadScroll.step(scroll, 0.001, carry)
+	Input.action_release("aim_down")
+	assert_gt(scroll.scroll_vertical, 0, "한 프레임 몫이 1픽셀보다 작아도 모아서 움직인다")

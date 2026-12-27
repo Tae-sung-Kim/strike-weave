@@ -338,4 +338,3 @@ func zone() -> RoomZone:
 ## 지금 쓰는 무기 id 문자열(단계 진행의 키).
 func weapon_id() -> String:
 	return String(weapon().id)
-

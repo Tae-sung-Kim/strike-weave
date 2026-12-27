@@ -2483,3 +2483,4 @@ n## 2026-12-08 (세이브 초기화 요청)
 - 한 일: 날아가는 투사체가 맞을 때의 강화 값(`SkillBoost`)을 읽어, 맞기 전에 평타를 쓰면 하나당 대미지가 0.8배에서 1.0배로 바뀌던 버그 수정(`SkillCaster._shoot`가 쏠 때 값을 담아 둔다). `tests/test_projectile_boost.gd` 추가. 읽는 곳이 없던 `EnemyData.palette_colors`·`palette_swap.gdshader`, UI의 안 쓰는 @export 8개, `row_text()`·`LookSelect.shifted()`, 번역 키 15개 삭제. CLAUDE.md와 `/new-enemy` 안내를 `tint`·`accent_colors`로 맞춤. 앞서 `RunStages` 분리, 빈 `waves` 오류 방지, 디버그 패널 번역 키(커밋됨).
 - 다음 할 일: 플레이하며 원거리 밸런스 판단(F5 확인은 끝남).
 - 막힌 점: 없음.
+- (2026-12-27) 0.2.1 내보내기: 버전 0.2.0 → 0.2.1, Windows·웹 다시 내보내고 zip 갱신. 0.2.0 뒤 게임 변경은 투사체 콤보 강화 값 수정과 정리뿐(새 글자 없음). 패치노트 초안 `docs/patch_0.2.1.md`. 업로드는 사용자.
