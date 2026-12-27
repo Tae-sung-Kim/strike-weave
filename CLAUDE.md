@@ -153,12 +153,12 @@ res://
 - 흔들림 크기, 속도, 번쩍임 시간 같은 값은 `@export` 또는 Resource로 빼서 에디터에서 조정할 수 있게 한다.
 - 같은 노드에 Tween을 겹쳐 실행하지 않는다. 새 동작을 시작하기 전에 이전 Tween을 `kill()`한다.
 - 풀링 대상(적, 투사체, 이펙트)은 풀로 돌아갈 때 `Visual`의 position, rotation, scale, modulate, 셰이더 파라미터를 초기값으로 되돌린다.
-- 공용 셰이더: `shaders/hit_flash.gdshader`(`flash_amount` 0~1), `shaders/palette_swap.gdshader`(원래 색 4개 → 대상 색 4개).
+- 공용 셰이더: `shaders/hit_flash.gdshader`(`flash_amount` 0~1).
 
 ### 적 변형 (그림 하나로 여러 종류)
-- 색 변형은 팔레트 스왑 셰이더로 만든다. 같은 그림에 다른 색을 주면 다른 적이 된다.
+- 색 변형은 `EnemyData`의 `tint`와 `accent_polygons`/`accent_colors`로 만든다. 같은 그림에 다른 색을 주면 다른 적이 된다.
 - 엘리트와 보스는 기존 적을 크게 키우고 색과 이펙트를 바꿔서 먼저 만든다. 새 그림은 그다음에 고려한다.
-- 색, 크기, 셰이더 파라미터는 `EnemyData`에 넣는다(`tint`, `palette_colors`, `visual_scale`, `is_elite`).
+- 색, 크기, 셰이더 파라미터는 `EnemyData`에 넣는다(`tint`, `accent_colors`, `visual_scale`, `is_elite`).
 
 ## 성능
 

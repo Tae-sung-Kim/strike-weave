@@ -1,7 +1,7 @@
 class_name SkillBoost
 extends RefCounted
 # 책임: 지금 쓴 스킬의 콤보 강화 값(범위·대미지·개수·센 타격). 계산은 ComboChain이 하고, 여기는 쓸 때 정한 값을 들고 있다.
-# SkillCaster가 use마다 begin()을 부르고, 맞는 순간 이 값을 읽는다. 낙하처럼 늦게 맞는 스킬은 SkillCaster가 snapshot()/restore()로 쓴 때의 값을 잠깐 끼운다.
+# SkillCaster가 use마다 begin()을 부르고, 맞는 순간 이 값을 읽는다. 낙하·투사체처럼 늦게 맞는 스킬은 SkillCaster가 snapshot()/restore()로 쓴 때의 값을 잠깐 끼운다.
 
 var chain: ComboChain = ComboChain.new()
 var level: int = 0

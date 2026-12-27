@@ -238,7 +238,13 @@ func _shoot(skill: SkillData, aim: float) -> void:
 	if projectiles == null or skill.projectile_scene == null or skill.projectile_speed <= 0.0:
 		return
 	var lifetime: float = skill.projectile_range / skill.projectile_speed
-	var on_hit: Callable = func(enemy: Enemy, at: Vector2) -> void: _on_projectile_hit(enemy, skill, at)
+	# 맞기 전에 다른 공격을 써도 쏠 때의 강화 값으로 맞게 잠깐 끼웠다가 되돌린다.
+	var cast_boost: Array = boost.snapshot()
+	var on_hit: Callable = func(enemy: Enemy, at: Vector2) -> void:
+		var current: Array = boost.snapshot()
+		boost.restore(cast_boost)
+		_on_projectile_hit(enemy, skill, at)
+		boost.restore(current)
 	# 콤보 강화: 투사체가 부채꼴로 더 나간다(가운데가 조준 방향).
 	var count: int = maxi(1, skill.multi_shot) + boost.extra
 	for i in count:

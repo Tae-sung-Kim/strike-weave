@@ -7,7 +7,6 @@ MENU_UPGRADE,강화,Upgrade
 MENU_UNLOCK_HEADER,스킬 해금,Unlock Skills
 MENU_CURRENCY,재화 %s,Gold %s
 MENU_UPGRADE_DROP, · 실패 시 하락, · Fail = -1
-MENU_OWNED,보유,Owned
 MENU_UNLOCK,%s 해금,Unlock %s
 UPGRADE_SUCCESS,성공!,Success!
 UPGRADE_FAIL,실패,Failed
@@ -31,8 +30,6 @@ BAG,획득,Loot
 RESULT_VICTORY,승리!,Victory!
 RESULT_DEFEAT,패배,Defeat
 RESULT_BODY,"웨이브 %d / %d\n처치 %d\n\n재화 +%s (보유 %s)","Wave %d / %d\nKills %d\n\nGold +%s (Total %s)"
-HUD_WAVE,웨이브 %d/%d,Wave %d/%d
-HUD_WAVE_CLEAR,웨이브 %d 클리어!,Wave %d cleared!
 SLOT_DODGE,회피,Dodge
 PICKUP_SKILL,%s 획득!,Got %s!
 PICKUP_RUNE,%s 룬 획득!,Got %s Rune!
@@ -112,15 +109,12 @@ FUSE_OWNED_TAG,조합됨,Fused
 ELEMENT_PLASMA,플라즈마,Plasma
 TAG_PLASMA,플라즈마,Plasma
 RUNE_FUSE_HEADER,룬 합성,Rune Fusion
-RUNE_STASH,보관한 룬: %s,Stored runes: %s
 SKILL_SWEEP,휘두르기,Sweep
 TAG_MAGIC,마법,Magic
 FUSE_PICK_HINT,왼쪽에서 스킬을 고르세요 (하나: 강화 · 둘: 조합),Pick skills on the left (one: upgrade · two: fuse)
-FUSE_UNKNOWN,→ ???,→ ???
 FUSE_NONE,이 둘은 조합되지 않아요,These two cannot be fused
 FUSE_PREVIEW,"%s + %s\n→ %s","%s + %s\n→ %s"
 SKILL_LV_SHARDS,Lv%d · 조각 %d,Lv%d · Shards %d
-SKILL_UPGRADE_ROW,"%s 영구 강화\nLv %d/%d · 조각 %d/%d 필요","%s upgrade\nLv %d/%d · Shards needed: %d/%d"
 SKILL_UPGRADE_COST,%s 강화,Upgrade %s
 SKILL_UPGRADE_MAX,최대,Max
 MENU_EQUIP,스킬 장착,Loadout
@@ -236,10 +230,8 @@ ZONE_POISON_HINT,독 바닥이 넓다. 서 있으면 독이 쌓인다.\n독 룬�
 LIST_EMPTY_SKILLS,표시할 스킬이 없어요.,No skills to show.
 LIST_EMPTY_EQUIP_SKILLS,장착할 스킬이 없어요.\n'스킬 조합·강화'에서 해금하세요.,No skills to equip.\nUnlock some in 'Skill Fusion / Upgrade'.
 LIST_EMPTY_RUNES,가진 룬이 없어요.,No runes yet.
-DETAIL_TYPE,종류,Type
 DETAIL_MELEE,근접,Melee
 DETAIL_RANGED,원거리,Ranged
-DETAIL_TAGS,태그,Tags
 DETAIL_DAMAGE,대미지 배율,Damage
 DETAIL_COOLDOWN,쿨타임,Cooldown
 DETAIL_SECONDS,%.1f초,%.1fs
@@ -343,9 +335,6 @@ PAUSE_EMPTY_SLOT,비어 있음,Empty
 MENU_LOOK_TITLE,외형,Look
 LOOK_MALE,남성,Male
 LOOK_FEMALE,여성,Female
-HELP_MOVE,좌클릭 이동 · 우클릭 회피,Left click: move · Right click: dodge
-HELP_ATTACK,Space 평타(누르고 있으면 연속) · 마우스로 조준,Space: attack (hold to repeat) · Mouse: aim
-HELP_SKILLS,Q W E R F 스킬 · Esc 일시정지,Q W E R F: skills · Esc: pause
 MENU_VERSION,버전 %s,Version %s
 LOOK_LONG_HAIR,긴 머리,Long hair
 LOOK_SHORT_HAIR,짧은 머리,Short hair
@@ -401,8 +390,6 @@ ACC_SLOT_EARRING,귀걸이,Earring
 ACC_SLOT_RING,반지,Ring
 ACC_SLOT_BRACELET,팔찌,Bracelet
 ACC_NONE,없음,None
-ACC_ITEM,%s Lv%d · %s,%s Lv%d · %s
-ACC_OWNED,보유 %d / %d종,Owned %d / %d
 ACC_TOTAL_TITLE,지금 효과,Current effects
 ACC_NO_EFFECT,장착한 장신구 없음,Nothing equipped
 ACC_STAT_MOVE,이동 속도 +%s%%,Move speed +%s%%
@@ -423,9 +410,7 @@ RECORDS_EMPTY,아직 기록이 없어요,No records yet
 RECORD_UNIT_STAGE,%d단계,Stage %d
 RECORD_UNIT_BOSS,보스 %d,Boss %d
 RECORD_TIER,시련 %d,Trial %d
-RECORD_ROW,%s  ·  %s  ·  처치 %d  ·  %s  ·  %s  ·  %s%s,%s  ·  %s  ·  Kills %d  ·  %s  ·  %s  ·  %s%s
 RECORD_ALL_WEAPONS,전체,All
-RECORD_WIN,승리,Victory
 RESULT_NEW_RECORD,신기록!,New record!
 RESULT_RECORD_HIT,기록 갱신: %s · %s,Record set: %s · %s
 RESULT_RECORD_MORE,기록 갱신 %d개 더,%d more records set

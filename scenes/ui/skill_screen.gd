@@ -20,7 +20,6 @@ const TabViews = preload("res://scenes/ui/skill_tab_views.gd")
 @export var fuse_hint: String = "FUSE_READY"
 ## 순서: 이름, 태그.
 @export var skill_format: String = "%s · %s"
-@export var owned_text: String = "MENU_OWNED"
 ## 오른쪽 탭(조합 / 강화)과 강화 항목 이름, 만든 조합 줄(%d / %d).
 @export var right_tab_keys: Array[String] = ["TAB_SKILL_UPGRADE", "TAB_SKILL_FUSE"]
 @export var stat_level: String = "SKILL_STAT_LEVEL"
@@ -37,14 +36,10 @@ const TabViews = preload("res://scenes/ui/skill_tab_views.gd")
 ## 순서: 재료 A, 재료 B, 결과(또는 ???).
 @export var recipe_format: String = "FUSE_PREVIEW"
 @export var pick_hint: String = "FUSE_PICK_HINT"
-@export var unknown_text: String = "FUSE_UNKNOWN"
 @export var none_text: String = "FUSE_NONE"
 @export var shards_format: String = "SKILL_LV_SHARDS"
-@export var upgrade_format: String = "SKILL_UPGRADE_ROW"
 @export var upgrade_cost_format: String = "SKILL_UPGRADE_COST"
 @export var upgrade_max_text: String = "SKILL_UPGRADE_MAX"
-## 스킬 줄의 조각 칸 폭(px).
-@export var shards_width: float = 80.0
 @export var header_color: Color = Color(1, 0.86, 0.5)
 @export var stash_color: Color = Color(0.7, 0.75, 0.85)
 ## 결과 글자(번역 키)와 색. 성공률이 100% 미만일 때 성공률(rate_format)을 줄에 붙인다.

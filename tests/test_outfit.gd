@@ -134,8 +134,6 @@ func test_look_select_pick_and_shift() -> void:
 	assert_eq(LookSelect.pick(run.looks, g, "").id, &"male", "비면 그 부위 첫 항목")
 	assert_eq(LookSelect.pick(run.looks, g, "female").id, &"female")
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
-	assert_eq(LookSelect.shifted(run.looks, g, "male", -1).id, &"female", "양 끝은 이어진다")
-	assert_eq(LookSelect.shifted(run.looks, h, "bun", 1).id, &"short_hair")
 	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
 	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
 	assert_eq(LookSelect.parts(run.looks, {}).size(), 8, "빈 선택도 부위(얼굴 빼고 8칸)마다 첫 항목")

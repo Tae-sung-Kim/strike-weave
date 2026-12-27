@@ -27,7 +27,6 @@ const Rows = preload("res://scenes/ui/equip_rows.gd")
 @export var row_height: float = 18.0
 @export var swatch_size: Vector2 = Vector2(8, 8)
 @export var font_size: int = 11
-@export var selected_modulate: Color = Color(1.4, 1.3, 1.0)
 @export var dim_color: Color = Color(0.55, 0.55, 0.6)
 ## 고른 칸·지금 칸에 끼워진 스킬의 강조 색(배경, 테두리).
 @export var select_bg: Color = Color(0.25, 0.3, 0.5)

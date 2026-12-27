@@ -16,8 +16,6 @@ extends Control
 ## 준비 메뉴 버튼(왼쪽 패널 아래 두 줄): 줄 폭, 버튼 사이 간격. 위쪽 버튼의 글자 좌우 여백, 최소 폭.
 @export var row_width: float = 232.0
 @export var row_gap: float = 8.0
-@export var row_pad: float = 4.0
-@export var row_min_width: float = 50.0
 ## 오른쪽 위 버튼과 화면 오른쪽 끝 사이(px).
 @export var top_margin: float = 6.0
 ## 오른쪽 위 버튼(가이드·업적·기록·설정·종료) 글자 크기: 영어에서도 제목과 겹치지 않게 조금 작게.

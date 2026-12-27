@@ -23,7 +23,6 @@ extends PanelContainer
 @export var dodge_format: String = "DETAIL_SECONDS"
 ## 단계 보너스 종류 → 번역 키(% 자리에 값).
 const BONUS_KEYS: Dictionary = {&"chain_time": "WEAPON_BONUS_CHAIN", &"move": "WEAPON_BONUS_MOVE", &"attack_speed": "WEAPON_BONUS_ATTACK", &"trait": "WEAPON_BONUS_TRAIT", &"focus_max": "WEAPON_BONUS_FOCUS"}
-@export var trait_format: String = "WEAPON_TRAIT_DESC"
 @export var stat_cost: String = "WEAPON_STAT_COST"
 @export var stat_rate: String = "WEAPON_STAT_RATE"
 @export var stat_max: String = "WEAPON_STAT_MAX"

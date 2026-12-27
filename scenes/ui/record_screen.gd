@@ -126,14 +126,6 @@ func _list_key(mode: GameMode) -> String:
 	return RunRecords.weapon_key(mode.display_name, String(run.weapons[tab - 1].id))
 
 
-## 기록 한 줄 글자. 단계 모드는 "깬 단계", 그 밖은 "보스 N"(깬 보스 수), 그 뒤에 그 단계를 깬 시간.
-func row_text(entry: Dictionary, is_stage_mode: bool) -> String:
-	var progress: String = tr("RECORD_UNIT_STAGE" if is_stage_mode else "RECORD_UNIT_BOSS") % entry["progress"]
-	var tier: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER" if is_stage_mode else "RECORD_TIER_RUSH") % entry["tier"]
-	var win: String = "  ·  " + tr("RECORD_WIN") if entry["victory"] else ""
-	return tr("RECORD_ROW") % [progress, RunRecords.time_text(entry["time"]), entry["kills"], _weapon_name(entry["weapon"]), tier, entry["date"], win]
-
-
 func _weapon_name(id: String) -> String:
 	if run != null:
 		for w in run.weapons:
