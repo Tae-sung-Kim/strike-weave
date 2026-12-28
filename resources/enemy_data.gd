@@ -36,8 +36,8 @@ extends Resource
 ## 몸에 덧붙이는 장식(가시, 불꽃 갈기, 바위 등) 도형과 색(같은 순서). 색은 Visual 색(tint)이 곱해지므로 밝은 회색·흰색 계열로 쓴다. 장식 개수는 종류당 2~4개로.
 @export var accent_polygons: Array[PackedVector2Array] = []
 @export var accent_colors: PackedColorArray = PackedColorArray()
-## 죽을 때 아이템(스킬·룬)을 떨어뜨릴 확률 0~1. 엘리트는 1, 보스는 0(마지막 웨이브).
-@export_range(0.0, 1.0) var drop_chance: float = 0.015
+## 죽을 때 아이템(스킬·룬)을 떨어뜨릴 확률 0~1. 엘리트는 0.3, 보스는 0(장신구를 따로 준다).
+@export_range(0.0, 1.0) var drop_chance: float = 0.01
 ## 죽을 때 부르는 부하(분열형: kind SUMMON 공격 데이터를 그대로 쓴다. summon_enemy·summon_count·summon_radius). 없으면 그냥 죽는다.
 @export var death_summon: EnemyAttack
 @export_group("Shield")

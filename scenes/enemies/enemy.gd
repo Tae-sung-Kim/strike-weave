@@ -170,8 +170,12 @@ func current_contact_damage() -> int:
 
 func _on_slammed(radius: float, damage: int) -> void:
 	var player: Player = target as Player
-	if player != null and global_position.distance_to(player.global_position) <= radius:
+	if player == null:
+		return
+	if global_position.distance_to(player.global_position) <= radius:
 		player.take_hit(damage, global_position, self)
+	else:
+		player.health.check_near_slam(global_position, radius)
 
 
 func _on_shot(dir: Vector2, attack: EnemyAttack) -> void:

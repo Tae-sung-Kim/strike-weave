@@ -38,6 +38,9 @@ var _invuln_left: float = 0.0
 ## 완벽 회피 판정: 회피 무적 동안 맞을 뻔한 공격(돌진 접촉·적 투사체·내려찍기)이 있었나. 회피 한 번에 한 번만 센다.
 var _dodge_window: float = 0.0
 var _dodge_scored: bool = false
+## 회피를 시작한 자리. 순간이동처럼 금방 떠나는 회피도, 그대로 있었으면 맞았을 공격을 인정한다.
+var _dodge_from: Vector2 = Vector2.ZERO
+var _near_query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
 ## 적 투사체 레이어(완벽 회피 때 겹침 확인용으로만 본다).
 const ENEMY_PROJECTILE_LAYER: int = 5
 var _blink_left: float = 0.0
@@ -56,6 +59,9 @@ func set_max_hp(value: int) -> void:
 
 func _ready() -> void:
 	set_collision_mask_value(ENEMY_PROJECTILE_LAYER, true)
+	_near_query.shape = ($CollisionShape2D as CollisionShape2D).shape
+	_near_query.collision_mask = collision_mask
+	_near_query.collide_with_areas = true
 	assert(visual != null and flash_body != null, "PlayerHealth에 visual과 flash_body를 연결해야 한다")
 	_flash_material = flash_body.material as ShaderMaterial
 	_hp = max_hp
@@ -94,22 +100,29 @@ func grant_invuln(time: float) -> void:
 ## 회피를 시작할 때(Player): 이 시간 동안 맞을 뻔한 공격이 있으면 완벽 회피.
 func start_dodge_window(time: float) -> void:
 	_dodge_window = time
+	_dodge_from = global_position
 	_dodge_scored = false
 
 
-## 회피 중 돌진하는 적이나 적 투사체가 몸에 겹쳤나(무적이라 실제로는 안 맞는다).
+## 회피 중 돌진하는 적이나 적 투사체가 지금 몸이나 회피를 시작한 자리에 겹쳤나(무적이라 실제로는 안 맞는다).
+## 적 투사체는 monitorable이 꺼져 있어 get_overlapping_areas로는 안 보인다. 그래서 공간에 직접 묻는다.
 func _check_near_miss() -> void:
 	if _dodge_scored:
 		return
-	for body in get_overlapping_bodies():
-		var enemy: Enemy = body as Enemy
-		if enemy != null and enemy.current_contact_damage() > 0:
-			_score_dodge()
-			return
-	for area in get_overlapping_areas():
-		if area is Projectile:
-			_score_dodge()
-			return
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	for at: Vector2 in [global_position, _dodge_from]:
+		_near_query.transform = Transform2D(0.0, at)
+		for found: Dictionary in space.intersect_shape(_near_query):
+			var enemy: Enemy = found["collider"] as Enemy
+			if found["collider"] is Projectile or (enemy != null and enemy.current_contact_damage() > 0):
+				_score_dodge()
+				return
+
+
+## 내려찍기가 몸에는 안 닿았지만 회피를 시작한 자리를 덮었으면 완벽 회피.
+func check_near_slam(center: Vector2, radius: float) -> void:
+	if _dodge_window > 0.0 and _hp > 0 and _dodge_from.distance_to(center) <= radius:
+		_score_dodge()
 
 
 func _score_dodge() -> void:
