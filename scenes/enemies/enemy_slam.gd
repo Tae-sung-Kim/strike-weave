@@ -3,7 +3,7 @@ extends Node2D
 # 책임: 기둥·나무·벽에 세게 부딪힌 적의 추가 대미지와 기절(머리 위 별), 금 간 기둥 부수기. 수치는 HazardData.
 # Enemy가 만들어 붙이고 매 물리 프레임 이동 뒤 check를 부른다. 보스는 금 간 기둥만 부수고 자신은 멀쩡하다.
 
-const DATA: HazardData = preload("res://data/hazards/puddle.tres")
+const DATA: HazardData = preload("res://data/hazards/default.tres")
 ## 벽(4)과 장애물(32) 충돌 레이어.
 const SOLID_MASK: int = 36
 

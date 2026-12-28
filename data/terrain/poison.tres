@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="TerrainData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TerrainData" format=3]
 
 [ext_resource type="Script" path="res://resources/terrain_data.gd" id="1_t"]
+[ext_resource type="Resource" path="res://data/effects/poison.tres" id="2_status"]
 
 [resource]
 script = ExtResource("1_t")
 tag = &"poison"
+enemy_status = ExtResource("2_status")
 color = Color(0.45, 0.85, 0.2, 0.18)
-poison_percent = 0.01
+poison_percent = 0.005
 poison_interval = 1.0
 poison_max_stacks = 3

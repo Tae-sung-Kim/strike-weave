@@ -27,7 +27,7 @@ extends Node2D
 @export var terrain_count_min: int = 1
 @export var terrain_count_max: int = 1
 @export var terrain_radius: float = 38.0
-@export var terrain_min_gap: float = 100.0
+@export var terrain_min_gap: float = 78.0
 
 ## 보스 후보를 고르는 난수(판마다 새로 섞인다).
 var _boss_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -46,6 +46,8 @@ var map_nodes: Array[Node] = []
 var shadows: ShadowField = ShadowField.new()
 var terrain: TerrainField = TerrainField.new()
 var hazards: MapHazards
+## 이번 판의 첫 방인가(체크포인트에서 시작해도 첫 방). 첫 방은 단순하게 놓는다.
+var _first_room: bool = true
 ## 지금 방의 속성 지역(null = 기본 맵). RunManager가 zone_changed로 알린다.
 var zone: RoomZone
 
@@ -79,10 +81,7 @@ func _ready() -> void:
 	hazards = MapHazards.new()
 	hazards.player = player
 	add_child(hazards)
-	move_child(hazards, $Floor.get_index() + 1)
-	pool.hazards = hazards.field
 	pool.terrain = terrain
-	player.hazards = hazards.field
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = inside
 	player.health.shadows = shadows
@@ -98,6 +97,12 @@ func _ready() -> void:
 	add_child(marks)
 	move_child(marks, pickups.get_index())
 	player.caster.mark_pool = marks
+	var reactor: GroundReactor = GroundReactor.new()
+	reactor.field = terrain
+	reactor.enemies = pool
+	reactor.effects = effect_pool
+	player.caster.ground_touched = func(tags: Array[StringName], at: Vector2, radius: float, damage: int) -> void:
+		reactor.touch(map_nodes, tags, at, radius, damage)
 	pool.summon_requested.connect(_on_summon_requested)
 	pool.patch_requested.connect(_on_patch_requested)
 	Events.zone_changed.connect(_on_zone_changed)
@@ -278,13 +283,10 @@ func _rebuild_map(wave: WaveData) -> void:
 		var enemy: Enemy = child as Enemy
 		if enemy != null and enemy.visible and not enemy.is_dead():
 			enemy.global_position = RoomShape.pull_inside(_shape, enemy.global_position, SHAPE_MARGIN)
-	_map.place_obstacles()
-	_map.place_terrain()
+	_map.place_obstacles(_first_room)
+	_map.place_terrain(_first_room)
+	_first_room = false
 	player.caster.rain.clear()
-	var taken: Array[Vector2] = [player.global_position]
-	for n in map_nodes:
-		taken.append((n as Node2D).position)
-	hazards.rebuild(obstacles.area, obstacles.center, taken, inside)
 
 
 func inside(p: Vector2) -> bool:

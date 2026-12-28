@@ -2,7 +2,7 @@ extends GutTest
 # 기둥에 박기(EnemySlam)와 불 지형 상태(EnemyTerrain).
 
 const FIRE: TerrainData = preload("res://data/terrain/fire.tres")
-const DATA: HazardData = preload("res://data/hazards/puddle.tres")
+const DATA: HazardData = preload("res://data/hazards/default.tres")
 
 
 func _enemy(path: String = "res://data/enemies/charger.tres") -> Enemy:

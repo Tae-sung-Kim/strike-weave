@@ -1,10 +1,47 @@
-[gd_resource type="Resource" script_class="ObstacleLayout" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ObstacleLayout" format=3]
 
 [ext_resource type="Script" path="res://resources/obstacle_layout.gd" id="1_layout"]
+[ext_resource type="Script" path="res://resources/obstacle_pattern.gd" id="2_pat"]
+
+[sub_resource type="Resource" id="gate"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(250, 100, 250, 207, 390, 100, 390, 207)
+tree = Vector2(120, 153)
+
+[sub_resource type="Resource" id="island"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(320, 153, 256, 120, 384, 120, 256, 187, 384, 187)
+tree = Vector2(110, 115)
+
+[sub_resource type="Resource" id="corridor"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(170, 110, 250, 110, 390, 110, 470, 110, 250, 207, 390, 207)
+tree = Vector2(540, 190)
+
+[sub_resource type="Resource" id="diagonal"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(140, 105, 220, 135, 420, 175, 500, 205)
+tree = Vector2(320, 105)
+
+[sub_resource type="Resource" id="forts"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(130, 105, 130, 200, 200, 153, 510, 105, 510, 200, 440, 153)
+tree = Vector2(320, 110)
+
+[sub_resource type="Resource" id="zigzag"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(110, 110, 210, 200, 310, 110, 410, 200, 510, 110)
+tree = Vector2(560, 190)
+
+[sub_resource type="Resource" id="crescent"]
+script = ExtResource("2_pat")
+pillars = PackedVector2Array(240, 100, 170, 153, 240, 207, 470, 153)
+tree = Vector2(540, 110)
 
 [resource]
 script = ExtResource("1_layout")
 positions = Array[Vector2]([Vector2(210, 125), Vector2(430, 125), Vector2(210, 235), Vector2(430, 235)])
 radius = 12.0
+patterns = Array[ExtResource("2_pat")]([SubResource("gate"), SubResource("island"), SubResource("corridor"), SubResource("diagonal"), SubResource("forts"), SubResource("zigzag"), SubResource("crescent")])
 tree_positions = Array[Vector2]([Vector2(320, 75), Vector2(320, 262)])
 tree_radius = 10.0

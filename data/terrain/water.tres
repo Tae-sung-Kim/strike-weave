@@ -1,9 +1,48 @@
-[gd_resource type="Resource" script_class="TerrainData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TerrainData" format=3]
 
 [ext_resource type="Script" path="res://resources/terrain_data.gd" id="1_t"]
+[ext_resource type="Resource" path="res://data/effects/chill.tres" id="2_status"]
+[ext_resource type="Script" path="res://resources/ground_reaction.gd" id="r_script"]
+[ext_resource type="PackedScene" path="res://scenes/effects/steam_burst.tscn" id="r_steam"]
+[ext_resource type="Resource" path="res://data/effects/shock.tres" id="r_shock"]
+[ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="r_spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="r_icehit"]
+[ext_resource type="Resource" path="res://data/terrain/ice.tres" id="r_ice"]
+
+[sub_resource type="Resource" id="conduct"]
+script = ExtResource("r_script")
+display_name = "REACTION_CONDUCT"
+color = Color(1, 0.95, 0.5, 1)
+element_tag = &"lightning"
+change_time = 4.0
+damage_ratio = 0.3
+enemy_status = ExtResource("r_shock")
+effect_scene = ExtResource("r_spark")
+target_effect = ExtResource("r_spark")
+
+[sub_resource type="Resource" id="freeze"]
+script = ExtResource("r_script")
+display_name = "GROUND_FREEZE"
+color = Color(0.7, 0.95, 1, 1)
+element_tag = &"ice"
+becomes = ExtResource("r_ice")
+change_time = 6.0
+effect_scene = ExtResource("r_icehit")
+
+[sub_resource type="Resource" id="steam"]
+script = ExtResource("r_script")
+display_name = "REACTION_STEAM"
+color = Color(0.9, 0.95, 1, 1)
+element_tag = &"fire"
+vanishes = true
+change_time = 8.0
+damage_ratio = 0.8
+effect_scene = ExtResource("r_steam")
 
 [resource]
 script = ExtResource("1_t")
 tag = &"water"
-slow = 0.3
+reactions = Array[Resource]([SubResource("conduct"), SubResource("freeze"), SubResource("steam")])
+enemy_status = ExtResource("2_status")
+slow = 0.2
 color = Color(0.25, 0.55, 1, 0.18)

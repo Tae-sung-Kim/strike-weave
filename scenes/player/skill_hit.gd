@@ -101,4 +101,6 @@ func strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vecto
 		_sight.to = enemy.global_position
 		if space.intersect_ray(_sight).is_empty():
 			hit(enemy, skill, from)
+	# 바닥 반응은 맞힌 뒤에: 이번 타격이 자기가 막 건 상태로 반응하지 않게.
+	caster.touch_ground(skill, center, _shape.radius)
 

@@ -24,6 +24,14 @@ extends Node2D
 @export var wind_time: float = 1.2
 @export var crack_count: int = 6
 
+## 반응으로 사라져 있는 동안의 투명도(곧 돌아온다는 표시).
+@export var vanished_alpha: float = 0.15
+
+var kind: TerrainData
+## 바닥 반응이 일어나 바뀌어 있는 중(다시 반응하지 않음).
+var resting: bool = false
+## 반응으로 판정이 빠져 있는 중(곧 돌아옴).
+var vanished: bool = false
 var color: Color = Color.WHITE
 var radius: float = 40.0
 var _tag: StringName = &""
@@ -34,6 +42,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func setup(terrain: TerrainData, zone_radius: float) -> void:
+	kind = terrain
 	color = terrain.color
 	radius = zone_radius
 	_tag = terrain.tag
@@ -117,6 +126,14 @@ func _draw() -> void:
 			for i in ripple_count:
 				var phase: float = fposmod(_t / ripple_time + float(i) / ripple_count, 1.0)
 				draw_arc(Vector2.ZERO, radius * phase, 0.0, TAU, 32, Color(color.r + 0.2, color.g + 0.2, color.b + 0.1, 0.5 * (1.0 - phase)), 1.0)
+		&"ice":
+			_draw_rim(rim, 0.6, 0.0, 9.0)
+			# 빙판: 안쪽에 곧은 금과 비스듬한 반사광.
+			for k in 5:
+				var dir: Vector2 = Vector2.from_angle(float(k) * TAU / 5.0 + 0.5)
+				draw_line(dir * radius * 0.15, dir.rotated(0.25) * radius * 0.85, Color(0.95, 1.0, 1.0, 0.5), 1.0)
+			for k in 3:
+				draw_line(Vector2(-16 + k * 11, 6 - k * 3), Vector2(-8 + k * 11, -4 - k * 3), Color(1, 1, 1, 0.45), 1.5)
 		&"wind":
 			_draw_rim(rim, 0.8, 2.5, 3.0)
 			# 바람: 가운데에서 바깥으로 흐르는 짧은 줄(밀어내는 방향을 보여 준다).

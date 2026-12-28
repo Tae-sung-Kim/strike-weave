@@ -24,6 +24,8 @@ var projectiles: ProjectilePool
 var effect_pool: EffectPool
 ## 바닥 자국 풀(Arena가 넣는다. 없으면 안 남긴다).
 var mark_pool: MarkPool
+## 속성 스킬이 닿은 자리를 Arena에 알린다(바닥 반응): func(tags, at, radius, damage). 없으면 안 알린다.
+var ground_touched: Callable
 var hit_spark: PackedScene
 var hit_burst: PackedScene
 var hit_burst_size: float = 1.0
@@ -258,6 +260,7 @@ func _on_projectile_hit(enemy: Enemy, skill: SkillData, at: Vector2) -> void:
 		_hit.hit(enemy, skill, at)
 		if skill.chain_count > 0:
 			_chain_hits(enemy, skill)
+		touch_ground(skill, at, 0.0)
 		return
 	_hit.strike(skill, at - global_position, skill.explode_radius, at)
 	effects.play_explosion(skill.color(), at, skill.explode_radius)
@@ -298,6 +301,12 @@ func leave_mark(skill: SkillData, at: Vector2, radius: float) -> void:
 	if mark_pool == null or follow_up or skill.element == null or skill.element.ground_mark == null or SaveManager.get_setting("less_skill_fx"):
 		return
 	mark_pool.lay(skill.element.ground_mark, at, radius * effects.mark_scale, _fx_power())
+
+
+## 속성 스킬이 at 둘레 radius에 닿았다(연타의 추가 타격은 빼서 한 번만).
+func touch_ground(skill: SkillData, at: Vector2, radius: float) -> void:
+	if ground_touched.is_valid() and not follow_up and skill.element != null:
+		ground_touched.call(skill.combo_tags(), at, radius, damage)
 
 
 ## 콤보 강화 단계에 따른 연출 세기(1 = 기본).

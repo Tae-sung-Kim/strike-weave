@@ -55,6 +55,14 @@ func status_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainD
 	return terrain
 
 
+## point에서 밀림이 줄어드는 빠르기 배율(1 = 그대로, 빙판이면 작다). immune_tag와 같은 속성이면 1.
+func brake_scale_at(point: Vector2, immune_tag: StringName = &"") -> float:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or (immune_tag != &"" and immune_tag == terrain.tag):
+		return 1.0
+	return 1.0 - terrain.slide
+
+
 ## point에 서 있을 때 burn_interval마다 입는 화상 비율(지형이 없거나 화상이 없으면 0). immune_tag(적의 속성)와 지형 속성이 같으면 0.
 func burn_percent_at(point: Vector2, immune_tag: StringName = &"") -> float:
 	var terrain: TerrainData = terrain_at(point)

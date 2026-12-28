@@ -222,7 +222,7 @@ DOOR_TITLE,다음 방을 고르세요,Choose the next room
 ZONE_FIRE,불 지역,Fire Zone
 ZONE_FIRE_HINT,불 바닥을 밟은 적은 불이 붙는다.\n불 룬이 더 잘 나오고 불 적이 많다.,Enemies on fire ground catch fire.\nMore fire runes and fire enemies.
 ZONE_WATER,물 지역,Water Zone
-ZONE_WATER_HINT,물 바닥이 넓다.\n물 룬이 더 잘 나오고 물 적이 많다.,Wide water ground.\nMore water runes and water enemies.
+ZONE_WATER_HINT,물 바닥을 밟은 적은 차가워진다.\n물 룬이 더 잘 나오고 물 적이 많다.,Enemies on water ground get chilled.\nMore water runes and water enemies.
 ZONE_LIGHTNING,번개 지역,Lightning Zone
 ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 룬이 더 잘 나오고 번개 적이 많다.,Wide lightning ground.\nMore lightning runes and lightning enemies.
 ZONE_POISON,독 지역,Poison Zone
@@ -270,7 +270,6 @@ SKILL_HELLFIRE_CLEAVE,업화 일섬,Hellfire Cleave
 SKILL_GALE_BOLT,폭풍 관통탄,Gale Bolt
 SKILL_EARTH_COLLAPSE,대지 붕괴,Earth Collapse
 SKILL_ARROW_RAIN,화살비,Arrow Rain
-HAZARD_SLOW,느려짐,Slow
 HUD_CHAIN,스킬 연속 %d,Skill chain %d
 HUD_CHAIN_BOOST,스킬 연속 %d · 강화 ×%d,Skill chain %d · Boost ×%d
 PERK_AREA,범위 +%d%%,Area +%d%%
@@ -429,7 +428,7 @@ TAG_BLIGHT,역병,Blight
 TAG_MIASMA,독기,Miasma
 TAG_SANDSTORM,모래폭풍,Sandstorm
 ZONE_EARTH,땅 지역,Earth Zone
-ZONE_EARTH_HINT,땅 바닥이 갈라져 있다. 서 있으면 받는 대미지가 늘어난다.\n땅 룬이 더 잘 나오고 땅 적이 많다.,Cracked ground. Standing in it increases damage taken.\nMore earth runes and earth enemies.
+ZONE_EARTH_HINT,갈라진 바닥을 밟은 적은 균열이 생긴다. 서 있으면 더 아프게 맞는다.\n땅 룬이 더 잘 나오고 땅 적이 많다.,Enemies on cracked ground get cracked. Standing in it hurts more.\nMore earth runes and earth enemies.
 ZONE_WIND,바람 지역,Wind Zone
 ZONE_WIND_HINT,바람이 분다. 서 있으면 바깥으로 밀려난다.\n바람 룬이 더 잘 나오고 바람 적이 많다.,Gusting ground. Standing in it pushes you outward.\nMore wind runes and wind enemies.
 SKILL_SPELLBLADE_SURGE,마검 격류,Spellblade Surge
@@ -877,3 +876,5 @@ DEBUG_FEEL_SAVED,저장됨,Saved
 DEBUG_FEEL_SAVE_FAILED,저장 실패(%d),Save failed (%d)
 SET_LESS_SKILL_FX,스킬 연출 줄이기,Reduce skill effects
 POPUP_SLAM,쾅,Slam
+GROUND_FREEZE,빙판,Ice Floor
+GUIDE_GROUND,"· 속성 바닥을 밟은 적은 그 속성 상태가 걸려요. 적을 몰아넣고 반응을 터뜨려 보세요.\n· 바닥에도 반응이 있어요: 물 + 번개 = 전도, 물 + 얼음 = 빙판, 불 + 물 = 증기 폭발.\n· 적을 기둥이나 벽에 세게 밀면 다치고 기절해요. 금 간 기둥은 부서져요.\n· 나무 밑 회복은 기다릴수록 커져요.","· Enemies on elemental ground get that element's status. Herd them in and trigger reactions.\n· The ground reacts too: water + lightning = conduction, water + ice = ice floor, fire + water = steam burst.\n· Slam enemies into pillars or walls to hurt and stun them. Cracked pillars break.\n· The heal under a tree grows the longer you wait."

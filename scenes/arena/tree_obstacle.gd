@@ -13,6 +13,9 @@ extends StaticBody2D
 @export var wither_time: float = 0.6
 ## 아직 안 쓴 회복 그림자 테두리 색.
 @export var heal_color: Color = Color(0.45, 1.0, 0.5)
+## 하트 크기: 방 시작 때와 다 자랐을 때.
+@export var heart_min_scale: float = 0.55
+@export var heart_max_scale: float = 1.3
 
 ## 그림자 회복을 이미 썼는가.
 var used: bool = false
@@ -23,6 +26,8 @@ var _radius: float = 12.0
 var _shadow_offset: Vector2 = Vector2.ZERO
 var _shadow_radius: float = 0.0
 var _wither: float = 0.0
+## 회복이 자란 정도(0~1). 하트 크기로 보인다.
+var _growth: float = 0.0
 var _wither_tween: Tween
 
 @onready var shape_node: CollisionShape2D = $CollisionShape2D
@@ -41,6 +46,13 @@ func setup(radius: float, shadow_offset: Vector2 = Vector2.ZERO, shadow_radius: 
 ## point가 이 나무 그림자 안인가(그림자 반지름이 0이면 항상 false).
 func shade_covers(point: Vector2) -> bool:
 	return _shadow_radius > 0.0 and point.distance_to(global_position + _shadow_offset) <= _shadow_radius
+
+
+## 회복이 자란 정도. 눈에 띄게 달라졌을 때만 다시 그린다.
+func set_growth(value: float) -> void:
+	if absf(value - _growth) >= 0.04 or (value >= 1.0 and _growth < 1.0) or value < _growth:
+		_growth = value
+		queue_redraw()
 
 
 ## 회복을 썼다: 잎이 초록에서 회갈색으로 시든다.
@@ -75,6 +87,8 @@ func _draw() -> void:
 ## 이로운 곳 아이콘 ♥(회복). 원 둘 + 삼각형으로 그린다. 그림자 가운데에 놓는다.
 func _draw_heart(at: Vector2) -> void:
 	var c: Color = Color(heal_color, 0.95)
+	draw_set_transform(at, 0.0, Vector2.ONE * lerpf(heart_min_scale, heart_max_scale, _growth))
+	at = Vector2.ZERO
 	draw_circle(at + Vector2(-3.5, -2.5), 3.5, c)
 	draw_circle(at + Vector2(3.5, -2.5), 3.5, c)
 	draw_colored_polygon(PackedVector2Array([at + Vector2(-6.9, -1.2), at + Vector2(6.9, -1.2), at + Vector2(0, 8)]), c)
