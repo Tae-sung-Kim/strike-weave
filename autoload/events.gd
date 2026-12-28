@@ -47,7 +47,9 @@ signal combo_landed(multiplier: float, at: Vector2)
 ## 플레이어 공격(평타 포함)이 적에게 amount 대미지를 줬다. multiplier = 최종 콤보 배율, is_skill = 스킬(평타 아님). 대미지 숫자·작은 흔들림용.
 signal damage_dealt(amount: int, at: Vector2, multiplier: float, is_skill: bool)
 ## 스킬이 적 한 마리에게 대미지를 줬다(평타·반응 튀김 제외). 흡혈이 쓴다.
-signal skill_damage_dealt(amount: int, is_boss: bool)
+signal skill_damage_dealt(amount: int, is_boss: bool, skill: SkillData)
+## 적의 체력이 깎였다(스킬·평타·반응·상태 이상·지형 모두). 판 요약의 총 대미지가 센다.
+signal enemy_hurt(amount: int)
 ## 무한 모드에서 보스를 잡아 새 시작 지점(stage)이 열렸다.
 signal checkpoint_opened(stage: int)
 ## 리더보드에 올릴 점수가 나왔다(LeaderboardScore). 지금은 받는 곳이 없다(스팀을 붙일 때 받는다).

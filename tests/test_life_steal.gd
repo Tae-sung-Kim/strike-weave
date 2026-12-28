@@ -54,7 +54,7 @@ func test_player_health_steals_only_from_skills() -> void:
 	h._steal_used = 0
 	Events.damage_dealt.emit(100, Vector2.ZERO, 1.0, false)
 	assert_eq(h._hp, 10, "평타·반응 튀김은 흡혈 없음(스킬 신호만 받음)")
-	Events.skill_damage_dealt.emit(100, false)
+	Events.skill_damage_dealt.emit(100, false, null)
 	assert_gt(h._hp, 10, "스킬 대미지로 회복")
 
 

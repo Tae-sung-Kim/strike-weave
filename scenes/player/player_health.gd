@@ -247,7 +247,7 @@ func _on_enemy_died_boss_heal(data: EnemyData, _at: Vector2) -> void:
 
 
 ## 흡혈: 스킬 대미지(평타·반응 튀김 제외)의 일부를 회복한다(LifeSteal, 상한은 장신구 rules).
-func _on_skill_damage_dealt(amount: int, is_boss: bool) -> void:
+func _on_skill_damage_dealt(amount: int, is_boss: bool, _skill: SkillData) -> void:
 	if life_steal <= 0.0 or _hp <= 0 or _hp >= max_hp:
 		return
 	var rules: AccessoryRules = AccessoryBonus.RULES

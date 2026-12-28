@@ -324,6 +324,7 @@ func lose_hp(amount: int) -> void:
 	if _dead:
 		return
 	_hp -= amount
+	Events.enemy_hurt.emit(amount)
 	animator.flash()
 	_report_boss_health()
 	_update_phase()

@@ -27,9 +27,13 @@ extends CanvasLayer
 @export var pop_from_scale: float = 0.9
 ## 숫자가 0부터 세어 올라가는 시간(초, 팝 뒤에 시작).
 @export var count_time: float = 0.8
+## 판 요약 칸 폭과 결과 창과의 간격. 둘을 합쳐 화면 가운데에 오게 결과 창을 왼쪽으로 옮긴다.
+@export var summary_width: float = 196.0
+@export var summary_gap: float = 8.0
 
 var _pop_tween: Tween
 var _body_back: Panel
+var _summary: RunSummary = RunSummary.new()
 var _count_tween: Tween
 var _result: Dictionary = {}
 ## 세는 동안 매 프레임 번역하지 않게 한 번 받아 둔다.
@@ -45,6 +49,7 @@ var _body_template: String = ""
 func _ready() -> void:
 	_add_title_rule(Vector2(220, 80), 200.0)
 	_decorate()
+	_place_summary()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	Events.run_result_ready.connect(_on_run_result_ready)
@@ -65,6 +70,7 @@ func _on_run_result_ready(result: Dictionary) -> void:
 	menu_button.visible = after == &""
 	retry_button.text = "RESULT_OK" if after != &"" else "RETRY"
 	_body_template = tr(body_format)
+	_summary.refresh()
 	_show_count(0.0)
 	show()
 	_pop_in()
@@ -100,6 +106,17 @@ func _decorate() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for button: Button in [retry_button, menu_button]:
 		button.custom_minimum_size = Vector2(button_width, 28.0)
+
+
+## 결과 창 오른쪽에 판 요약 칸을 붙인다(높이는 결과 창과 같게).
+func _place_summary() -> void:
+	var frame: Control = $Root/Frame
+	for node: Control in root.get_children():
+		if node.name != &"Dim":
+			node.position.x -= (summary_width + summary_gap) / 2.0
+	_summary.position = Vector2(frame.position.x + frame.size.x + summary_gap, frame.position.y)
+	_summary.custom_minimum_size = Vector2(summary_width, frame.size.y)
+	root.add_child(_summary)
 
 
 ## 패널이 작고 흐리게 시작해 커지며 나타난다(멈춤 중에도 돈다).

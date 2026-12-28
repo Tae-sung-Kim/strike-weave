@@ -891,3 +891,8 @@ SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
 EQUIP_COMBO_AFTER,%s 다음에:,After %s:
 EQUIP_COMBO_NONE,이어지는 콤보가 없어요,No combo follows
+SUMMARY_TITLE,판 요약,Run Summary
+SUMMARY_BEST_COMBO,최고 배율,Best combo
+SUMMARY_TOTAL,총 대미지,Total damage
+SUMMARY_TOP_REACTION,최다 반응,Top reaction
+SUMMARY_OTHER,평타·상태·반응,Basic & effects
