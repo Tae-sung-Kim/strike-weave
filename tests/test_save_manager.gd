@@ -78,9 +78,11 @@ func test_failed_save_rolls_back_unlock_and_upgrade() -> void:
 
 
 func test_blocked_save_returns_false() -> void:
+	watch_signals(Events)
 	SaveManager._save_blocked = true
 	assert_false(SaveManager.save())
 	assert_false(FileAccess.file_exists(PATH))
+	assert_signal_emit_count(Events, "save_failed", 1, "화면에 알림")
 
 
 func test_upgrade_fail_and_drop_are_saved() -> void:
@@ -249,11 +251,24 @@ func test_truncated_write_keeps_the_good_save_and_backup() -> void:
 	assert_true(SaveManager.save())
 	SaveManager.add_currency(10)
 	assert_true(SaveManager.save())
+	watch_signals(Events)
 	var broken: ShortWrite = autofree(ShortWrite.new())
 	broken.save_path = PATH
 	broken.backup_any_path = true
 	assert_false(broken.save())
 	assert_false(broken.save(), "두 번 이어져도")
+	assert_signal_emit_count(Events, "save_failed", 2)
 	assert_push_error_count(2)
 	assert_eq(SaveData.parse(SaveManager.read_encrypted(PATH))["currency"], 20.0)
 	assert_eq(SaveData.parse(SaveManager.read_encrypted(PATH + ".bak"))["currency"], 10.0)
+
+
+func test_repeated_save_failures_show_one_notice() -> void:
+	var toast: AchievementToast = add_child_autofree(AchievementToast.new())
+	toast.show_save_failed()
+	toast.show_save_failed()
+	assert_eq(toast._title.text, "SAVE_FAILED_TITLE")
+	assert_eq(toast._queue.size(), 0, "떠 있는 동안 더 쌓지 않음")
+	toast.show_trophy("X")
+	toast._next()
+	assert_true(toast._badge.visible, "다음 알림은 원래 모양")

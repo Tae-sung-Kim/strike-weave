@@ -84,3 +84,26 @@ func test_timed_out_leftovers_carry_and_clear_once() -> void:
 		await get_tree().physics_frame
 	assert_eq(_cleared, [1] as Array[int], "웨이브 2로 한 번만 클리어(웨이브 1은 따로 클리어되지 않음)")
 	assert_eq(arena._alive, 0)
+
+
+func test_losing_window_focus_pauses_only_the_battle() -> void:
+	var before: Node = get_tree().current_scene
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	get_tree().root.add_child(arena)
+	await get_tree().process_frame
+	RunManager.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert_false(get_tree().paused, "아레나가 지금 화면이 아니면 그대로")
+	get_tree().current_scene = arena
+	RunManager.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_true(get_tree().paused, "전투 중에는 멈춤")
+	assert_true(RunManager._menu_paused, "일시정지 메뉴가 열림")
+	RunManager.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert_true(get_tree().paused, "두 번 벗어나도 멈춘 채")
+	Events.pause_requested.emit()
+	assert_false(get_tree().paused, "계속하기로 풀림")
+	RunManager._choosing = true
+	RunManager.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert_false(RunManager._menu_paused, "클리어 창에서는 안 열림")
+	RunManager._choosing = false
+	get_tree().current_scene = before
+	arena.free()

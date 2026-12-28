@@ -23,6 +23,7 @@ func _ready() -> void:
 	_toast = AchievementToast.new()
 	add_child(_toast)
 	achieved.connect(_toast.show_achievement)
+	Events.save_failed.connect(_toast.show_save_failed)
 	Events.combo_landed.connect(_on_combo_landed)
 	Events.reaction_seen.connect(_on_reaction_seen)
 	Events.combo_boosted.connect(_on_combo_boosted)

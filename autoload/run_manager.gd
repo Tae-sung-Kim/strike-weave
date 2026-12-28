@@ -90,11 +90,22 @@ func game_time() -> float:
 	return _game_time
 
 
-## 판 진행 중에만(클리어 창·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
+## 전투 중 창을 벗어나면(Alt+Tab, 브라우저 탭 전환) 일시정지 메뉴를 연다. 이미 멈춘 화면(메뉴·클리어 창·의뢰 창)은 그대로 둔다.
+## 최소화하면 앱 신호만 오고 창 신호는 안 온다(Windows에서 확인). 그래서 둘 다 받는다.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready() and _can_pause() and not get_tree().paused:
+		_set_menu_paused(true)
+
+
 func _on_pause_requested() -> void:
-	if _ended or _choosing or _changing_scene or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
-		return
-	_set_menu_paused(not _menu_paused)
+	if _can_pause():
+		_set_menu_paused(not _menu_paused)
+
+
+## 판 진행 중에만(클리어 창·판 끝난 뒤 제외) 멈출 수 있다.
+func _can_pause() -> bool:
+	var scene: Node = get_tree().current_scene
+	return not (_ended or _choosing or _changing_scene) and scene != null and scene.scene_file_path == ARENA_SCENE
 
 
 func _set_menu_paused(paused: bool) -> void:

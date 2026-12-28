@@ -89,11 +89,19 @@ func _plain_copy() -> bool:
 	return OS.is_debug_build() and save_path == MAIN_PATH
 
 
-## 임시 파일에 다 쓴 뒤 바꿔 넣는다(직전 본은 .bak). 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
+## 저장한다. 실패하면 false를 돌려주고 화면에 알리게 한다(Events.save_failed).
 func save() -> bool:
 	# 헤드리스(GUT·검증)는 진짜 세이브를 쓰지 않는다(테스트가 사용자 세이브를 덮어쓴 2026-12-21 사고).
 	if DisplayServer.get_name() == "headless" and save_path == MAIN_PATH:
 		return false
+	if _write():
+		return true
+	Events.save_failed.emit()
+	return false
+
+
+## 임시 파일에 다 쓴 뒤 바꿔 넣는다(직전 본은 .bak). 쓰는 도중에 꺼져도 원래 파일은 남는다. 실패하면 false.
+func _write() -> bool:
 	if _save_blocked:
 		return false
 	var tmp: String = save_path + ".tmp"

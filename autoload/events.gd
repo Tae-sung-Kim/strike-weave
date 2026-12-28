@@ -88,3 +88,5 @@ signal enemy_slammed
 signal basic_attack_used
 ## 의뢰 진행이 바뀌었다(단계가 시작될 때도 보낸다). quest가 null이면 이번 판은 의뢰 없음.
 signal quest_progressed(quest: QuestData, count: int, done: bool)
+## 세이브 파일을 쓰지 못했다(디스크 꽉 참, 권한 없음 등). 화면 알림용.
+signal save_failed
