@@ -156,3 +156,28 @@ func test_cut_waits_for_the_gap_but_damage_bonus_does_not() -> void:
 	assert_signal_emit_count(Events, "combo_landed", 3, "배율은 매번")
 	assert_signal_emit_count(Events, "cooldowns_cut", 2, "0초와 1초에만")
 	RunManager._game_time = now
+
+
+## 콤보로 넓어진 범위는 그림에도 보인다(판정 원과 같은 크기).
+func test_boosted_area_is_drawn() -> void:
+	var skill: SkillData = load("res://data/skills/mana_pulse.tres")
+	player.caster.boost.area_mult = 1.2
+	player.caster._slam_skill = skill
+	player.caster._do_slam()
+	assert_almost_eq(_reach(player.caster.effects._explosion), skill.area * 1.2, 0.5, "내려찍기")
+	player.caster._dash_skill = skill
+	player.caster._land()
+	assert_almost_eq(_reach(player.caster.effects._explosion), skill.area * 1.2, 0.5, "도약 착지")
+	player.caster._repeat_skill = load("res://data/skills/spin_slash.tres")
+	player.caster._fire_repeat(0.0)
+	var big: float = _reach(player.caster.effects.slash_effect)
+	player.caster.boost.area_mult = 1.0
+	player.caster._fire_repeat(0.0)
+	assert_almost_eq(big, _reach(player.caster.effects.slash_effect) * 1.2, 0.5, "회전 베기")
+
+
+func _reach(shape: Polygon2D) -> float:
+	var out: float = 0.0
+	for p in shape.polygon:
+		out = maxf(out, p.length())
+	return out

@@ -35,3 +35,11 @@ func test_joypad_motion_switches_to_pad_and_mouse_back() -> void:
 	move.relative = Vector2(5, 0)
 	p._input(move)
 	assert_false(p.active)
+
+
+func test_stick_reaches_enemy_in_its_direction() -> void:
+	var p: PadAim = autofree(PadAim.new())
+	var points: Array[Vector2] = [Vector2(200, 20), Vector2(230, 0), Vector2(0, 50)]
+	assert_almost_eq(p.distance_toward(Vector2.ZERO, 0.0, points), points[0].length(), 0.01, "스틱 쪽에서 가장 가까운 적까지")
+	assert_eq(p.distance_toward(Vector2.ZERO, PI, points), p.aim_distance, "그 방향에 적이 없으면 기본 거리")
+	assert_eq(p.distance_toward(Vector2.ZERO, 0.0, [Vector2(p.auto_range + 10.0, 0)]), p.aim_distance, "너무 먼 적은 무시")

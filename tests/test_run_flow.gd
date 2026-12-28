@@ -107,3 +107,68 @@ func test_losing_window_focus_pauses_only_the_battle() -> void:
 	RunManager._choosing = false
 	get_tree().current_scene = before
 	arena.free()
+
+
+## 마지막 적이 떨군 아이템은 클리어를 알리기 전에 이번 판 드랍에 들어온다(보스 전리품이 사라지지 않게).
+func test_last_enemy_loot_arrives_before_clear() -> void:
+	var w0: WaveData = RunManager.RUN.waves[0]
+	w0.time_limit = 999.0
+	w0.max_alive = 50
+	var arena: Node = add_child_autofree(load("res://scenes/arena/arena.tscn").instantiate())
+	arena.get_node("Bodies/Player").health.grant_invuln(999.0)
+	var pool: EnemyPool = arena.get_node("Bodies/EnemyPool")
+	var item: ElementData = RunManager.RUN.drop_runes[0].duplicate()
+	var dropped: Array[bool] = [false]
+	var had_item: Array[bool] = []
+	var on_died: Callable = func(_data: EnemyData, at: Vector2) -> void:
+		if arena._alive == 0 and not arena._wave_active and not dropped[0]:
+			dropped[0] = true
+			Events.loot_dropped.emit(item, at)
+	var on_clear: Callable = func(_index: int) -> void: had_item.append(RunManager._drops.has(item))
+	Events.enemy_died.connect(on_died)
+	Events.wave_cleared.connect(on_clear)
+	var t0: int = Time.get_ticks_msec()
+	while had_item.is_empty() and Time.get_ticks_msec() - t0 < 8000:
+		for child in pool.get_children():
+			var enemy: Enemy = child as Enemy
+			if enemy != null and not enemy._dead:
+				enemy.take_damage(99999, Vector2.ZERO)
+		await get_tree().physics_frame
+	Events.enemy_died.disconnect(on_died)
+	Events.wave_cleared.disconnect(on_clear)
+	assert_true(dropped[0], "마지막 적이 떨굼")
+	assert_eq(had_item, [true] as Array[bool], "클리어보다 먼저 들어옴")
+
+
+## 방이 바뀌며 어두워지는 동안 연 메뉴(Esc·창 벗어남)는 화면이 밝아져도 게임을 멈춘 채 둔다.
+func test_menu_opened_during_room_fade_keeps_pause() -> void:
+	var rush: int = RunManager.selected_mode
+	RunManager.selected_mode = 0
+	var before: Node = get_tree().current_scene
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	get_tree().root.add_child(arena)
+	get_tree().current_scene = arena
+	await get_tree().process_frame
+	await get_tree().process_frame
+	# 부르면 클리어 창이 바로 열려 고르기를 기다린다.
+	RunManager.stages.on_wave_cleared(RunManager._wave_index)
+	Events.stage_clear_chosen.emit(&"next")
+	var t0: int = Time.get_ticks_msec()
+	while not get_tree().paused and Time.get_ticks_msec() - t0 < 8000:
+		await get_tree().process_frame
+	assert_true(get_tree().paused, "방 전환이 시작됨")
+	var wave: int = RunManager._wave_index
+	RunManager.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	assert_true(RunManager._menu_paused, "암전 중 창을 벗어나도 메뉴가 열림")
+	t0 = Time.get_ticks_msec()
+	while RunManager._wave_index == wave and Time.get_ticks_msec() - t0 < 3000:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	assert_eq(RunManager._wave_index, wave + 1, "다음 방으로 넘어감")
+	assert_true(RunManager._menu_paused)
+	assert_true(get_tree().paused, "메뉴가 열려 있으면 멈춘 채")
+	Events.pause_requested.emit()
+	assert_false(get_tree().paused, "계속하기로 풀림")
+	get_tree().current_scene = before
+	arena.free()
+	RunManager.selected_mode = rush

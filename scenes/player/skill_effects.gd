@@ -158,8 +158,8 @@ func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 
 
 ## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
-func play_spin(skill: SkillData) -> void:
-	_start_effect(skill, _make_blades(skill.area, skill.spin_blades if skill.spin_blades > 1 else exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() or skill.spin_blades > 1 else _make_fan(skill.area, PI, spin_segments), 0.0)
+func play_spin(skill: SkillData, area_mult: float = 1.0) -> void:
+	_start_effect(skill, _make_blades(skill.area * area_mult, skill.spin_blades if skill.spin_blades > 1 else exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() or skill.spin_blades > 1 else _make_fan(skill.area * area_mult, PI, spin_segments), 0.0)
 	_slash_tween.tween_property(slash_effect, "rotation", TAU, skill.motion_time * swing_time_ratio)
 	_hand_motion(0.0, TAU, skill.motion_time)
 	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)

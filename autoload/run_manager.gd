@@ -90,10 +90,10 @@ func game_time() -> float:
 	return _game_time
 
 
-## 전투 중 창을 벗어나면(Alt+Tab, 브라우저 탭 전환) 일시정지 메뉴를 연다. 이미 멈춘 화면(메뉴·클리어 창·의뢰 창)은 그대로 둔다.
+## 전투 중 창을 벗어나면(Alt+Tab, 브라우저 탭 전환) 일시정지 메뉴를 연다. 이미 멈춘 화면(메뉴·클리어 창·의뢰 창)은 그대로 둔다(방 전환 암전 중에는 연다).
 ## 최소화하면 앱 신호만 오고 창 신호는 안 온다(Windows에서 확인). 그래서 둘 다 받는다.
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready() and _can_pause() and not get_tree().paused:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready() and _can_pause() and not _menu_paused:
 		_set_menu_paused(true)
 
 

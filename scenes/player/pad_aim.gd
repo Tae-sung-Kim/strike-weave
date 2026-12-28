@@ -2,8 +2,10 @@ class_name PadAim
 extends Node
 # 책임: 게임패드 조준(키보드 이동 방식이면 마우스가 가만히 있을 때 자동 조준도). 마지막에 쓴 장치(패드/마우스)를 기억하고, 패드면 오른쪽 스틱 각도(놓으면 마지막 각도 유지)로 조준점을 만든다. 스틱을 건드리지 않으면 가까운 적을 자동 조준한다.
 
-## 패드 조준점을 플레이어에서 이 거리(px)에 둔다(비·폭발 같은 지점 스킬용).
+## 스틱 방향에 적이 없을 때 패드 조준점까지의 거리(px, 비·폭발 같은 지점 스킬용).
 @export var aim_distance: float = 90.0
+## 스틱 방향에서 이 각도(도) 안에 적이 있으면 가장 가까운 적까지의 거리에 조준점을 둔다(방향은 스틱 그대로, 멀리 있는 적에게도 떨어뜨릴 수 있게).
+@export var stick_cone_deg: float = 12.0
 ## 패드로 보는 최소 스틱 기울기(떨림으로 장치가 바뀌지 않게).
 @export_range(0.1, 1.0) var activate_threshold: float = 0.5
 ## 패드로 조준할 때 이 거리(px) 안의 가장 가까운 적을 자동으로 겨눈다(오른쪽 스틱을 기울이면 그 방향이 우선).
@@ -43,7 +45,7 @@ func point(from: Vector2, mouse: Vector2, last_angle: float) -> Vector2:
 	var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	if stick != Vector2.ZERO:
 		_angle = stick.angle()
-		return from + Vector2.from_angle(_angle) * aim_distance
+		return from + Vector2.from_angle(_angle) * distance_toward(from, _angle, _enemy_points())
 	# 스틱을 안 건드리면 가까운 적을 자동으로 겨눈다(근접·원거리·지점 스킬 모두 이 점을 쓴다). 적이 없으면 마지막 각도.
 	var target: Variant = nearest_point(from, _enemy_points(), auto_range)
 	if target != null:
@@ -60,6 +62,16 @@ func _keyboard_auto_point(from: Vector2, mouse: Vector2) -> Vector2:
 		return mouse
 	var target: Variant = nearest_point(from, _enemy_points(), auto_range)
 	return target if target != null else mouse
+
+
+## 스틱 방향(angle) 안쪽에서 가장 가까운 적까지의 거리. 없으면 aim_distance.
+func distance_toward(from: Vector2, angle: float, points: Array[Vector2]) -> float:
+	var best: float = INF
+	for p in points:
+		var d: float = from.distance_to(p)
+		if d < best and d <= auto_range and absf(angle_difference(angle, (p - from).angle())) <= deg_to_rad(stick_cone_deg):
+			best = d
+	return best if best < INF else aim_distance
 
 
 func _enemy_points() -> Array[Vector2]:

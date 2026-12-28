@@ -274,11 +274,15 @@ func _random_edge_point() -> Vector2:
 			return Vector2(r.end.x, randf_range(r.position.y, r.end.y))
 
 
-## 적이 죽은 자리에 바닥 아이템을 놓는다. 적이 죽는 물리 콜백 중이라 다음 프레임에 붙인다.
+## 적이 죽은 자리에 바닥 아이템을 놓는다. 적이 죽는 물리 콜백 중이라 미뤄서 붙인다(그 사이 아레나가 사라지면 아무것도 안 만든다).
 func _on_loot_dropped(item: Resource, at: Vector2) -> void:
+	_place_loot.call_deferred(item, at)
+
+
+func _place_loot(item: Resource, at: Vector2) -> void:
 	var p: Pickup = pickup_scene.instantiate()
-	pickups.add_child.call_deferred(p)
-	p.setup.call_deferred(item, at)
+	pickups.add_child(p)
+	p.setup(item, at)
 
 
 ## 웨이브가 시작될 때 장애물·나무·지형을 지우고 새로 뽑는다(웨이브 사이 쉬는 시간에 바뀐다). 판정 객체는 하나를 계속 써서(남은 적이 쥐고 있어도) 내용만 갈아 끼운다.

@@ -90,7 +90,8 @@ func on_wave_cleared(wave_index: int) -> void:
 	m._wave_index = wave_index + 1
 	m._start_wave()
 	if new_room:
-		m.get_tree().paused = false
+		# 어두워지는 동안 Esc로 메뉴를 열었으면 멈춘 채로 둔다.
+		m.get_tree().paused = m._menu_paused
 		m._fade.reveal()
 		Events.room_entered.emit(zone)
 

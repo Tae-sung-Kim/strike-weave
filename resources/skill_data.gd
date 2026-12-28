@@ -23,7 +23,6 @@ enum Motion { SWING, THRUST }
 ## 비어 있으면 모든 무기가 쓰는 공통 스킬. 값이 있으면 그 무기 종류에서만 쓸 수 있는 전용 스킬.
 @export var weapon_types: Array[WeaponData.WeaponType] = []
 @export var display_name: String
-@export var icon: Texture2D
 @export var range_type: RangeType = RangeType.MELEE
 @export var action: Action = Action.STRIKE
 ## true면 조합(스킬 + 스킬)으로 만든 스킬(이름 앞에 ★).

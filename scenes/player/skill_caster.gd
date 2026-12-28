@@ -106,7 +106,7 @@ func use(skill: SkillData, aim: float) -> float:
 			return skill.dash_time + skill.motion_time
 		SkillData.Action.SPIN:
 			_hit.strike(skill, Vector2.ZERO)
-			effects.play_spin(skill)
+			effects.play_spin(skill, boost.area_mult)
 			_start_repeat(skill)
 		SkillData.Action.RAIN:
 			_cast_rain(skill)
@@ -183,7 +183,7 @@ func try_block(from: Vector2, aim: float) -> bool:
 	if _block_skill.block_counter and not _countered:
 		_countered = true
 		_hit.strike(_block_skill, Vector2.ZERO)
-		effects.play_explosion(_block_skill.color(), global_position, _block_skill.area)
+		effects.play_explosion(_block_skill.color(), global_position, _block_skill.area * boost.area_mult)
 	return true
 
 
@@ -258,7 +258,7 @@ func _fire_repeat(aim: float) -> void:
 	Sfx.play(_repeat_skill.cast_sfx)
 	if _repeat_skill.action == SkillData.Action.SPIN:
 		_hit.strike(_repeat_skill, Vector2.ZERO)
-		effects.play_spin(_repeat_skill)
+		effects.play_spin(_repeat_skill, boost.area_mult)
 	else:
 		_hit.strike(_repeat_skill, Vector2.from_angle(aim) * _repeat_skill.area)
 		effects.play_slash(_repeat_skill, boost.area_mult)
@@ -325,14 +325,14 @@ func _do_slam() -> void:
 		center = _slam_at - global_position
 	# 넉백과 방패 방향은 내 위치 기준: 적 뒤쪽에 터져도 끌려오거나 방패를 무시하지 않는다.
 	_hit.strike(_slam_skill, center)
-	effects.play_explosion(_slam_skill.color(), global_position + center, _slam_skill.area)
+	effects.play_explosion(_slam_skill.color(), global_position + center, _slam_skill.area * boost.area_mult)
 
 
 ## 도약 착지: 내 주변 원(area)을 치고 충격파(내려찍기와 같은 번쩍 원)와 착지 이펙트(먼지).
 func _land() -> void:
 	Sfx.play(_dash_skill.cast_sfx)
 	_hit.strike(_dash_skill, Vector2.ZERO)
-	effects.play_explosion(_dash_skill.color(), global_position, _dash_skill.area)
+	effects.play_explosion(_dash_skill.color(), global_position, _dash_skill.area * boost.area_mult)
 	if _dash_skill.land_effect != null and effect_pool != null:
 		effect_pool.play(_dash_skill.land_effect, global_position, Vector2.ZERO, Color.WHITE)
 
