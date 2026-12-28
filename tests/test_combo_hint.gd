@@ -18,7 +18,7 @@ func after_each() -> void:
 
 func test_new_save_starts_with_a_combo_and_equip_screen_shows_it() -> void:
 	var ids: Array = RunLoadout.saved_or_start(RUN, RUN.weapons[0], 5).map(func(e: Dictionary) -> String: return e["skill"])
-	assert_eq(ids, ["slash", "thrust", "sword_wave", "", ""])
+	assert_eq(ids, ["slash", "thrust", "slam", "", ""])
 	SaveManager.data["loadouts"][SaveManager._loadout_key()] = [{"skill": "guard", "rune": ""}]
 	ids = RunLoadout.saved_or_start(RUN, RUN.weapons[0], 5).map(func(e: Dictionary) -> String: return e["skill"])
 	assert_eq(ids, ["guard", "", "", "", ""], "저장한 장착은 그대로")

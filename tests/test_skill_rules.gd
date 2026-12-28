@@ -58,7 +58,7 @@ func test_new_weapon_skills_data() -> void:
 	assert_eq(burst.action, SkillData.Action.SLAM)
 	assert_true(burst.weapon_types.has(WeaponData.WeaponType.STAFF))
 	assert_eq((load("res://data/skills/poison_arrow.tres") as SkillData).effects.size(), 1, "출혈")
-	for id in ["ice_lance", "arcane_burst", "poison_arrow", "volley"]:
+	for id in ["arcane_burst", "poison_arrow", "volley"]:
 		var s: SkillData = load("res://data/skills/%s.tres" % id)
 		assert_true(s.unlock_cost >= 250 and s.unlock_cost <= 400, "%s 해금 가격 범위" % id)
 

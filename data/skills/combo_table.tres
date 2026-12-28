@@ -434,9 +434,16 @@ from_tag = &"shot"
 to_tag = &"area"
 multiplier = 1.3
 
+[sub_resource type="Resource" id="magic1"]
+script = ExtResource("2_rule")
+from_tag = &"magic"
+to_tag = &"area"
+multiplier = 1.3
+skip_from = Array[StringName]([&"shot", &"dash"])
+
 [resource]
 script = ExtResource("1_table")
-rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2"), SubResource("crk1"), SubResource("shot1"), SubResource("shot2")])
+rules = Array[ExtResource("2_rule")]([SubResource("r1"), SubResource("r2"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5"), SubResource("s6"), SubResource("air1"), SubResource("air2"), SubResource("crk1"), SubResource("shot1"), SubResource("shot2"), SubResource("magic1")])
 affinity_rules = Array[ExtResource("2_rule")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a8"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12")])
 reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource("re_spread"), SubResource("re_melt"), SubResource("re_flare"), SubResource("re_firedamp"), SubResource("re_shatter"), SubResource("re_coldsnap"), SubResource("re_conduct"), SubResource("re_thunderhead"), SubResource("re_grounding"), SubResource("re_overheat"), SubResource("re_eruption"), SubResource("re_erosion"), SubResource("re_faultarc"), SubResource("re_dustburst"), SubResource("re_seepage"), SubResource("re_toxicblast"), SubResource("re_sporespread"), SubResource("re_catalyze"), SubResource("re_firewhirl"), SubResource("re_stormcloud"), SubResource("re_sleet"), SubResource("re_sandwhirl"), SubResource("re_toxicfog")])
 boost_counts = null

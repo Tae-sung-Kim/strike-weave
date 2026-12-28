@@ -16,7 +16,6 @@ motion_time = 0.35
 knockback = 200.0
 hit_strength = 1
 cooldown = 5.0
-unlock_cost = 280
 options = Array[ExtResource("89_optscript")]([])
 effect_color = Color(0.6, 0.55, 1, 0.7)
 hit_delay = 0.25

@@ -15,7 +15,7 @@ static func sequence_multiplier(prev_tags: Array[StringName], next_tags: Array[S
 		return 1.0
 	var result: float = 1.0
 	for rule in table.rules:
-		if _matches(rule.from_tag, prev_tags) and _matches(rule.to_tag, next_tags):
+		if _matches(rule.from_tag, prev_tags) and _matches(rule.to_tag, next_tags) and not rule.skip_from.any(prev_tags.has):
 			result *= rule.multiplier
 	return result
 

@@ -16,7 +16,6 @@ damage_multiplier = 1.1
 area = 8.0
 knockback = 30.0
 cooldown = 4.5
-unlock_cost = 300
 options = Array[ExtResource("89_optscript")]([ExtResource("92_b")])
 effect_color = Color(0.6, 0.9, 1, 1)
 projectile_scene = ExtResource("2_proj")
