@@ -31,6 +31,8 @@ enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 
 ## 준비·쉬기 시간을 이 값으로 나눈다(보스 단계). reset에서 1로 돌아간다.
 var speed_scale: float = 1.0
+## 지금 공격을 시작해도 되는지 묻는 함수(몫 → bool). EnemyPool이 넣는다. 비어 있으면 늘 시작한다(보스).
+var take_turn: Callable
 
 var _attack: EnemyAttack
 var _cycle: Array[EnemyAttack] = []
@@ -109,6 +111,11 @@ func is_winding_up() -> bool:
 	return _state == State.WINDUP
 
 
+## 예고부터 쉬기가 끝날 때까지 차지하는 몫, 아니면 0. 쉬기도 세야 앞 공격이 끝나자마자 다음 적이 이어 공격하지 않는다.
+func turn_in_use() -> int:
+	return 0 if _state == State.CHASE or _attack == null else _attack.turn_cost
+
+
 ## 예고 중이면 끊고 쉬기로 보낸다.
 func interrupt() -> void:
 	if _state != State.WINDUP:
@@ -138,7 +145,9 @@ func update(delta: float, to_target: Vector2, speed: float) -> Vector2:
 	match _state:
 		State.CHASE:
 			if _attack != null and to_target.length() <= _attack.trigger_range:
-				_start_windup(to_target)
+				# 차례가 아니면 사거리 안에서 멈춰 기다린다.
+				if not take_turn.is_valid() or take_turn.call(_attack.turn_cost):
+					_start_windup(to_target)
 				return Vector2.ZERO
 			return to_target.normalized() * speed
 		State.WINDUP:

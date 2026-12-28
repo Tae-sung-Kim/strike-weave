@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_attack")
 kind = 5
+turn_cost = 2
 trigger_range = 150.0
 windup_time = 0.7
 damage = 12

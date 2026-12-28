@@ -16,6 +16,8 @@ enum Kind { DASH, SLAM, SHOOT, RING, SUMMON, BLINK, PATCH }
 @export var damage: int = 10
 ## 공격 뒤 쉬는 시간(초). 이 동안 멈춰 있다.
 @export var recover_time: float = 0.6
+## 동시 공격 수(RunData.enemy_attack_limit)에서 차지하는 몫. 피하기 어려운 공격은 크게 해서 동시에 적게 나오게 한다.
+@export var turn_cost: int = 1
 
 @export_group("Dash")
 @export var dash_speed: float = 300.0

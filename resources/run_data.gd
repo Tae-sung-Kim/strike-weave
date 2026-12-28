@@ -11,6 +11,11 @@ extends Resource
 @export_range(0.0, 1.0) var enemy_attack_growth: float = 0.2
 ## 단계에 따른 적 강함이 이 값을 넘으면 공격력은 더 오르지 않는다(체력은 계속 오른다). 내 체력은 거의 안 늘어서 깊은 단계에서 두세 대에 죽지 않게.
 @export var enemy_attack_depth_cap: float = 4.0
+## 공격 순서: 동시에 공격(예고 포함)할 수 있는 적의 몫 합(EnemyAttack.turn_cost). 보스는 따르지도 세지도 않는다.
+@export var enemy_attack_limit: int = 5
+## 다른 적이 공격을 시작한 뒤, 플레이어가 회피한 뒤 새 공격이 시작되지 않는 시간(초).
+@export var enemy_attack_gap: float = 0.15
+@export var enemy_attack_dodge_pause: float = 0.5
 
 @export_group("Skills")
 ## 판 시작 때 칸에 넣는 스킬(앞 칸부터).
