@@ -7,7 +7,7 @@ itch.io "Edit game" 화면에 위에서부터 그대로 옮겨 넣는다. 소개
 1. itch.io → Dashboard → Strikeweave → **Edit game**
 2. **Uploads**: 새 `builds/dist/strikeweave-web.zip`을 올리고 "This file will be played in the browser"를 체크한다. 새 `builds/dist/strikeweave-win.zip`을 올리고 Windows를 체크한다. 둘 다 올라간 것을 확인한 뒤 옛 파일 두 개를 지운다.
 3. **Description**: 아래 "Description" 전체로 바꿔 붙인다.
-4. **그림**: Cover image를 `builds/dist/itch/en_cover_630x500.png`로 바꾸고, 옛 Screenshots를 지운 뒤 `en_1_melt.png`부터 `en_5_staff.png`까지 순서대로 올린다.
+4. **그림**: Cover image를 `builds/dist/itch/en_cover_630x500.png`로 바꾸고, 옛 Screenshots를 지운 뒤 `en_1_melt.png`부터 `en_6_look.png`까지 순서대로 올린다.
 5. **AI generation disclosure**: Sound도 체크한다(배경 음악을 AI가 쓴 코드로 만들었다).
 6. **Save** → **View page**에서 브라우저로 한 판 해 본다. 메뉴 왼쪽 아래에 "버전 0.3.0"이 보여야 한다. 옛 버전이 보이면 Ctrl + F5로 새로 고친다.
 7. 잘 되면 **Devlog → Post to devlog**에 `docs/patch_0.3.0.md`를 붙인다. **Save를 누르면 바로 공개되니** 게임 파일을 확인한 뒤 마지막에 한다.
@@ -50,7 +50,7 @@ itch.io "Edit game" 화면에 위에서부터 그대로 옮겨 넣는다. 소개
 
 > 🎮 **Free demo** · Korean / English · Mouse + keyboard or gamepad · One run takes 10–20 minutes
 
-**Chain your skills.** Hit the same enemy with skills in quick succession and the tags of the previous and next skill decide the multiplier. Slash into pierce hits hard, the reverse is weak, and ice into fire doubles your damage. Land the right order and your other skills come back 40% sooner, so a good chain keeps going. Gold slots show what combos next. How you order your five skill slots is the heart of the game.
+**Chain your skills.** Hit the same enemy with skills in quick succession and the tags of the previous and next skill decide the multiplier. Slash into pierce hits hard, the reverse is weak, and ice into fire doubles your damage. Land the right order and your other skills come back 30% sooner, so a good chain keeps going. Gold slots show what combos next. How you order your five skill slots is the heart of the game.
 
 **Element matchups multiply on top.** A skill's element comes from the rune slotted into it. Enemies can carry elements too: match well and you deal more, match badly and you deal less. Runes also add status effects such as burn, poison and shock. Order and matchup multiply together, so picking runes and filling slots is part of your build.
 
@@ -95,7 +95,7 @@ The browser version saves in your browser's storage. Clearing site data resets y
 
 > 🎮 **무료 체험판** · 한국어 / 영어 · 마우스+키보드 또는 패드 · 한 판 10~20분
 
-**순서가 대미지를 만든다.** 같은 적에게 짧은 시간 안에 스킬을 이어 맞히면, 앞 스킬과 뒤 스킬의 태그 조합에 따라 대미지가 크게 늘거나 줄어든다. 베기 다음에 찌르기는 강하고, 반대로 하면 약하다. 얼음 다음에 불은 두 배다. 순서를 맞추면 나머지 스킬의 쿨타임도 40% 줄어 콤보가 계속 이어진다. 지금 이어지는 칸은 금색으로 빛난다. 쿨타임이 있는 스킬 다섯 칸을 어떤 순서로 쓸지가 이 게임의 핵심이다.
+**순서가 대미지를 만든다.** 같은 적에게 짧은 시간 안에 스킬을 이어 맞히면, 앞 스킬과 뒤 스킬의 태그 조합에 따라 대미지가 크게 늘거나 줄어든다. 베기 다음에 찌르기는 강하고, 반대로 하면 약하다. 얼음 다음에 불은 두 배다. 순서를 맞추면 나머지 스킬의 쿨타임도 30% 줄어 콤보가 계속 이어진다. 지금 이어지는 칸은 금색으로 빛난다. 쿨타임이 있는 스킬 다섯 칸을 어떤 순서로 쓸지가 이 게임의 핵심이다.
 
 **속성 상성이 한 번 더 곱해진다.** 스킬의 속성은 룬에서 온다. 적도 속성을 가질 수 있고, 맞는 속성으로 치면 대미지가 오르고 틀리면 줄어든다. 속성 룬은 화상, 독, 감전 같은 상태 효과도 건다. 순서 배율과 상성 배율이 곱해지니, 룬을 고르고 칸을 채우는 것까지가 빌드다.
 
@@ -154,6 +154,6 @@ Made solo by bigStar with Godot 4, with the help of generative AI for code, text
 | 파일 | 칸 |
 | --- | --- |
 | `en_cover_630x500.png` | Cover image |
-| `en_1_melt.png` → `en_2_boss.png` → `en_3_loadout.png` → `en_4_reactions.png` → `en_5_staff.png` | Screenshots(이 순서) |
+| `en_1_melt.png` → `en_2_boss.png` → `en_3_loadout.png` → `en_4_staff.png` → `en_5_menu.png` → `en_6_look.png` | Screenshots(이 순서) |
 
-0.3.0 영어 화면. 실제 게임을 자동 조작으로 플레이하며 찍었다. 옛 한국어 그림(`cover_630x500.png`, `screen_*.png`)은 쓰지 않는다.
+0.3.0 영어 화면(2026-12-29 다시 찍음, 1280×720). 실제 게임을 자동 조작으로 플레이하며 찍었다(위치·체력은 촬영용으로 맞춤). 커버는 게임 안 캐릭터·몬스터 그림으로 구성했다. 옛 한국어 그림(`cover_630x500.png`, `screen_*.png`)은 쓰지 않는다.

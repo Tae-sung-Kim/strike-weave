@@ -11,7 +11,7 @@
 
 Strikeweave는 직접 조작하는 탑다운 액션 로그라이트다. 자동 공격은 없다. 마우스로 움직이고 조준하고, 키보드로 스킬을 쏜다.
 
-**순서가 대미지를 만든다.** 같은 적에게 짧은 시간 안에 스킬을 이어 맞히면, 앞 스킬과 뒤 스킬의 태그 조합에 따라 대미지가 크게 늘거나 줄어든다. 베기 다음에 찌르기는 강하고, 반대로 하면 약하다. 얼음 다음에 불은 두 배다. 순서를 맞추면 나머지 스킬의 쿨타임도 40% 줄어 콤보가 계속 이어진다. 지금 이어지는 칸은 금색으로 빛난다. 쿨타임이 있는 스킬 다섯 칸을 어떤 순서로 쓸지가 이 게임의 핵심이다.
+**순서가 대미지를 만든다.** 같은 적에게 짧은 시간 안에 스킬을 이어 맞히면, 앞 스킬과 뒤 스킬의 태그 조합에 따라 대미지가 크게 늘거나 줄어든다. 베기 다음에 찌르기는 강하고, 반대로 하면 약하다. 얼음 다음에 불은 두 배다. 순서를 맞추면 나머지 스킬의 쿨타임도 30% 줄어 콤보가 계속 이어진다. 지금 이어지는 칸은 금색으로 빛난다. 쿨타임이 있는 스킬 다섯 칸을 어떤 순서로 쓸지가 이 게임의 핵심이다.
 
 **속성 상성이 한 번 더 곱해진다.** 스킬의 속성은 룬에서 온다. 적도 속성을 가질 수 있고, 맞는 속성으로 치면 대미지가 오르고 틀리면 줄어든다. 속성 룬은 화상, 독, 감전 같은 상태 효과도 건다. 순서 배율과 상성 배율이 곱해지니, 룬을 고르고 칸을 채우는 것까지가 빌드다.
 
@@ -41,7 +41,7 @@ Strikeweave는 직접 조작하는 탑다운 액션 로그라이트다. 자동 �
 
 Strikeweave is a hands-on top-down action roguelike. There is no auto-attack: you move and aim with the mouse and fire skills from the keyboard.
 
-**Order is damage.** Hit the same enemy with skills in quick succession and the tags of the previous and next skill decide the multiplier. Slash into pierce hits hard, the reverse is weak, and ice into fire doubles your damage. Land the right order and your other skills come back 40% sooner, so a good chain keeps going. Gold slots show what combos next. How you order your five skill slots is the heart of the game.
+**Order is damage.** Hit the same enemy with skills in quick succession and the tags of the previous and next skill decide the multiplier. Slash into pierce hits hard, the reverse is weak, and ice into fire doubles your damage. Land the right order and your other skills come back 30% sooner, so a good chain keeps going. Gold slots show what combos next. How you order your five skill slots is the heart of the game.
 
 **Element matchups multiply on top.** A skill's element comes from the rune slotted into it. Enemies can carry elements too: match well and you deal more, match badly and you deal less. Runes also add status effects such as burn, poison and shock. Order and matchup multiply together, so picking runes and filling slots is part of your build.
 
