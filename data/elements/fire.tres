@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_embers.tscn" id="5_embers"]
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="6_hit"]
 
+[ext_resource type="PackedScene" path="res://scenes/effects/mark_scorch.tscn" id="7_mark"]
+
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_flame"]
 frequency = 0.02
 
@@ -43,3 +45,4 @@ effects = Array[ExtResource("3_effscript")]([ExtResource("4_burn")])
 slash_material = SubResource("ShaderMaterial_flame")
 swing_particles = ExtResource("5_embers")
 hit_effect = ExtResource("6_hit")
+ground_mark = ExtResource("7_mark")

@@ -26,9 +26,10 @@ func begin(skill: SkillData, table: ComboTable, now: float, bonus_chain_time: fl
 
 
 func snapshot() -> Array:
-	return [damage_mult, heavy]
+	return [damage_mult, heavy, level]
 
 
 func restore(saved: Array) -> void:
 	damage_mult = saved[0]
 	heavy = saved[1]
+	level = saved[2]

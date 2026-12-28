@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/ground_mark.gd" id="1_mark"]
+
+[node name="MarkScorch" type="Node2D"]
+script = ExtResource("1_mark")
+ray_count = 9

@@ -875,3 +875,4 @@ ACH_RETRO_NAME,지난 업적 보상,Past achievements
 DEBUG_FEEL_SAVE,저장 (default_feel.tres),Save (default_feel.tres)
 DEBUG_FEEL_SAVED,저장됨,Saved
 DEBUG_FEEL_SAVE_FAILED,저장 실패(%d),Save failed (%d)
+SET_LESS_SKILL_FX,스킬 연출 줄이기,Reduce skill effects

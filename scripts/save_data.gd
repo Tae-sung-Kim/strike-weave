@@ -3,9 +3,9 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 35
+const VERSION: int = 36
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
 const MOVED_LOOKS: Dictionary = {"headgear": ["crown", "laurel", "horns", "halo", "cat_ears", "headband", "spell_circlet", "scepter_tiara"], "face": ["glasses", "eyepatch", "scar", "scope_lens"]}
 const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses", "eyepatch", "cat_ears", "headband", "twin_tails", "long_hair", "bob", "spiky", "bun"]
@@ -48,7 +48,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 	var settings: Dictionary = DEFAULT_SETTINGS.duplicate(true)
 	var raw_settings: Variant = out.get("settings", {})
 	if raw_settings is Dictionary:
-		for key in ["shake", "hitstop", "kill_fx", "damage_numbers", "dodge_fx", "fullscreen", "muted"]:
+		# v35 → v36: less_skill_fx(스킬 연출 줄이기). 옛 세이브는 꺼짐.
+		for key in ["shake", "hitstop", "kill_fx", "damage_numbers", "dodge_fx", "less_skill_fx", "fullscreen", "muted"]:
 			if raw_settings.get(key) is bool:
 				settings[key] = raw_settings[key]
 		var volume: Variant = raw_settings.get("volume")

@@ -24,6 +24,8 @@ enum State { CHASE, WINDUP, ACTIVE, RECOVER }
 @export var telegraph_color: Color = Color(1.0, 0.2, 0.2, 0.7)
 @export var telegraph_fill_color: Color = Color(1.0, 0.2, 0.2, 0.3)
 @export var telegraph_width: float = 2.0
+## 예고 그림의 그리는 순서: 스킬 이펙트(0~5)보다 위, 숫자·글자(10)보다 아래라 화려한 이펙트에 가려지지 않는다.
+@export var telegraph_z: int = 6
 @export var ring_width: float = 1.0
 @export var circle_points: int = 24
 
@@ -60,6 +62,8 @@ func _ready() -> void:
 	_fill = Polygon2D.new()
 	_fill.color = telegraph_fill_color
 	add_child(_fill)
+	for shape: Node2D in [_line, _ring, _fill]:
+		shape.z_index = telegraph_z
 	_hide_telegraphs()
 
 

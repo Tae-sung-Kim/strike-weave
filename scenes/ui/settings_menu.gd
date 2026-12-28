@@ -26,6 +26,7 @@ var _keys: KeybindScreen
 var _tutorial_button: CheckButton
 var _numbers_button: CheckButton
 var _dodge_button: CheckButton
+var _less_fx_button: CheckButton
 var _mute_button: CheckButton
 ## 음량 숫자(0~100%).
 var _volume_value: Label
@@ -85,6 +86,13 @@ func _ready() -> void:
 	_dodge_button.add_theme_font_size_override("font_size", 11)
 	_dodge_button.toggled.connect(_on_toggled.bind("dodge_fx"))
 	$Root/Panel.add_child(_dodge_button)
+	# 스킬 연출 줄이기: 바닥 자국과 콤보로 커지는 연출만 끈다(속성 모양은 남는다).
+	_less_fx_button = CheckButton.new()
+	_less_fx_button.text = "SET_LESS_SKILL_FX"
+	_less_fx_button.custom_minimum_size = shake_check.custom_minimum_size
+	_less_fx_button.add_theme_font_size_override("font_size", 11)
+	_less_fx_button.toggled.connect(_on_toggled.bind("less_skill_fx"))
+	$Root/Panel.add_child(_less_fx_button)
 	_tutorial_button = CheckButton.new()
 	_tutorial_button.text = "SET_TUTORIAL_REPLAY"
 	_tutorial_button.custom_minimum_size = shake_check.custom_minimum_size
@@ -101,6 +109,7 @@ func open() -> void:
 	kill_fx_check.set_pressed_no_signal(SaveManager.get_setting("kill_fx"))
 	_numbers_button.set_pressed_no_signal(SaveManager.get_setting("damage_numbers"))
 	_dodge_button.set_pressed_no_signal(SaveManager.get_setting("dodge_fx"))
+	_less_fx_button.set_pressed_no_signal(SaveManager.get_setting("less_skill_fx"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
 	_show_volume(volume_slider.value)
@@ -168,7 +177,7 @@ func _decorate() -> void:
 	panel.add_child(tabs)
 	panel.move_child(tabs, 2)
 	var effects: VBoxContainer = _card(panel, 3)
-	for check in [shake_check, hitstop_check, kill_fx_check, _dodge_button, _numbers_button]:
+	for check in [shake_check, hitstop_check, kill_fx_check, _dodge_button, _less_fx_button, _numbers_button]:
 		check.reparent(effects)
 	var general: VBoxContainer = _card(panel, 4)
 	general.add_theme_constant_override("separation", 5)

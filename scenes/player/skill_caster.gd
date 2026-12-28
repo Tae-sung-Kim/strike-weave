@@ -22,6 +22,8 @@ var damage: int = 0
 var projectiles: ProjectilePool
 ## 타격 이펙트 풀(Arena가 넣어 줌)과 무기 강화 단계별 타격 이펙트(Player가 WeaponVisual 값으로 넣어 줌). 장면이 null이면 없음.
 var effect_pool: EffectPool
+## 바닥 자국 풀(Arena가 넣는다. 없으면 안 남긴다).
+var mark_pool: MarkPool
 ## 속성 지형(불·물·번개 바닥). Arena가 넣는다. 비어 있으면 지형 효과 없음.
 var terrain: TerrainField
 var hit_spark: PackedScene
@@ -188,6 +190,7 @@ func cancel() -> void:
 ## 스킬 하나를 쓸 때 콤보 연속을 세고 강화 단계에 따른 범위·대미지·센 타격을 정한다. 평타(태그 없음)는 연속에 영향을 주지 않고 강화도 없다.
 func _begin_boost(skill: SkillData) -> void:
 	boost.begin(skill, combo_table, RunManager.game_time(), bonus_chain_time)
+	effects.power = 1.0 if SaveManager.get_setting("less_skill_fx") else _fx_power()
 	if combo_table != null and not skill.combo_tags().is_empty():
 		Events.combo_chain_changed.emit(boost.chain.chain, ComboChain.count_for(boost.level, combo_table), combo_table.chain_time + bonus_chain_time)
 	if boost.level > 0:
@@ -198,7 +201,7 @@ func _begin_boost(skill: SkillData) -> void:
 ## RAIN: 커서 쪽에 rain_count(+강화 추가)개를 시간차로 떨어뜨린다. 하나씩 떨어질 때 _rain_impact가 판정한다.
 func _cast_rain(skill: SkillData) -> void:
 	var radius: float = skill.area * boost.area_mult
-	rain.cast(skill, global_position, aim_point, skill.rain_count + boost.extra, radius, _rain_impact.bind(skill, radius, boost.damage_mult, boost.heavy))
+	rain.cast(skill, global_position, aim_point, skill.rain_count + boost.extra, radius, _rain_impact.bind(skill, radius, boost.snapshot()))
 
 
 ## 근접(베기·회전) 연타를 예약한다: 추가 개수만큼 REPEAT_INTERVAL 간격으로 같은 공격이 더 나간다.
@@ -225,10 +228,9 @@ func _fire_repeat(aim: float) -> void:
 
 
 ## 떨어진 자리에서 터진다. 쓴 때의 강화 값을 잠깐 끼워 판정한 뒤 되돌린다.
-func _rain_impact(pos: Vector2, skill: SkillData, radius: float, damage_mult: float, heavy: bool) -> void:
+func _rain_impact(pos: Vector2, skill: SkillData, radius: float, cast_boost: Array) -> void:
 	var saved: Array = boost.snapshot()
-	boost.damage_mult = damage_mult
-	boost.heavy = heavy
+	boost.restore(cast_boost)
 	_hit.strike(skill, pos - global_position, radius, pos)
 	boost.restore(saved)
 	Sfx.play(skill.hit_sfx)
@@ -291,6 +293,18 @@ func _land() -> void:
 	effects.play_explosion(_dash_skill.color(), global_position, _dash_skill.area)
 	if _dash_skill.land_effect != null and effect_pool != null:
 		effect_pool.play(_dash_skill.land_effect, global_position, Vector2.ZERO, Color.WHITE)
+
+
+## 속성 스킬의 범위 타격 자리에 바닥 자국을 남긴다(연타의 추가 타격과 연출 줄이기 설정에서는 안 남긴다).
+func leave_mark(skill: SkillData, at: Vector2, radius: float) -> void:
+	if mark_pool == null or follow_up or skill.element == null or skill.element.ground_mark == null or SaveManager.get_setting("less_skill_fx"):
+		return
+	mark_pool.lay(skill.element.ground_mark, at, radius * effects.mark_scale, _fx_power())
+
+
+## 콤보 강화 단계에 따른 연출 세기(1 = 기본).
+func _fx_power() -> float:
+	return 1.0 + boost.level * effects.power_per_level
 
 
 func _end_block() -> void:

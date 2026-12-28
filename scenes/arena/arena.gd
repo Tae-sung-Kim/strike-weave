@@ -93,6 +93,12 @@ func _ready() -> void:
 	pool.power = player.enemy_power
 	player.caster.projectiles = projectile_pool
 	player.caster.effect_pool = effect_pool
+	# 바닥 자국: 아이템·적보다 아래.
+	var marks: MarkPool = MarkPool.new()
+	marks.inside = inside
+	add_child(marks)
+	move_child(marks, pickups.get_index())
+	player.caster.mark_pool = marks
 	pool.summon_requested.connect(_on_summon_requested)
 	pool.patch_requested.connect(_on_patch_requested)
 	Events.zone_changed.connect(_on_zone_changed)

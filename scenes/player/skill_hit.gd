@@ -94,6 +94,7 @@ func strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vecto
 	_shape.radius = (radius if radius > 0.0 else skill.area * caster.boost.area_mult)
 	var center: Vector2 = caster.global_position + offset
 	_query.transform = Transform2D(0.0, center)
+	caster.leave_mark(skill, center, _shape.radius)
 	var space: PhysicsDirectSpaceState2D = caster.get_world_2d().direct_space_state
 	for found in space.intersect_shape(_query, MAX_HITS):
 		var enemy: Enemy = found["collider"] as Enemy

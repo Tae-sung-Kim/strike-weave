@@ -5,6 +5,12 @@
 [ext_resource type="Resource" path="res://data/effects/deep_chill.tres" id="4_chill"]
 [ext_resource type="PackedScene" path="res://scenes/effects/ice_hit.tscn" id="6_hit"]
 
+[ext_resource type="Shader" path="res://shaders/ice_slash.gdshader" id="7_slash"]
+[ext_resource type="PackedScene" path="res://scenes/effects/mark_frost.tscn" id="8_mark"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_slash"]
+shader = ExtResource("7_slash")
+
 [resource]
 script = ExtResource("1_el")
 id = &"ice"
@@ -12,7 +18,9 @@ display_name = "ELEMENT_ICE"
 tag = &"ice"
 color = Color(0.7, 0.95, 1, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_chill")])
+slash_material = SubResource("ShaderMaterial_slash")
 hit_effect = ExtResource("6_hit")
+ground_mark = ExtResource("8_mark")
 
 fused = true
 components = Array[StringName]([&"water", &"wind"])

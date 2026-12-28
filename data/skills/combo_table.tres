@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/effects/fire_hit.tscn" id="x_fire"]
 [ext_resource type="Resource" path="res://data/effects/poison.tres" id="x_poison"]
 [ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="x_spark"]
+[ext_resource type="PackedScene" path="res://scenes/effects/melt_burst.tscn" id="melt_burst"]
 
 [sub_resource type="Resource" id="a1"]
 script = ExtResource("2_rule")
@@ -114,7 +115,7 @@ status_tag = &"frozen"
 element_tag = &"fire"
 multiplier = 2.0
 consume_status = true
-effect_scene = ExtResource("7_ice")
+effect_scene = ExtResource("melt_burst")
 color = Color(1, 0.6, 0.3, 1)
 
 [sub_resource type="Resource" id="re_flare"]

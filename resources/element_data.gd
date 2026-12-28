@@ -19,6 +19,8 @@ extends Resource
 @export var slash_material: Material
 @export var swing_particles: PackedScene
 @export var hit_effect: PackedScene
+## 범위 타격(베기·회전·내려찍기 등) 자리에 잠깐 남는 바닥 자국(GroundMark 씬). 없으면 안 남긴다.
+@export var ground_mark: PackedScene
 ## 맞힌 적을 더 밀어내는 힘(px/s, 스킬 knockback에 더한다). 바람 룬이 쓴다.
 @export var knockback_add: float = 0.0
 

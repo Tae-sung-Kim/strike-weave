@@ -3,6 +3,9 @@ extends Node2D
 # 책임: 스킬 그림만(베기 부채꼴, 회전 원, 폭발·내려찍기 번쩍임, 무기 들어 올리기, 막기 호). 판정·대미지는 SkillCaster.
 # Player의 자식. 무기 쪽 그림은 WeaponPivot(조준 방향으로 돎) 아래에 그린다. 칼은 WeaponPivot/Hand 아래라 Hand만 돌려 휘두른다.
 
+## 한 바퀴짜리 모양의 반각. 딱 PI면 첫 점과 끝 점이 겹쳐 Polygon2D가 면을 못 그린다.
+const FULL_HALF_ANGLE: float = PI * 0.9998
+
 ## 베기 이펙트(부채꼴)와 그 부모(조준 방향으로 도는 WeaponPivot). Player 씬에서 연결한다.
 @export var slash_effect: Polygon2D
 @export var pivot: Node2D
@@ -36,6 +39,8 @@ extends Node2D
 ## 휘두르는 시간 = motion_time × 이 비율. 나머지 시간은 사라지기만 한다.
 @export var swing_time_ratio: float = 0.5
 @export var spin_segments: int = 24
+## 회전 베기 면의 투명도 배율.
+@export_range(0.0, 1.0) var spin_fill_alpha: float = 0.25
 ## 빛 번짐: 부채꼴 위에 더하기 블렌드로, 가운데 투명 → 날 끝(호)으로 갈수록 밝게.
 @export_range(0.0, 1.0) var glow_alpha: float = 0.6
 ## 빛 색 = 스킬 색을 이만큼 밝게.
@@ -57,10 +62,19 @@ extends Node2D
 ## 재질(불꽃 등) 부채꼴은 판정보다 이만큼 크게 그린다(불길이 판정 밖으로 치솟게). 판정은 그대로.
 @export var material_draw_scale: float = 1.4
 
+@export_group("Combo Power")
+## 콤보 강화 단계마다 그림이 밝아지는 양, 그 밝기의 이 비율만큼 그림도 커진다(판정 범위는 그대로).
+@export var power_per_level: float = 0.35
+@export_range(0.0, 1.0) var power_size_ratio: float = 0.3
+## 바닥 자국 크기(타격 반지름 비율).
+@export var mark_scale: float = 0.75
+
 @export_group("Explosion Effect")
 @export var explosion_time: float = 0.2
 @export var explosion_start_scale: float = 0.5
 @export var explosion_segments: int = 16
+## 폭발 원의 처음 진하기(적과 공격 예고가 비쳐 보이게).
+@export_range(0.0, 1.0) var explosion_alpha: float = 0.5
 
 @export_group("Slam Effect")
 ## 내려찍기 들어 올릴 때 무기(pivot) 크기.
@@ -75,8 +89,12 @@ extends Node2D
 
 ## 베기 궤적(무기 강화 3단계부터). Player가 넣어 준다. 없으면 그리지 않는다.
 var trail: Line2D
+## 지금 스킬의 연출 세기(1 = 기본). SkillCaster가 쓸 때마다 콤보 강화 단계로 정한다.
+var power: float = 1.0
 
 var _slash_tween: Tween
+## 셰이더 progress(얼음이 깨지는 정도).
+var _shape_tween: Tween
 var _guard_tween: Tween
 var _explosion_tween: Tween
 var _raise_tween: Tween
@@ -153,7 +171,7 @@ func play_explosion(color: Color, at: Vector2, radius: float) -> void:
 	_explosion.color = color
 	_explosion.global_position = at
 	_explosion.scale = Vector2.ONE * explosion_start_scale
-	_explosion.modulate.a = 1.0
+	_explosion.modulate.a = explosion_alpha
 	_explosion.show()
 	_explosion_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_explosion_tween.tween_property(_explosion, "scale", Vector2.ONE, explosion_time)
@@ -212,16 +230,21 @@ func cancel() -> void:
 	hide_guard()
 	_rest()
 	_kill(_slash_tween)
+	_kill(_shape_tween)
 	slash_effect.hide()
 
 
 func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation: float) -> void:
 	_kill(_slash_tween)
+	_kill(_shape_tween)
 	slash_effect.polygon = polygon
 	if trail != null:
 		# 부채꼴의 바깥 호(가운데 점 제외)를 따라 그린다.
 		trail.points = polygon.slice(1)
 	slash_effect.color = skill.color()
+	if polygon.size() > 2 and absf(polygon[1].angle_to(polygon[-1])) < 0.1:
+		# 한 바퀴 도는 회전은 면이 넓어 적을 가리지 않게 옅게 칠한다(빛나는 테두리가 주인공).
+		slash_effect.color.a *= spin_fill_alpha
 	var mat: Material = skill.element.slash_material if skill.element != null else null
 	slash_effect.material = mat
 	# 재질(불꽃 등)이 있으면 그 모양이 주인공: 단색용 빛 층·호 선은 끈다.
@@ -231,7 +254,8 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	if mat is ShaderMaterial:
 		# 셰이더가 위치를 반지름 1로 맞추는 값(Polygon2D는 텍스처 없이는 UV를 안 넘긴다).
 		(mat as ShaderMaterial).set_shader_parameter("radius", polygon[1].length())
-		(mat as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()))
+		(mat as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()) if not is_zero_approx(polygon[1].angle()) else PI)
+		(mat as ShaderMaterial).set_shader_parameter("intensity", power)
 	_glow.polygon = polygon
 	# 가운데(첫 점)는 투명, 바깥 호로 갈수록 밝게: 넓은 면이 뿌옇지 않고 날 끝이 빛나 보인다.
 	var rim: Color = Color(skill.color().lightened(glow_lighten), glow_alpha)
@@ -246,13 +270,17 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	var line_scale: float = exclusive_line_scale if skill.is_exclusive() else 1.0
 	_halo.width = halo_width * line_scale
 	_edge.width = edge_width * line_scale
-	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0)
+	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0) * (1.0 + (power - 1.0) * power_size_ratio)
 	if skill.element != null and skill.element.swing_particles != null:
 		_play_swing_particles(skill.element.swing_particles, _halo.points)
 	slash_effect.visible = true
 	slash_effect.rotation = start_rotation
 	slash_effect.modulate.a = 1.0
 	_slash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if mat is ShaderMaterial:
+		# 얼음처럼 시간에 따라 모양이 바뀌는 셰이더용(안 쓰는 셰이더는 무시한다).
+		_shape_tween = create_tween()
+		_shape_tween.tween_method(func(t: float) -> void: (mat as ShaderMaterial).set_shader_parameter("progress", t), 0.0, 1.0, skill.motion_time)
 
 
 ## 부채꼴 호(arc)의 점마다 바깥쪽으로 파티클을 뿜는다. 씬마다 하나 만들어 부채꼴 자식으로 두고 다시 쓴다.
@@ -272,6 +300,7 @@ func _play_swing_particles(scene: PackedScene, arc: PackedVector2Array) -> void:
 
 ## apex: 첫 점(가운데)을 호 쪽으로 radius × apex만큼 당긴다(초승달 모양).
 func _make_fan(radius: float, half_angle: float, segments: int, apex: float = 0.0) -> PackedVector2Array:
+	half_angle = minf(half_angle, FULL_HALF_ANGLE)
 	var points: PackedVector2Array = [Vector2(radius * apex, 0.0)]
 	for i in segments + 1:
 		var a: float = lerpf(-half_angle, half_angle, float(i) / segments)
@@ -342,7 +371,7 @@ func _kill(tween: Tween) -> void:
 func _make_blades(radius: float, blades: int, depth: float, segments: int) -> PackedVector2Array:
 	var points: PackedVector2Array = [Vector2.ZERO]
 	for i in segments + 1:
-		var a: float = TAU * float(i) / segments
+		var a: float = FULL_HALF_ANGLE * 2.0 * float(i) / segments
 		var tip: float = pow(0.5 + 0.5 * cos(a * blades), 2.0)
 		points.append(Vector2.from_angle(a) * radius * (1.0 - depth * (1.0 - tip)))
 	return points
