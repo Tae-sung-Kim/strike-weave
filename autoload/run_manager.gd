@@ -193,9 +193,12 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	_roll_loot(data, at)
 
 
-## 드랍 판정(RunLoot).
+## 드랍 판정(RunLoot). 단계가 있는 모드는 무기 강화에 비해 낮은 단계면 덜 나오고, 장신구 수치 상한이 단계를 따른다.
 func _roll_loot(data: EnemyData, at: Vector2) -> void:
-	RunLoot.roll(data, at, mode(), tier(), tier_index(), stages.zone, RUN, _pool, _rune_pool, _rng)
+	var staged: bool = mode().stage_spec != null
+	var scale: float = Loot.stage_scale(SaveManager.get_weapon_level(weapon()), weapon().bonus_levels, _wave_index + 1, RUN) if staged else 1.0
+	var cap: float = Loot.accessory_cap(_wave_index + 1, RUN) if staged else 1.0
+	RunLoot.roll(data, at, mode(), tier(), tier_index(), stages.zone, RUN, _pool, _rune_pool, _rng, scale, cap)
 
 func _on_loot_picked(item: Resource) -> void:
 	if not _ended:

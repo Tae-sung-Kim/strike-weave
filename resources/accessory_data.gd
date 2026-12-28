@@ -20,6 +20,9 @@ enum Slot { EARRING, RING, BRACELET }
 ## true면 보스 러시 보스만 떨어뜨리는 "보스 전리품"(단계 모드에서는 안 나온다). 목록에서 금빛 표식이 붙는다.
 @export var boss_trophy: bool = false
 
+## 떨어진 단계에 따른 수치 상한(범위 안 위치). 드랍할 때 복사본에만 넣는다(RunLoot).
+var roll_cap: float = 1.0
+
 
 ## 이름 앞에 보스 전리품 표식을 붙인 글자(목록·줍기 알림용).
 func label_text() -> String:

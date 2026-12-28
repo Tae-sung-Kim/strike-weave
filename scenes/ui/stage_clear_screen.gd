@@ -182,13 +182,13 @@ static func reward_parts(info: Dictionary, kills_format: String, stages_format: 
 	return out
 
 
-## 같은 아이템(같은 리소스)을 묶어 주운 순서대로 돌려준다(순수 계산). [{item, count}]
+## 같은 아이템(같은 리소스, 장신구는 같은 id)을 묶어 주운 순서대로 돌려준다(순수 계산). [{item, count}]
 static func item_counts(items: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for item in items:
 		var found: bool = false
 		for group in out:
-			if group["item"] == item:
+			if group["item"] == item or (item is AccessoryData and group["item"] is AccessoryData and item.id == group["item"].id):
 				group["count"] += 1
 				found = true
 				break

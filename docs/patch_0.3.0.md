@@ -22,6 +22,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - Every weapon starts with three free skills. If you had already bought one of them, you get its base price back.
 - Weapon enhancement no longer drops a level below +10. Failing at +10 or lower only costs gold.
 - Perfect dodges now count the same for every weapon, including against enemy shots. A shot you perfectly dodge disappears, so it no longer catches you from behind.
+- Items drop less, or not at all, when the stage is too low for your weapon upgrade. Accessories roll better stats at higher stages (1-20, 21-40, 41+).
 - Enemy damage grows more slowly at higher stages, and upgrading your weapon no longer makes Boss Rush bosses hit harder.
 - Enemy shots now have a shape and color for each element, and they disappear once the stage is cleared.
 
@@ -76,6 +77,7 @@ I'd love to hear two things in the comments:
 - 모든 무기가 무료 스킬 3개로 시작해요. 이미 산 스킬은 기본 가격만큼 돌려드려요.
 - 무기 강화는 10강까지 실패해도 단계가 떨어지지 않아요. 11강부터만 떨어져요.
 - 완벽 회피가 모든 무기에서 똑같이 인정되고, 적 투사체도 세요. 완벽 회피한 투사체는 사라져서 뒤따라와 맞지 않아요.
+- 무기 강화에 비해 단계가 너무 낮으면 아이템이 덜 나오거나 안 나와요. 장신구는 단계가 높을수록 좋은 수치가 나와요(1~20, 21~40, 41 이상).
 - 단계가 올라도 적 공격력은 더 천천히 올라요. 보스 러시에서 무기를 강화해도 보스가 더 아프게 때리지 않아요.
 - 적 투사체가 속성마다 다른 모양과 색이고, 단계를 깨면 바로 사라져요.
 

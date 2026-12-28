@@ -169,6 +169,9 @@ static func affinity(table: ComboTable) -> Array[Dictionary]:
 static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_GEAR_INTRO") % [rules.drop_options_min, rules.drop_options_max, rules.rare_options_min, rules.rare_options_max], TEXT)]
 	out.append(line(_tr("GUIDE_GEAR_RULES") % [rules.sell_price, rules.trophy_sell_price, rules.fuse_count, rules.fuse_cost, rules.max_items], TEXT))
+	var last: int = run.accessory_cap_stages.size() - 1
+	out.append(line(_tr("GUIDE_GEAR_STAGE") % [run.accessory_cap_stages[0], roundi(run.accessory_caps[0] * 100.0), run.accessory_cap_stages[last], roundi(run.accessory_caps[last] * 100.0)], TEXT))
+	out.append(line(_tr("GUIDE_LOW_STAGE"), TEXT))
 	for slot in AccessoryBonus.KEYS.size():
 		out.append(line(_tr("ACC_SLOT_" + AccessoryBonus.KEYS[slot].to_upper()), HEAD))
 		for acc in run.accessories:
