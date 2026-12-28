@@ -13,6 +13,14 @@ const ROW: StringName = &"row"
 const TABS: Array[String] = ["GUIDE_TAB_BASICS", "GUIDE_TAB_SKILLS", "GUIDE_TAB_COMBO", "GUIDE_TAB_REACTION", "GUIDE_TAB_AFFINITY", "GUIDE_TAB_GEAR", "GUIDE_TAB_MODES"]
 ## 조작 줄에 보여 줄 동작(스킬 1~5는 한 줄로 묶는다).
 const CONTROL_ACTIONS: Array[StringName] = [&"move_to", &"attack", &"dodge"]
+## 무기마다 알려 줄 콤보 순서(태그). 배율은 combo_table에 있고, 순서가 정말 이득인지는 테스트가 본다.
+const WEAPON_ORDERS: Array[Array] = [
+	[["WEAPON_DEFAULT"], [&"slash", &"thrust"]],
+	[["WEAPON_BOW", "WEAPON_SNIPER"], [&"scatter", &"pierce", &"area", &"scatter"]],
+	[["WEAPON_STAFF"], [&"magic", &"area"]],
+	[["WEAPON_BATTLE_MAGE"], [&"blade", &"wave", &"dash", &"blade"]],
+	[["WEAPON_SCEPTER"], [&"blade", &"shot", &"area", &"blade"]],
+]
 
 
 static func line(text: String, kind: StringName = ROW) -> Dictionary:
@@ -86,9 +94,13 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	return out
 
 
-## 순서 콤보: 배율마다 한 줄("×2.0  빙결 → 강타 · 공중 → 아무 스킬"), 높은 배율부터. 오르면 초록, 내리면 빨강.
+## 순서 콤보: 무기별 추천 순서 → 배율마다 한 줄("×2.0  빙결 → 강타 · 공중 → 아무 스킬"), 높은 배율부터. 오르면 초록, 내리면 빨강.
 static func combos(table: ComboTable) -> Array[Dictionary]:
-	var out: Array[Dictionary] = [line(_tr("GUIDE_COMBO_INTRO"), TEXT)]
+	var out: Array[Dictionary] = [line(_tr("GUIDE_COMBO_WEAPONS"), HEAD)]
+	for o in WEAPON_ORDERS:
+		out.append(line("%s: %s" % [" · ".join(o[0].map(_tr)), " → ".join(o[1].map(_tag))]))
+	out.append(line(_tr("GUIDE_COMBO_MULTS"), HEAD))
+	out.append(line(_tr("GUIDE_COMBO_INTRO"), TEXT))
 	var by_mult: Dictionary = {}
 	for r in table.rules:
 		var key: String = String.num(r.multiplier, 1)

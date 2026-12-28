@@ -28,7 +28,7 @@ func test_rule_tabs_are_summaries() -> void:
 	var mults: Dictionary = {}
 	for r in _table.rules:
 		mults[String.num(r.multiplier, 1)] = true
-	assert_eq(lines.size(), 1 + mults.size(), "설명 + 배율마다 한 줄")
+	assert_eq(lines.size(), 3 + GuideText.WEAPON_ORDERS.size() + mults.size(), "제목 둘 + 설명 + 무기 순서 + 배율마다 한 줄")
 	var statuses: Dictionary = {}
 	for r in _table.reactions:
 		statuses[r.status_tag] = true
@@ -71,3 +71,13 @@ func test_awaken_rules_follow_tier() -> void:
 	assert_eq(top.split(" · ").size(), 4, "변종·빠름·회복 없음·시간 제한")
 	assert_string_contains(top, tr("AWAKEN_RULE_NO_HEAL"))
 	assert_false(GuideText.awaken_rules(m, m.no_heal_from - 1).contains(tr("AWAKEN_RULE_NO_HEAL")))
+
+
+func test_recommended_weapon_orders_really_pay_off() -> void:
+	for o in GuideText.WEAPON_ORDERS:
+		for i in o[1].size() - 1:
+			var from: Array[StringName] = [o[1][i]]
+			if o[0].has("WEAPON_BOW"):
+				from.append(&"shot")  # 화살은 모두 사격
+			var to: Array[StringName] = [o[1][i + 1]]
+			assert_gt(SkillCombo.sequence_multiplier(from, to, 0.5, _table), 1.0, "%s %s → %s" % [o[0], from, to])

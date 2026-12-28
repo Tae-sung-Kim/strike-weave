@@ -1,0 +1,105 @@
+# 0.3.0 패치노트 (itch.io 업데이트 글)
+
+- Title: `0.3.0 - Combos that keep going, music, and quests`
+- Post type: Major Update or Launch
+- 아래 English부터 한국어 끝까지 복사해 붙인다. 버전 제목 줄(#)은 넣지 않는다.
+
+## English
+
+This is the biggest update so far. Skill order now matters from your very first run.
+
+**Combos**
+- Landing skills in the right order now cuts your other skill cooldowns by 40% (once per second), so a good chain keeps going.
+- Slots that would combo right now glow gold, and a ring marks the enemy they work on.
+- Every weapon has its own order:
+  - Sword: Slash → Thrust
+  - Bow, Sniper Crossbow: Scatter → Pierce → Area → Scatter
+  - Staff: Magic → Area
+  - Spellblade: Blade → Wave → Dash → Blade
+  - Arcane Scepter: Blade → Shot → Area → Blade
+- Multi-shot skills now get the same order bonus on every shot, not only the first.
+- The Loadout screen previews which slots combo after the selected one.
+- Every weapon starts with three free skills. If you had already bought one of them, you get its base price back.
+
+**Music**
+- 8 original background tracks. Music and sound effects can be turned on and off separately in Settings.
+
+**Quests**
+- After clearing stage 1, pick one of three quests before a Stage or Endless run. A completed quest pays out even if you quit.
+
+**Arena**
+- New room layouts, cracked pillars, and pillars and trees you can walk behind.
+- Knock enemies hard into a pillar or wall to hurt and stun them.
+- Elemental ground now affects enemies too, and reacts: water + lightning, water + ice, fire + water. Ground is less punishing for you.
+
+**Look and feel**
+- New effects for fire, ice and lightning slashes and for Melt, plus attack poses and trailing cloaks. "Reduce skill effects" in Settings tones them down.
+- A warning when your health is low, and a run summary on the result screen.
+- The game pauses when you leave the window during a fight, and tells you if saving fails.
+
+**Balance**
+- All bosses have 20% more health. Chargers have 40 health (was 30).
+- Close-range attacks of the Staff and Arcane Scepter now land at your cursor, with a smaller area.
+- Throwing Dagger and Binding Arrow pierce one enemy.
+- Skills without an element no longer have element names (for example, Poison Arrow is now Bleeding Arrow).
+
+**Fixes**
+- Many overlapping reaction effects on packed enemies could slow the game down.
+- Summoned enemies could appear outside the room.
+- Saving is safer when the disk is full.
+
+Your save is converted automatically. On the browser version, please don't clear site data.
+
+I'd love to hear two things in the comments:
+1. Did you want to play another run? Why or why not?
+2. Where did it feel boring or confusing?
+
+## 한국어
+
+지금까지 중 가장 큰 업데이트예요. 이제 첫 판부터 스킬 순서가 중요해요.
+
+**콤보**
+- 순서를 맞추면 나머지 스킬의 쿨타임이 40% 줄어요(1초에 한 번). 잘 이으면 콤보가 계속돼요.
+- 지금 쓰면 콤보가 되는 칸은 금색으로 빛나고, 대상이 되는 적에게 고리가 떠요.
+- 무기마다 순서가 있어요.
+  - 검: 베기 → 찌르기
+  - 활·저격 석궁: 산탄 → 관통 → 범위 → 산탄
+  - 지팡이: 마법 → 범위
+  - 마검: 칼날 → 파동 → 돌진 → 칼날
+  - 마도 홀: 칼날 → 사격 → 범위 → 칼날
+- 여러 발 나가는 스킬은 첫 발만이 아니라 모든 발이 같은 순서 배율을 받아요.
+- 장착 화면에서 고른 칸 다음에 이어지는 칸을 미리 보여 줘요.
+- 모든 무기가 무료 스킬 3개로 시작해요. 이미 산 스킬은 기본 가격만큼 돌려드려요.
+
+**음악**
+- 배경 음악 8곡이 생겼어요. 설정에서 배경음과 효과음을 따로 켜고 끌 수 있어요.
+
+**의뢰**
+- 1단계를 깬 뒤부터 단계·무한 모드 시작 전에 의뢰 3개 중 하나를 고를 수 있어요. 깨면 도중에 그만둬도 보상을 받아요.
+
+**전장**
+- 새 방 배치와 금 간 기둥이 생겼고, 기둥과 나무 뒤로 지나갈 수 있어요.
+- 적을 기둥이나 벽에 세게 밀면 다치고 기절해요.
+- 속성 바닥이 적에게도 통하고, 바닥끼리도 반응해요(물 + 번개, 물 + 얼음, 불 + 물). 내가 받는 손해는 줄었어요.
+
+**화면**
+- 불·얼음·번개 베기와 융해 이펙트, 공격 자세, 휘날리는 망토가 생겼어요. 설정의 "스킬 연출 줄이기"로 약하게 할 수 있어요.
+- 체력이 낮으면 경고가 뜨고, 결과 화면에 판 요약이 나와요.
+- 전투 중 창을 벗어나면 자동으로 멈추고, 저장에 실패하면 알려 줘요.
+
+**밸런스**
+- 모든 보스의 체력이 20% 늘었어요. 돌진형 적의 체력은 30에서 40이 됐어요.
+- 지팡이와 마도 홀의 근거리 공격이 커서 자리에서 터져요. 대신 범위가 줄었어요.
+- 투척 단검과 속박 화살이 적 하나를 꿰뚫어요.
+- 속성이 없는 스킬에서 속성 이름을 뺐어요(예: 독 화살 → 출혈 화살).
+
+**고친 점**
+- 뭉친 적에게 반응 이펙트가 겹쳐 느려지던 문제.
+- 소환된 적이 방 밖에 나타나던 문제.
+- 디스크가 꽉 찼을 때 세이브가 더 안전해졌어요.
+
+세이브는 자동으로 변환돼요. 브라우저판은 사이트 데이터를 지우지 마세요.
+
+댓글로 두 가지만 알려 주시면 큰 도움이 돼요.
+1. 한 판 더 하고 싶었나요? 이유는요?
+2. 어디서 지루하거나 헷갈렸나요?
