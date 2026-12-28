@@ -76,3 +76,26 @@ func test_slot_glows_only_when_ready() -> void:
 	bar.start_cooldown(1, 3.0)
 	bar._process(0.01)
 	assert_false(bar._glows[1].visible, "쿨타임 중에는 안 빛남")
+
+
+## 새 세이브의 첫 적: 순서를 맞추면 두 방, 틀리면 안 죽는다(콤보를 쓸 이유).
+func test_first_enemy_dies_in_two_hits_only_with_the_combo() -> void:
+	var arena: Arena = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	await wait_physics_frames(2)
+	# 방과 같은 속성 적은 체력을 더 받는다(무작위 방). 기본 체력만 본다.
+	arena.pool.zone = null
+	arena.pool.terrain = null
+	var player: Player = arena.player
+	player.set_physics_process(false)
+	var slash: SkillData = load("res://data/skills/slash.tres")
+	var thrust: SkillData = load("res://data/skills/thrust.tres")
+	for id in ["charger", "fire_charger", "water_charger", "lightning_charger", "wind_charger", "earth_charger", "poison_charger"]:
+		var right: Enemy = arena.pool.acquire(load("res://data/enemies/%s.tres" % id), player.global_position + Vector2(60, 0), player)
+		player.caster._hit.hit(right, slash)
+		player.caster._hit.hit(right, thrust)
+		assert_true(right.is_dead(), "%s: 베기 → 찌르기는 두 방" % id)
+		var wrong: Enemy = arena.pool.acquire(load("res://data/enemies/%s.tres" % id), player.global_position + Vector2(60, 0), player)
+		player.caster._hit.hit(wrong, thrust)
+		player.caster._hit.hit(wrong, slash)
+		assert_false(wrong.is_dead(), "%s: 찌르기 → 베기는 안 죽음" % id)
