@@ -21,7 +21,6 @@ SET_FULLSCREEN,전체 화면,Fullscreen
 SET_VOLUME,전체 음량,Master volume
 SET_MUSIC,배경음,Music
 SET_SFX,효과음,Sound effects
-SET_MUTE,음소거,Mute
 SET_LANGUAGE,언어,Language
 LANG_AUTO,자동(시스템),Auto (System)
 LANG_KO,한국어,한국어
@@ -639,6 +638,10 @@ ACH_TITLE,업적,Feats
 ACH_TITLE_COUNT,업적 %d / %d,Feats %d / %d
 ACH_UNLOCKED,업적 달성!,Feat unlocked!
 ACH_DONE,달성,Done
+ACH_TAB_ALL,전체,All
+ACH_TAB_DONE,달성,Done
+ACH_TAB_LEFT,미달성,Not yet
+ACH_EMPTY,여기에 보일 업적이 없어요.,No feats to show here.
 ACH_HIDDEN,???,???
 ACH_HIDDEN_DESC,숨은 업적이에요.,A hidden feat.
 ACH_REWARD_LOOK,보상: 외형 '%s',Reward: look '%s'
@@ -768,6 +771,9 @@ GUIDE_AWAKEN_BOSS,"· 각성 %d부터 보스 절반, 각성 %d부터 모든 보�
 TROPHY_PICKED,보스 전리품 획득!,Boss trophy found!
 SET_TAB_EFFECTS,연출,Effects
 SET_TAB_GENERAL,일반,General
+SET_GROUP_SCREEN,화면,Display
+SET_GROUP_SOUND,소리,Sound
+SET_GROUP_ACCESS,언어 · 접근성,Language & accessibility
 ACH_AWAKEN_20,각성의 끝,Peak of Awakening
 ACH_AWAKEN_20_DESC,보스 러시 각성 %s 클리어,Clear Boss Rush at Awakening %s
 GUIDE_AWAKEN_RULES,"· 각성 %d부터 보스가 빨라져요 (+%d%%).\n· 각성 %d부터 웨이브 사이 회복이 없어요.\n· 각성 %d부터 보스마다 %d초 제한, 넘기면 다음 보스가 합류해요 (마지막 보스 제외).","· From awakening %d bosses get faster (+%d%%).\n· From awakening %d there is no healing between waves.\n· From awakening %d each boss has a %d-second limit; past it the next boss joins (except the last)."

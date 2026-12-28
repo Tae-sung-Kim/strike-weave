@@ -3,15 +3,15 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 41
+const VERSION: int = 42
 ## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
 const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280, "volley": 330}
 ## v41에서 무료가 된 합성 무기 시작 스킬 → 그때까지의 기본 가격.
 const NOW_FREE_FUSED_SKILLS: Dictionary = {"spellblade_slash": 230, "spell_wave": 270, "void_dash": 300, "phantom_blades": 330, "arcane_ricochet": 360, "spirit_ring": 320, "arcane_scatter": 350, "arcane_pierce_shot": 300, "arcane_arrow_rain": 380}
 ## v40에서 바뀐 스킬 id(속성을 뺀 일반 스킬에 남아 있던 속성 이름).
 const RENAMED_SKILLS: Dictionary = {"ice_lance": "magic_lance", "chain_lightning": "magic_chain", "frost_spike": "mana_spike", "poison_arrow": "bleed_arrow", "venom_volley": "bleed_volley", "earth_splitter": "ground_splitter", "gale_slash": "swift_slash"}
-## 설정 기본값. 켜기/끄기는 bool, volume·music_volume은 0~1.
-const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "music_on": true, "music_volume": 0.5, "sfx_on": true, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
+## 설정 기본값. 켜기/끄기는 bool, volume·music_volume·sfx_volume은 0~1.
+const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "music_on": true, "music_volume": 0.5, "sfx_volume": 1.0, "sfx_on": true, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
 const MOVED_LOOKS: Dictionary = {"headgear": ["crown", "laurel", "horns", "halo", "cat_ears", "headband", "spell_circlet", "scepter_tiara"], "face": ["glasses", "eyepatch", "scar", "scope_lens"]}
 const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses", "eyepatch", "cat_ears", "headband", "twin_tails", "long_hair", "bob", "spiky", "bun"]
@@ -62,7 +62,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if raw_settings.get(key) is bool:
 				settings[key] = raw_settings[key]
 		# v37 → v38: music_on·music_volume·sfx_on(배경음·효과음 따로). 옛 세이브는 켜짐.
-		for key in ["volume", "music_volume"]:
+		# v41 → v42: sfx_volume(효과음 음량 막대). 옛 세이브는 1.0(지금까지와 같은 크기).
+		for key in ["volume", "music_volume", "sfx_volume"]:
 			var volume: Variant = raw_settings.get(key)
 			if volume is int or volume is float:
 				settings[key] = clampf(float(volume), 0.0, 1.0)

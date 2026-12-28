@@ -270,3 +270,21 @@ func test_v34_save_starts_with_nothing_paid() -> void:
 	old["version"] = 34
 	old["achievements"] = {"done": ["stage_10", "endless_first"], "stats": {}, "reactions": []}
 	assert_eq(SaveData.migrate(old)["achievements"]["paid"], ["endless_first"], "v34 무한 업적은 이미 받음, 나머지는 소급")
+
+
+func test_screen_tabs_and_detail() -> void:
+	SaveManager.data["achievements"]["done"] = []
+	var screen: AchievementScreen = (load("res://scenes/ui/achievement_screen.tscn") as PackedScene).instantiate() as AchievementScreen
+	add_child_autofree(screen)
+	screen.open()
+	assert_true((screen.list.get_child(0) as Button).button_pressed, "첫 칸이 골라져 설명이 보인다")
+	var before: Node = screen._detail.get_child(0)
+	(screen.list.get_child(5) as Button).grab_focus()
+	assert_ne(screen._detail.get_child(0), before, "칸을 옮기면 설명이 바뀐다")
+	assert_eq(screen._detail.get_child_count(), 1)
+	var done: int = Achievements.LIST.items.filter(func(d: AchievementData) -> bool: return Achievements.is_done(d.id)).size()
+	screen._tabs.current_tab = AchievementScreen.Tab.DONE
+	assert_eq(screen.list.get_child_count(), done)
+	assert_eq(screen._detail.get_child_count(), 1, "비어 있어도 안내 글자")
+	screen._tabs.current_tab = AchievementScreen.Tab.LEFT
+	assert_eq(screen.list.get_child_count(), Achievements.LIST.items.size() - done)

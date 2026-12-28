@@ -28,18 +28,18 @@ color = Color(0, 0, 0, 0.8)
 [node name="Back" type="ColorRect" parent="Root"]
 layout_mode = 0
 offset_left = 60.0
-offset_top = 30.0
+offset_top = 12.0
 offset_right = 580.0
-offset_bottom = 330.0
+offset_bottom = 348.0
 color = Color(0.1, 0.1, 0.13, 1)
 
 [node name="Panel" type="VBoxContainer" parent="Root"]
 layout_mode = 0
 offset_left = 72.0
-offset_top = 40.0
+offset_top = 20.0
 offset_right = 568.0
-offset_bottom = 322.0
-theme_override_constants/separation = 8
+offset_bottom = 340.0
+theme_override_constants/separation = 5
 
 [node name="Title" type="Label" parent="Root/Panel"]
 layout_mode = 2
@@ -53,6 +53,7 @@ horizontal_alignment = 1
 [node name="Scroll" type="ScrollContainer" parent="Root/Panel"]
 layout_mode = 2
 size_flags_vertical = 3
+follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="Margin" type="MarginContainer" parent="Root/Panel/Scroll"]
@@ -63,9 +64,12 @@ theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
-[node name="List" type="VBoxContainer" parent="Root/Panel/Scroll/Margin"]
+[node name="List" type="GridContainer" parent="Root/Panel/Scroll/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 3
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 4
 
 [node name="Close" type="Button" parent="Root/Panel"]
 custom_minimum_size = Vector2(120, 26)

@@ -112,3 +112,21 @@ func test_music_is_boosted_and_limited() -> void:
 	assert_almost_eq(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(&"Music")), GameSettings.MUSIC_GAIN, 0.01)
 	assert_true(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
 	GameSettings.apply(SaveManager.data["settings"])
+
+
+func test_sfx_volume_setting() -> void:
+	var data: Dictionary = SaveManager.data
+	SaveManager.data = SaveData.defaults()
+	assert_eq(SaveData.migrate({"version": 41, "settings": {"volume": 0.8}})["settings"]["sfx_volume"], 1.0, "옛 세이브는 지금까지와 같은 크기")
+	var menu: SettingsMenu = load("res://scenes/ui/settings_menu.tscn").instantiate()
+	add_child_autofree(menu)
+	menu.open()
+	menu._sliders[2].value = 50.0
+	assert_eq(SaveManager.get_setting("sfx_volume"), 0.5)
+	Feel._process(0.0)
+	assert_almost_eq(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(&"SFX")), 0.5 * Feel.config.sfx_volume, 0.01)
+	menu._sound_checks[0].button_pressed = false
+	assert_true(SaveManager.get_setting("muted"), "전체 소리를 끄면 음소거")
+	menu._sound_checks[0].button_pressed = true
+	SaveManager.data = data
+	Feel._process(0.0)

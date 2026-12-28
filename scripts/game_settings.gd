@@ -23,7 +23,7 @@ static func apply(settings: Dictionary) -> void:
 	var music: int = AudioServer.get_bus_index(&"Music")
 	AudioServer.set_bus_mute(music, settings["music_volume"] <= 0.0 or not settings["music_on"])
 	AudioServer.set_bus_volume_db(music, linear_to_db(maxf(settings["music_volume"] * MUSIC_GAIN, 0.0001)))
-	# 효과음 음량은 Feel이 정하고 여기서는 켜고 끄기만.
+	# 효과음 음량(sfx_volume)은 Feel이 FeelConfig 값과 곱해 넣고 여기서는 켜고 끄기만.
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"SFX"), not settings["sfx_on"])
 	Keybinds.apply(settings["keybinds"])
 	Padbinds.apply(settings["padbinds"])
