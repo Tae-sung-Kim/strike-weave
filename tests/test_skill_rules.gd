@@ -112,10 +112,10 @@ func test_fall_skills_have_their_own_styles() -> void:
 	assert_eq((load("res://data/skills/meteor.tres") as SkillData).rain_style, SkillData.RainStyle.ROCK, "기존 스킬은 기본 돌")
 
 
-## 지팡이·활은 원거리 무기: 때리는 스킬은 모두 멀리서 맞는다(막기는 방어라 뺀다).
-func test_staff_and_bow_attacks_are_ranged() -> void:
+## 지팡이·활과 그 합성 무기는 원거리 무기: 때리는 스킬은 모두 멀리서 맞는다(막기는 방어라 뺀다).
+func test_ranged_weapon_attacks_are_ranged() -> void:
 	for s in LoadoutSetup.all_skills(load("res://data/waves/run_default.tres")):
-		if s.action != SkillData.Action.BLOCK and (s.usable_with(WeaponData.WeaponType.STAFF) or s.usable_with(WeaponData.WeaponType.BOW)):
+		if s.action != SkillData.Action.BLOCK and [WeaponData.WeaponType.STAFF, WeaponData.WeaponType.BOW, WeaponData.WeaponType.SCEPTER, WeaponData.WeaponType.SNIPER].any(s.usable_with):
 			assert_eq(s.range_type, SkillData.RangeType.RANGED, s.id)
 
 

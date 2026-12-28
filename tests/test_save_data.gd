@@ -188,8 +188,15 @@ func test_v38_refunds_skills_that_became_free() -> void:
 	assert_eq(out["unlocked_skills"], ["spin_slash"])
 	assert_eq(out["skill_levels"]["slam"], 3, "강화는 그대로")
 	assert_eq(SaveData.migrate(out)["currency"], 550, "두 번 돌려주지 않음")
-	for id in SaveData.NOW_FREE_SKILLS:
+	for id in SaveData.NOW_FREE_SKILLS.keys() + SaveData.NOW_FREE_FUSED_SKILLS.keys():
 		assert_eq((load("res://data/skills/%s.tres" % id) as SkillData).unlock_cost, 0, id)
+
+
+func test_v40_refunds_fused_weapon_start_skills_once() -> void:
+	var out: Dictionary = SaveData.migrate({"version": 40, "currency": 10, "unlocked_skills": ["spell_wave", "slam", "spirit_ring", "mana_edge"]})
+	assert_eq(out["currency"], 10 + 270 + 320, "v39에서 이미 돌려준 것은 빼고")
+	assert_eq(out["unlocked_skills"], ["slam", "mana_edge"])
+	assert_eq(SaveData.migrate(out)["currency"], 600, "두 번 돌려주지 않음")
 
 
 func test_single_arrows_pierce_at_least_like_the_bow_attack() -> void:

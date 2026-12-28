@@ -25,8 +25,8 @@ func _order(from: String, to: String) -> float:
 	return SkillCombo.sequence_multiplier(_skill(from).combo_tags(), _skill(to).combo_tags(), 0.5, TABLE)
 
 
-func test_shop_weapons_start_with_three_free_skills_that_combo() -> void:
-	for id in ["default", "bow", "staff"]:
+func test_weapons_start_with_three_free_skills_that_combo() -> void:
+	for id in ["default", "bow", "staff", "battle_mage", "scepter", "sniper"]:
 		var weapon: WeaponData = load("res://data/weapons/%s.tres" % id)
 		var skills: Array[SkillData] = RunLoadout.start_slots(RUN, weapon, 5).filter(func(s: SkillData) -> bool: return s != null)
 		assert_eq(skills.size(), 3, id)
@@ -59,3 +59,16 @@ func test_bow_orders_form_a_loop() -> void:
 	for s in RUN.skill_pool:
 		if s.weapon_types == [WeaponData.WeaponType.BOW] and s.action != SkillData.Action.RAIN:
 			assert_eq(s.tags.has(&"scatter"), s.multi_shot > 1, "%s 여러 발 = 산탄" % s.id)
+
+
+## 마검: 칼날 → 파동 → 돌진 → 칼날. 홀: 칼날 → 사격 → 범위 → 칼날. 거꾸로 쓰면 약해진다(범위 → 사격, 칼날 → 범위는 그대로).
+func test_fused_weapon_orders_form_a_loop() -> void:
+	for pair in [["spellblade_slash", "spell_wave"], ["spell_wave", "void_dash"], ["void_dash", "mana_edge"], ["phantom_blades", "echo_bolt"], ["arcane_ricochet", "spirit_ring"], ["phantom_vortex", "ghost_volley"]]:
+		assert_gt(_order(pair[0], pair[1]), 1.0, "%s → %s" % pair)
+	for pair in [["spell_wave", "arcane_cleave"], ["phase_strike", "aura_ring"], ["mana_edge", "void_rush"], ["rebound_storm", "phantom_pierce"]]:
+		assert_almost_eq(_order(pair[0], pair[1]), 0.7, 0.001, "%s → %s" % pair)
+	assert_almost_eq(_order("spirit_ring", "arcane_ricochet"), 1.0, 0.001)
+	for id in ["hellfire_cleave", "thunder_spin"]:
+		assert_gte(_order("mana_edge", id), 1.0, "마검의 범위 스킬은 벌점 없음")
+	assert_almost_eq(_order("spirit_ring", "phantom_vortex"), 1.0, 0.001, "범위끼리는 이어지지 않음")
+	assert_almost_eq(_order("mana_pulse", "arcane_burst"), 1.3, 0.001, "지팡이는 그대로")

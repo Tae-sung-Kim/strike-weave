@@ -3,9 +3,11 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 40
+const VERSION: int = 41
 ## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
 const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280, "volley": 330}
+## v41에서 무료가 된 합성 무기 시작 스킬 → 그때까지의 기본 가격.
+const NOW_FREE_FUSED_SKILLS: Dictionary = {"spellblade_slash": 230, "spell_wave": 270, "void_dash": 300, "phantom_blades": 330, "arcane_ricochet": 360, "spirit_ring": 320, "arcane_scatter": 350, "arcane_pierce_shot": 300, "arcane_arrow_rain": 380}
 ## v40에서 바뀐 스킬 id(속성을 뺀 일반 스킬에 남아 있던 속성 이름).
 const RENAMED_SKILLS: Dictionary = {"ice_lance": "magic_lance", "chain_lightning": "magic_chain", "frost_spike": "mana_spike", "poison_arrow": "bleed_arrow", "venom_volley": "bleed_volley", "earth_splitter": "ground_splitter", "gale_slash": "swift_slash"}
 ## 설정 기본값. 켜기/끄기는 bool, volume·music_volume은 0~1.
@@ -233,12 +235,14 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out["achievements"] = ach
 	# v36 → v37: quests(지금 나와 있는 의뢰와 고른 것).
 	out["quests"] = _clean_quests(out.get("quests", {}))
-	# v38 → v39: 무기 시작 스킬이 무료가 됐다. 산 적이 있으면 그때의 기본 가격을 돌려주고, 다른 스킬 가격을 올리는 산 개수에서 뺀다.
-	if _non_negative_int(data.get("version", 0)) < 39:
-		for id in NOW_FREE_SKILLS:
+	# v38 → v39, v40 → v41(합성 무기): 무기 시작 스킬이 무료가 됐다. 산 적이 있으면 그때의 기본 가격을 돌려주고, 다른 스킬 가격을 올리는 산 개수에서 뺀다.
+	for step in [[39, NOW_FREE_SKILLS], [41, NOW_FREE_FUSED_SKILLS]]:
+		if _non_negative_int(data.get("version", 0)) >= step[0]:
+			continue
+		for id in step[1]:
 			if out["unlocked_skills"].has(id):
 				out["unlocked_skills"].erase(id)
-				out["currency"] = mini(MAX_VALUE, out["currency"] + NOW_FREE_SKILLS[id])
+				out["currency"] = mini(MAX_VALUE, out["currency"] + step[1][id])
 	out["version"] = VERSION
 	return out
 
