@@ -104,6 +104,10 @@ func save() -> bool:
 	var text: String = SaveData.stringify(data)
 	file.store_string(text)
 	file.close()
+	# 디스크가 꽉 차면 잘린 채 써질 수 있다. 다시 읽어 같을 때만 정상본과 바꾼다.
+	if read_encrypted(tmp) != text:
+		push_error("세이브가 끝까지 써지지 않아 바꾸지 않는다: %s" % tmp)
+		return false
 	if FileAccess.file_exists(save_path) and (backup_any_path or save_path == MAIN_PATH):
 		DirAccess.rename_absolute(save_path, save_path + ".bak")
 	var err: Error = DirAccess.rename_absolute(tmp, save_path)

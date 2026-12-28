@@ -28,9 +28,8 @@ static func apply(reaction: ReactionRule, enemy: Enemy, amount: int, world: Worl
 		if other == null or other == enemy or other.is_dead():
 			continue
 		if splash > 0:
-			other.take_damage(splash, Vector2.ZERO)
 			# 평타 값으로 보낸다: 주변 적 수만큼 스킬 흔들림·멈춤이 겹치지 않게.
-			Events.damage_dealt.emit(splash, other.global_position, 1.0, false)
+			Events.damage_dealt.emit(other.take_damage(splash, Vector2.ZERO), other.global_position, 1.0, false)
 		if reaction.splash_status != null:
 			other.apply_status(reaction.splash_status, splash)
 		if reaction.target_effect != null and effect_pool != null:

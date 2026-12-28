@@ -152,17 +152,59 @@ func test_every_quest_has_text_and_valid_rewards() -> void:
 		assert_not_null(RunQuests.find_reward(_q._roll_reward(q, RUN.start_skills, RUN), RUN))
 
 
-func test_dialog_returns_the_pick_and_esc_skips() -> void:
+func test_dialog_returns_the_pick_and_esc_goes_back_or_skips() -> void:
 	var dialog: QuestDialog = add_child_autofree(QuestDialog.new())
 	var got: Array[String] = []
 	dialog.chosen.connect(func(id: String) -> void: got.append(id))
 	var offers: Array = [{"id": "slam", "reward": "rune:" + String(RUN.drop_runes[0].id)}]
-	dialog.open(offers, RUN)
+	dialog.open(offers, RUN, true)
 	(dialog._cards.get_child(0) as Button).pressed.emit()
 	assert_false(dialog.visible)
-	dialog.open(offers, RUN)
 	var esc: InputEventAction = InputEventAction.new()
 	esc.action = "pause"
 	esc.pressed = true
+	dialog.open(offers, RUN, true)
 	dialog._input(esc)
-	assert_eq(got, ["slam", RunQuests.SKIP] as Array[String])
+	dialog.open(offers, RUN, false)
+	assert_false(dialog._back.visible, "아레나 위에서는 돌아가기가 없다")
+	dialog._input(esc)
+	assert_eq(got, ["slam", QuestDialog.BACK, RunQuests.SKIP] as Array[String])
+
+
+func test_going_back_from_menu_does_not_start_the_run() -> void:
+	# 가짜 메뉴 장면: RunManager는 장면 경로로만 메뉴인지 본다.
+	var tree: SceneTree = get_tree()
+	var old_scene: Node = tree.current_scene
+	var old_mode: int = RunManager.selected_mode
+	var menu: Node = Node.new()
+	menu.scene_file_path = RunManager.MENU_SCENE
+	tree.root.add_child(menu)
+	tree.current_scene = menu
+	RunManager.selected_mode = RunManager.MODES.find(STAGE)
+	RunManager.start_run()
+	assert_true(RunManager._quest_dialog.visible)
+	RunManager._quest_dialog._back.pressed.emit()
+	assert_false(RunManager._changing_scene, "판을 시작하지 않는다")
+	assert_false(tree.paused)
+	assert_eq(SaveManager.data["quests"]["choice"], "", "다음에 다시 묻는다")
+	RunManager.start_run()
+	assert_true(RunManager._quest_dialog.visible, "다시 누르면 다시 열린다")
+	RunManager._quest_dialog._back.pressed.emit()
+	tree.current_scene = old_scene
+	RunManager.selected_mode = old_mode
+	menu.free()
+
+
+func test_any_reaction_quest_counts_ground_reactions() -> void:
+	_begin("any_reaction", "rune:" + String(RUN.drop_runes[0].id))
+	Events.ground_reacted.emit()
+	Events.reaction_seen.emit("REACTION_STEAM")
+	assert_eq(_q.count, 2)
+	_begin_only("melt")
+	Events.ground_reacted.emit()
+	assert_eq(_q.count, 0, "융해 의뢰는 융해만")
+
+
+func _begin_only(id: String) -> void:
+	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": "rune:" + String(RUN.drop_runes[0].id)}], "choice": id}
+	_q.begin(STAGE, RUN)

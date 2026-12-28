@@ -1,4 +1,4 @@
-# 책임: 웨이브(단계)를 깬 뒤의 처리 — 클리어 창·문 선택·다음 방 전환, 단계 기록과 첫 클리어 보너스, 깬 단계 보상 미리 받기, 방의 속성 지역.
+# 책임: 웨이브(단계)를 깬 뒤의 처리 — 클리어 창·다음 방 전환, 단계 기록과 첫 클리어 보너스, 깬 단계 보상 미리 받기, 방의 속성 지역.
 # 판 전체 흐름(시작·끝·일시정지·씬 전환·킬 집계)은 RunManager가 정한다. RunManager.stages로 쓴다.
 # 판 상태(_wave_index·_kills 등)는 RunManager가 가지고 여기서는 manager(m)를 통해 읽고 쓴다(SaveTx와 같은 방식).
 extends RefCounted
@@ -12,7 +12,7 @@ var bonus_stage: int = 0
 ## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
 var banked_kills: int = 0
 var banked_waves: int = 0
-## 지금 방의 속성 지역(문 선택이 없는 모드는 null).
+## 지금 방의 속성 지역(지역을 안 쓰는 모드는 null).
 var zone: RoomZone
 
 
@@ -43,7 +43,7 @@ func begin_stage() -> int:
 	return SaveManager.selected_stage(m.weapon_id()) - 1
 
 
-## 웨이브를 깼을 때: 기록 → (판 끝이면 종료) → 클리어 창 → 쉬는 시간 → 문 선택 → 다음 웨이브.
+## 웨이브를 깼을 때: 기록 → (판 끝이면 종료) → 클리어 창 → 쉬는 시간 → 다음 방 지역 → 다음 웨이브.
 func on_wave_cleared(wave_index: int) -> void:
 	if m._ended or wave_index != m._wave_index:
 		return
@@ -79,10 +79,7 @@ func on_wave_cleared(wave_index: int) -> void:
 	await m.get_tree().create_timer(mode.boss_break if boss_cleared else m.RUN.wave_break_time, false).timeout
 	if run_id != m._run_id:
 		return
-	# 쉬고 난 뒤에 문을 고르게 해서, 고르면 바로 다음 방이 시작된다.
-	var new_room: bool = await _offer_doors(run_id)
-	if run_id != m._run_id:
-		return
+	var new_room: bool = _next_zone()
 	# 지역이 바뀌는 방 전환은 암전으로 맵 교체를 가린다(시간 초과로 넘어갈 때는 그대로 바로).
 	if new_room:
 		m.get_tree().paused = true
@@ -143,27 +140,12 @@ func _bank_cleared_stage() -> void:
 	Events.reward_changed.emit(m.pending_reward(true))
 
 
-## 다음 방(보스 방 제외)의 속성 지역을 정한다: 문 선택 모드면 고르게 하고(게임 멈춤), 무작위 모드면 지금과 다른 지역을 뽑는다.
-func _offer_doors(run_id: int) -> bool:
+## 다음 방(보스 방 제외)의 속성 지역을 지금과 다른 것으로 뽑는다. 지역이 바뀌는 방이면 true.
+func _next_zone() -> bool:
 	var mode: GameMode = m.mode()
 	if not RunZones.used(mode, m.RUN) or RunWaves.wave_at(mode, m.RUN, m._wave_index + 1).is_boss_wave:
 		return false
-	if not mode.door_choice:
-		set_zone(RoomPick.next_zone(m.RUN.zones, zone, m._rng))
-		return true
-	var options: Array[RoomZone] = RoomPick.options(m.RUN.zones, m.RUN.door_count, m._rng)
-	if options.size() < 2:
-		set_zone(options[0] if options.size() == 1 else null)
-		return options.size() == 1
-	m._choosing = true
-	m.get_tree().paused = true
-	Events.door_offered.emit(options)
-	var index: int = await Events.door_chosen
-	if run_id != m._run_id:
-		return false
-	m._choosing = false
-	m.get_tree().paused = false
-	set_zone(options[clampi(index, 0, options.size() - 1)])
+	set_zone(RoomPick.next_zone(m.RUN.zones, zone, m._rng))
 	return true
 
 

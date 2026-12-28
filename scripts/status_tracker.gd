@@ -38,9 +38,6 @@ func update(delta: float) -> int:
 	return total
 
 
-## 독이 쌓인 겹 수(없으면 0).
-func poison_stacks() -> int:
-	return _active.get(StatusEffect.Kind.POISON, {}).get("stacks", 0)
 
 ## 이동·공격 속도 배율(빙결이면 1 - slow).
 func speed_scale() -> float:

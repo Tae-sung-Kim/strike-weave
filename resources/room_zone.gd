@@ -1,11 +1,10 @@
 class_name RoomZone
 extends Resource
-# 속성 지역 하나(불·물·번개). 방(웨이브)을 이 지역으로 고르면 그 방의 지형·바닥 색조가 정해진다. 문 선택 화면에 이름과 한 줄 힌트가 보인다.
+# 속성 지역 하나(불·물·번개). 이 지역이 된 방(웨이브)의 지형·바닥 색조가 정해진다.
 
-## 지역 이름과 한 줄 힌트(번역 키).
+## 지역 이름(번역 키).
 @export var display_name: String = ""
-@export var hint: String = ""
-## 문 카드의 색 띠.
+## 방에 들어갈 때 띄우는 지역 이름의 색.
 @export var color: Color = Color(1, 1, 1)
 ## 이 지역의 속성 지형 종류(개수는 Arena의 terrain_count_min~max, 판마다 1~2개).
 @export var terrain: TerrainData

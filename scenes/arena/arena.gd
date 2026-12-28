@@ -41,9 +41,8 @@ var _spawn_timer: float = 0.0
 var _wave_active: bool = false
 var _has_time_limit: bool = false
 var _time_left: float = 0.0
-## 이번 웨이브에 놓인 장애물·나무·지형 노드(다음 웨이브 시작 때 지운다)와, 계속 쓰는 그림자·지형 판정.
+## 이번 웨이브에 놓인 장애물·나무·지형 노드(다음 웨이브 시작 때 지운다)와, 계속 쓰는 지형 판정.
 var map_nodes: Array[Node] = []
-var shadows: ShadowField = ShadowField.new()
 var terrain: TerrainField = TerrainField.new()
 var hazards: MapHazards
 ## 이번 판의 첫 방인가(체크포인트에서 시작해도 첫 방). 첫 방은 단순하게 놓는다.
@@ -79,7 +78,6 @@ func _ready() -> void:
 	_boss_rng.randomize()
 	var kill_bursts: KillBursts = KillBursts.new()
 	add_child(kill_bursts)
-	pool.shadows = shadows
 	hazards = MapHazards.new()
 	hazards.player = player
 	add_child(hazards)
@@ -94,7 +92,6 @@ func _ready() -> void:
 	depth.layer_player()
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = inside
-	player.health.shadows = shadows
 	player.health.terrain = terrain
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool
@@ -190,7 +187,8 @@ func _on_summon_requested(attack: EnemyAttack, at: Vector2) -> void:
 		return
 	for i in attack.summon_count:
 		var offset: Vector2 = Vector2.from_angle(TAU * i / attack.summon_count) * attack.summon_radius
-		var p: Vector2 = (at + offset).clamp(spawn_area.position, spawn_area.end)
+		# 비스듬한 방 벽 안에 나와 끼지 않게 안쪽으로 당긴다.
+		var p: Vector2 = RoomShape.pull_inside(_shape, (at + offset).clamp(spawn_area.position, spawn_area.end), SHAPE_MARGIN)
 		# 죽는 순간(물리 콜백 안)에도 불릴 수 있어 붙이기는 미룬다. 수는 바로 세서 웨이브가 먼저 끝나지 않게.
 		pool.acquire.call_deferred(attack.summon_enemy, p, player)
 		_alive += 1

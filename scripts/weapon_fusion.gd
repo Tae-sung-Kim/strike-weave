@@ -11,15 +11,6 @@ static func find_for(recipes: Array[WeaponRecipe], weapon: WeaponData) -> Weapon
 	return null
 
 
-## 결과 무기가 다른 레시피의 재료이면 true(1단계 규칙 위반, 데이터 점검용).
-static func result_is_ingredient(recipes: Array[WeaponRecipe]) -> bool:
-	for r in recipes:
-		for other in recipes:
-			if other.a == r.result or other.b == r.result:
-				return true
-	return false
-
-
 ## 합성 가능: 아직 없는 결과 무기, 재료 둘을 가졌고 둘 다 min_level 이상, 재화가 비용 이상.
 static func can_fuse(currency: int, recipe: WeaponRecipe, unlocked_ids: Array, level_a: int, level_b: int, stage_a: int, stage_b: int) -> bool:
 	return recipe.a != null and recipe.b != null and recipe.result != null \

@@ -1,13 +1,17 @@
 class_name QuestDialog
 extends ModalPanel
-# 책임: 판 시작 전에 의뢰를 하나 고르거나 건너뛰는 창. 고르면 chosen(의뢰 id 또는 RunQuests.SKIP). RunManager가 연다(게임은 멈춰 있다).
+# 책임: 판 시작 전에 의뢰를 하나 고르거나 건너뛰는 창. 고르면 chosen(의뢰 id, RunQuests.SKIP, 메뉴에서만 BACK). RunManager가 연다(게임은 멈춰 있다).
 
 signal chosen(id: String)
+
+## 고르지 않고 메뉴로 돌아간다(다음에 시작할 때 같은 의뢰를 다시 묻는다).
+const BACK: String = ""
 
 @export var card_size: Vector2 = Vector2(300, 40)
 
 var _cards: VBoxContainer = VBoxContainer.new()
 var _skip: Button = Button.new()
+var _back: Button = Button.new()
 
 
 func _build_content() -> void:
@@ -21,11 +25,15 @@ func _build_content() -> void:
 	_cards.add_theme_constant_override("separation", 6)
 	box.add_child(_cards)
 	_skip.text = "QUEST_SKIP"
-	button_row([_skip])
+	_back.text = "QUEST_BACK"
+	button_row([_skip, _back])
 	_skip.pressed.connect(_choose.bind(RunQuests.SKIP))
+	_back.pressed.connect(_choose.bind(BACK))
 
 
-func open(offers: Array, run: RunData) -> void:
+## can_go_back = 메뉴 위에서 열었나. 판이 이미 끝난 아레나 위에서는 돌아갈 화면이 없어 Esc가 건너뛰기다.
+func open(offers: Array, run: RunData, can_go_back: bool) -> void:
+	_back.visible = can_go_back
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
@@ -44,6 +52,8 @@ func open(offers: Array, run: RunData) -> void:
 func _trap_focus() -> void:
 	var buttons: Array[Node] = _cards.get_children()
 	buttons.append(_skip)
+	if _back.visible:
+		buttons.append(_back)
 	for i in buttons.size():
 		var b: Button = buttons[i]
 		b.focus_neighbor_top = b.get_path_to(buttons[i - 1])
@@ -65,4 +75,4 @@ func _choose(id: String) -> void:
 func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		_choose(RunQuests.SKIP)
+		_choose(BACK if _back.visible else RunQuests.SKIP)

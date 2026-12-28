@@ -9,8 +9,6 @@ var projectiles: ProjectilePool
 var effects: EffectPool
 ## 꺼내는 적의 강함 배율(체력). Arena가 판 시작 때 넣는다.
 var power: float = 1.0
-## 꺼내는 적에게 넘길 나무 그림자. Arena가 넣는다.
-var shadows: ShadowField
 ## 꺼내는 적에게 넘길 속성 지형(불 화상). Arena가 넣는다.
 var terrain: TerrainField
 ## 지금 방의 속성 지역. 같은 속성 적은 더 강하고 크게 꺼낸다. Arena가 넣는다.
@@ -30,7 +28,6 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 	var native: bool = ZoneBias.is_native(data, zone)
 	enemy.power = power * (zone.native_hp_scale if native else 1.0)
 	enemy.size_mult = zone.native_size_scale if native else 1.0
-	enemy.shadows = shadows
 	enemy.terrain = terrain
 	# 새 적은 붙을 때 _ready에서 reset한다. 다시 쓰는 적만 여기서.
 	if enemy.is_node_ready():

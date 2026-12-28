@@ -15,7 +15,7 @@ const Stages = preload("res://scripts/run_stages.gd")
 
 ## 고른 모드(MODES 인덱스). 판 중간에는 안 바뀐다.
 var selected_mode: int = 0
-## 단계를 깬 뒤의 처리(클리어 창·문 선택·단계 기록)와 그 상태.
+## 단계를 깬 뒤의 처리(클리어 창·단계 기록)와 그 상태.
 var stages: Stages = Stages.new(self)
 ## 이번 판의 의뢰.
 var quests: RunQuests = RunQuests.new()
@@ -34,10 +34,10 @@ var _run_id: int = 0
 ## 판이 끝나 다시 시작을 기다리는 중. 죽음과 마지막 클리어가 겹쳐도 한 번만 끝낸다.
 ## 메뉴에 있을 때도 true(판이 없을 때 시간이 흐르거나 끝나지 않게). 아레나가 준비되면 false.
 var _ended: bool = true
-## 문 선택 중(일시정지 메뉴를 열지 않는다).
+## 단계 클리어 창에서 고르는 중(일시정지 메뉴를 열지 않는다).
 var _choosing: bool = false
 var _menu_paused: bool = false
-## 게임 시간(초). 멈춘 동안(일시정지·문 선택) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
+## 게임 시간(초). 멈춘 동안(일시정지·클리어 창) 흐르지 않는다. 콤보 제한 시간이 이걸 쓴다.
 var _game_time: float = 0.0
 ## 이 판의 기록 장부(깬 단계·클리어 시간·갱신된 기록·신기록).
 var _ledger: RunLedger = RunLedger.new()
@@ -90,7 +90,7 @@ func game_time() -> float:
 	return _game_time
 
 
-## 판 진행 중에만(문 선택·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
+## 판 진행 중에만(클리어 창·판 끝난 뒤 제외) 멈춤을 켜고 끈다.
 func _on_pause_requested() -> void:
 	if _ended or _choosing or _changing_scene or get_tree().current_scene == null or get_tree().current_scene.scene_file_path != ARENA_SCENE:
 		return
@@ -144,7 +144,7 @@ func _on_arena_ready() -> void:
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
 	quests.begin(mode(), RUN)
-	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
+	# 첫 방의 지역은 무작위(지역을 안 쓰는 모드는 없음).
 	stages.set_zone(RunZones.first(mode(), RUN, _rng))
 	_start_wave()
 
@@ -266,9 +266,17 @@ func start_run() -> void:
 	if quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stages.begin_stage() + 1):
 		_asking_quest = true
 		get_tree().paused = true
-		_quest_dialog.open(quests.offers(), RUN)
-		quests.choose(await _quest_dialog.chosen)
+		var focus: Control = get_viewport().gui_get_focus_owner()
+		var scene: Node = get_tree().current_scene
+		_quest_dialog.open(quests.offers(), RUN, scene != null and scene.scene_file_path == MENU_SCENE)
+		var pick: String = await _quest_dialog.chosen
 		_asking_quest = false
+		if pick == QuestDialog.BACK:
+			get_tree().paused = false
+			if is_instance_valid(focus):
+				focus.grab_focus()
+			return
+		quests.choose(pick)
 	_go_to(ARENA_SCENE)
 
 

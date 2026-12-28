@@ -7,3 +7,4 @@ export_credentials.cfg
 /builds/
 .claude/shots/
 .claude/.verify_stamp
+.claude/.test_lock

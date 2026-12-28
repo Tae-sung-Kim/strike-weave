@@ -234,3 +234,26 @@ func test_buy_looks_pays_once_and_rolls_back() -> void:
 	assert_eq(SaveManager.owned_look_ids(), ["hairpin"])
 	assert_true(SaveManager.tx.try_buy_looks(worn), "산 것은 다시 안 낸다")
 	assert_eq(SaveManager.get_currency(), 0)
+
+
+## 디스크가 꽉 찬 상황 흉내: 임시 파일을 다시 읽으면 내용이 다르다.
+class ShortWrite extends "res://autoload/save_manager.gd":
+	func read_encrypted(path: String) -> String:
+		return super.read_encrypted(path).left(-5)
+
+
+func test_truncated_write_keeps_the_good_save_and_backup() -> void:
+	SaveManager.backup_any_path = true
+	SaveManager.data = SaveData.defaults()
+	SaveManager.add_currency(10)
+	assert_true(SaveManager.save())
+	SaveManager.add_currency(10)
+	assert_true(SaveManager.save())
+	var broken: ShortWrite = autofree(ShortWrite.new())
+	broken.save_path = PATH
+	broken.backup_any_path = true
+	assert_false(broken.save())
+	assert_false(broken.save(), "두 번 이어져도")
+	assert_push_error_count(2)
+	assert_eq(SaveData.parse(SaveManager.read_encrypted(PATH))["currency"], 20.0)
+	assert_eq(SaveData.parse(SaveManager.read_encrypted(PATH + ".bak"))["currency"], 10.0)

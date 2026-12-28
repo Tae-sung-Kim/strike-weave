@@ -5,8 +5,8 @@ extends Area2D
 # Player의 _physics_process(회피 입력)가 먼저 돌고 자식인 이 노드가 나중에 돌아서, 닿은 순간 회피하면 무적이 먼저 걸린다.
 
 signal damaged(from: Vector2)
-## take_hit 결과: 맞음 / 무적이라 무시 / 막음 / 나무 그림자 때문에 빗나감.
-enum HitResult { HIT, IGNORED, BLOCKED, MISSED }
+## take_hit 결과: 맞음 / 무적이라 무시 / 막음.
+enum HitResult { HIT, IGNORED, BLOCKED }
 signal died()
 
 @export var max_hp: int = 100
@@ -28,15 +28,11 @@ var boss_heal: float = 0.0
 var life_steal: float = 0.0
 var _steal_used: int = 0
 var _steal_window: float = 0.0
-## 나무 그림자(빗나감 판정). Arena가 넣는다. 비어 있으면 그림자 없음.
-var shadows: ShadowField
 ## 속성 지형. Arena가 넣는다. 화상·독과 땅 균열(받는 대미지)에 쓴다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
 var _poison_left: float = 0.0
 var _poison_stacks: int = 0
-## 빗나간 뒤 같은 공격이 다시 판정되지 않게 거는 짧은 무적(초).
-@export var miss_invuln_time: float = 0.4
 var _hp: int = 0
 var _invuln_left: float = 0.0
 ## 완벽 회피 판정: 회피 무적 동안 맞을 뻔한 공격(돌진 접촉·적 투사체·내려찍기)이 있었나. 회피 한 번에 한 번만 센다.
@@ -151,10 +147,6 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		if source != null:
 			source.mark_blocked()
 		return HitResult.BLOCKED
-	if shadows != null and shadows.roll_miss(global_position):
-		_invuln_left = miss_invuln_time
-		Events.attack_missed.emit(global_position)
-		return HitResult.MISSED
 	_take_damage(roundi(amount * enemy_power * _boss_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
 	return HitResult.HIT
 

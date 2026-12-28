@@ -76,10 +76,8 @@ extends Resource
 @export var difficulties: Array[DifficultyData] = []
 
 @export_group("Rooms")
-## 문 선택에 나올 속성 지역(RoomZone).
+## 방마다 무작위로 나올 속성 지역(RoomZone).
 @export var zones: Array[RoomZone] = []
-## 문 선택에 보일 문 수.
-@export var door_count: int = 3
 
 @export_group("Reward")
 ## 판이 끝날 때 재화 = 처치 수 × reward_per_kill + 클리어한 웨이브 × reward_per_wave + (승리면) victory_bonus.

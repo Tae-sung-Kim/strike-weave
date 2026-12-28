@@ -1,7 +1,6 @@
 class_name TreeObstacle
 extends StaticBody2D
 # 책임: 나무 하나(장애물의 한 종류). 충돌 원(줄기) + 도형으로 그린 줄기·잎(그림자와 회복 표시는 TreeShade). setup()으로 크기와 그림자 자리를 정한다.
-# 그림자 안의 빗나감 판정은 ShadowField가 한다(여기는 그리기만).
 
 @export var trunk_color: Color = Color(0.4, 0.28, 0.18)
 @export var leaf_color: Color = Color(0.2, 0.4, 0.26)

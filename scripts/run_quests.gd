@@ -29,7 +29,10 @@ func _init() -> void:
 
 func connect_events() -> void:
 	Events.reaction_seen.connect(func(id: String) -> void: _add(QuestData.Kind.REACTION, quest != null and (quest.reaction_id == "" or quest.reaction_id == id)))
-	Events.ground_reacted.connect(func() -> void: _add(QuestData.Kind.GROUND))
+	Events.ground_reacted.connect(func() -> void:
+		_add(QuestData.Kind.GROUND)
+		# 화면에 같은 이름으로 뜨므로 "아무 속성 반응" 의뢰에도 센다.
+		_add(QuestData.Kind.REACTION, quest != null and quest.reaction_id == ""))
 	Events.enemy_slammed.connect(func() -> void: _add(QuestData.Kind.SLAM))
 	Events.perfect_dodge.connect(func(_at: Vector2) -> void: _add(QuestData.Kind.DODGE))
 	Events.combo_landed.connect(func(mult: float, _at: Vector2) -> void: _add(QuestData.Kind.COMBO, quest != null and mult >= quest.min_multiplier))

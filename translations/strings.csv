@@ -217,16 +217,10 @@ RESULT_BOSS_BODY,"보스 %d / %d 격파\n\n재화 +%s (보유 %s)","Bosses %d / 
 MENU_MODE_TITLE,모드,Mode
 MENU_TIER_TITLE,난이도,Tier
 WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
-HUD_MISS,빗나감,MISS
-DOOR_TITLE,다음 방을 고르세요,Choose the next room
 ZONE_FIRE,불 지역,Fire Zone
-ZONE_FIRE_HINT,불 바닥을 밟은 적은 불이 붙는다.\n불 룬이 더 잘 나오고 불 적이 많다.,Enemies on fire ground catch fire.\nMore fire runes and fire enemies.
 ZONE_WATER,물 지역,Water Zone
-ZONE_WATER_HINT,물 바닥을 밟은 적은 차가워진다.\n물 룬이 더 잘 나오고 물 적이 많다.,Enemies on water ground get chilled.\nMore water runes and water enemies.
 ZONE_LIGHTNING,번개 지역,Lightning Zone
-ZONE_LIGHTNING_HINT,번개 바닥이 넓다.\n번개 룬이 더 잘 나오고 번개 적이 많다.,Wide lightning ground.\nMore lightning runes and lightning enemies.
 ZONE_POISON,독 지역,Poison Zone
-ZONE_POISON_HINT,독 바닥이 넓다. 서 있으면 독이 쌓인다.\n독 룬이 더 잘 나오고 독 적이 많다.,Wide poison ground. Standing in it stacks poison.\nMore poison runes and poison enemies.
 LIST_EMPTY_SKILLS,표시할 스킬이 없어요.,No skills to show.
 LIST_EMPTY_EQUIP_SKILLS,장착할 스킬이 없어요.\n'스킬 조합·강화'에서 해금하세요.,No skills to equip.\nUnlock some in 'Skill Fusion / Upgrade'.
 LIST_EMPTY_RUNES,가진 룬이 없어요.,No runes yet.
@@ -428,9 +422,7 @@ TAG_BLIGHT,역병,Blight
 TAG_MIASMA,독기,Miasma
 TAG_SANDSTORM,모래폭풍,Sandstorm
 ZONE_EARTH,땅 지역,Earth Zone
-ZONE_EARTH_HINT,갈라진 바닥을 밟은 적은 균열이 생긴다. 서 있으면 더 아프게 맞는다.\n땅 룬이 더 잘 나오고 땅 적이 많다.,Enemies on cracked ground get cracked. Standing in it hurts more.\nMore earth runes and earth enemies.
 ZONE_WIND,바람 지역,Wind Zone
-ZONE_WIND_HINT,바람이 분다. 서 있으면 바깥으로 밀려난다.\n바람 룬이 더 잘 나오고 바람 적이 많다.,Gusting ground. Standing in it pushes you outward.\nMore wind runes and wind enemies.
 SKILL_SPELLBLADE_SURGE,마검 격류,Spellblade Surge
 SKILL_VOID_RUSH,공허 질주,Void Rush
 SKILL_ARCANE_BARRAGE,마력 연발,Arcane Barrage
@@ -542,7 +534,6 @@ KEYACT_MOVE_RIGHT,오른쪽 이동,Move right
 TUT_MOVE_KEYS,%s: 이동 (마우스로 조준),%s: Move (aim with the mouse)
 KEY_PRESS_PAD,버튼…,Button…
 SET_TUTORIAL_REPLAY,첫 판 안내 다시 보기,Replay tutorial
-SET_TUTORIAL_QUEUED,다음 판에 안내가 나와요,Shown next run
 KEY_COL_KEYS,키보드·마우스,Key / Mouse
 KEY_COL_PAD,패드,Gamepad
 RECORD_KILLS,처치 %d,Kills %d
@@ -881,6 +872,7 @@ GUIDE_GROUND,"· 속성 바닥을 밟은 적은 그 속성 상태가 걸려요. 
 QUEST_TITLE,의뢰,Quest
 QUEST_HINT,하나를 골라 이번 판에서 도전해 보세요. 실패해도 잃는 것은 없어요.,Pick one to try this run. Failing costs nothing.
 QUEST_SKIP,건너뛰기,Skip
+QUEST_BACK,돌아가기,Back
 QUEST_REWARD,보상: %s,Reward: %s
 QUEST_ANY_REACTION,속성 반응 %d번 터뜨리기,Trigger %d elemental reactions
 QUEST_MELT,차가워진 적에게 불 스킬로 융해 %d번,Trigger %d Melts (fire on chilled enemies)

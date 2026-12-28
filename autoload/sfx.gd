@@ -22,7 +22,7 @@ const SFX_META: StringName = &"sfx_connected"
 
 
 func _ready() -> void:
-	# 문 선택·결과 화면(멈춤 중)에도 소리가 나야 한다.
+	# 클리어 창·결과 화면(멈춤 중)에도 소리가 나야 한다.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for data in LIBRARY.sounds:
 		if data.streams.is_empty():

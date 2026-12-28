@@ -45,8 +45,6 @@ var max_hp: int = 1
 var power: float = 1.0
 ## 지역 속성 적이면 커진다(EnemyPool이 꺼낼 때마다 넣는다).
 var size_mult: float = 1.0
-## 나무 그림자(빗나감 판정). EnemyPool이 넣는다. 비어 있으면 그림자 없음.
-var shadows: ShadowField
 ## 속성 지형(불 화상). Arena/EnemyPool이 넣는다.
 var terrain: TerrainField
 const TerrainFx = preload("res://scenes/enemies/enemy_terrain.gd")
@@ -303,10 +301,10 @@ func remember_skill(tags: Array[StringName], time: float) -> void:
 	_blocked_time = -INF
 
 
-## combo_multiplier > 1이면 불꽃이 콤보 색으로 두 배(배율 글자는 ComboPopups).
-func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0, strength: int = 0) -> void:
+## combo_multiplier > 1이면 불꽃이 콤보 색으로 두 배(배율 글자는 ComboPopups). 지형 보정까지 넣어 실제로 깎은 양을 돌려준다.
+func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0, strength: int = 0) -> int:
 	if _dead:
-		return
+		return 0
 	if terrain != null and not data.is_boss:
 		amount = roundi(amount * terrain.damage_taken_scale_at(global_position, data.element))
 	_knockback = knockback * (1.0 - data.knockback_resist)
@@ -318,6 +316,7 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0,
 		animator.shake(body_scale(), knockback if knockback != Vector2.ZERO else Vector2.UP)
 		# 박아서 기절한 적을 때려도 기절이 짧아지지 않게.
 		_hitstun_left = maxf(_hitstun_left, HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist))
+	return amount
 
 
 ## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
@@ -364,8 +363,3 @@ func _die() -> void:
 	if effects != null and death_effect != null:
 		effects.play(death_effect, global_position, Vector2.ZERO, data.tint, body_scale())
 	animator.die(released.emit.bind(self))
-
-
-## 나무 그림자 안에 있으면 확률로 플레이어 공격이 빗나간다(부를 때마다 한 번 굴림).
-func roll_miss() -> bool:
-	return shadows != null and shadows.roll_miss(global_position)

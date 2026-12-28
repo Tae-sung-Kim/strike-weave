@@ -40,8 +40,6 @@ tree = Vector2(540, 110)
 
 [resource]
 script = ExtResource("1_layout")
-positions = Array[Vector2]([Vector2(210, 125), Vector2(430, 125), Vector2(210, 235), Vector2(430, 235)])
 radius = 12.0
 patterns = Array[ExtResource("2_pat")]([SubResource("gate"), SubResource("island"), SubResource("corridor"), SubResource("diagonal"), SubResource("forts"), SubResource("zigzag"), SubResource("crescent")])
-tree_positions = Array[Vector2]([Vector2(320, 75), Vector2(320, 262)])
 tree_radius = 10.0

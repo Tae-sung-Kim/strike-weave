@@ -9,7 +9,6 @@
 [resource]
 script = ExtResource("1_z")
 display_name = "ZONE_WATER"
-hint = "ZONE_WATER_HINT"
 color = Color(0.3, 0.6, 1, 1)
 terrain = ExtResource("2_t")
 tint = Color(0.8, 1.1, 1.6, 1)

@@ -20,8 +20,9 @@ func test_can_fuse_needs_levels_currency_and_ingredients() -> void:
 
 
 func test_recipes_follow_one_level_rule() -> void:
-	assert_false(WeaponFusion.result_is_ingredient(_run.weapon_recipes))
 	for r in _run.weapon_recipes:
+		for other in _run.weapon_recipes:
+			assert_false(r.result in [other.a, other.b], "결과 무기는 다른 레시피의 재료가 아님")
 		assert_true(_run.weapons.has(r.result), "결과 무기는 카드 목록에 있어야 함")
 		assert_eq(WeaponFusion.find_for(_run.weapon_recipes, r.result), r)
 

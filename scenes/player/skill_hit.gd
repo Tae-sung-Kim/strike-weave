@@ -24,9 +24,6 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	# 같은 프레임에 이미 죽은 적(충돌은 다음 프레임에 꺼짐)은 콤보 연출·HIT 수를 다시 내지 않는다.
 	if enemy.is_dead():
 		return
-	if enemy.roll_miss():
-		Events.attack_missed.emit(enemy.global_position)
-		return
 	if from == Vector2.INF:
 		from = caster.global_position
 	var multiplier: float = 1.0
@@ -63,12 +60,13 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 		amount = maxi(1, roundi(amount * shield))
 	var strength: int = maxi(skill.hit_strength, SkillData.HitStrength.HEAVY) if caster.boost.heavy else skill.hit_strength
 	var push: float = skill.knockback + (skill.element.knockback_add if skill.element != null else 0.0)
-	enemy.take_damage(amount, from.direction_to(enemy.global_position) * push * Feel.config.knockback_force, multiplier, strength)
+	# 지형까지 반영된 실제 대미지는 표시·흡혈에만 쓴다(튀는 대미지·상태는 맞는 적의 지형을 따로 받는다).
+	var dealt: int = enemy.take_damage(amount, from.direction_to(enemy.global_position) * push * Feel.config.knockback_force, multiplier, strength)
 	if caster.weapon.focus_per_hit > 0.0:
 		caster.focus.carry_if_killed(enemy)
-	Events.damage_dealt.emit(amount, enemy.global_position, multiplier, not tags.is_empty())
+	Events.damage_dealt.emit(dealt, enemy.global_position, multiplier, not tags.is_empty())
 	if not tags.is_empty():
-		Events.skill_damage_dealt.emit(amount, enemy.data.is_boss)
+		Events.skill_damage_dealt.emit(dealt, enemy.data.is_boss)
 	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else strength, enemy.is_dead())
 	caster.play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.

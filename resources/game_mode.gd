@@ -13,9 +13,7 @@ extends Resource
 @export var grants_tier: bool = true
 ## 결과 화면 본문 번역 키(인자: 클리어한 웨이브, 전체 웨이브, 보상, 보유 재화). 비면 기본 본문.
 @export var result_format: String = ""
-## true면 방을 클리어할 때마다 문 선택(다음 방의 속성 지역 고르기)을 연다. 고르면 쉬워져서 지금은 모든 모드에서 끔.
-@export var door_choice: bool = false
-## true면 문 선택 없이 방마다 속성 지역이 무작위로 바뀐다(문 선택이 꺼져 있을 때만 쓴다).
+## true면 방마다 속성 지역이 무작위로 바뀐다.
 @export var random_zone: bool = false
 ## false면 맵에 속성 지형(버프·너프 장판)을 놓지 않는다(보스만 상대하는 모드용).
 @export var map_terrain: bool = true

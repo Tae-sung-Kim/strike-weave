@@ -39,8 +39,7 @@ func _react(patch: TerrainPatch, reaction: GroundReaction, damage: int, already:
 		if reaction.enemy_status != null and not enemy.data.is_boss:
 			enemy.apply_status(reaction.enemy_status as StatusEffect, 0)
 		if amount > 0:
-			enemy.take_damage(amount, Vector2.ZERO)
-			Events.damage_dealt.emit(amount, enemy.global_position, 1.0, false)
+			Events.damage_dealt.emit(enemy.take_damage(amount, Vector2.ZERO), enemy.global_position, 1.0, false)
 	_change(patch, reaction)
 
 

@@ -101,3 +101,16 @@ func test_earth_and_wind_zones_are_registered() -> void:
 				found = true
 				assert_eq(z.terrain.tag, tag)
 		assert_true(found, "%s 지역이 지역 목록에 있음" % tag)
+
+
+func test_take_damage_returns_what_was_really_taken() -> void:
+	var enemy: Enemy = load("res://scenes/enemies/enemy.tscn").instantiate()
+	enemy.data = load("res://data/enemies/splitter.tres")
+	add_child_autofree(enemy)
+	enemy._hp = 1000
+	assert_eq(enemy.take_damage(100, Vector2.ZERO), 100)
+	var earth: TerrainData = load("res://data/terrain/earth.tres")
+	enemy.terrain = TerrainField.new([Vector2.ZERO] as Array[Vector2], [earth] as Array[TerrainData], 40.0)
+	var dealt: int = enemy.take_damage(100, Vector2.ZERO)
+	assert_eq(dealt, roundi(100 * (1.0 + earth.vulnerable)), "균열 바닥")
+	assert_eq(enemy._hp, 1000 - 100 - dealt)
