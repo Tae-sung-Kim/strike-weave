@@ -23,15 +23,17 @@ static func pick_accessory(accessories: Array[AccessoryData], rng: RandomNumberG
 	return accessories[rng.randi_range(0, accessories.size() - 1)] if not accessories.is_empty() else null
 
 
-## 무기 강화에 비해 낮은 단계의 드랍 배율(1 = 그대로, 0 = 안 나옴). bonus_levels = 무기의 특수 효과 단계.
+## 무기 강화에 비해 낮은 단계의 드랍 배율(1 = 그대로, 바로 앞 구간의 최저 단계까지는 loot_low_scale, 그보다 낮으면 0). bonus_levels = 무기의 특수 효과 단계.
 static func stage_scale(level: int, bonus_levels: PackedInt32Array, stage: int, run: RunData) -> float:
 	var full: int = 1
+	var low: int = 1
 	for i in mini(bonus_levels.size(), run.loot_full_stages.size()):
 		if level >= bonus_levels[i]:
+			low = full
 			full = run.loot_full_stages[i]
 	if stage >= full:
 		return 1.0
-	return run.loot_low_scale if full - stage <= run.loot_low_gap else 0.0
+	return run.loot_low_scale if stage >= low else 0.0
 
 
 ## stage단계에서 얻는 장신구 수치의 상한(범위 안 위치 0~1).

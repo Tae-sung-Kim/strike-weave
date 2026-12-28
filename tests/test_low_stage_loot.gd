@@ -12,9 +12,12 @@ func test_scale_changes_only_at_bonus_levels() -> void:
 		assert_eq(Loot.stage_scale(level, LEVELS, 10, RUN), RUN.loot_low_scale)
 	for level in [12, 13, 15]:
 		assert_eq(Loot.stage_scale(level, LEVELS, 10, RUN), 0.0, "10단계 반복은 안 나온다 %d강" % level)
-	assert_eq(Loot.stage_scale(15, LEVELS, 20, RUN), 1.0, "20단계부터는 15강도 그대로")
-	assert_eq(Loot.stage_scale(20, LEVELS, 30, RUN), 1.0)
-	assert_eq(Loot.stage_scale(20, LEVELS, 20, RUN), 0.0)
+	# [강화, 온전히 나오는 최저 단계, 줄어서 나오는 최저 단계]
+	for row in [[5, 6, 3], [8, 10, 6], [10, 15, 10], [12, 22, 15], [15, 30, 22], [18, 40, 30], [20, 50, 40]]:
+		assert_eq(Loot.stage_scale(row[0], LEVELS, row[1], RUN), 1.0, "%d강 온전" % row[0])
+		assert_eq(Loot.stage_scale(row[0], LEVELS, row[1] - 1, RUN), RUN.loot_low_scale, "%d강 감소" % row[0])
+		assert_eq(Loot.stage_scale(row[0], LEVELS, row[2], RUN), RUN.loot_low_scale, "강화 직전에 온전하던 단계는 0이 되지 않는다")
+		assert_eq(Loot.stage_scale(row[0], LEVELS, row[2] - 1, RUN), 0.0, "%d강 없음" % row[0])
 	assert_eq(Loot.stage_scale(0, LEVELS, 1, RUN), 1.0)
 
 
