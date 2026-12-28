@@ -502,12 +502,12 @@ entries = Array[ExtResource("s_entry")]([SubResource("en70"), SubResource("en71"
 [sub_resource type="Resource" id="en79"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_blinker")
-count = 8
+count = 6
 
 [sub_resource type="Resource" id="en80"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_lightning_blinker")
-count = 8
+count = 3
 
 [sub_resource type="Resource" id="theme_assassin"]
 script = ExtResource("s_theme")

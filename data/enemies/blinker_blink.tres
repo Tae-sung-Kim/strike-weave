@@ -7,6 +7,6 @@ script = ExtResource("1_attack")
 kind = 5
 trigger_range = 140.0
 windup_time = 0.9
-damage = 12
+damage = 10
 recover_time = 1.4
 slam_radius = 26.0
