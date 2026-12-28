@@ -4,7 +4,8 @@ extends Resource
 
 ## REACTION = 속성 반응(reaction_id가 비면 아무 반응), GROUND = 바닥 반응, SLAM = 기둥·벽 박기, DODGE = 완벽 회피, COMBO = min_multiplier배 이상 콤보, CLEAN_STAGE = 맞지 않고 단계 깨기, BOSS_NO_BASIC = 그 단계에서 평타 없이 보스 잡기. 새 값은 맨 뒤에.
 enum Kind { REACTION, GROUND, SLAM, DODGE, COMBO, CLEAN_STAGE, BOSS_NO_BASIC }
-enum Reward { RUNE, SHARD }
+## CURRENCY = 재화(QuestList.currency_reward). 룬·조각은 어려운 의뢰만 준다.
+enum Reward { RUNE, SHARD, CURRENCY }
 
 @export var id: StringName
 ## 내용 번역 키. 목표 횟수를 %d로 받는다.

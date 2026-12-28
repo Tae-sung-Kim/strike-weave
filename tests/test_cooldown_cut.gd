@@ -21,7 +21,7 @@ func before_each() -> void:
 	player = arena.player
 	player.set_physics_process(false)
 	Events.skill_slots_changed.emit([SLASH, THRUST, WAVE, null, null] as Array[SkillData])
-	player._cooldowns.assign([5.0, 5.0, 1.0, 0.0, 0.0])
+	player._cooldowns.assign([5.0, 5.0, 0.5, 0.0, 0.0])
 	watch_signals(Events)
 
 
@@ -37,7 +37,7 @@ func _enemy(id: String = "tank") -> Enemy:
 
 func test_good_order_cuts_the_other_skills_once_per_use() -> void:
 	var cut: float = player.combo_table.bonus_cooldown_ratio
-	assert_eq(cut, 0.4)
+	assert_eq(cut, 0.3)
 	var first: Enemy = _enemy()
 	var second: Enemy = _enemy()
 	player.caster._can_cut = {SLASH: {}, THRUST: {}}
@@ -118,7 +118,7 @@ func test_bar_and_player_stay_in_step() -> void:
 	Events.cooldowns_cut.emit(player.combo_table.bonus_cooldown_ratio, THRUST)
 	for i in 3:
 		assert_almost_eq(bar._cooldown_left[i], player._cooldowns[i], 0.001, "칸 %d" % i)
-	assert_almost_eq(player._cooldowns[2], WAVE.cooldown * 0.6, 0.001)
+	assert_almost_eq(player._cooldowns[2], WAVE.cooldown * (1.0 - player.combo_table.bonus_cooldown_ratio), 0.001)
 
 
 ## 한 번 쓴 스킬이 같은 적을 여러 번 맞히면 모두 첫 타의 순서 배율을 받는다(화면에 뜬 배율 = 실제).

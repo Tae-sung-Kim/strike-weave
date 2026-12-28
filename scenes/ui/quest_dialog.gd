@@ -40,13 +40,20 @@ func open(offers: Array, run: RunData, can_go_back: bool) -> void:
 	for o: Dictionary in offers:
 		var card: Button = Button.new()
 		card.custom_minimum_size = card_size
-		card.text = "%s\n%s" % [RunQuests.LIST.find(o["id"]).label(), tr("QUEST_REWARD") % StageClearScreen.item_text(RunQuests.find_reward(o["reward"], run))]
+		card.text = "%s\n%s" % [RunQuests.LIST.find(o["id"]).label(), tr("QUEST_REWARD") % reward_text(o["reward"], run)]
 		card.pressed.connect(_choose.bind(o["id"]))
 		_cards.add_child(card)
 	_trap_focus()
 	show()
 	(_cards.get_child(0) as Button).grab_focus()
 
+
+## 보상 키(RunQuests)를 화면에 보일 이름으로.
+static func reward_text(key: String, run: RunData) -> String:
+	var amount: int = RunQuests.currency_of(key)
+	if amount > 0:
+		return TranslationServer.translate("MENU_CURRENCY") % NumberFormat.group(amount)
+	return StageClearScreen.item_text(RunQuests.find_reward(key, run))
 
 ## 키보드·패드 포커스가 뒤 화면의 단추로 새지 않게 위아래로만 돈다.
 func _trap_focus() -> void:

@@ -123,7 +123,7 @@ func _leave_cleared_stage(retry: bool) -> void:
 	SaveManager.set_selected_stage(m.weapon_id(), m._ledger.last_cleared if retry else m._ledger.last_cleared + 1)
 	# 방금 깬 단계도 지나온 웨이브로 센다(아직 다음 웨이브로 안 넘어갔으므로).
 	m._wave_index += 1
-	m.quests.finish(true)
+	m.quests.finish()
 	m._grant_reward(false)
 	Achievements.record_run(m.mode(), false, m.tier_index(), m.clear_time(), m._kills, m._wave_index)
 	m.leave_run(retry)

@@ -9,7 +9,7 @@
 This is the biggest update so far. Skill order now matters from your very first run.
 
 **Combos**
-- Landing skills in the right order now cuts your other skill cooldowns by 40% (once per second), so a good chain keeps going.
+- Landing skills in the right order now cuts your other skill cooldowns by 30% (once per second), so a good chain keeps going.
 - Slots that would combo right now glow gold, and a ring marks the enemy they work on.
 - Every weapon has its own order:
   - Sword: Slash → Thrust
@@ -25,7 +25,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - 8 original background tracks. Music and sound effects can be turned on and off separately in Settings.
 
 **Quests**
-- After clearing stage 1, pick one of three quests before a Stage or Endless run. A completed quest pays out even if you quit.
+- After clearing stage 1, pick one of three quests before a Stage or Endless run. A completed quest pays out even if you quit. Retrying keeps your quest, and you can cancel it from the pause menu.
 
 **Arena**
 - New room layouts, cracked pillars, and pillars and trees you can walk behind.
@@ -59,7 +59,7 @@ I'd love to hear two things in the comments:
 지금까지 중 가장 큰 업데이트예요. 이제 첫 판부터 스킬 순서가 중요해요.
 
 **콤보**
-- 순서를 맞추면 나머지 스킬의 쿨타임이 40% 줄어요(1초에 한 번). 잘 이으면 콤보가 계속돼요.
+- 순서를 맞추면 나머지 스킬의 쿨타임이 30% 줄어요(1초에 한 번). 잘 이으면 콤보가 계속돼요.
 - 지금 쓰면 콤보가 되는 칸은 금색으로 빛나고, 대상이 되는 적에게 고리가 떠요.
 - 무기마다 순서가 있어요.
   - 검: 베기 → 찌르기
@@ -75,7 +75,7 @@ I'd love to hear two things in the comments:
 - 배경 음악 8곡이 생겼어요. 설정에서 배경음과 효과음을 따로 켜고 끌 수 있어요.
 
 **의뢰**
-- 1단계를 깬 뒤부터 단계·무한 모드 시작 전에 의뢰 3개 중 하나를 고를 수 있어요. 깨면 도중에 그만둬도 보상을 받아요.
+- 1단계를 깬 뒤부터 단계·무한 모드 시작 전에 의뢰 3개 중 하나를 고를 수 있어요. 깨면 도중에 그만둬도 보상을 받아요. 다시 하기를 해도 의뢰가 이어지고, 일시정지 메뉴에서 취소할 수 있어요.
 
 **전장**
 - 새 방 배치와 금 간 기둥이 생겼고, 기둥과 나무 뒤로 지나갈 수 있어요.

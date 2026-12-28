@@ -127,7 +127,7 @@ func _on_run_abandoned(retry: bool) -> void:
 	_ledger.remember_stage(mode(), weapon_id())
 	_drops.clear()
 	# 이미 깬 의뢰 보상은 그만둬도 받는다.
-	quests.finish(_ledger.last_cleared > 0)
+	quests.finish()
 	SaveManager.save()
 	leave_run(retry)
 
@@ -225,7 +225,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
 	var drops: Array[Resource] = _drops.duplicate()
-	var quest_result: Dictionary = quests.finish(_ledger.last_cleared > 0)
+	var quest_result: Dictionary = quests.finish()
 	var reward: int = _grant_reward(victory)
 	if after == &"":
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
@@ -274,12 +274,16 @@ func start_run() -> void:
 	if _changing_scene or _asking_quest:
 		return
 	var slots: Array[SkillData] = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
+	var scene: Node = get_tree().current_scene
+	var from_menu: bool = scene != null and scene.scene_file_path == MENU_SCENE
+	# 메인에서 시작하면 늘 다시 고른다. 다시 하기는 고른 의뢰를 이어 간다.
+	if from_menu:
+		quests.ask_again()
 	if quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stages.begin_stage() + 1):
 		_asking_quest = true
 		get_tree().paused = true
 		var focus: Control = get_viewport().gui_get_focus_owner()
-		var scene: Node = get_tree().current_scene
-		_quest_dialog.open(quests.offers(), RUN, scene != null and scene.scene_file_path == MENU_SCENE)
+		_quest_dialog.open(quests.offers(), RUN, from_menu)
 		var pick: String = await _quest_dialog.chosen
 		_asking_quest = false
 		if pick == QuestDialog.BACK:

@@ -102,3 +102,13 @@ func test_retry_from_pause_restores_volume() -> void:
 	Events.wave_started.emit(0, 3, wave)
 	await wait_seconds(0.3)
 	assert_almost_eq(Music._players[0].volume_linear, 1.0, 0.01)
+
+
+## 배경음은 곡이 작아 두 배로 키우고, 전체 음량까지 끝까지 올려도 깨지지 않게 Master에 제한기가 있다.
+func test_music_is_boosted_and_limited() -> void:
+	var settings: Dictionary = SaveData.DEFAULT_SETTINGS.duplicate(true)
+	settings["music_volume"] = 1.0
+	GameSettings.apply(settings)
+	assert_almost_eq(AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(&"Music")), GameSettings.MUSIC_GAIN, 0.01)
+	assert_true(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter)
+	GameSettings.apply(SaveManager.data["settings"])

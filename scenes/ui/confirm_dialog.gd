@@ -17,6 +17,13 @@ func _build_content() -> void:
 	box.add_child(_lines)
 	_cancel.text = "CANCEL"
 	button_row([_ok, _cancel])
+	# 키보드·패드 포커스가 뒤 화면의 단추로 새지 않게 두 단추 사이만 오간다.
+	for pair: Array in [[_ok, _cancel], [_cancel, _ok]]:
+		var other: NodePath = pair[0].get_path_to(pair[1])
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			pair[0].set_focus_neighbor(side, other)
+		pair[0].focus_next = other
+		pair[0].focus_previous = other
 	_ok.pressed.connect(_on_ok)
 	_cancel.pressed.connect(hide)
 

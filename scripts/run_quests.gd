@@ -1,15 +1,17 @@
 class_name RunQuests
 extends RefCounted
 # 책임: 의뢰 한 개의 진행(무엇을 낼지 정하기, 고른 것 기억, 이번 판에서 세기, 판 끝에 보상). RunManager.quests로 쓴다.
-# 세이브 quests = {"offers": [{"id": 의뢰 id, "reward": "rune:<id>" 또는 "shard:<id>"}], "choice": ""(아직 안 고름) | "skip" | 의뢰 id}.
+# 세이브 quests = {"offers": [{"id": 의뢰 id, "reward": "rune:<id>"·"shard:<id>"·"currency:<수>"}], "choice": ""(아직 안 고름) | "skip" | 의뢰 id}.
 # 스킬을 바꿔 지금 못 깨게 된 제안은 지우지 않고 숨겨 둔다(스킬을 뺐다 끼워 다시 뽑지 못하게).
-# 제안은 의뢰를 깼거나 한 단계라도 깬 판이 끝나야 바뀐다(바로 그만두기로 다시 뽑지 못하게).
+# 제안은 하나를 깨야 바뀐다. 다시 하기는 고른 의뢰를 이어 가고(횟수만 0부터), 메인으로 나가거나 취소하면 같은 제안에서 다시 고른다.
 
 const LIST: QuestList = preload("res://data/quests/quests.tres")
 const SKIP: String = "skip"
+const CURRENCY_PREFIX: String = "currency:"
 
 var quest: QuestData
-var reward: Resource
+## 보상 키(위 세이브 형식).
+var reward: String = ""
 var count: int = 0
 var done: bool = false
 ## 보상을 이미 넣었는가(단계를 깨고 이어 갈 때 먼저 받는다).
@@ -51,7 +53,11 @@ func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], 
 	var distance: int = posmod(-start_stage, every) if every > 0 else -1
 	var possible: Array[QuestData] = LIST.items.filter(func(q: QuestData) -> bool: return QuestRules.feasible(q, slots, table, distance, LIST.boss_within))
 	var store: Dictionary = SaveManager.data["quests"]
-	var kept: Array = store["offers"].filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) != null and find_reward(o["reward"], run) != null)
+	var kept: Array = store["offers"].filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) != null and _valid_reward(o["reward"], run))
+	# 보상이 낮아지기 전에 저장된 쉬운 의뢰도 재화로 맞춘다.
+	for o: Dictionary in kept:
+		if LIST.find(o["id"]).reward == QuestData.Reward.CURRENCY and currency_of(o["reward"]) == 0:
+			o["reward"] = CURRENCY_PREFIX + str(LIST.currency_reward)
 	_visible = kept.filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) in possible)
 	if not _visible.is_empty() and (store["choice"] == SKIP or _visible.any(func(o: Dictionary) -> bool: return o["id"] == store["choice"])):
 		return false
@@ -73,6 +79,21 @@ func offers() -> Array:
 	return _visible.slice(0, LIST.offer_count)
 
 
+## 고른 것을 잊는다. 다음에 시작할 때 같은 제안에서 다시 고른다(메인에서 시작할 때).
+func ask_again() -> void:
+	SaveManager.data["quests"]["choice"] = ""
+
+
+## 진행 중인 의뢰를 취소한다. 이번 판은 의뢰 없이 이어 가고, 다음에 시작할 때 다시 고른다. 이미 깬 의뢰는 그대로 둔다.
+func cancel() -> void:
+	if quest == null or done:
+		return
+	quest = null
+	ask_again()
+	SaveManager.save()
+	Events.quest_progressed.emit(null, 0, false)
+
+
 ## 고른 의뢰 id(또는 SKIP)를 기억한다.
 func choose(id: String) -> void:
 	SaveManager.data["quests"]["choice"] = id
@@ -82,7 +103,7 @@ func choose(id: String) -> void:
 ## 아레나가 준비됐을 때: 고른 의뢰를 0부터 센다.
 func begin(mode: GameMode, run: RunData) -> void:
 	quest = null
-	reward = null
+	reward = ""
 	count = 0
 	done = false
 	_paid = false
@@ -92,8 +113,8 @@ func begin(mode: GameMode, run: RunData) -> void:
 	for o in SaveManager.data["quests"]["offers"]:
 		if o["id"] == SaveManager.data["quests"]["choice"]:
 			quest = LIST.find(o["id"])
-			reward = find_reward(o["reward"], run)
-	if reward == null:
+			reward = o["reward"]
+	if not _valid_reward(reward, run):
 		quest = null
 
 
@@ -102,13 +123,16 @@ func pay() -> void:
 	if not _active or not done or _paid:
 		return
 	_paid = true
-	SaveManager.add_drops([reward])
+	if currency_of(reward) > 0:
+		SaveManager.add_currency(currency_of(reward))
+	else:
+		SaveManager.add_drops([find_reward(reward, RunManager.RUN)])
 	SaveManager.data["quests"] = {"offers": [], "choice": ""}
 
 
-## 판이 끝났다(쓰러짐·나가기·그만두기). 깼으면 보상을 보관함에 넣는다(파일 저장은 부르는 쪽). progressed = 이 판에서 한 단계라도 깼는가.
+## 판이 끝났다(쓰러짐·나가기·그만두기). 깼으면 보상을 보관함에 넣는다(파일 저장은 부르는 쪽).
 ## 결과 화면용 {"count", "target", "done", "reward"}. 의뢰가 없던 판이면 빈 값.
-func finish(progressed: bool) -> Dictionary:
+func finish() -> Dictionary:
 	if not _active:
 		return {}
 	pay()
@@ -116,10 +140,17 @@ func finish(progressed: bool) -> Dictionary:
 	var out: Dictionary = {}
 	if quest != null:
 		out = {"count": count, "target": quest.target, "done": done, "reward": reward}
-	if progressed:
-		SaveManager.data["quests"] = {"offers": [], "choice": ""}
 	quest = null
 	return out
+
+
+## 재화 보상이면 그 수, 아니면 0.
+static func currency_of(key: String) -> int:
+	return clampi(key.trim_prefix(CURRENCY_PREFIX).to_int(), 0, SaveData.MAX_VALUE) if key.begins_with(CURRENCY_PREFIX) else 0
+
+
+static func _valid_reward(key: String, run: RunData) -> bool:
+	return currency_of(key) > 0 or find_reward(key, run) != null
 
 
 static func find_reward(key: String, run: RunData) -> Resource:
@@ -136,6 +167,8 @@ static func find_reward(key: String, run: RunData) -> Resource:
 
 
 func _roll_reward(q: QuestData, skills: Array[SkillData], run: RunData) -> String:
+	if q.reward == QuestData.Reward.CURRENCY:
+		return CURRENCY_PREFIX + str(LIST.currency_reward)
 	if q.reward == QuestData.Reward.SHARD and not skills.is_empty():
 		return "shard:" + String(skills[_rng.randi_range(0, skills.size() - 1)].id)
 	return "rune:" + String(run.drop_runes[_rng.randi_range(0, run.drop_runes.size() - 1)].id)

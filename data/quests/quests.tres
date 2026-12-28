@@ -9,7 +9,7 @@ id = &"any_reaction"
 text = "QUEST_ANY_REACTION"
 kind = 0
 target = 25
-reward = 0
+reward = 2
 
 [sub_resource type="Resource" id="melt"]
 script = ExtResource("2_quest")
@@ -17,7 +17,7 @@ id = &"melt"
 text = "QUEST_MELT"
 kind = 0
 target = 10
-reward = 1
+reward = 2
 reaction_id = "REACTION_MELT"
 
 [sub_resource type="Resource" id="ground"]
@@ -26,7 +26,7 @@ id = &"ground"
 text = "QUEST_GROUND"
 kind = 1
 target = 6
-reward = 0
+reward = 2
 
 [sub_resource type="Resource" id="slam"]
 script = ExtResource("2_quest")
@@ -34,7 +34,7 @@ id = &"slam"
 text = "QUEST_SLAM"
 kind = 2
 target = 10
-reward = 1
+reward = 2
 
 [sub_resource type="Resource" id="dodge"]
 script = ExtResource("2_quest")
@@ -42,7 +42,7 @@ id = &"dodge"
 text = "QUEST_DODGE"
 kind = 3
 target = 6
-reward = 1
+reward = 2
 
 [sub_resource type="Resource" id="combo"]
 script = ExtResource("2_quest")
@@ -50,7 +50,7 @@ id = &"combo"
 text = "QUEST_COMBO"
 kind = 4
 target = 40
-reward = 0
+reward = 2
 
 [sub_resource type="Resource" id="clean_stage"]
 script = ExtResource("2_quest")

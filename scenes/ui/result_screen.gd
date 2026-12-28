@@ -161,7 +161,7 @@ func quest_line() -> String:
 	if quest.is_empty():
 		return ""
 	if quest["done"]:
-		return "\n" + tr("RESULT_QUEST_DONE") % StageClearScreen.item_text(quest["reward"])
+		return "\n" + tr("RESULT_QUEST_DONE") % QuestDialog.reward_text(quest["reward"], RunManager.RUN)
 	return "\n" + tr("RESULT_QUEST_FAILED") % [quest["count"], quest["target"]]
 
 

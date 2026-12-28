@@ -23,6 +23,11 @@ var _warn_label: Label
 ## 지금 단계에서 아직 받지 않은 재화·아이템 수. 그만두면 잃는다는 안내에 쓴다.
 var _at_risk_gold: int = 0
 var _at_risk_items: int = 0
+## 진행 중인 의뢰 줄과 취소 버튼(의뢰가 없거나 이미 깼으면 숨긴다).
+var _quest_row: HBoxContainer
+var _quest_label: Label
+var _quest_cancel: Button
+var _confirm: ConfirmDialog = ConfirmDialog.new()
 
 @onready var root: Control = $Root
 @onready var frame_panel: Control = $Root/Frame
@@ -49,6 +54,8 @@ func _ready() -> void:
 	Events.bag_changed.connect(func(items: Array) -> void: _at_risk_items = items.size())
 	_build_skill_list()
 	_build_help()
+	root.add_child(_confirm)
+	_confirm.visibility_changed.connect(_on_confirm_visibility)
 	resume_button.pressed.connect(Events.pause_requested.emit)
 	retry_button.pressed.connect(Events.run_abandoned.emit.bind(true))
 	menu_button.pressed.connect(Events.run_abandoned.emit.bind(false))
@@ -67,8 +74,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_pause_changed(paused: bool) -> void:
 	visible = paused
+	_confirm.hide()
 	if paused:
 		_refresh_skill_list()
+		_refresh_quest()
 		_refresh_help()
 		_center()
 		_pop_in()
@@ -126,6 +135,7 @@ func _build_help() -> void:
 	_help_box.add_child(column)
 	_help_lines = VBoxContainer.new()
 	column.add_child(_help_lines)
+	column.add_child(_build_quest_row())
 	column.add_child(_build_warning())
 	_layout.add_child(_help_box)
 
@@ -166,6 +176,41 @@ func _refresh_help() -> void:
 		line.text = text
 		_help_lines.add_child(line)
 
+
+## 의뢰 진행과 취소 버튼 한 줄.
+func _build_quest_row() -> HBoxContainer:
+	_quest_row = HBoxContainer.new()
+	_quest_label = Label.new()
+	_quest_label.add_theme_font_size_override("font_size", 10)
+	_quest_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quest_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_quest_row.add_child(_quest_label)
+	_quest_cancel = Button.new()
+	_quest_cancel.text = "QUEST_CANCEL"
+	_quest_cancel.add_theme_font_size_override("font_size", 10)
+	_quest_cancel.pressed.connect(_ask_cancel)
+	_quest_row.add_child(_quest_cancel)
+	return _quest_row
+
+
+func _refresh_quest() -> void:
+	var quests: RunQuests = RunManager.quests
+	_quest_row.visible = quests.quest != null and not quests.done
+	if _quest_row.visible:
+		_quest_label.text = tr("HUD_QUEST") % [quests.quest.label(), quests.count, quests.quest.target]
+
+
+func _ask_cancel() -> void:
+	_confirm.open("QUEST_CANCEL_ASK", [tr("QUEST_CANCEL_NOTE")], [], tr("QUEST_CANCEL"), func() -> void:
+		RunManager.quests.cancel()
+		_refresh_quest()
+		_center.call_deferred())
+
+
+## 확인 창이 닫히면 포커스를 돌려준다(취소했으면 버튼이 없으니 계속하기로).
+func _on_confirm_visibility() -> void:
+	if not _confirm.visible and visible:
+		(_quest_cancel if _quest_row.visible else resume_button).grab_focus.call_deferred()
 
 ## 그만두면 잃는 것 안내 칸: 조작 안내 아래, 왼쪽에 주황 띠가 있는 옅은 칸.
 func _build_warning() -> PanelContainer:

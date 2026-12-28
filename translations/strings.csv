@@ -876,9 +876,12 @@ POPUP_SLAM,쾅,Slam
 GROUND_FREEZE,빙판,Ice Floor
 GUIDE_GROUND,"· 속성 바닥을 밟은 적은 그 속성 상태가 걸려요. 적을 몰아넣고 반응을 터뜨려 보세요.\n· 바닥에도 반응이 있어요: 물 + 번개 = 전도, 물 + 얼음 = 빙판, 불 + 물 = 증기 폭발.\n· 적을 기둥이나 벽에 세게 밀면 다치고 기절해요. 금 간 기둥은 부서져요.\n· 나무 밑 회복은 기다릴수록 커져요.","· Enemies on elemental ground get that element's status. Herd them in and trigger reactions.\n· The ground reacts too: water + lightning = conduction, water + ice = ice floor, fire + water = steam burst.\n· Slam enemies into pillars or walls to hurt and stun them. Cracked pillars break.\n· The heal under a tree grows the longer you wait."
 QUEST_TITLE,의뢰,Quest
-QUEST_HINT,하나를 골라 이번 판에서 도전해 보세요. 실패해도 잃는 것은 없어요.,Pick one to try this run. Failing costs nothing.
+QUEST_HINT,하나를 깨야 새 의뢰가 나와요. 실패해도 잃는 것은 없어요.,Complete one to get new quests. Failing costs nothing.
 QUEST_SKIP,건너뛰기,Skip
 QUEST_BACK,돌아가기,Back
+QUEST_CANCEL,의뢰 취소,Cancel quest
+QUEST_CANCEL_ASK,의뢰를 취소할까요?,Cancel this quest?
+QUEST_CANCEL_NOTE,이번 판은 의뢰 없이 이어져요. 다음에 시작할 때 같은 의뢰 중에서 다시 골라요.,This run continues without a quest. Next time you start you can pick again from the same quests.
 QUEST_REWARD,보상: %s,Reward: %s
 QUEST_ANY_REACTION,속성 반응 %d번 터뜨리기,Trigger %d elemental reactions
 QUEST_MELT,차가워진 적에게 불 스킬로 융해 %d번,Trigger %d Melts (fire on chilled enemies)
@@ -892,7 +895,7 @@ HUD_QUEST,의뢰 · %s (%d/%d),Quest · %s (%d/%d)
 HUD_QUEST_DONE,의뢰 완료! 판이 끝나면 보상을 받아요,Quest complete! Reward at run end
 RESULT_QUEST_DONE,의뢰 완료: %s 획득,Quest complete: %s
 RESULT_QUEST_FAILED,의뢰 실패 (%d/%d),Quest failed (%d/%d)
-GUIDE_QUEST,"· 단계·무한 모드는 시작 전에 의뢰를 하나 고를 수 있어요. 깨면 그만둬도 보상을 받아요.","· In Stage and Endless modes you can pick a quest before starting. Once completed, the reward is yours even if you quit."
+GUIDE_QUEST,"· 단계·무한 모드는 시작 전에 의뢰를 하나 고를 수 있어요. 깨면 그만둬도 보상을 받아요. 다시 하기를 하면 횟수만 처음부터 세고, 메인으로 나가거나 취소하면 다시 고를 수 있어요.","· In Stage and Endless modes you can pick a quest before starting. Once completed, the reward is yours even if you quit. Retrying keeps the quest and restarts the count; returning to the menu or canceling lets you pick again."
 SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
 EQUIP_COMBO_AFTER,%s 다음에:,After %s:

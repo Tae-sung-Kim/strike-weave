@@ -61,7 +61,7 @@ func test_only_feasible_quests() -> void:
 	assert_true(_can(&"slam", _slots([])))
 
 
-func test_offers_stay_until_progress_then_change() -> void:
+func test_offers_change_only_after_completing_one() -> void:
 	assert_true(_prepare())
 	var first: Array = _q.offers().duplicate(true)
 	assert_eq(first.size(), 3)
@@ -69,11 +69,53 @@ func test_offers_stay_until_progress_then_change() -> void:
 	assert_eq(_q.offers(), first, "껐다 켜도 같은 의뢰")
 	_q.choose(first[0]["id"])
 	_q.begin(STAGE, RUN)
-	assert_false(_q.finish(false).is_empty())
-	assert_false(_prepare(), "한 단계도 못 깼으면 고른 의뢰 그대로")
+	_q.count = 2
+	assert_false(_q.finish()["done"])
+	assert_false(_prepare(), "못 깼으면 다시 하기는 고른 의뢰 그대로")
 	_q.begin(STAGE, RUN)
-	_q.finish(true)
-	assert_true(_prepare(), "단계를 깬 판이 끝나면 새 의뢰")
+	assert_eq(_q.count, 0, "횟수는 처음부터")
+	_q.finish()
+	_q.ask_again()
+	assert_true(_prepare(), "메인에서 시작하면 다시 고른다")
+	assert_eq(_q.offers(), first, "같은 제안에서")
+	_q.choose(first[1]["id"])
+	_q.begin(STAGE, RUN)
+	_q.done = true
+	_q.finish()
+	assert_eq(SaveManager.data["quests"]["offers"], [], "깨면 새 의뢰")
+
+
+func test_cancel_drops_the_quest_but_keeps_the_offers() -> void:
+	_prepare()
+	var first: Array = _q.offers().duplicate(true)
+	_q.choose(first[0]["id"])
+	_q.begin(STAGE, RUN)
+	watch_signals(Events)
+	_q.cancel()
+	assert_null(_q.quest)
+	assert_signal_emitted_with_parameters(Events, "quest_progressed", [null, 0, false])
+	assert_true(_q.finish().is_empty(), "결과 화면에 의뢰 줄 없음")
+	assert_true(_prepare(), "다음 시작 때 다시 고른다")
+	assert_eq(_q.offers(), first)
+	_q.choose(first[0]["id"])
+	_q.begin(STAGE, RUN)
+	_q.done = true
+	_q.cancel()
+	assert_not_null(_q.quest, "이미 깬 의뢰는 취소 안 됨")
+
+
+func test_easy_quests_pay_currency() -> void:
+	for q in RunQuests.LIST.items:
+		assert_eq(q.reward != QuestData.Reward.CURRENCY, q.id in [&"clean_stage", &"boss_no_basic"], "룬·조각은 어려운 의뢰만 %s" % q.id)
+	var before: int = SaveManager.get_currency()
+	var key: String = _q._roll_reward(RunQuests.LIST.find(&"dodge"), RUN.start_skills, RUN)
+	_begin("dodge", key)
+	for i in 6:
+		Events.perfect_dodge.emit(Vector2.ZERO)
+	_q.finish()
+	assert_eq(SaveManager.get_currency() - before, RunQuests.LIST.currency_reward)
+	assert_true(QuestDialog.reward_text(key, RUN).contains("100"))
+	assert_false(RunQuests._valid_reward("currency:-5", RUN), "이상한 값은 버린다")
 
 
 func test_not_offered_in_boss_rush_or_before_first_clear() -> void:
@@ -98,10 +140,10 @@ func test_counts_and_pays_once() -> void:
 	assert_eq(_q.count, 9, "다른 일은 안 센다")
 	Events.enemy_slammed.emit()
 	assert_true(_q.done)
-	var result: Dictionary = _q.finish(false)
+	var result: Dictionary = _q.finish()
 	assert_true(result["done"])
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1)
-	assert_true(_q.finish(false).is_empty())
+	assert_true(_q.finish().is_empty())
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1, "한 번만")
 	assert_eq(SaveManager.data["quests"]["offers"], [])
 
@@ -123,14 +165,14 @@ func test_reward_is_banked_when_going_on_and_not_paid_again() -> void:
 		Events.enemy_slammed.emit()
 	_q.pay()
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1)
-	assert_true(_q.finish(true)["done"], "결과 화면에는 완료로 보인다")
+	assert_true(_q.finish()["done"], "결과 화면에는 완료로 보인다")
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1)
 
 
 func test_failed_quest_pays_nothing() -> void:
 	_begin("slam", "rune:" + String(RUN.drop_runes[0].id))
 	Events.enemy_slammed.emit()
-	assert_false(_q.finish(true)["done"])
+	assert_false(_q.finish()["done"])
 	assert_eq(SaveManager.stash_count("runes", RUN.drop_runes[0].id), 0)
 
 
@@ -149,7 +191,7 @@ func test_boss_quest_needs_no_basic_attack_in_that_stage() -> void:
 func test_every_quest_has_text_and_valid_rewards() -> void:
 	for q in RunQuests.LIST.items:
 		assert_ne(q.label(), q.text, "번역 있음 %s" % q.id)
-		assert_not_null(RunQuests.find_reward(_q._roll_reward(q, RUN.start_skills, RUN), RUN))
+		assert_true(RunQuests._valid_reward(_q._roll_reward(q, RUN.start_skills, RUN), RUN))
 
 
 func test_dialog_returns_the_pick_and_esc_goes_back_or_skips() -> void:
@@ -218,3 +260,10 @@ func test_swapping_skills_back_and_forth_never_shows_more_than_the_offer_count()
 		_q.prepare(STAGE, _slots(["", ""]), RUN.start_skills, RUN, TABLE, 1)
 		_prepare()
 		assert_eq(_q.offers(), first, "처음 제안 3개 그대로")
+
+
+func test_old_easy_offer_is_changed_to_currency() -> void:
+	SaveManager.data["quests"] = {"offers": [{"id": "slam", "reward": "rune:fire"}, {"id": "clean_stage", "reward": "rune:fire"}], "choice": ""}
+	_prepare()
+	assert_eq(_q.offers()[0]["reward"], "currency:%d" % RunQuests.LIST.currency_reward)
+	assert_eq(_q.offers()[1]["reward"], "rune:fire", "어려운 의뢰는 그대로")
