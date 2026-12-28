@@ -33,9 +33,9 @@ func test_enemy_attack_grows_slower_and_ignores_weapon_level() -> void:
 	RunManager.selected_mode = RunManager.MODES.find(load("res://data/modes/stage.tres"))
 	var stage: float = StageGen.power(20, RunManager.mode().stage_spec)
 	player.set_enemy_depth(stage)
-	assert_almost_eq(player.health.enemy_power, 1.0 + (stage - 1.0) * 0.4, 0.001)
+	assert_almost_eq(player.health.enemy_power, 1.0 + (stage - 1.0) * RunManager.run_data().enemy_attack_growth, 0.001)
 	player.health._hp = 100
 	player.health.take_hit(20, Vector2.ZERO)
-	assert_eq(player.health._hp, 100 - roundi(20 * (1.0 + (stage - 1.0) * 0.4)), "20단계 내려찍기")
+	assert_eq(player.health._hp, 100 - roundi(20 * (1.0 + (stage - 1.0) * RunManager.run_data().enemy_attack_growth)), "20단계 내려찍기")
 	RunManager.selected_mode = mode
 	SaveManager.data = data

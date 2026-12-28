@@ -8,7 +8,7 @@ extends Resource
 ## 웨이브 사이 회복량 = 최대 체력 × 이 비율.
 @export var heal_ratio: float = 0.3
 ## 적이 세질 때 공격력이 따라 오르는 비율(1이면 체력과 똑같이, 0이면 안 오름).
-@export_range(0.0, 1.0) var enemy_attack_growth: float = 0.4
+@export_range(0.0, 1.0) var enemy_attack_growth: float = 0.2
 
 @export_group("Skills")
 ## 판 시작 때 칸에 넣는 스킬(앞 칸부터).
