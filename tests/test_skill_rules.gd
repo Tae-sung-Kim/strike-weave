@@ -22,7 +22,7 @@ func test_has_ranged_skills() -> void:
 
 func test_ranged_flight_time_and_scene() -> void:
 	for s in _ranged_skills():
-		if s.action == SkillData.Action.RAIN:
+		if s.action == SkillData.Action.RAIN or s.cast_range > 0.0:
 			continue  # 떨어지는 공격은 투사체 없음(아래 시험)
 		assert_not_null(s.projectile_scene, "%s 투사체 씬" % s.id)
 		assert_gt(s.projectile_speed, 0.0, "%s 속도" % s.id)
@@ -110,3 +110,49 @@ func test_fall_skills_have_their_own_styles() -> void:
 	assert_eq((load("res://data/skills/comet.tres") as SkillData).rain_style, SkillData.RainStyle.COMET)
 	assert_eq((load("res://data/skills/starfall.tres") as SkillData).rain_style, SkillData.RainStyle.STAR)
 	assert_eq((load("res://data/skills/meteor.tres") as SkillData).rain_style, SkillData.RainStyle.ROCK, "기존 스킬은 기본 돌")
+
+
+## 지팡이·활은 원거리 무기: 때리는 스킬은 모두 멀리서 맞는다(막기는 방어라 뺀다).
+func test_staff_and_bow_attacks_are_ranged() -> void:
+	for s in LoadoutSetup.all_skills(load("res://data/waves/run_default.tres")):
+		if s.action != SkillData.Action.BLOCK and (s.usable_with(WeaponData.WeaponType.STAFF) or s.usable_with(WeaponData.WeaponType.BOW)):
+			assert_eq(s.range_type, SkillData.RangeType.RANGED, s.id)
+
+
+func test_cast_range_slam_lands_at_the_cursor() -> void:
+	var saved: String = SaveManager.save_path
+	SaveManager.save_path = "user://test_skill_rules.json"
+	var arena: Arena = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	await wait_physics_frames(2)
+	arena.set_physics_process(false)
+	arena.pool.terrain = null
+	var player: Player = arena.player
+	player.set_physics_process(false)
+	var at: Vector2 = player.global_position
+	var far: Enemy = arena.pool.acquire(load("res://data/enemies/tank.tres"), at + Vector2(100, 0), player)
+	var near: Enemy = arena.pool.acquire(load("res://data/enemies/tank.tres"), at + Vector2(-30, 0), player)
+	for e in [far, near]:
+		e.set_physics_process(false)
+	await wait_physics_frames(2)
+	player.caster.aim_point = far.global_position
+	player.caster.use(load("res://data/skills/mana_pulse.tres"), 0.0)
+	player.caster._slam_left = 0.0
+	player.caster._do_slam()
+	assert_eq(far.last_skill_tags, [&"magic", &"area"] as Array[StringName], "커서 자리의 적")
+	assert_true(near.last_skill_tags.is_empty(), "내 옆의 적은 안 맞음")
+	# 적 뒤쪽에 터져도 내 쪽으로 끌려오지 않는다.
+	far._knockback = Vector2.ZERO
+	player.caster.aim_point = far.global_position + Vector2(20, 0)
+	player.caster.use(load("res://data/skills/mana_pulse.tres"), 0.0)
+	player.caster._slam_left = 0.0
+	player.caster._do_slam()
+	assert_gt(far._knockback.x, 0.0, "바깥으로 밀림")
+	player.caster.aim_point = at + Vector2(900, 0)
+	player.caster.use(load("res://data/skills/mana_pulse.tres"), 0.0)
+	assert_almost_eq(player.caster._slam_at.distance_to(at), 200.0, 0.1, "사거리까지만")
+	player.global_position = player.caster.rain.bounds.end
+	player.caster.aim_point = player.global_position + Vector2(900, 900)
+	player.caster.use(load("res://data/skills/mana_pulse.tres"), 0.0)
+	assert_almost_eq(player.caster._slam_at, player.caster.rain.bounds.end, Vector2.ONE, "방 밖에는 안 터짐")
+	SaveManager.save_path = saved

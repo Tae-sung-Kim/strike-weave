@@ -67,6 +67,8 @@ enum Motion { SWING, THRUST }
 @export var hit_delay: float = 0.0
 ## 판정 원 중심까지 앞쪽 거리(px).
 @export var hit_offset: float = 0.0
+## 0보다 크면 원거리 마법: 앞쪽이 아니라 쓸 때의 커서 자리(이 거리 안)에서 터진다. hit_offset은 쓰지 않는다.
+@export var cast_range: float = 0.0
 
 @export_group("Dash Strike / Leap")
 @export var dash_distance: float = 0.0

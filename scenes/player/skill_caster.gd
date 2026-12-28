@@ -55,6 +55,8 @@ var _dash_dir: Vector2 = Vector2.ZERO
 var _dash_left: float = 0.0
 var _block_skill: SkillData
 var _slam_skill: SkillData
+## 내려찍기 판정 원의 중심(쓸 때 정함, 월드 좌표). 앞쪽 내려찍기는 INF(칠 때 내 앞).
+var _slam_at: Vector2 = Vector2.INF
 var _slam_dir: Vector2 = Vector2.RIGHT
 var _slam_left: float = 0.0
 var _block_left: float = 0.0
@@ -71,6 +73,8 @@ var _repeat_timer: float = 0.0
 var follow_up: bool = false
 ## 쓴 뒤 아직 쿨타임을 줄이지 않은 스킬 → 이번에 이미 맞은 적(인스턴스 id → true). 한 번 쓸 때 한 번만 줄인다.
 var _can_cut: Dictionary = {}
+## 이번에 쓴 스킬 → {[적 인스턴스 id, spawn_id] → 첫 타의 순서 배율}. 여러 발·낙하의 나머지 타격도 같은 배율을 받는다.
+var _cast_orders: Dictionary = {}
 
 
 func _ready() -> void:
@@ -85,6 +89,7 @@ func _ready() -> void:
 func use(skill: SkillData, aim: float) -> float:
 	_repeat_left = 0
 	_can_cut[skill] = {}
+	_cast_orders[skill] = {}
 	_begin_boost(skill)
 	# 내려찍기·도약은 내려칠 때·착지할 때 낸다.
 	if skill.action != SkillData.Action.SLAM and skill.action != SkillData.Action.LEAP:
@@ -106,6 +111,7 @@ func use(skill: SkillData, aim: float) -> float:
 		SkillData.Action.SLAM:
 			_slam_skill = skill
 			_slam_dir = Vector2.from_angle(aim)
+			_slam_at = (global_position + (aim_point - global_position).limit_length(skill.cast_range)).clamp(rain.bounds.position, rain.bounds.end) if skill.cast_range > 0.0 else Vector2.INF
 			_slam_left = skill.hit_delay
 			if skill.hit_delay <= 0.0:
 				_do_slam()
@@ -182,6 +188,16 @@ func try_block(from: Vector2, aim: float) -> bool:
 ## 지금 이 적에게 이 스킬을 맞히면 나올 배율과 반응(ComboHint).
 func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
 	return _hit.combo_on(enemy, skill)
+
+
+## 이번에 쓴 skill이 이 적을 처음 맞혔을 때의 순서 배율. 처음이면 0.
+func cast_order(skill: SkillData, enemy: Enemy) -> float:
+	return _cast_orders.get(skill, {}).get([enemy.get_instance_id(), enemy.spawn_id], 0.0)
+
+
+func keep_cast_order(skill: SkillData, enemy: Enemy, order: float) -> void:
+	if _cast_orders.has(skill):
+		_cast_orders[skill][[enemy.get_instance_id(), enemy.spawn_id]] = order
 
 
 ## 스킬이 적에게 맞을 때마다 부른다. good = 순서 콤보면 나머지 스킬 쿨타임을 줄인다(이번에 쓴 것으로는 처음 한 번만).
@@ -303,6 +319,9 @@ func _do_slam() -> void:
 	effects.lower_weapon()
 	Sfx.play(_slam_skill.cast_sfx)
 	var center: Vector2 = _slam_dir * _slam_skill.hit_offset
+	if _slam_at != Vector2.INF:
+		center = _slam_at - global_position
+	# 넉백과 방패 방향은 내 위치 기준: 적 뒤쪽에 터져도 끌려오거나 방패를 무시하지 않는다.
 	_hit.strike(_slam_skill, center)
 	effects.play_explosion(_slam_skill.color(), global_position + center, _slam_skill.area)
 

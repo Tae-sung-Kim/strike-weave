@@ -119,3 +119,26 @@ func test_bar_and_player_stay_in_step() -> void:
 	for i in 3:
 		assert_almost_eq(bar._cooldown_left[i], player._cooldowns[i], 0.001, "칸 %d" % i)
 	assert_almost_eq(player._cooldowns[2], WAVE.cooldown * 0.6, 0.001)
+
+
+## 한 번 쓴 스킬이 같은 적을 여러 번 맞히면 모두 첫 타의 순서 배율을 받는다(화면에 뜬 배율 = 실제).
+func test_every_hit_of_one_cast_shares_the_order_multiplier() -> void:
+	var volley: SkillData = load("res://data/skills/volley.tres")
+	var pierce: SkillData = load("res://data/skills/pierce_arrow.tres")
+	var rain: SkillData = load("res://data/skills/storm_arrows.tres")
+	var enemy: Enemy = _enemy()
+	player.caster._hit.hit(enemy, pierce)
+	player.caster._cast_orders[volley] = {}
+	for i in 3:
+		player.caster._hit.hit(enemy, volley)
+	var landed: Array = range(get_signal_emit_count(Events, "combo_landed")).map(func(i: int) -> float: return get_signal_parameters(Events, "combo_landed", i)[0])
+	assert_eq(landed.map(func(m: float) -> int: return roundi(m * 10.0)), [7, 7, 7])
+	# 첫 타가 순서와 상관없으면 자기 둘째 타에도 보너스가 없다.
+	var fresh: Enemy = _enemy()
+	player.caster._cast_orders[rain] = {}
+	player.caster._hit.hit(fresh, rain)
+	player.caster._hit.hit(fresh, rain)
+	assert_signal_emit_count(Events, "combo_landed", 3)
+	# 죽고 풀에서 다시 나온 적은 새 적이다.
+	enemy.spawn_id += 1
+	assert_eq(player.caster.cast_order(volley, enemy), 0.0)
