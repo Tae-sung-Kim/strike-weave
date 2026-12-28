@@ -887,7 +887,7 @@ QUEST_SKIP,건너뛰기,Skip
 QUEST_BACK,돌아가기,Back
 QUEST_CANCEL,의뢰 취소,Cancel quest
 QUEST_CANCEL_ASK,의뢰를 취소할까요?,Cancel this quest?
-QUEST_CANCEL_NOTE,지금까지 센 횟수가 사라져요. 다음에 시작할 때 같은 의뢰 중에서 다시 골라요.,Your count so far is lost. Next time you start you can pick again from the same quests.
+QUEST_CANCEL_NOTE,지금까지 센 횟수가 사라져요. 다음 단계로 가거나 새로 시작할 때 같은 의뢰 중에서 다시 골라요.,Your count so far is lost. At the next stage or run you can pick again from the same quests.
 QUEST_REWARD,보상: %s,Reward: %s
 QUEST_ANY_REACTION,속성 반응 %d번 터뜨리기,Trigger %d elemental reactions
 QUEST_MELT,차가워진 적에게 불 스킬로 융해 %d번,Trigger %d Melts (fire on chilled enemies)
@@ -898,10 +898,10 @@ QUEST_COMBO,×1.5 이상 콤보 %d번 맞히기,Land %d combo hits of ×1.5 or m
 QUEST_CLEAN_STAGE,한 대도 맞지 않고 단계 %d개 깨기,Clear %d stages without being hit
 QUEST_BOSS_NO_BASIC,보스 단계에서 평타 없이 보스 %d마리 잡기,Defeat %d boss without basic attacks
 HUD_QUEST,의뢰 · %s (%d/%d),Quest · %s (%d/%d)
-HUD_QUEST_DONE,의뢰 완료! 판이 끝나면 보상을 받아요,Quest complete! Reward at run end
+HUD_QUEST_DONE,의뢰 완료! 다음으로 넘어갈 때 보상을 받아요,Quest complete! Reward before the next stage
 RESULT_QUEST_DONE,의뢰 완료: %s 획득,Quest complete: %s
 RESULT_QUEST_ONGOING,의뢰 진행 중 (%d/%d),Quest in progress (%d/%d)
-GUIDE_QUEST,"· 단계·무한 모드는 시작 전에 의뢰를 하나 고를 수 있어요. 깨면 그만둬도 보상을 받아요. 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· In Stage and Endless modes you can pick a quest before starting. Once completed, the reward is yours even if you quit. Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
+GUIDE_QUEST,"· 판을 시작하기 전에 의뢰를 하나 고를 수 있어요. 깨면 다음 단계나 보스로 넘어갈 때 보상을 받고 새 의뢰를 골라요. 그만둬도 보상은 받아요. 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· You can pick a quest before starting a run. Once completed, you get the reward and pick a new one before the next stage or boss. The reward is yours even if you quit. Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
 SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
 EQUIP_COMBO_AFTER,%s 다음에:,After %s:

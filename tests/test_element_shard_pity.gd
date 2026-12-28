@@ -37,3 +37,19 @@ func test_pity_resets_only_when_shard_is_granted() -> void:
 	RunManager._drops.append(RunManager.RUN.element_skills[0])
 	RunManager._grant_reward(false)
 	assert_eq(SaveManager.tx.fail_streak(RunLoot.ELEMENT_SHARD_KEY), 0, "받으면 초기화")
+
+
+## 보스 러시의 조각 확률은 보스마다가 아니라 한 판(보스 6마리) 기준이다.
+func test_rush_shard_chance_is_per_run() -> void:
+	var rush: GameMode = load("res://data/modes/boss_rush.tres")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var got: Array[int] = [0]
+	var count: Callable = func(_item: Resource, _at: Vector2) -> void: got[0] += 1
+	Events.loot_dropped.connect(count)
+	for i in 3000:
+		for b in rush.waves.size():
+			SaveManager.data["upgrade_fails"].clear()
+			RunLoot.element_shard(Vector2.ZERO, rush, RunManager.RUN, rng)
+	Events.loot_dropped.disconnect(count)
+	assert_almost_eq(got[0] / 3000.0, rush.element_shard_chance, 0.02)

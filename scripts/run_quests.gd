@@ -50,8 +50,12 @@ func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], 
 	if not mode.quests or SaveManager.best_stage_cleared() < LIST.unlock_stage:
 		return false
 	var every: int = mode.stage_spec.boss_every if mode.stage_spec != null else 0
-	var distance: int = posmod(-start_stage, every) if every > 0 else -1
+	# 단계가 없는 모드(보스 러시)는 매번 보스다.
+	var distance: int = posmod(-start_stage, every) if every > 0 else 0
 	var possible: Array[QuestData] = LIST.items.filter(func(q: QuestData) -> bool: return QuestRules.feasible(q, slots, table, distance, LIST.boss_within))
+	# 보스 러시는 지형이 없고 보스는 밀려나지 않아 이 둘은 깰 수 없다.
+	if mode.stage_spec == null:
+		possible = possible.filter(func(q: QuestData) -> bool: return not q.kind in [QuestData.Kind.GROUND, QuestData.Kind.SLAM])
 	var store: Dictionary = SaveManager.data["quests"]
 	var kept: Array = store["offers"].filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) != null and _valid_reward(o["reward"], run))
 	# 보상이 낮아지기 전에 저장된 쉬운 의뢰도 재화로 맞춘다.
@@ -124,6 +128,11 @@ func begin(mode: GameMode, run: RunData) -> void:
 	if quest != null:
 		count = SaveManager.data["quests"]["count"]
 		done = count >= quest.target
+
+
+## 아직 못 깬 의뢰를 하는 중인가.
+func is_running() -> bool:
+	return quest != null and not done
 
 
 ## 깬 의뢰의 보상을 보관함에 넣고 제안을 비운다. 한 번만(파일 저장은 부르는 쪽).

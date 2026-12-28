@@ -58,6 +58,8 @@ func test_clearing_a_stage_opens_the_window_and_pauses() -> void:
 	assert_true(get_tree().paused, "고르는 동안 게임이 멈춘다")
 	assert_true(_offered[0]["new_record"], "처음 깬 단계는 기록이 생긴다")
 	Events.stage_clear_chosen.emit(&"next")
+	# 첫 단계를 깨면 의뢰가 열려 고르는 창이 이어서 뜬다.
+	RunManager._quest_dialog._choose(RunQuests.SKIP)
 	await get_tree().process_frame
 	assert_false(get_tree().paused)
 

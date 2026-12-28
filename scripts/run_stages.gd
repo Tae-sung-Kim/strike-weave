@@ -68,6 +68,14 @@ func on_wave_cleared(wave_index: int) -> void:
 		return
 	if clear_window():
 		_bank_cleared_stage()
+	# 의뢰를 깼으면(또는 취소했으면) 보상을 받고 다음 단계·보스 전에 새로 고른다(모든 모드).
+	if not m.quests.is_running():
+		m.quests.pay()
+		await m.ask_quest(wave_index + 2, false)
+		if run_id != m._run_id:
+			return
+		m.get_tree().paused = false
+		m.quests.begin(mode, m.RUN)
 	# 무한 모드: 단계 사이 회복은 없고, 보스를 잡으면 전부 회복하고 조금 길게 쉰다.
 	var boss_cleared: bool = mode.endless and StageGen.is_boss(wave_index + 1, mode.stage_spec)
 	if boss_cleared:

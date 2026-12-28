@@ -27,7 +27,7 @@ static func roll(data: EnemyData, at: Vector2, mode: GameMode, tier: DifficultyD
 		element_shard(at, mode, run, rng)
 
 
-## 고유 속성 스킬 조각(보스마다, 두 모드 모두). 못 나오면 다음 확률이 조금 오른다(세이브에 남는 실패 보정).
+## 고유 속성 스킬 조각(보스마다. 보스 러시는 한 판 확률을 보스 수로 나눠 굴린다). 못 나오면 다음 확률이 조금 오른다(세이브에 남는 실패 보정).
 static func element_shard(at: Vector2, mode: GameMode, run: RunData, rng: RandomNumberGenerator) -> void:
 	var ids: Array = SaveManager.unlocked_skill_ids()
 	var shards: Dictionary = SaveManager.data["stash"]["shards"]
@@ -35,7 +35,10 @@ static func element_shard(at: Vector2, mode: GameMode, run: RunData, rng: Random
 	if mode.element_shard_chance <= 0.0 or Loot.shard_candidates(run.element_skills, ids, shards).is_empty():
 		return
 	var bonus: float = Pity.bonus(SaveManager.tx.fail_streak(ELEMENT_SHARD_KEY), mode.element_shard_pity_step, mode.element_shard_pity_cap)
-	var shard: SkillData = Loot.element_shard(run.element_skills, ids, shards, Pity.apply(mode.element_shard_chance, bonus), rng)
+	var chance: float = Pity.apply(mode.element_shard_chance, bonus)
+	if mode.boss_trophies:
+		chance = Loot.per_try(chance, mode.waves.size())
+	var shard: SkillData = Loot.element_shard(run.element_skills, ids, shards, chance, rng)
 	# 실패 보정은 받을 때(판 정산) 초기화한다. 떨어진 조각을 못 받고 그만두면 보정이 남는다.
 	if shard == null:
 		SaveManager.tx.record_attempt(ELEMENT_SHARD_KEY, false)

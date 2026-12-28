@@ -108,7 +108,7 @@ func _on_pause_requested() -> void:
 ## 판 진행 중에만(클리어 창·판 끝난 뒤 제외) 멈출 수 있다.
 func _can_pause() -> bool:
 	var scene: Node = get_tree().current_scene
-	return not (_ended or _choosing or _changing_scene) and scene != null and scene.scene_file_path == ARENA_SCENE
+	return not (_ended or _choosing or _asking_quest or _changing_scene) and scene != null and scene.scene_file_path == ARENA_SCENE
 
 
 func _set_menu_paused(paused: bool) -> void:
@@ -276,26 +276,34 @@ func leave_run(retry: bool) -> void:
 func start_run() -> void:
 	if _changing_scene or _asking_quest:
 		return
-	var slots: Array[SkillData] = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
 	var scene: Node = get_tree().current_scene
 	var from_menu: bool = scene != null and scene.scene_file_path == MENU_SCENE
 	# 고른 의뢰는 이어 간다. 건너뛴 것만 메인에서 시작할 때 다시 묻는다.
 	if from_menu:
 		quests.forget_skip()
-	if quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stages.begin_stage() + 1):
-		_asking_quest = true
-		get_tree().paused = true
-		var focus: Control = get_viewport().gui_get_focus_owner()
-		_quest_dialog.open(quests.offers(), RUN, from_menu)
-		var pick: String = await _quest_dialog.chosen
-		_asking_quest = false
-		if pick == QuestDialog.BACK:
-			get_tree().paused = false
-			if is_instance_valid(focus):
-				focus.grab_focus()
-			return
-		quests.choose(pick)
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if not await ask_quest(stages.begin_stage() + 1, from_menu):
+		get_tree().paused = false
+		if is_instance_valid(focus):
+			focus.grab_focus()
+		return
 	_go_to(ARENA_SCENE)
+
+
+## 새 의뢰가 있으면 게임을 멈추고 고르게 한다(멈춤은 부르는 쪽이 푼다). stage = 곧 시작할 단계. 고르지 않고 돌아갔으면 false.
+func ask_quest(stage: int, can_go_back: bool) -> bool:
+	var slots: Array[SkillData] = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
+	if not quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stage):
+		return true
+	_asking_quest = true
+	get_tree().paused = true
+	_quest_dialog.open(quests.offers(), RUN, can_go_back)
+	var pick: String = await _quest_dialog.chosen
+	_asking_quest = false
+	if pick == QuestDialog.BACK:
+		return false
+	quests.choose(pick)
+	return true
 
 
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.

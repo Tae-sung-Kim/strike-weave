@@ -125,8 +125,14 @@ func test_easy_quests_pay_currency() -> void:
 	assert_false(RunQuests._valid_reward("currency:-5", RUN), "이상한 값은 버린다")
 
 
-func test_not_offered_in_boss_rush_or_before_first_clear() -> void:
-	assert_false(_q.prepare(RUSH, _slots(["ice", "fire"]), RUN.start_skills, RUN, TABLE, 1))
+## 보스 러시도 의뢰가 있다(2026-12-28 사용자).
+func test_offered_in_boss_rush_but_not_before_first_clear() -> void:
+	assert_true(_q.prepare(RUSH, _slots(["ice", "fire"]), RUN.start_skills, RUN, TABLE, 1))
+	for i in 30:
+		SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0}
+		_q.prepare(RUSH, _slots(["ice", "fire"]), RUN.start_skills, RUN, TABLE, 1)
+		for o in _q.offers():
+			assert_false(o["id"] in ["ground", "slam"], "보스 러시에서 못 깨는 의뢰는 안 나온다")
 	SaveManager.data["weapon_stages"] = {}
 	assert_false(_prepare())
 
