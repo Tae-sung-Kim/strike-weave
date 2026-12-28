@@ -184,7 +184,9 @@ func record_stage_clear() -> void:
 	var stage: int = m._wave_index + 1
 	var entries: Dictionary = SaveManager.data["weapon_stages"]
 	# 첫 클리어 보너스는 두 모드가 같이 쓴다(어느 쪽에서 깨든 한 번). 단계 열기보다 먼저 판정한다.
-	if stage > bonus_stage and EndlessProgress.bonus_due(entries, m.weapon_id(), stage):
+	# 단계 모드에서 시간 초과로 건너뛰어 간 단계(아직 안 열림)는 보너스도 없다. 받으면 건너뛴 단계의 보너스를 잃는다.
+	var reached: bool = m.mode().endless or stage <= SaveManager.unlocked_stage(m.weapon_id())
+	if reached and stage > bonus_stage and EndlessProgress.bonus_due(entries, m.weapon_id(), stage):
 		stage_bonus += StageGen.first_clear_bonus(stage, spec)
 		bonus_stage = stage
 	if m.mode().endless:

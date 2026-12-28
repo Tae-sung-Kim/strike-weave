@@ -43,6 +43,14 @@ func restart() -> void:
 	set_process(true)
 
 
+## 보이는 줄기 수 = arc_count × density(최소 1개, 최대 arc_count개).
+func set_density(density: float) -> void:
+	var shown: int = clampi(roundi(arc_count * density), 1, arc_count)
+	for i in arc_count:
+		_cores[i].visible = i < shown
+		_glows[i].visible = i < shown
+
+
 func stop() -> void:
 	hide()
 	set_process(false)

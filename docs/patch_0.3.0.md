@@ -60,6 +60,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - Many overlapping reaction effects on packed enemies could slow the game down.
 - Summoned enemies could appear outside the room.
 - Saving is safer when the disk is full.
+- Clearing a stage right after one that ran out of time no longer skips ahead or loses the first-clear bonus of the stage you missed.
 
 Your save is converted automatically. On the browser version, please don't clear site data.
 
@@ -123,6 +124,7 @@ I'd love to hear two things in the comments:
 - 뭉친 적에게 반응 이펙트가 겹쳐 느려지던 문제.
 - 소환된 적이 방 밖에 나타나던 문제.
 - 디스크가 꽉 찼을 때 세이브가 더 안전해졌어요.
+- 시간 초과로 넘긴 단계를 건너뛰고 새 단계가 열리거나, 그 단계의 첫 클리어 보너스가 사라지던 문제.
 
 세이브는 자동으로 변환돼요. 브라우저판은 사이트 데이터를 지우지 마세요.
 

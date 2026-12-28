@@ -42,6 +42,9 @@ func _set_density(density: float) -> void:
 				_amounts[child] = child.amount
 	for p: CPUParticles2D in _amounts:
 		p.amount = maxi(1, roundi(_amounts[p] * density))
+	for child in get_children():
+		if child.has_method("set_density"):
+			child.set_density(density)
 
 
 func reset() -> void:

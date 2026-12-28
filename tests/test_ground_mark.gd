@@ -178,3 +178,43 @@ func test_element_slash_fades_out_at_the_end() -> void:
 	fx._shape_tween.custom_step(skill.motion_time)
 	for look: ElementData in skill.element.looks():
 		assert_almost_eq(float((look.slash_material as ShaderMaterial).get_shader_parameter("opacity")), 0.0, 0.001, "끝에는 투명")
+
+
+func test_level_20_slash_throws_shards_and_level_10_does_not() -> void:
+	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
+	var fx: SkillEffects = player.caster.effects
+	var before: bool = SaveManager.get_setting("less_skill_fx")
+	SaveManager.data["settings"]["less_skill_fx"] = false
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
+	skill.element = load("res://data/elements/water.tres")
+	fx.weapon_level = 10
+	fx.play_slash(skill)
+	assert_false(fx._swing_fx.has(fx.element_fx.shards), "10강은 조각 없음")
+	fx.weapon_level = 20
+	fx.play_slash(skill)
+	SaveManager.data["settings"]["less_skill_fx"] = before
+	var shards: CPUParticles2D = fx._swing_fx.get(fx.element_fx.shards)
+	assert_not_null(shards)
+	assert_eq(shards.get_parent(), fx.pivot, "베기와 함께 흐려지지 않게 조준 축에 단다")
+	assert_true(shards.emitting)
+
+
+func test_hit_particles_follow_weapon_level() -> void:
+	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
+	var pool: EffectPool = add_child_autofree(EffectPool.new())
+	player.caster.effect_pool = pool
+	player.caster.hit_spark = null
+	player.caster.hit_burst = null
+	var enemy: Enemy = (load("res://scenes/enemies/enemy.tscn") as PackedScene).instantiate()
+	enemy.data = load("res://data/enemies/charger.tres")
+	add_child_autofree(enemy)
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
+	skill.element = load("res://data/elements/lightning.tres")
+	player.caster.effects.weapon_level = 0
+	player.caster._hit.hit(enemy, skill)
+	var spark: BurstEffect = pool.get_child(0)
+	assert_eq(spark.amount, 11, "0강은 22개의 절반")
+	var arcs: LightningArcs = spark.get_node("Arcs")
+	assert_eq(arcs._cores.filter(func(l: Line2D) -> bool: return l.visible).size(), 2, "번개 줄기도 4개의 절반")
+	spark.play(Vector2.ZERO, Vector2.ZERO, Color.WHITE, 1.0)
+	assert_eq(arcs._cores.filter(func(l: Line2D) -> bool: return l.visible).size(), 4, "다시 쓰면 원래 수")

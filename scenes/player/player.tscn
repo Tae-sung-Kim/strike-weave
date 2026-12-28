@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/player_outfit.gd" id="95_outfit"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scenes/player/skill_caster.gd" id="11_caster"]
 [ext_resource type="Script" path="res://scenes/player/weapon_visual.gd" id="12_wvisual"]
 [ext_resource type="Script" path="res://scenes/player/skill_effects.gd" id="13_effects"]
+[ext_resource type="Script" path="res://scenes/player/hand_motion.gd" id="22_hand"]
 [ext_resource type="Script" path="res://scenes/effects/blink.gd" id="20_blink"]
 [ext_resource type="Script" path="res://scenes/effects/sway.gd" id="21_sway"]
 [ext_resource type="Shader" path="res://shaders/weapon_glow.gdshader" id="14_glow"]
@@ -206,11 +207,15 @@ polygon = PackedVector2Array(2, -1, 7, -1, 7, -4, 9, -4, 9, -2, 24, -2, 28, 0, 2
 [node name="SlashEffect" type="Polygon2D" parent="WeaponPivot"]
 color = Color(1, 1, 1, 0.7)
 
-[node name="SkillEffects" type="Node2D" parent="." node_paths=PackedStringArray("slash_effect", "pivot", "hand")]
+[node name="HandMotion" type="Node" parent="." node_paths=PackedStringArray("hand")]
+script = ExtResource("22_hand")
+hand = NodePath("../WeaponPivot/Hand")
+
+[node name="SkillEffects" type="Node2D" parent="." node_paths=PackedStringArray("slash_effect", "pivot", "hand_motion")]
 script = ExtResource("13_effects")
 slash_effect = NodePath("../WeaponPivot/SlashEffect")
 pivot = NodePath("../WeaponPivot")
-hand = NodePath("../WeaponPivot/Hand")
+hand_motion = NodePath("../HandMotion")
 
 [node name="SkillCaster" type="Node2D" parent="." node_paths=PackedStringArray("effects")]
 script = ExtResource("11_caster")

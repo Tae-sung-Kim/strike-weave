@@ -7,8 +7,8 @@ extends RefCounted
 const ELEMENT_SHARD_KEY: String = "drop:element"
 
 
-## scale = 드랍 확률 배율(Loot.stage_scale), cap = 장신구 수치 상한(Loot.accessory_cap).
 ## 적 하나가 죽었을 때. 스킬은 조각, 룬·장신구는 보관함으로 가므로(판이 끝날 때) 이미 가진 것도 나온다.
+## scale = 드랍 확률 배율(Loot.stage_scale), cap = 장신구 수치 상한(Loot.accessory_cap).
 static func roll(data: EnemyData, at: Vector2, mode: GameMode, tier: DifficultyData, tier_index: int, zone: RoomZone, run: RunData, skills: Array[SkillData], rune_pool: Array[ElementData], rng: RandomNumberGenerator, scale: float = 1.0, cap: float = 1.0) -> void:
 	var runes: Array[ElementData] = ZoneBias.rune_pool(rune_pool, zone.element, zone.rune_weight) if zone != null else rune_pool
 	var normal: Array[AccessoryData] = Loot.accessories_of(run.accessories, false)

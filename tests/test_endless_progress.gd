@@ -120,3 +120,34 @@ func test_run_manager_endless_rules() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	SaveManager.save_path = orig_path
 	SaveManager.data = orig_data
+
+
+func test_stage_mode_skipped_stage_keeps_its_bonus() -> void:
+	var orig_path: String = SaveManager.save_path
+	var orig_data: Dictionary = SaveManager.data.duplicate(true)
+	var orig_mode: int = RunManager.selected_mode
+	var orig_index: int = RunManager._wave_index
+	SaveManager.save_path = "user://zz_test_skip.json"
+	SaveManager.data = SaveData.defaults()
+	RunManager.selected_mode = 0
+	RunManager.stages.stage_bonus = 0
+	RunManager.stages.bonus_stage = 0
+	var id: String = RunManager.weapon_id()
+	SaveManager.data["weapon_stages"][id] = {"unlocked": 4, "selected": 0, "bonus": 3}
+	RunManager._wave_index = 5
+	RunManager.stages.record_stage_clear()
+	assert_eq(RunManager.stages.stage_bonus, 0, "4단계를 시간 초과로 넘기고 6단계를 깨면 보너스 없음")
+	assert_eq(SaveManager.unlocked_stage(id), 4)
+	RunManager._wave_index = 3
+	RunManager.stages.record_stage_clear()
+	assert_gt(RunManager.stages.stage_bonus, 0, "4단계를 깨면 받는다")
+	assert_eq(SaveManager.unlocked_stage(id), 5)
+	RunManager.stages.stage_bonus = 0
+	RunManager.stages.bonus_stage = 0
+	RunManager._wave_index = orig_index
+	RunManager.selected_mode = orig_mode
+	for p in [SaveManager.save_path, SaveManager.save_path + ".tmp", SaveManager.save_path + ".bak"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveManager.save_path = orig_path
+	SaveManager.data = orig_data

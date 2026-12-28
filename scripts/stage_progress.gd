@@ -39,11 +39,11 @@ static func select(entries: Dictionary, id: String, stage: int) -> void:
 	entries[id]["selected"] = clampi(stage, 1, entries[id]["unlocked"])
 
 
-## 단계를 클리어했다고 기록한다. 열린 마지막 단계(이상)를 처음 깼으면 다음 단계를 열고 true.
+## 단계를 클리어했다고 기록한다. 열린 마지막 단계를 처음 깼으면 다음 단계를 열고 true(시간 초과로 건너뛴 뒤 더 높은 단계를 깬 것은 안 센다).
 static func record_clear(entries: Dictionary, id: String, stage: int) -> bool:
 	ensure(entries, id)
 	var top: int = entries[id]["unlocked"]
-	if stage < top:
+	if stage != top:
 		return false
 	entries[id]["unlocked"] = stage + 1
 	if int(entries[id].get("selected", 0)) >= top:

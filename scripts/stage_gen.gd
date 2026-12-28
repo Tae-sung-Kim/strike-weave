@@ -45,7 +45,6 @@ static func first_clear_bonus(stage: int, spec: StageSpec) -> int:
 	return spec.first_clear_base + spec.first_clear_per_stage * maxi(0, stage)
 
 
-## 이 단계의 웨이브. 보스 단계는 boss_source의 보스 웨이브를 돌려 쓰고, 그 밖에는 구간(또는 테마) 구성에 마릿수 증가를 곱한다.
 ## 단계 제한 시간: 적이 다 나오는 시간 + 여유, 최대 time_limit(StageSpec 설명).
 static func time_for(entries: Array[WaveEntry], spec: StageSpec) -> float:
 	if spec.time_limit <= 0.0 or spec.time_margin <= 0.0:
@@ -56,6 +55,7 @@ static func time_for(entries: Array[WaveEntry], spec: StageSpec) -> float:
 	return minf(spec.time_limit, count * spec.spawn_interval + spec.time_margin)
 
 
+## 이 단계의 웨이브. 보스 단계는 boss_source의 보스 웨이브를 돌려 쓰고, 그 밖에는 구간(또는 테마) 구성에 마릿수 증가를 곱한다.
 static func make(stage: int, spec: StageSpec) -> WaveData:
 	if is_boss(stage, spec) and spec.boss_source != null and not spec.boss_source.waves.is_empty():
 		var bosses: Array[WaveData] = spec.boss_source.waves

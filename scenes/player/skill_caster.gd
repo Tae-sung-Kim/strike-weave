@@ -224,7 +224,6 @@ func cancel() -> void:
 	effects.cancel()
 
 
-## 원거리: 같은 베기 모션에 투사체만 날린다. 맞히면 근접과 같은 SkillHit(넉백은 맞은 위치 기준).
 ## 스킬 하나를 쓸 때 콤보 연속을 세고 강화 단계에 따른 범위·대미지·센 타격을 정한다. 평타(태그 없음)는 연속에 영향을 주지 않고 강화도 없다.
 func _begin_boost(skill: SkillData) -> void:
 	boost.begin(skill, combo_table, RunManager.game_time(), bonus_chain_time)
@@ -274,6 +273,7 @@ func _rain_impact(pos: Vector2, skill: SkillData, radius: float, cast_boost: Arr
 	Sfx.play(skill.hit_sfx)
 
 
+## 원거리: 같은 베기 모션에 투사체만 날린다. 맞히면 근접과 같은 SkillHit(넉백은 맞은 위치 기준).
 func _shoot(skill: SkillData, aim: float) -> void:
 	if projectiles == null or skill.projectile_scene == null or skill.projectile_speed <= 0.0:
 		return

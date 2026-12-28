@@ -64,3 +64,11 @@ func test_stage_mode_uses_stage_gen_and_never_ends() -> void:
 	assert_true(RunWaves.wave_at(mode, run, 9).is_boss_wave, "10단계는 보스")
 	assert_false(RunWaves.wave_at(mode, run, 0).is_boss_wave)
 
+
+
+func test_clearing_past_a_timed_out_stage_opens_nothing() -> void:
+	var e: Dictionary = {"sword": {"unlocked": 5, "selected": 0, "bonus": 4}}
+	assert_false(StageProgress.record_clear(e, "sword", 6), "5단계를 시간 초과로 넘기고 6단계를 깸")
+	assert_eq(StageProgress.unlocked(e, "sword"), 5)
+	assert_true(StageProgress.record_clear(e, "sword", 5), "5단계를 깨야 6단계가 열린다")
+	assert_eq(StageProgress.unlocked(e, "sword"), 6)
