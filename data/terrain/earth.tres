@@ -5,6 +5,5 @@
 [resource]
 script = ExtResource("1_t")
 tag = &"earth"
-opposite = &"wind"
 vulnerable = 0.25
 color = Color(0.6, 0.42, 0.22, 0.2)

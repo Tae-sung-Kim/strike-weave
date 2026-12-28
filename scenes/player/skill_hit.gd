@@ -47,9 +47,6 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	if skill.interrupts:
 		enemy.interrupt_attack()
 	var amount: int = DamageCalc.calculate(caster.damage, skill.damage_multiplier * (caster.combo_table.no_rune_damage_scale if skill.element == null and not tags.is_empty() else 1.0) * caster.boost.damage_mult * caster.weapon.damage_scale * caster.weapon.trait_multiplier(tags, caster.bonus_trait) * caster.focus.multiplier(enemy, skill, caster.weapon, caster.bonus_focus_max, RunManager.game_time()), multiplier)
-	# 속성 지형: 내가 선 자리의 지형과 같은 속성이면 세지고 반대 속성이면 약해진다(평타는 태그가 없어 영향 없음).
-	if caster.terrain != null:
-		amount = maxi(1, roundi(amount * caster.terrain.multiplier_at(caster.global_position, tags)))
 	# 방패형: 앞에서 맞으면 줄어든다(평타 포함). 깨는 태그(강타)면 방패가 깨진다.
 	# 장신구 속성 옵션: 스킬 태그에 그 속성이 있으면 세게(합성 속성은 재료 속성 둘 다 받는다).
 	if not caster.bonus_element.is_empty():

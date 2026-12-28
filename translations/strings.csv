@@ -220,7 +220,7 @@ WEAPON_NEXT_UPGRADE,다음 강화,Next upgrade
 HUD_MISS,빗나감,MISS
 DOOR_TITLE,다음 방을 고르세요,Choose the next room
 ZONE_FIRE,불 지역,Fire Zone
-ZONE_FIRE_HINT,불 바닥이 넓다.\n불 룬이 더 잘 나오고 불 적이 많다.,Wide fire ground.\nMore fire runes and fire enemies.
+ZONE_FIRE_HINT,불 바닥을 밟은 적은 불이 붙는다.\n불 룬이 더 잘 나오고 불 적이 많다.,Enemies on fire ground catch fire.\nMore fire runes and fire enemies.
 ZONE_WATER,물 지역,Water Zone
 ZONE_WATER_HINT,물 바닥이 넓다.\n물 룬이 더 잘 나오고 물 적이 많다.,Wide water ground.\nMore water runes and water enemies.
 ZONE_LIGHTNING,번개 지역,Lightning Zone
@@ -876,3 +876,4 @@ DEBUG_FEEL_SAVE,저장 (default_feel.tres),Save (default_feel.tres)
 DEBUG_FEEL_SAVED,저장됨,Saved
 DEBUG_FEEL_SAVE_FAILED,저장 실패(%d),Save failed (%d)
 SET_LESS_SKILL_FX,스킬 연출 줄이기,Reduce skill effects
+POPUP_SLAM,쾅,Slam

@@ -1,6 +1,6 @@
 class_name TerrainField
 extends RefCounted
-# 책임: 이번 판 맵의 속성 지형들(원). 어떤 자리에서 공격 속성에 걸리는 배율을 돌려준다. Arena가 만들어 플레이어 시전·플레이어 체력에 넣는다.
+# 책임: 이번 판 맵의 속성 지형들(원). 어떤 자리의 지형 효과를 돌려준다. Arena가 만들어 플레이어 체력과 적 풀에 넣는다.
 
 var centers: Array[Vector2] = []
 var kinds: Array[TerrainData] = []
@@ -25,12 +25,6 @@ func terrain_at(point: Vector2) -> TerrainData:
 	return best
 
 
-## point에서 tags 속성으로 공격할 때 배율(지형이 없으면 1).
-func multiplier_at(point: Vector2, tags: Array[StringName]) -> float:
-	var terrain: TerrainData = terrain_at(point)
-	return 1.0 if terrain == null else TerrainRules.multiplier(tags, terrain)
-
-
 ## 지형들을 새로 정한다(같은 객체를 쥔 쪽이 그대로 새 값을 본다).
 func set_zones(zone_centers: Array[Vector2], zone_kinds: Array[TerrainData], zone_radius: float) -> void:
 	centers = zone_centers
@@ -51,6 +45,14 @@ func remove_zone(center: Vector2, kind: TerrainData) -> void:
 			centers.remove_at(i)
 			kinds.remove_at(i)
 			return
+
+
+## point에서 적에게 상태를 거는 지형(아니면 null). immune_tag와 같은 속성이면 null.
+func status_terrain_at(point: Vector2, immune_tag: StringName = &"") -> TerrainData:
+	var terrain: TerrainData = terrain_at(point)
+	if terrain == null or terrain.enemy_status == null or (immune_tag != &"" and immune_tag == terrain.tag):
+		return null
+	return terrain
 
 
 ## point에 서 있을 때 burn_interval마다 입는 화상 비율(지형이 없거나 화상이 없으면 0). immune_tag(적의 속성)와 지형 속성이 같으면 0.

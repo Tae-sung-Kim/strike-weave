@@ -6,7 +6,7 @@ extends RefCounted
 var _active: Dictionary = {}
 
 
-## 효과를 건다. hit_damage = 이번에 맞힌 대미지(출혈 대미지 계산용). 이미 걸려 있으면 시간만 처음으로.
+## 효과를 건다. hit_damage = 이번에 맞힌 대미지(출혈 대미지 계산용, 0이면 상태만 걸고 대미지는 없음: 지형). 이미 걸려 있으면 시간만 처음으로.
 func apply(effect: StatusEffect, hit_damage: int) -> void:
 	var entry: Dictionary = _active.get(effect.kind, {})
 	if entry.is_empty():
@@ -14,7 +14,7 @@ func apply(effect: StatusEffect, hit_damage: int) -> void:
 	entry["effect"] = effect
 	entry["stacks"] = mini(entry.get("stacks", 0) + 1, effect.max_stacks) if effect.kind == StatusEffect.Kind.POISON else 1
 	entry["left"] = effect.duration
-	entry["tick_damage"] = maxi(1, roundi(hit_damage * effect.tick_ratio))
+	entry["tick_damage"] = maxi(1, roundi(hit_damage * effect.tick_ratio)) if hit_damage > 0 else 0
 	_active[effect.kind] = entry
 
 

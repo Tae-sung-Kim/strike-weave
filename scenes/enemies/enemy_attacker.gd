@@ -121,6 +121,14 @@ func interrupt() -> void:
 	_start_recover()
 
 
+## 예고든 돌진이든 끊고 쉬기로 보낸다(기둥에 박음).
+func stop() -> void:
+	interrupt()
+	if is_dashing():
+		_dash_left = 0.0
+		_start_recover()
+
+
 func contact_damage() -> int:
 	return _attack.damage if is_dashing() else 0
 

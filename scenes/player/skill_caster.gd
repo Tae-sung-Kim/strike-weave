@@ -24,8 +24,6 @@ var projectiles: ProjectilePool
 var effect_pool: EffectPool
 ## 바닥 자국 풀(Arena가 넣는다. 없으면 안 남긴다).
 var mark_pool: MarkPool
-## 속성 지형(불·물·번개 바닥). Arena가 넣는다. 비어 있으면 지형 효과 없음.
-var terrain: TerrainField
 var hit_spark: PackedScene
 var hit_burst: PackedScene
 var hit_burst_size: float = 1.0

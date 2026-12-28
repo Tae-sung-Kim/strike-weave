@@ -1,16 +1,15 @@
 class_name TerrainData
 extends Resource
-# 속성 지형 한 종류(불·물·번개 바닥). 그 위에서 공격하는 쪽의 같은 속성 공격은 세지고 반대 속성 공격은 약해진다(플레이어·적 모두).
+# 속성 지형 한 종류(불·물·번개 바닥). 밟으면 해로운 효과를 받고, enemy_status가 있으면 밟은 적이 그 상태에 걸려 콤보·반응의 첫 타가 된다.
 
 ## 지형 속성 이름표(ElementData.tag와 같다: fire, water, lightning).
 @export var tag: StringName
-## 이 지형에서 약해지는 반대 속성 이름표(비우면 없음).
-@export var opposite: StringName
-## 같은 속성 공격 배율, 반대 속성 공격 배율.
-@export var boost: float = 1.3
-@export var penalty: float = 0.7
 ## 바닥에 칠하는 색(반투명).
 @export var color: Color = Color(1, 1, 1, 0.2)
+# 형을 StatusEffect로 두면 적 데이터의 순환 참조와 물려 종료 때 리소스 누수 오류가 난다.
+## 밟은 적에게 거는 상태(StatusEffect. 불 = 화상, 비우면 없음). 같은 적에게는 status_interval초마다 한 번. 보스와 같은 속성 적은 제외.
+@export var enemy_status: Resource
+@export var status_interval: float = 3.0
 ## 이 지형 안에 서 있으면 입는 화상: 최대 체력 비율(0 = 없음)을 burn_interval초마다 입는다(플레이어·적 모두, 같은 속성 적과 보스는 제외).
 @export_range(0.0, 0.2) var burn_percent: float = 0.0
 @export var burn_interval: float = 1.0

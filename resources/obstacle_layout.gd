@@ -1,11 +1,13 @@
 class_name ObstacleLayout
 extends Resource
-# 맵 장애물 배치. 기둥(돌)과 나무 두 종류. 모두 플레이어·적 몸과 적 투사체는 막고, 플레이어 투사체는 통과한다.
+# 맵 장애물 배치. 기둥(돌)과 나무 두 종류. 모두 몸·투사체·근접 공격을 막는다. 세게 밀리거나 돌진하다 박은 적은 다친다(EnemySlam).
 # 나무만 그림자가 있어서, 그림자 안에 있으면 맞는 공격이 빗나갈 수 있다.
 
 ## 기둥 위치(아레나 좌표)와 반지름(px). 작을수록 적이 걸리지 않고 돌아간다.
 @export var positions: Array[Vector2] = []
 @export var radius: float = 12.0
+## 기둥 가운데 이만큼은 금이 가 있어 적이 박으면 부서진다.
+@export var cracked_count: int = 2
 ## 나무 위치와 줄기 반지름(px).
 @export var tree_positions: Array[Vector2] = []
 @export var tree_radius: float = 10.0

@@ -86,7 +86,6 @@ func _ready() -> void:
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = inside
 	player.health.shadows = shadows
-	player.caster.terrain = terrain
 	player.health.terrain = terrain
 	pool.projectiles = projectile_pool
 	pool.effects = effect_pool

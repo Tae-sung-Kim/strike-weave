@@ -71,6 +71,7 @@ var _phase: int = 0
 var _phase_speed: float = 1.0
 var _status: StatusTracker = StatusTracker.new()
 var _shield: EnemyShield
+var _slam: EnemySlam
 ## 공중 저글링: 다시 띄운 횟수, 첫 띄움 뒤 공중 시간, 착지 경직(공중 효과 값).
 var _juggle: EnemyJuggle = EnemyJuggle.new()
 
@@ -89,6 +90,8 @@ func _ready() -> void:
 	attacker.patched.connect(_on_patched)
 	_shield = EnemyShield.new()
 	add_child(_shield)
+	_slam = EnemySlam.new()
+	add_child(_slam)
 	reset()
 
 
@@ -121,6 +124,8 @@ func reset() -> void:
 		Detail.refresh(animator.body)
 	_style.apply(data.element)
 	_shield.setup(data)
+	_slam.reset()
+	_slam.scale = Vector2.ONE * body_scale()
 	# 큰 적(탱커·보스)은 충돌체도 같이 키운다.
 	collision.scale = Vector2.ONE * body_scale()
 	attacker.reset(data.attack, data.attack_cycle)
@@ -135,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	_terrain_fx.update_burn(delta)
 	if _dead:
 		return
+	_terrain_fx.update_status(delta)
 	_terrain_fx.update_shock(delta)
 	_terrain_fx.update_poison(delta)
 	if _dead:
@@ -151,8 +157,12 @@ func _physics_process(delta: float) -> void:
 		move = attacker.update(delta, to_target, data.move_speed * attacker.speed_scale * (hazards.speed_scale_at(global_position) if hazards != null else 1.0) * (terrain.speed_scale_at(global_position, data.element) if terrain != null and not data.is_boss else 1.0))
 	var push: Vector2 = terrain.push_at(global_position, data.element) if terrain != null and not data.is_boss else Vector2.ZERO
 	velocity = move + _knockback + push
+	var pushed: Vector2 = _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, Feel.config.knockback_decay * delta)
 	move_and_slide()
+	_slam.check(self, pushed, move if attacker.is_dashing() else Vector2.ZERO, delta)
+	if _dead:
+		return
 	if target != null:
 		_shield.face(target.global_position - global_position, delta)
 	if not _status.stunned():  # 공중 상태의 띄운 몸을 걷기 흔들림이 덮어쓰지 않게
@@ -270,6 +280,22 @@ func mark_blocked() -> void:
 	_blocked_time = RunManager.game_time()
 
 
+func has_status(kind: StatusEffect.Kind) -> bool:
+	return _status.has(kind)
+
+
+## 기둥·벽에 박았다(EnemySlam). normal = 벽이 미는 방향. 공격을 끊고 stun초 동안 멈춘다.
+func slammed_into(normal: Vector2, amount: int, stun: float) -> void:
+	_knockback = Vector2.ZERO
+	attacker.stop()
+	_hitstun_left = maxf(_hitstun_left, stun)
+	animator.shake(body_scale(), -normal)
+	Events.damage_dealt.emit(amount, global_position, 1.0, false)
+	Events.reaction_triggered.emit(tr("POPUP_SLAM"), global_position, Color(1, 0.85, 0.5))
+	Sfx.play(&"slam")
+	lose_hp(amount)
+
+
 ## 예고 중이면 공격을 끊는다(끊는 스킬에 맞았을 때).
 func interrupt_attack() -> void:
 	attacker.interrupt()
@@ -295,7 +321,8 @@ func take_damage(amount: int, knockback: Vector2, combo_multiplier: float = 1.0,
 	lose_hp(amount)
 	if not _dead:
 		animator.shake(body_scale(), knockback if knockback != Vector2.ZERO else Vector2.UP)
-		_hitstun_left = HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist)
+		# 박아서 기절한 적을 때려도 기절이 짧아지지 않게.
+		_hitstun_left = maxf(_hitstun_left, HitReaction.hitstun(Feel.config.hitstun_duration, data.knockback_resist))
 
 
 ## 체력만 깎는다(번쩍임, 보스 체력·단계, 사망). take_damage와 출혈이 같이 쓴다.
@@ -333,6 +360,7 @@ func _die() -> void:
 	status_marks.show_state(null, body_scale())
 	collision.set_deferred("disabled", true)
 	_shield.clear()
+	_slam.reset()
 	attacker.reset(data.attack, data.attack_cycle)
 	if data.death_summon != null:
 		summon_requested.emit(data.death_summon, global_position)

@@ -30,7 +30,7 @@ var _steal_used: int = 0
 var _steal_window: float = 0.0
 ## 나무 그림자(빗나감 판정). Arena가 넣는다. 비어 있으면 그림자 없음.
 var shadows: ShadowField
-## 속성 지형. Arena가 넣는다. 속성 있는 적의 공격에 지형 배율을 곱한다.
+## 속성 지형. Arena가 넣는다. 화상·독과 땅 균열(받는 대미지)에 쓴다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
 var _poison_left: float = 0.0
@@ -155,7 +155,7 @@ func take_hit(amount: int, from: Vector2, source: Enemy = null) -> HitResult:
 		_invuln_left = miss_invuln_time
 		Events.attack_missed.emit(global_position)
 		return HitResult.MISSED
-	_take_damage(roundi(amount * enemy_power * _boss_scale(source) * _terrain_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
+	_take_damage(roundi(amount * enemy_power * _boss_scale(source) * (terrain.damage_taken_scale_at(global_position) if terrain != null else 1.0)), from)
 	return HitResult.HIT
 
 
@@ -242,13 +242,6 @@ func _die() -> void:
 	visual.visible = true
 	died.emit()
 	Events.player_died.emit()
-
-
-## 속성 있는 적이 선 자리의 지형 배율(같은 속성이면 세지고 반대면 약해짐). 속성 없는 적이나 지형 없음은 1.
-func _terrain_scale(source: Enemy) -> float:
-	if terrain == null or source == null or source.data.element == &"":
-		return 1.0
-	return terrain.multiplier_at(source.global_position, [source.data.element] as Array[StringName])
 
 
 ## 보스에게 맞으면 boss_guard만큼 덜 아프다.

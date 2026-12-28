@@ -22,12 +22,12 @@ func place_obstacles() -> void:
 		taken.append_array(pillar_positions)
 		tree_positions = ObstaclePlacer.place(rng.randi_range(a.obstacles.tree_count, maxi(a.obstacles.tree_count, a.obstacles.tree_count_max)), a.obstacles.area, a.obstacles.center, a.obstacles.center_clear, a.obstacles.min_gap, taken, rng, 30, a.inside)
 	if a.pillar_scene != null:
-		for pos in pillar_positions:
+		for i in pillar_positions.size():
 			var pillar: Pillar = a.pillar_scene.instantiate() as Pillar
 			a.add_child(pillar)
 			a.map_nodes.append(pillar)
-			pillar.position = pos
-			pillar.setup(a.obstacles.radius)
+			pillar.position = pillar_positions[i]
+			pillar.setup(a.obstacles.radius, i < a.obstacles.cracked_count)
 	var centers: Array[Vector2] = []
 	var trees: Array[TreeObstacle] = []
 	if a.tree_scene != null:
