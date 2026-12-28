@@ -30,11 +30,16 @@ static func success_rate(weapon: WeaponData, level: int, bonus: float = 0.0) -> 
 	return Pity.apply(clampf(weapon.success_rates[level], 0.0, 1.0), bonus)
 
 
-## 한 번 강화해 본 결과(비용·재화 검사는 부르는 쪽). 실패는 drop_from_level 이상이고 0보다 크면 하락.
+## level에서 실패하면 한 단계 떨어지는가: drop_from_level 이상이고, 지켜지는 단계(hold_levels)가 아니다.
+static func drops_on_fail(weapon: WeaponData, level: int) -> bool:
+	return level > 0 and level >= weapon.drop_from_level and not weapon.hold_levels.has(level)
+
+
+## 한 번 강화해 본 결과(비용·재화 검사는 부르는 쪽).
 static func roll(weapon: WeaponData, level: int, rng: RandomNumberGenerator, bonus: float = 0.0) -> Result:
 	if rng.randf() < success_rate(weapon, level, bonus):
 		return Result.SUCCESS
-	return Result.DROP if level >= weapon.drop_from_level and level > 0 else Result.FAIL
+	return Result.DROP if drops_on_fail(weapon, level) else Result.FAIL
 
 
 ## 결과에 따른 새 단계.

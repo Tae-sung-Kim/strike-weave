@@ -626,7 +626,7 @@ GUIDE_GEAR_INTRO,"장신구는 하나하나 수치가 달라요.\n· 기본 능�
 GUIDE_GEAR_RULES,"· 판매: 일반 %d · 전리품 %d 재화\n· 조합: 같은 부위 %d개 + %d 재화 → 같은 부위 새 장신구 (재료가 모두 보스 전리품이면 전리품)\n· 보관: 최대 %d개 (넘치면 자동 판매)","· Sell: %d normal · %d trophy\n· Fuse: %d of the same slot + %d gold → a new one of that slot (a trophy if all three are trophies)\n· Storage: up to %d (extra is sold)"
 GUIDE_GEAR_AFFIXES,추가 옵션 종류,Extra options
 GUIDE_GEAR_STAGE,"· 단계가 높을수록 좋은 수치가 나와요: %d단계까지는 범위의 %s%%, %d단계까지는 %s%%까지, 그 뒤는 최대까지","· Higher stages roll better stats: through stage %d up to %s%% of the range, through stage %d up to %s%%, then the full range"
-GUIDE_LOW_STAGE,"· 무기 강화(3·5·8·10·12·15강)에 비해 단계가 너무 낮으면 아이템이 덜 나오거나 안 나와요. 더 높은 단계로 가 보세요.","· If the stage is too low for your weapon upgrade (+3, 5, 8, 10, 12, 15), items drop less or not at all. Try a higher stage."
+GUIDE_LOW_STAGE,"· 무기 강화(%s강)에 비해 단계가 너무 낮으면 아이템이 덜 나오거나 안 나와요. 더 높은 단계로 가 보세요.","· If the stage is too low for your weapon upgrade (+%s), items drop less or not at all. Try a higher stage."
 GUIDE_MODE_STAGE,"단계를 하나씩 깨며 내려가요.\n· 죽을 때까지 이어지고, 무기마다 진행이 따로 저장돼요.\n· 보스 단계를 깨면 다음 시련이 열려요.","Clear stages one by one until you fall.\n· Progress is saved per weapon.\n· Beating a boss stage unlocks the next trial."
 GUIDE_MODE_RUSH,"보스 %d마리를 연달아 잡는 도전이에요.\n· 기록은 판 전체 시간이에요.","Fight %d bosses back to back.\n· The record is your total time."
 GUIDE_AWAKEN,"· 각성 1~%d: 한 단계마다 보스 체력이 %d%%씩 곱으로 늘어요 (최대 +%d%%). 공격력은 더 천천히 올라요.\n· 판 보상은 각성마다 +%d%%씩 더해져요.\n· 보스 러시를 이기면 다음 각성이 열려요.","· Awakening 1-%d: boss health grows %d%% per level, compounding (up to +%d%%). Their damage grows more slowly.\n· Run rewards gain +%d%% per level.\n· Win a Boss Rush to unlock the next level."

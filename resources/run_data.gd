@@ -29,8 +29,8 @@ extends Resource
 @export var accessories: Array[AccessoryData] = []
 ## 드랍이 장신구일 확률(먼저 판정, 나머지는 룬·스킬 조각). 단계 보스의 장신구는 GameMode.boss_accessory_chance.
 @export_range(0.0, 1.0) var accessory_drop_ratio: float = 0.08
-## 약한 단계 반복 방지: 무기 특수 효과 단계(WeaponData.bonus_levels: 3·5·8·10·12·15강)를 하나 넘을 때마다 드랍이 온전히 나오는 가장 낮은 단계.
-@export var loot_full_stages: PackedInt32Array = PackedInt32Array([3, 5, 8, 11, 16, 20])
+## 약한 단계 반복 방지: 무기 특수 효과 단계(WeaponData.bonus_levels)를 하나 넘을 때마다 드랍이 온전히 나오는 가장 낮은 단계.
+@export var loot_full_stages: PackedInt32Array = PackedInt32Array([3, 5, 8, 11, 16, 20, 25, 30])
 ## 그보다 낮은 단계의 드랍 확률 배율과, 몇 단계 차이까지 그 배율인가(더 낮으면 0).
 @export_range(0.0, 1.0) var loot_low_scale: float = 0.3
 @export var loot_low_gap: int = 5

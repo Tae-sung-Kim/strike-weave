@@ -5,8 +5,8 @@ extends RefCounted
 
 ## 판 보상을 재화에 더하고, 이번 판 드랍을 보관함에 넣고 저장한다. 더한 재화를 돌려준다.
 ## cleared = 지나온 웨이브 수(시간 초과로 넘긴 웨이브도 센다. 승리면 마지막 웨이브까지).
-static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: GameMode, tier: DifficultyData, tier_index: int, drops: Array[Resource], bonus: int = 0) -> int:
-	var reward: int = RunReward.total(kills, cleared, victory, run, mode, tier, tier_index) + bonus
+static func grant(kills: int, cleared: int, victory: bool, run: RunData, mode: GameMode, tier: DifficultyData, tier_index: int, drops: Array[Resource], bonus: int = 0, extra: float = 0.0) -> int:
+	var reward: int = RunReward.total(kills, cleared, victory, run, mode, tier, tier_index, extra) + bonus
 	# 자기 단계를 가진 모드(보스 러시 각성)는 판을 이기면 다음 단계가 열린다.
 	if mode.tier_count > 0:
 		SaveManager.record_run_tier(tier_index, mode.tier_count, victory, mode)

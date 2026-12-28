@@ -30,6 +30,8 @@ extends Resource
 @export var power_quad: float = 0.003
 
 @export_group("Reward")
+## 처치·단계 보상이 단계마다 더 느는 비율(0.1 = 단계마다 +10%씩 더하기, 1단계는 그대로).
+@export var reward_per_stage: float = 0.1
 ## 처음 클리어한 단계에 한 번만 주는 보너스 = base + per_stage × 단계.
 @export var first_clear_base: int = 50
 @export var first_clear_per_stage: int = 10

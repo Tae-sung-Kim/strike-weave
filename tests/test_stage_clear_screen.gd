@@ -77,7 +77,7 @@ func test_retry_selects_the_cleared_stage_as_start() -> void:
 	Events.stage_clear_chosen.emit(&"retry")
 	await get_tree().process_frame
 	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 3, "방금 깬 3단계부터 다시")
-	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index(), RunReward.stage_extra(RunManager.RUN.reward_per_wave, 3, RunManager.mode().stage_spec))
 	assert_eq(SaveManager.get_currency(), expected, "방금 깬 3단계까지 웨이브 보상에 들어간다")
 	assert_eq(SaveManager.data["achievements"]["stats"].get(AchievementRules.RUNS, 0.0), 1.0, "다시 도전도 판 수에 센다")
 
@@ -96,7 +96,7 @@ func test_menu_keeps_rewards_and_selects_next_stage() -> void:
 	await get_tree().process_frame
 	assert_true(RunManager._ended, "메인으로 고르면 판이 끝난다")
 	assert_eq(SaveManager.selected_stage(RunManager.weapon_id()), 4, "다음에 시작하면 4단계부터")
-	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	var expected: int = RunReward.total(RunManager._kills, 3, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index(), RunReward.stage_extra(RunManager.RUN.reward_per_wave, 3, RunManager.mode().stage_spec))
 	assert_eq(SaveManager.get_currency(), expected, "깬 단계까지 보상은 받는다")
 
 
@@ -145,7 +145,7 @@ func test_clear_window_reward_counts_the_cleared_stage() -> void:
 	RunManager._start_index = 2
 	Events.wave_cleared.emit(2)
 	await get_tree().process_frame
-	var expected: int = RunReward.total(RunManager._kills, 1, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index())
+	var expected: int = RunReward.total(RunManager._kills, 1, false, RunManager.RUN, RunManager.mode(), RunManager.tier(), RunManager.tier_index(), RunReward.stage_extra(RunManager.RUN.reward_per_wave, 3, RunManager.mode().stage_spec))
 	assert_eq(_offered[0]["reward"], expected, "방금 깬 단계 보상이 창에 바로 보인다")
 	Events.stage_clear_chosen.emit(&"menu")
 	await get_tree().process_frame

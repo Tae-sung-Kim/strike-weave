@@ -13,6 +13,9 @@ extends PanelContainer
 @export var label_width: float = 90.0
 @export var value_wrap_width: float = 128.0
 @export var bonus_label_width: float = 34.0
+## 단계 보너스 글자 크기와 줄 간격(8줄이 스크롤 없이 한눈에 보이게).
+@export var bonus_font_size: int = 9
+@export var bonus_line_gap: int = 0
 ## 단계 보너스 상자의 폭(가장 긴 보너스 글자가 들어가는 크기).
 @export var bonus_box_width: float = 170.0
 ## 상세 칸 항목 이름(번역 키)과 안 산 무기·최대 단계 글자.
@@ -116,7 +119,7 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 		var rate: int = roundi(WeaponUpgrade.success_rate(weapon, level, SaveManager.tx.pity_bonus("w:" + String(weapon.id), run)) * 100.0)
 		_add_row(_next_grid, stat_cost, NumberFormat.group(cost), Color.WHITE if _currency >= cost else short_color)
 		_add_row(_next_grid, stat_rate, "%d%%" % rate, safe_color if rate >= 100 else (risky_color if rate >= 50 else short_color))
-		if level >= weapon.drop_from_level and rate < 100:
+		if WeaponUpgrade.drops_on_fail(weapon, level) and rate < 100:
 			_warn_label.text = tr(drop_warning).trim_prefix(" · ")
 
 
@@ -158,7 +161,10 @@ func _add_row(grid: GridContainer, title: String, value: String, color: Color) -
 	right.add_theme_color_override("font_color", color)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# 긴 설명(지팡이 집중 등)은 단어 단위로만 줄바꿈한다(Godot 자동 줄바꿈은 한글 단어를 가름).
-	if grid != _bonus_grid:
+	if grid == _bonus_grid:
+		left.add_theme_font_size_override("font_size", bonus_font_size)
+		right.add_theme_font_size_override("font_size", bonus_font_size)
+	else:
 		right.text = TextWrap.wrap_words(value, right.get_theme_default_font(), right.get_theme_default_font_size(), value_wrap_width)
 	grid.add_child(right)
 ## 상세 칸 뼈대를 코드로 만든다: 이름 줄 + 강화 칸 + 구분선 + 능력치 + "다음 강화" 상자.
@@ -209,7 +215,7 @@ func _build() -> void:
 	_bonus_grid = GridContainer.new()
 	_bonus_grid.columns = 2
 	_bonus_grid.add_theme_constant_override("h_separation", 16)
-	_bonus_grid.add_theme_constant_override("v_separation", 1)
+	_bonus_grid.add_theme_constant_override("v_separation", bonus_line_gap)
 	_bonus_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# 보너스 상자는 글자 길이만큼만 차지하고(옆으로 넘치지 않게), 남는 폭은 능력치 상자가 쓴다.
 	var bonus_box: PanelContainer = _section(row, section_bonus, _bonus_grid, true)

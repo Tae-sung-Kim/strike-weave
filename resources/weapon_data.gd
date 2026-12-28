@@ -64,7 +64,7 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 
 @export_group("Upgrade")
 ## 판 밖 영구 강화(실패·하락 있음). 지금 단계는 세이브(SaveManager)에 있다. 대미지 = base_damage + 단계 × damage_per_level.
-@export var max_level: int = 15
+@export var max_level: int = 20
 @export var damage_per_level: int = 2
 ## upgrade_costs[n] = n단계 → n+1단계 비용.
 @export var upgrade_costs: PackedInt32Array = PackedInt32Array()
@@ -72,6 +72,8 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 @export var success_rates: PackedFloat32Array = PackedFloat32Array()
 ## 이 단계 이상에서 실패하면 한 단계 떨어진다(그 아래는 재화만 잃는다). 0강 초기화(파괴)는 없다.
 @export var drop_from_level: int = 99
+## 한 번 닿으면 실패해도 그 아래로 안 떨어지는 단계.
+@export var hold_levels: PackedInt32Array = PackedInt32Array([12, 15, 18])
 ## 보스 러시의 적 체력 = 원래 값 × (지금 대미지 ÷ 0강 대미지). 공격력은 안 오른다. 단계·무한 모드에는 쓰지 않는다.
 @export var enemies_scale_with_level: bool = true
 ## 이 무기의 평타. 무기 종류마다 평타가 다르다.

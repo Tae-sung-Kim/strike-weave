@@ -80,7 +80,7 @@ func test_enemy_power_matches_weapon_ratio() -> void:
 
 func test_default_weapon_data() -> void:
 	var d: WeaponData = load("res://data/weapons/default.tres")
-	assert_eq(d.max_level, 15)
+	assert_eq(d.max_level, 20)
 	assert_eq(d.upgrade_costs.size(), d.max_level, "단계마다 비용")
 	assert_eq(d.success_rates.size(), d.max_level, "단계마다 성공률")
 
@@ -92,3 +92,11 @@ func test_all_weapons_tables_match_max_level() -> void:
 		assert_eq(w.success_rates.size(), w.max_level, "%s 성공률 수" % id)
 		assert_eq(w.bonus_levels.size(), w.bonus_kinds.size(), "%s 보너스 종류 수" % id)
 		assert_eq(w.bonus_levels.size(), w.bonus_values.size(), "%s 보너스 값 수" % id)
+
+
+## 12·15·18강은 한 번 닿으면 실패해도 안 떨어진다(2026-12-28 사용자).
+func test_hold_levels_do_not_drop() -> void:
+	for id in ["default", "staff", "bow", "scepter", "battle_mage", "sniper"]:
+		var w: WeaponData = load("res://data/weapons/%s.tres" % id)
+		for level in w.max_level:
+			assert_eq(WeaponUpgrade.drops_on_fail(w, level), level in [11, 13, 14, 16, 17, 19], "%s %d강" % [id, level])

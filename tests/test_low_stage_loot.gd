@@ -2,7 +2,7 @@ extends GutTest
 # 약한 단계 반복 방지: 무기 강화 구간에 따른 드랍 배율, 단계별 장신구 수치 상한(2026-12-28 사용자).
 
 const RUN: RunData = preload("res://data/waves/run_default.tres")
-const LEVELS: PackedInt32Array = [3, 5, 8, 10, 12, 15]
+const LEVELS: PackedInt32Array = [3, 5, 8, 10, 12, 15, 18, 20]
 
 
 func test_scale_changes_only_at_bonus_levels() -> void:
@@ -13,6 +13,8 @@ func test_scale_changes_only_at_bonus_levels() -> void:
 	for level in [12, 13, 15]:
 		assert_eq(Loot.stage_scale(level, LEVELS, 10, RUN), 0.0, "10단계 반복은 안 나온다 %d강" % level)
 	assert_eq(Loot.stage_scale(15, LEVELS, 20, RUN), 1.0, "20단계부터는 15강도 그대로")
+	assert_eq(Loot.stage_scale(20, LEVELS, 30, RUN), 1.0)
+	assert_eq(Loot.stage_scale(20, LEVELS, 20, RUN), 0.0)
 	assert_eq(Loot.stage_scale(0, LEVELS, 1, RUN), 1.0)
 
 

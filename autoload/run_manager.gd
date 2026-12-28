@@ -170,7 +170,7 @@ func clear_time() -> float:
 
 ## 지금까지 쌓인 판 보상(승리 보너스 제외). just_cleared = 방금 깬 웨이브(아직 다음으로 안 넘어감)도 센다.
 func pending_reward(just_cleared: bool = false) -> int:
-	return RunReward.total(_kills - stages.banked_kills, _unbanked_waves(just_cleared), false, RUN, mode(), tier(), tier_index()) + stages.stage_bonus
+	return RunReward.total(_kills - stages.banked_kills, _unbanked_waves(just_cleared), false, RUN, mode(), tier(), tier_index(), stages.extra_kills + stages.extra_waves) + stages.stage_bonus
 
 
 ## 아직 받지 않은 지나온 웨이브 수.
@@ -189,6 +189,7 @@ func _on_enemy_died(data: EnemyData, at: Vector2) -> void:
 	if _ended:
 		return
 	_kills += 1
+	stages.count_kill()
 	Events.reward_changed.emit(pending_reward())
 	_roll_loot(data, at)
 
@@ -212,6 +213,8 @@ func _on_wave_timed_out(wave_index: int) -> void:
 		return
 	if mode().endless:
 		_endless.failed += 1
+	else:
+		stages.count_wave()
 	_wave_index += 1
 	_start_wave()
 
@@ -264,7 +267,7 @@ func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
 		EndlessProgress.claim_bonus(SaveManager.data["weapon_stages"], weapon_id(), stages.bonus_stage)
 		stages.bonus_stage = 0
 	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
-	return RunSettlement.grant(_kills - stages.banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, stages.stage_bonus)
+	return RunSettlement.grant(_kills - stages.banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, stages.stage_bonus, stages.extra_kills + stages.extra_waves)
 
 
 ## 판을 떠난다: 다시 하기면 새 판, 아니면 메인으로.

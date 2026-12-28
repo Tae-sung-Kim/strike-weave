@@ -12,6 +12,9 @@ var bonus_stage: int = 0
 ## 단계 모드에서 "다음 단계"를 고를 때 그때까지 번 것을 바로 받는다. 이미 받은 처치·웨이브 수(그만두면 그 뒤 것만 잃는다).
 var banked_kills: int = 0
 var banked_waves: int = 0
+## 아직 안 받은 높은 단계 추가 보상(RunReward.stage_extra의 합): 처치 몫, 단계 몫.
+var extra_kills: float = 0.0
+var extra_waves: float = 0.0
 ## 지금 방의 속성 지역(지역을 안 쓰는 모드는 null).
 var zone: RoomZone
 
@@ -26,11 +29,22 @@ func reset() -> void:
 	bonus_stage = 0
 	banked_kills = 0
 	banked_waves = 0
+	extra_kills = 0.0
+	extra_waves = 0.0
 
 
 func set_zone(new_zone: RoomZone) -> void:
 	zone = new_zone
 	Events.zone_changed.emit(new_zone)
+
+
+## 지금 단계에서 적을 하나 잡았다 / 지금 단계를 지나왔다(다음으로 넘어가기 전에 부른다).
+func count_kill() -> void:
+	extra_kills += RunReward.stage_extra(m.RUN.reward_per_kill, m._wave_index + 1, m.mode().stage_spec)
+
+
+func count_wave() -> void:
+	extra_waves += RunReward.stage_extra(m.RUN.reward_per_wave * m.mode().loot_scale, m._wave_index + 1, m.mode().stage_spec)
 
 
 ## 판을 시작할 웨이브 번호(0부터). 단계 모드는 이 무기의 고른 시작 단계 - 1, 그 밖에는 0.
@@ -48,6 +62,7 @@ func on_wave_cleared(wave_index: int) -> void:
 	if m._ended or wave_index != m._wave_index:
 		return
 	var mode: GameMode = m.mode()
+	count_wave()
 	# 무한 모드는 단계별 시간 기록을 남기지 않는다(기록은 클리어한 가장 높은 단계).
 	if mode.endless:
 		m._ledger.last_cleared = m._wave_index + 1
@@ -114,7 +129,7 @@ func _offer_stage_clear(run_id: int) -> StringName:
 	m._choosing = true
 	m.get_tree().paused = true
 	var ledger: RunLedger = m._ledger
-	Events.stage_clear_offered.emit({"stage": ledger.last_cleared, "time": ledger.last_clear_time, "best": ledger.best_time(m.mode(), m.weapon_id()), "new_record": ledger.last_hit.get("changed", false), "reward": m.pending_reward(true), "kill_reward": RunReward.total(m._kills - banked_kills, 0, false, m.RUN, m.mode(), m.tier(), m.tier_index()), "first_bonus": stage_bonus, "currency": SaveManager.get_currency(), "drops": m._drops.duplicate()})
+	Events.stage_clear_offered.emit({"stage": ledger.last_cleared, "time": ledger.last_clear_time, "best": ledger.best_time(m.mode(), m.weapon_id()), "new_record": ledger.last_hit.get("changed", false), "reward": m.pending_reward(true), "kill_reward": RunReward.total(m._kills - banked_kills, 0, false, m.RUN, m.mode(), m.tier(), m.tier_index(), extra_kills), "first_bonus": stage_bonus, "currency": SaveManager.get_currency(), "drops": m._drops.duplicate()})
 	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != m._run_id:
 		return &"stale"
@@ -143,6 +158,8 @@ func _bank_cleared_stage() -> void:
 	m._grant_reward(false, true)
 	banked_kills = m._kills
 	banked_waves = m._wave_index - m._start_index + 1
+	extra_kills = 0.0
+	extra_waves = 0.0
 	stage_bonus = 0
 	m._drops.clear()
 	Events.bag_changed.emit(m._drops)
