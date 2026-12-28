@@ -168,7 +168,7 @@ func start_cooldown(index: int, cooldown: float) -> void:
 
 
 ## 콤보로 스킬 쿨타임이 줄었다(방금 쓴 칸과 회피 칸은 그대로). 줄어든 칸이 잠깐 번쩍인다.
-func cut_cooldowns(seconds: float, used: SkillData) -> void:
+func cut_cooldowns(ratio: float, used: SkillData) -> void:
 	if _cut_tween != null and _cut_tween.is_valid():
 		_cut_tween.kill()
 	_cut_tween = null
@@ -178,7 +178,7 @@ func cut_cooldowns(seconds: float, used: SkillData) -> void:
 		if _cooldown_left[i] <= 0.0 or _last_skills[i] == used:
 			continue
 		# 0으로 만들면 _process가 글자·가림막을 지우지 않으므로 아주 조금 남긴다.
-		_cooldown_left[i] = maxf(0.001, _cooldown_left[i] - seconds)
+		_cooldown_left[i] = maxf(0.001, _cooldown_left[i] - _cooldown_total[i] * ratio)
 		slot.modulate = cut_flash
 		if _cut_tween == null:
 			_cut_tween = create_tween().set_parallel(true)

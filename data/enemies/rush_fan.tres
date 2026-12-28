@@ -11,7 +11,7 @@
 script = ExtResource("1_enemy")
 id = &"rush_fan"
 display_name = "ENEMY_RUSH_FAN"
-max_hp = 800
+max_hp = 960
 move_speed = 22.0
 contact_damage = 0
 scene = ExtResource("2_scene")

@@ -608,7 +608,7 @@ GUIDE_COMBO_BODY,"· 같은 적에게 스킬을 %s초 안에 이어 맞히면 �
 GUIDE_MULT_RANGE,"· 최종 배율 = 순서 콤보 × 속성 상성 (×%s~×%s로 제한)","· Final multiplier = combo order × affinity (clamped to ×%s-×%s)"
 GUIDE_BOOST,"· 스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스킬이 여러 발로 강화돼요.","· Chain %d or more skills in a row and every skill fires extra copies."
 GUIDE_NO_RUNE,"· 룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요.","· Skills without a rune deal %d%% more damage."
-GUIDE_COMBO_CUT,"· 순서가 맞으면 나머지 스킬 쿨타임이 %s초 줄어요 (금색으로 빛나는 스킬, 한 번 쓸 때 한 번).","· A matching order cuts your other skill cooldowns by %ss (skills glowing gold, once per use)."
+GUIDE_COMBO_CUT,"· 순서가 맞으면 나머지 스킬 쿨타임이 %d%% 줄어요 (금색으로 빛나는 스킬, 한 번 쓸 때 한 번).","· A matching order cuts your other skill cooldowns by %d%% (skills glowing gold, once per use)."
 GUIDE_BASIC_ATTACK,"· 평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","· Basic attacks deal fixed damage and do not affect combo order."
 GUIDE_DODGE,"· 회피하는 순간 아주 짧게 무적이 돼요.\n· 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요.","· Dodging grants a brief moment of invincibility.\n· Dodge right as an attack lands for a Perfect Dodge (brief slow-motion)."
 GUIDE_QUIT,"· 단계 모드: 일시정지에서 그만두면 지금 단계에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요). 단계를 깰 때마다 그때까지 번 것은 바로 받아요.\n· 무한 모드: 나가도 번 것을 모두 받아요.","· Stage Mode: quitting from the pause menu forfeits the gold and items from the current stage (falling in battle keeps them). Each stage you clear pays out right away.\n· Endless Mode: quitting keeps everything you earned."

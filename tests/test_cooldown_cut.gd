@@ -36,8 +36,8 @@ func _enemy(id: String = "tank") -> Enemy:
 
 
 func test_good_order_cuts_the_other_skills_once_per_use() -> void:
-	var cut: float = player.combo_table.bonus_cooldown_cut
-	assert_eq(cut, 2.0)
+	var cut: float = player.combo_table.bonus_cooldown_ratio
+	assert_eq(cut, 0.4)
 	var first: Enemy = _enemy()
 	var second: Enemy = _enemy()
 	player.caster._can_cut = {SLASH: {}, THRUST: {}}
@@ -47,7 +47,9 @@ func test_good_order_cuts_the_other_skills_once_per_use() -> void:
 	player.caster._hit.hit(first, THRUST)
 	player.caster._hit.hit(second, THRUST)
 	assert_signal_emit_count(Events, "cooldowns_cut", 1, "두 마리를 맞혀도 한 번")
-	assert_eq(player._cooldowns, [3.0, 5.0, 0.0, 0.0, 0.0] as Array[float], "방금 쓴 찌르기는 그대로, 0 아래로는 안 감")
+	assert_almost_eq(player._cooldowns[0], 5.0 - SLASH.cooldown * cut, 0.001, "각자 전체 쿨타임의 비율만큼")
+	assert_eq(player._cooldowns[1], 5.0, "방금 쓴 찌르기는 그대로")
+	assert_eq(player._cooldowns[2], 0.0, "0 아래로는 안 감")
 
 
 func test_bad_order_and_affinity_alone_do_not_cut() -> void:
@@ -74,9 +76,10 @@ func test_slot_bar_follows_and_flashes() -> void:
 	add_child_autofree(bar)
 	bar.build([SLASH, THRUST, WAVE] as Array[SkillData])
 	for i in 3:
-		bar.start_cooldown(i, 1.5 if i == 2 else 5.0)
+		bar.start_cooldown(i, 5.0)
+	bar._cooldown_left[2] = 1.5
 	bar.start_cooldown(Player.SKILL_ACTIONS.size(), 4.0)
-	bar.cut_cooldowns(2.0, THRUST)
+	bar.cut_cooldowns(0.4, THRUST)
 	assert_almost_eq(bar._cooldown_left[0], 3.0, 0.001)
 	assert_almost_eq(bar._cooldown_left[1], 5.0, 0.001, "방금 쓴 칸")
 	assert_almost_eq(bar._cooldown_left[Player.SKILL_ACTIONS.size()], 4.0, 0.001, "회피는 그대로")
@@ -100,3 +103,19 @@ func test_multi_hit_skill_does_not_combo_with_itself() -> void:
 	player.caster._can_cut = {rain: {}}
 	player.caster._hit.hit(enemy, rain)
 	assert_signal_emit_count(Events, "cooldowns_cut", 1)
+
+
+## 표시(스킬 칸)와 실제 쿨타임이 같이 줄어든다.
+func test_bar_and_player_stay_in_step() -> void:
+	var bar: SkillSlotBar = SkillSlotBar.new()
+	add_child_autofree(bar)
+	var skills: Array[SkillData] = [SLASH, THRUST, WAVE, null, null]
+	bar.build(skills)
+	for i in 3:
+		player._cooldowns[i] = skills[i].cooldown
+		bar.start_cooldown(i, skills[i].cooldown)
+	Events.cooldowns_cut.connect(bar.cut_cooldowns)
+	Events.cooldowns_cut.emit(player.combo_table.bonus_cooldown_ratio, THRUST)
+	for i in 3:
+		assert_almost_eq(bar._cooldown_left[i], player._cooldowns[i], 0.001, "칸 %d" % i)
+	assert_almost_eq(player._cooldowns[2], WAVE.cooldown * 0.6, 0.001)

@@ -13,7 +13,7 @@
 script = ExtResource("1_enemy")
 id = &"boss_chain"
 display_name = "ENEMY_BOSS_CHAIN"
-max_hp = 1100
+max_hp = 1320
 move_speed = 24.0
 contact_damage = 0
 scene = ExtResource("2_scene")

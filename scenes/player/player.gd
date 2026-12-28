@@ -291,10 +291,10 @@ func _start_dodge() -> void:
 
 
 ## 순서 콤보를 맞히면 나머지 스킬 쿨타임이 줄어든다(방금 쓴 스킬과 회피는 그대로).
-func _on_cooldowns_cut(seconds: float, used: SkillData) -> void:
+func _on_cooldowns_cut(ratio: float, used: SkillData) -> void:
 	for i in _cooldowns.size():
-		if skills[i] != used:
-			_cooldowns[i] = maxf(0.0, _cooldowns[i] - seconds)
+		if skills[i] != null and skills[i] != used:
+			_cooldowns[i] = maxf(0.0, _cooldowns[i] - skills[i].cooldown * ratio)
 
 
 ## 다음 단계가 시작되면 스킬·회피 쿨타임을 모두 초기화한다.

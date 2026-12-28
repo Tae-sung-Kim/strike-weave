@@ -190,9 +190,9 @@ func cut_cooldowns(skill: SkillData, enemy: Enemy, good: bool) -> void:
 	if not _can_cut.has(skill) or _can_cut[skill].has(enemy.get_instance_id()):
 		return
 	_can_cut[skill][enemy.get_instance_id()] = true
-	if good and combo_table.bonus_cooldown_cut > 0.0:
+	if good and combo_table.bonus_cooldown_ratio > 0.0:
 		_can_cut.erase(skill)
-		Events.cooldowns_cut.emit(combo_table.bonus_cooldown_cut, skill)
+		Events.cooldowns_cut.emit(combo_table.bonus_cooldown_ratio, skill)
 
 
 ## 회피 등으로 진행 중인 돌진·막기·이펙트를 끊는다.
