@@ -71,6 +71,8 @@ func trophy_run_chance(tier: int) -> float:
 @export var quests: bool = false
 ## 단계 보상과 아이템 드랍 확률에 곱한다(무한 모드는 단계 모드보다 낮게).
 @export var loot_scale: float = 1.0
+## 단계의 보스가 장신구를 떨어뜨릴 확률(보스 러시는 trophy_* 확률을 쓴다).
+@export_range(0.0, 1.0) var boss_accessory_chance: float = 0.0
 ## 단계 모드에서 이 단계까지 클리어해야 열린다(0이면 처음부터).
 @export var unlock_after_stage: int = 0
 ## 무한 모드에서 보스를 잡은 뒤 다음 단계까지 쉬는 시간(초).

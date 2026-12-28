@@ -15,6 +15,7 @@ result_format = "RESULT_ENDLESS_BODY"
 end_text = "RESULT_ENDLESS_TITLE"
 random_zone = true
 stage_spec = ExtResource("2_spec")
+boss_accessory_chance = 0.3
 element_shard_chance = 0.05
 element_shard_pity_step = 0.01
 element_shard_pity_cap = 0.12

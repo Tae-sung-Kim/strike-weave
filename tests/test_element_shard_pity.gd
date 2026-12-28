@@ -53,3 +53,21 @@ func test_rush_shard_chance_is_per_run() -> void:
 			RunLoot.element_shard(Vector2.ZERO, rush, RunManager.RUN, rng)
 	Events.loot_dropped.disconnect(count)
 	assert_almost_eq(got[0] / 3000.0, rush.element_shard_chance, 0.02)
+
+
+## 단계·무한 모드의 보스 장신구는 확정이 아니라 데이터의 확률로 나온다(2026-12-28 사용자).
+func test_stage_boss_accessory_is_not_guaranteed() -> void:
+	var boss: EnemyData = load("res://data/enemies/boss.tres")
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	var got: Array[int] = [0]
+	var count: Callable = func(item: Resource, _at: Vector2) -> void: got[0] += 1 if item is AccessoryData else 0
+	Events.loot_dropped.connect(count)
+	for path in ["stage", "endless"]:
+		var mode: GameMode = load("res://data/modes/%s.tres" % path)
+		got[0] = 0
+		for i in 3000:
+			RunLoot.roll(boss, Vector2.ZERO, mode, RunManager.tier(), 0, null, RunManager.RUN, RunManager.RUN.skill_pool, RunManager.RUN.drop_runes, rng)
+		assert_almost_eq(got[0] / 3000.0, mode.boss_accessory_chance, 0.03, path)
+		assert_lt(mode.boss_accessory_chance, 0.5)
+	Events.loot_dropped.disconnect(count)

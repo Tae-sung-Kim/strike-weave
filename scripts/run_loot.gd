@@ -12,8 +12,8 @@ static func roll(data: EnemyData, at: Vector2, mode: GameMode, tier: DifficultyD
 	var runes: Array[ElementData] = ZoneBias.rune_pool(rune_pool, zone.element, zone.rune_weight) if zone != null else rune_pool
 	var normal: Array[AccessoryData] = Loot.accessories_of(run.accessories, false)
 	var item: Resource = Loot.roll(minf(1.0, data.drop_chance * tier.drop_scale * mode.loot_scale), skills, runes, run.rune_drop_ratio, rng, normal, run.accessory_drop_ratio)
-	# 단계 모드의 보스는 장신구를 반드시 떨어뜨린다.
-	if data.is_boss and mode.stage_spec != null:
+	# 단계·무한 모드의 보스 장신구.
+	if data.is_boss and rng.randf() < mode.boss_accessory_chance:
 		item = Loot.pick_accessory(normal, rng)
 	# 보스 러시의 보스는 낮은 확률로 보스 전리품(한 판 확률을 보스 수로 나눠 굴린다).
 	if data.is_boss and mode.boss_trophies and rng.randf() < Loot.per_try(mode.trophy_run_chance(tier_index), mode.waves.size()):
