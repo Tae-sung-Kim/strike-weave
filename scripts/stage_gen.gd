@@ -62,10 +62,12 @@ static func make(stage: int, spec: StageSpec) -> WaveData:
 		return bosses[(stage / spec.boss_every - 1) % bosses.size()]
 	var band: StageBand = band_for(stage, spec)
 	var source: Array[WaveEntry] = band.entries if band != null else []
+	var theme_scale: float = 1.0
 	if is_theme(stage, spec):
 		source = theme_for(stage, spec).entries
+		theme_scale = band.theme_scale if band != null else 1.0
 	var growth_from: int = band.from_stage if band != null else 1
-	var factor: float = minf(spec.count_cap, 1.0 + spec.count_growth * maxi(0, stage - growth_from))
+	var factor: float = minf(spec.count_cap, (1.0 + spec.count_growth * maxi(0, stage - growth_from)) * theme_scale)
 	var wave: WaveData = WaveData.new()
 	var entries: Array[WaveEntry] = []
 	for e in source:

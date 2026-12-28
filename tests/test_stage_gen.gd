@@ -27,7 +27,9 @@ func test_band_changes_composition_by_stage() -> void:
 	assert_eq(StageGen.band_for(1, spec).from_stage, 1)
 	assert_eq(StageGen.band_for(4, spec).from_stage, 4)
 	assert_eq(StageGen.band_for(10, spec).from_stage, 7)
-	assert_eq(StageGen.band_for(99, spec).from_stage, 22)
+	assert_eq(StageGen.band_for(30, spec).from_stage, 22)
+	assert_eq(StageGen.band_for(31, spec).from_stage, 31)
+	assert_eq(StageGen.band_for(99, spec).from_stage, 41)
 	assert_ne(_ids(StageGen.make(1, spec)), _ids(StageGen.make(5, spec)))
 
 
@@ -95,7 +97,7 @@ func test_every_stage_has_enemies_and_a_time_limit() -> void:
 
 
 func test_poison_enemies_appear_from_stage_7_in_every_band() -> void:
-	for stage in [7, 11, 17, 23]:
+	for stage in [7, 11, 17, 23, 31, 41]:
 		var has_poison: bool = false
 		for e in StageGen.make(stage, spec).entries:
 			has_poison = has_poison or e.enemy.element == &"poison"
@@ -114,3 +116,17 @@ func test_time_limit_follows_enemy_count_with_cap() -> void:
 	assert_eq(StageGen.time_for([e] as Array[WaveEntry], spec), 120.0, "최대에서 멈춤")
 	spec.time_margin = 0.0
 	assert_eq(StageGen.time_for([e] as Array[WaveEntry], spec), 120.0, "여유 0이면 고정")
+
+
+func _total(stage: int) -> int:
+	return StageGen.make(stage, spec).entries.reduce(func(sum: int, e: WaveEntry) -> int: return sum + e.count, 0)
+
+
+func test_deep_themes_appear_and_theme_counts_do_not_drop() -> void:
+	assert_eq(StageGen.theme_for(28, spec).id, &"assassin_pack")
+	assert_eq(StageGen.theme_for(32, spec).id, &"elite_guard")
+	# 구간이 바뀌어도 깊은 단계의 같은 테마가 얕은 단계보다 적지 않다.
+	assert_eq(StageGen.theme_for(12, spec).id, StageGen.theme_for(44, spec).id)
+	assert_gt(_total(44), _total(12))
+	assert_gt(_total(39), _total(31))
+	assert_gt(_total(49), _total(41))
