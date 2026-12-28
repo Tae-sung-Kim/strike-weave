@@ -3,7 +3,9 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 38
+const VERSION: int = 39
+## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
+const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "ice_lance": 300, "mana_pulse": 280}
 ## 설정 기본값. 켜기/끄기는 bool, volume·music_volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "music_on": true, "music_volume": 0.5, "sfx_on": true, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -226,6 +228,12 @@ static func migrate(data: Dictionary) -> Dictionary:
 	out["achievements"] = ach
 	# v36 → v37: quests(지금 나와 있는 의뢰와 고른 것).
 	out["quests"] = _clean_quests(out.get("quests", {}))
+	# v38 → v39: 무기 시작 스킬이 무료가 됐다. 산 적이 있으면 그때의 기본 가격을 돌려주고, 다른 스킬 가격을 올리는 산 개수에서 뺀다.
+	if _non_negative_int(data.get("version", 0)) < 39:
+		for id in NOW_FREE_SKILLS:
+			if out["unlocked_skills"].has(id):
+				out["unlocked_skills"].erase(id)
+				out["currency"] = mini(MAX_VALUE, out["currency"] + NOW_FREE_SKILLS[id])
 	out["version"] = VERSION
 	return out
 

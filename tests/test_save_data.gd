@@ -179,3 +179,20 @@ func test_v37_quests_are_kept_and_broken_ones_dropped() -> void:
 	var good: Dictionary = {"offers": [{"id": "slam", "reward": "rune:fire"}], "choice": "slam"}
 	assert_eq(SaveData.migrate({"version": 37, "quests": good})["quests"], good)
 	assert_eq(SaveData.migrate({"version": 37, "quests": {"offers": [3, {"id": 1}], "choice": 5}})["quests"], {"offers": [], "choice": ""})
+
+
+func test_v38_refunds_skills_that_became_free() -> void:
+	var old: Dictionary = {"version": 38, "currency": 100, "unlocked_skills": ["slam", "spin_slash", "ice_lance"], "skill_levels": {"slam": 3}}
+	var out: Dictionary = SaveData.migrate(old)
+	assert_eq(out["currency"], 100 + 150 + 300)
+	assert_eq(out["unlocked_skills"], ["spin_slash"])
+	assert_eq(out["skill_levels"]["slam"], 3, "강화는 그대로")
+	assert_eq(SaveData.migrate(out)["currency"], 550, "두 번 돌려주지 않음")
+	for id in SaveData.NOW_FREE_SKILLS:
+		assert_eq((load("res://data/skills/%s.tres" % id) as SkillData).unlock_cost, 0, id)
+
+
+func test_single_arrows_pierce_at_least_like_the_bow_attack() -> void:
+	var basic: SkillData = load("res://data/skills/bow_attack.tres")
+	for id in ["throwing_dagger", "binding_arrow", "poison_arrow", "retreat_shot", "pierce_arrow", "sniper_arrow"]:
+		assert_gte((load("res://data/skills/%s.tres" % id) as SkillData).pierce_count, basic.pierce_count, id)

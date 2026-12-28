@@ -27,5 +27,6 @@ effect_color = Color(0.6, 0.85, 1, 1)
 projectile_scene = ExtResource("2_proj")
 projectile_speed = 500.0
 projectile_range = 320.0
+pierce_count = 1
 cast_sfx = &"stab"
 hit_sfx = &"stab_hit"
