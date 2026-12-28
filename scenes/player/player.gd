@@ -267,7 +267,9 @@ func _now() -> float:
 
 ## 적 공격력을 정한다. depth = 단계에 따른 적 강함(단계 모드가 아니면 1).
 func set_enemy_depth(depth: float) -> void:
-	health.enemy_power = DamageCalc.enemy_attack_power(enemy_strength * depth, RunManager.run_data().enemy_attack_growth)
+	var run: RunData = RunManager.run_data()
+	health.enemy_power = DamageCalc.enemy_attack_power(enemy_strength * minf(depth, run.enemy_attack_depth_cap), run.enemy_attack_growth)
+
 
 func _tick_timers(delta: float) -> void:
 	_motion_left = maxf(0.0, _motion_left - delta)

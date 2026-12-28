@@ -37,5 +37,7 @@ func test_enemy_attack_grows_slower_and_ignores_weapon_level() -> void:
 	player.health._hp = 100
 	player.health.take_hit(20, Vector2.ZERO)
 	assert_eq(player.health._hp, 100 - roundi(20 * (1.0 + (stage - 1.0) * RunManager.run_data().enemy_attack_growth)), "20단계 내려찍기")
+	player.set_enemy_depth(StageGen.power(60, RunManager.mode().stage_spec))
+	assert_almost_eq(player.health.enemy_power, 1.6, 0.001, "깊은 단계에서는 공격력이 더 오르지 않는다")
 	RunManager.selected_mode = mode
 	SaveManager.data = data

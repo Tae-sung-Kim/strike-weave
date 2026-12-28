@@ -451,12 +451,12 @@ count = 4
 [sub_resource type="Resource" id="en71"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_earth_crusher")
-count = 4
+count = 2
 
 [sub_resource type="Resource" id="en72"]
 script = ExtResource("s_entry")
 enemy = ExtResource("e_lightning_blinker")
-count = 5
+count = 3
 
 [sub_resource type="Resource" id="en73"]
 script = ExtResource("s_entry")
@@ -488,11 +488,16 @@ script = ExtResource("s_entry")
 enemy = ExtResource("e_rusher")
 count = 6
 
+[sub_resource type="Resource" id="en83"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_ringer")
+count = 4
+
 [sub_resource type="Resource" id="band_41"]
 script = ExtResource("s_band")
 from_stage = 41
 theme_scale = 2.0
-entries = Array[ExtResource("s_entry")]([SubResource("en70"), SubResource("en71"), SubResource("en72"), SubResource("en73"), SubResource("en74"), SubResource("en75"), SubResource("en76"), SubResource("en77"), SubResource("en78")])
+entries = Array[ExtResource("s_entry")]([SubResource("en70"), SubResource("en71"), SubResource("en72"), SubResource("en73"), SubResource("en74"), SubResource("en75"), SubResource("en76"), SubResource("en77"), SubResource("en78"), SubResource("en83")])
 
 [sub_resource type="Resource" id="en79"]
 script = ExtResource("s_entry")
@@ -535,5 +540,5 @@ themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("the
 boss_source = ExtResource("s_boss")
 count_growth = 0.12
 max_alive_base = 14
-power_linear = 0.12
-power_quad = 0.0003
+power_linear = 0.11
+power_quad = 0.0

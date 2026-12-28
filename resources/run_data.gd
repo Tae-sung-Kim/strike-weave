@@ -9,6 +9,8 @@ extends Resource
 @export var heal_ratio: float = 0.3
 ## 적이 세질 때 공격력이 따라 오르는 비율(1이면 체력과 똑같이, 0이면 안 오름).
 @export_range(0.0, 1.0) var enemy_attack_growth: float = 0.2
+## 단계에 따른 적 강함이 이 값을 넘으면 공격력은 더 오르지 않는다(체력은 계속 오른다). 내 체력은 거의 안 늘어서 깊은 단계에서 두세 대에 죽지 않게.
+@export var enemy_attack_depth_cap: float = 4.0
 
 @export_group("Skills")
 ## 판 시작 때 칸에 넣는 스킬(앞 칸부터).
