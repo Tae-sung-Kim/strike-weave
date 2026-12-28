@@ -130,3 +130,11 @@ func test_deep_themes_appear_and_theme_counts_do_not_drop() -> void:
 	assert_gt(_total(44), _total(12))
 	assert_gt(_total(39), _total(31))
 	assert_gt(_total(49), _total(41))
+
+
+func test_power_does_not_outrun_weapon_upgrades() -> void:
+	# 강화별 드랍 최저 단계(+12 = 22, +15 = 30, +18 = 40, +20 = 50)에서 적 체력 배율이 그 강화의 검 대미지 배율을 크게 앞서지 않는다.
+	var sword: WeaponData = load("res://data/weapons/default.tres")
+	for pair: Array in [[22, 12], [30, 15], [40, 18], [50, 20]]:
+		var weapon: float = WeaponUpgrade.enemy_power(sword, pair[1])
+		assert_lt(StageGen.power(pair[0], spec), weapon * 1.6, "%d단계와 +%d" % pair)

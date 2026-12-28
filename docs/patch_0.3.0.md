@@ -26,7 +26,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - Gold rewards grow by 10% per stage.
 - New enemy lineups from stages 31 and 41, plus two new theme stages that start appearing after stage 24: Assassin pack and Elite guard.
 - Items drop less, or not at all, when the stage is too low for your weapon upgrade. Accessories roll better stats at higher stages (1-20, 21-40, 41+).
-- Enemy damage grows more slowly at higher stages, and upgrading your weapon no longer makes Boss Rush bosses hit harder.
+- Enemy health and damage grow more slowly at higher stages, and upgrading your weapon no longer makes Boss Rush bosses hit harder.
 - Enemy shots now have a shape and color for each element, and they disappear once the stage is cleared.
 
 **Music**
@@ -91,7 +91,7 @@ I'd love to hear two things in the comments:
 - 31단계와 41단계부터 새로운 적 구성이 나와요. 24단계 뒤로는 새 테마 단계 "암살자 무리"와 "정예 호위"도 나와요.
 - 완벽 회피가 모든 무기에서 똑같이 인정되고, 적 투사체도 세요. 완벽 회피한 투사체는 사라져서 뒤따라와 맞지 않아요.
 - 무기 강화에 비해 단계가 너무 낮으면 아이템이 덜 나오거나 안 나와요. 장신구는 단계가 높을수록 좋은 수치가 나와요(1~20, 21~40, 41 이상).
-- 단계가 올라도 적 공격력은 더 천천히 올라요. 보스 러시에서 무기를 강화해도 보스가 더 아프게 때리지 않아요.
+- 단계가 올라도 적 체력과 공격력이 더 천천히 올라요. 보스 러시에서 무기를 강화해도 보스가 더 아프게 때리지 않아요.
 - 적 투사체가 속성마다 다른 모양과 색이고, 단계를 깨면 바로 사라져요.
 
 **음악**

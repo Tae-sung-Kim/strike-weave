@@ -535,3 +535,5 @@ themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("the
 boss_source = ExtResource("s_boss")
 count_growth = 0.12
 max_alive_base = 14
+power_linear = 0.12
+power_quad = 0.0003
