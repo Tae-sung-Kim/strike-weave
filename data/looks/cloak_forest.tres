@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"cloak_forest"
+slot = 5
+display_name = "LOOK_CLOAK_FOREST"
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-6.5, -0.5, 6.5, -0.5, 11, 5, 13.6, 12, 10.6, 11.4, 9, 15.4, 5.4, 12.6, 2.6, 16, 0, 13, -2.6, 16, -5.4, 12.6, -9, 15.4, -10.6, 11.4, -13.6, 12, -11, 5)])
+extra_colors = PackedColorArray(0.2, 0.42, 0.22, 1)
+price = 1500

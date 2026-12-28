@@ -39,9 +39,11 @@ func test_accent_data_is_consistent_and_small() -> void:
 			continue
 		assert_eq(data.accent_colors.size(), data.accent_polygons.size(), f)
 		assert_lte(data.accent_polygons.size(), 4, "%s 장식은 4개 이하(수백 마리 성능)" % f)
-		if data.accent_polygons.size() > 0:
+		# 전용 몸(방패병·분열체 등)은 몸 자체가 달라 장식이 없어도 구분된다.
+		var own_body: bool = data.scene != null and data.scene.resource_path.get_file() in ["enemy_guard.tscn", "enemy_slime.tscn", "enemy_dart.tscn", "enemy_wraith.tscn", "enemy_sniper.tscn"]
+		if data.accent_polygons.size() > 0 or own_body:
 			with_accents += 1
-	assert_gte(with_accents, 15, "종류·속성 몬스터 대부분에 장식")
+	assert_gte(with_accents, 15, "종류·속성 몬스터 대부분에 장식이나 전용 몸")
 
 
 func test_element_monsters_have_accents() -> void:

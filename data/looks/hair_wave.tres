@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+id = &"hair_wave"
+slot = 1
+display_name = "LOOK_HAIR_WAVE"
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(3.6, -3.2, 6.2, -2, 7.4, 0.6, 6.6, 2.6, 8, 4.8, 7, 7, 7.8, 9.4, 5.2, 8.6, 4.2, 5, 3.8, 1), PackedVector2Array(-3.6, -3.2, -6.2, -2, -7.4, 0.6, -6.6, 2.6, -8, 4.8, -7, 7, -7.8, 9.4, -5.2, 8.6, -4.2, 5, -3.8, 1)])
+extra_colors = PackedColorArray(0.78, 0.8, 0.9, 1, 0.78, 0.8, 0.9, 1)
+front_polygons = Array[PackedVector2Array]([PackedVector2Array(-3.4, -3.4, 3.4, -3.4, 3.1, -2.3, 1.4, -2.8, -0.2, -2.1, -1.8, -2.7, -3.1, -2.3), PackedVector2Array(-3.5, -3.1, -2.5, -2.8, -2.9, 0.4, -3.4, 0.4), PackedVector2Array(3.4, 0.4, 2.9, 0.4, 2.5, -2.8, 3.5, -3.1), PackedVector2Array(-2.3, -3.3, -0.5, -3.3, -0.8, -3, -2.1, -3)])
+front_colors = PackedColorArray(0.78, 0.8, 0.9, 1, 0.78, 0.8, 0.9, 1, 0.78, 0.8, 0.9, 1, 0.95, 0.97, 1, 0.9)
+price = 800

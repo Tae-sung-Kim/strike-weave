@@ -1,7 +1,7 @@
 class_name OutfitTiers
 extends Node
 # 책임: 무기 강화 단계(LevelTiers)에 따라 캐릭터에 장식을 더한다. 새 그림 없이 Line2D·Polygon2D·CPUParticles2D·Tween만 쓴다.
-# 1단계 = 망토 밑단 빛줄, 2 = 모자 끝 보석, 3 = 안감 빛(숨쉬기), 4 = 몸 주변 기운 입자, 5 = 몸 테두리 빛과 큰 보석, 6 = 기운 늘어남, 7(15강) = 뒤 후광.
+# 1단계 = 망토 밑단 빛줄, 2 = 모자 끝 보석, 3 = 안감 빛(숨쉬기), 4 = 몸 주변 기운 입자, 5 = 몸 테두리 빛과 큰 보석, 6 = 기운 늘어남, 7(15강) = 뒤 후광, 8(18강) = 후광을 도는 보석 넷, 9(20강) = 빛 날개.
 # 모양은 입은 옷(PlayerOutfit)에서 읽으므로 옷을 입힌 뒤에 apply를 부른다.
 
 ## 몸(Visual/Body)과 그 부모(Visual). Player 씬에서 연결한다.
@@ -22,6 +22,10 @@ extends Node
 @export var halo_radius: float = 15.0
 @export var halo_width: float = 1.8
 @export var halo_fill_alpha: float = 0.18
+## 후광을 도는 보석(18강)의 크기와 한 바퀴 시간(초), 빛 날개(20강)의 진하기.
+@export var orbit_gem_size: float = 2.4
+@export var orbit_time: float = 5.0
+@export var wing_alpha: float = 0.55
 @export var pulse_time: float = 0.8
 @export var pulse_min: float = 0.55
 
@@ -39,7 +43,17 @@ var _rim: Line2D
 var _motes: CPUParticles2D
 var _halo: Line2D
 var _halo_fill: Polygon2D
+var _orbit: Node2D
+var _wings: Node2D
 var _pulse: Tween
+var _spin: Tween
+
+## 오른쪽 날개 깃 세 장(왼쪽은 뒤집어 쓴다).
+const FEATHERS: Array[PackedVector2Array] = [
+	[Vector2(4, -1), Vector2(12, -13), Vector2(23, -18), Vector2(19, -8), Vector2(10, 0)],
+	[Vector2(5, 0), Vector2(15, -7), Vector2(23, -7), Vector2(17, 1), Vector2(9, 3)],
+	[Vector2(5, 2), Vector2(14, 1), Vector2(19, 4), Vector2(13, 7), Vector2(7, 5)],
+]
 
 
 ## 씬 밖(메뉴 무대의 복제 전)에서도 쓸 수 있게 처음 apply 때 만든다.
@@ -93,7 +107,26 @@ func _build() -> void:
 	visual.add_child(_halo)
 	visual.move_child(_halo_fill, 1)
 	visual.move_child(_halo, 2)
+	_wings = Node2D.new()
+	_orbit = Node2D.new()
+	for side in [-1.0, 1.0]:
+		for feather in FEATHERS:
+			var part: Polygon2D = _glow_part(_wings, feather, add)
+			part.scale.x = side
+	for i in 4:
+		_glow_part(_orbit, _diamond(orbit_gem_size), add).position = Vector2.from_angle(TAU * i / 4.0) * halo_radius
+	for node: Node2D in [_orbit, _wings]:
+		visual.add_child(node)
+		visual.move_child(node, 1)
 	_hide_all()
+
+
+func _glow_part(parent: Node2D, points: PackedVector2Array, material: Material) -> Polygon2D:
+	var part: Polygon2D = Polygon2D.new()
+	part.polygon = points
+	part.material = material
+	parent.add_child(part)
+	return part
 
 
 func _make_line(parent: Node, behind: bool) -> Line2D:
@@ -141,6 +174,15 @@ func apply(level: int, outfit: OutfitData) -> void:
 		_halo_fill.color = Color(accent, halo_fill_alpha)
 		_halo.visible = true
 		_halo_fill.visible = true
+	if steps >= 8:
+		_orbit.visible = true
+		_orbit.modulate = accent.lightened(0.3)
+		if is_inside_tree():
+			_spin = create_tween().set_loops()
+			_spin.tween_property(_orbit, "rotation", TAU, orbit_time).from(0.0)
+	if steps >= 9:
+		_wings.visible = true
+		_wings.modulate = Color(accent, wing_alpha)
 	if steps >= 3 and is_inside_tree():
 		_start_pulse()
 
@@ -154,7 +196,9 @@ func _tint_outfit(color: Color, amount: float) -> void:
 func _hide_all() -> void:
 	if _pulse != null and _pulse.is_valid():
 		_pulse.kill()
-	for node: CanvasItem in [_hem, _gem, _lining, _rim, _halo, _halo_fill]:
+	if _spin != null and _spin.is_valid():
+		_spin.kill()
+	for node: CanvasItem in [_hem, _gem, _lining, _rim, _halo, _halo_fill, _orbit, _wings]:
 		node.visible = false
 		node.modulate.a = 1.0
 	_motes.emitting = false

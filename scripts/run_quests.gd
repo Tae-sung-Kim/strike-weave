@@ -140,6 +140,8 @@ func pay() -> void:
 	if not _active or not done or _paid:
 		return
 	_paid = true
+	var stats: Dictionary = SaveManager.data["achievements"]["stats"]
+	stats[AchievementRules.QUESTS_DONE] = float(stats.get(AchievementRules.QUESTS_DONE, 0.0)) + 1.0
 	if currency_of(reward) > 0:
 		SaveManager.add_currency(currency_of(reward))
 	else:

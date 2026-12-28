@@ -587,6 +587,35 @@ target = 1.0
 reward_currency = 50
 hidden = true
 
+[sub_resource type="Resource" id="b1"]
+script = ExtResource("2_ach")
+id = &"weapon_15"
+reward_currency = 250
+display_name = "ACH_WEAPON_15"
+description = "ACH_WEAPON_15_DESC"
+stat = &"weapon_level"
+target = 15.0
+
+[sub_resource type="Resource" id="b2"]
+script = ExtResource("2_ach")
+id = &"quests_10"
+reward_currency = 200
+display_name = "ACH_QUESTS_10"
+description = "ACH_QUESTS_10_DESC"
+category = 3
+stat = &"quests_done"
+target = 10.0
+
+[sub_resource type="Resource" id="b3"]
+script = ExtResource("2_ach")
+id = &"quests_50"
+reward_currency = 500
+display_name = "ACH_QUESTS_50"
+description = "ACH_QUESTS_50_DESC"
+category = 3
+stat = &"quests_done"
+target = 50.0
+
 [resource]
 script = ExtResource("1_list")
-items = Array[ExtResource("2_ach")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a48"), SubResource("a8"), SubResource("a49"), SubResource("a50"), SubResource("a51"), SubResource("a52"), SubResource("a53"), SubResource("a54"), SubResource("a55"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a47"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a34"), SubResource("a35"), SubResource("a36"), SubResource("a37"), SubResource("a38"), SubResource("a39"), SubResource("a40"), SubResource("a41"), SubResource("a42"), SubResource("a43"), SubResource("a44"), SubResource("a45"), SubResource("a46"), SubResource("a56"), SubResource("a57"), SubResource("a58"), SubResource("a59"), SubResource("a60"), SubResource("a61")])
+items = Array[ExtResource("2_ach")]([SubResource("a1"), SubResource("a2"), SubResource("a3"), SubResource("a4"), SubResource("a5"), SubResource("a6"), SubResource("a7"), SubResource("a48"), SubResource("b1"), SubResource("a8"), SubResource("a49"), SubResource("a50"), SubResource("a51"), SubResource("a52"), SubResource("a53"), SubResource("a54"), SubResource("a55"), SubResource("a9"), SubResource("a10"), SubResource("a11"), SubResource("a12"), SubResource("a13"), SubResource("a14"), SubResource("a15"), SubResource("a16"), SubResource("a17"), SubResource("a18"), SubResource("a19"), SubResource("a20"), SubResource("a21"), SubResource("a22"), SubResource("a23"), SubResource("a24"), SubResource("a25"), SubResource("a26"), SubResource("a27"), SubResource("a28"), SubResource("a29"), SubResource("a30"), SubResource("a47"), SubResource("a31"), SubResource("a32"), SubResource("a33"), SubResource("a34"), SubResource("a35"), SubResource("a36"), SubResource("a37"), SubResource("a38"), SubResource("a39"), SubResource("a40"), SubResource("a41"), SubResource("b2"), SubResource("b3"), SubResource("a42"), SubResource("a43"), SubResource("a44"), SubResource("a45"), SubResource("a46"), SubResource("a56"), SubResource("a57"), SubResource("a58"), SubResource("a59"), SubResource("a60"), SubResource("a61")])

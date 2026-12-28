@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_slime.tscn" id="2_scene"]
 [ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
 [ext_resource type="Resource" path="res://data/enemies/splitter_split.tres" id="4_split"]
 
@@ -16,5 +16,3 @@ attack = ExtResource("3_attack")
 death_summon = ExtResource("4_split")
 tint = Color(1, 0.55, 0.75, 1)
 visual_scale = 1.15
-accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-2.0, -2.5, -2.6, -1.1, -4.0, -0.5, -5.4, -1.1, -6.0, -2.5, -5.4, -3.9, -4.0, -4.5, -2.6, -3.9), PackedVector2Array(6.9, 2.5, 6.2, 4.2, 4.5, 4.9, 2.8, 4.2, 2.1, 2.5, 2.8, 0.8, 4.5, 0.1, 6.2, 0.8), PackedVector2Array(0.1, 5.0, -0.4, 6.1, -1.5, 6.6, -2.6, 6.1, -3.1, 5.0, -2.6, 3.9, -1.5, 3.4, -0.4, 3.9)])
-accent_colors = PackedColorArray(0.9, 0.97, 0.65, 1, 0.9, 0.97, 0.65, 1, 0.9, 0.97, 0.65, 1)

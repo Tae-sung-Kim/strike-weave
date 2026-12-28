@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://resources/look_data.gd" id="1_look"]
+[ext_resource type="Script" path="res://resources/outfit_data.gd" id="2_outfit"]
+
+[sub_resource type="Resource" id="wear"]
+script = ExtResource("2_outfit")
+robe_color = Color(0.4, 0.6, 0.82, 1)
+lining_color = Color(0.3, 0.42, 0.62, 1)
+brim_color = Color(0.97, 0.97, 1, 1)
+hat_color = Color(0.4, 0.6, 0.82, 1)
+scarf_color = Color(0.95, 0.45, 0.4, 1)
+body_polygon = PackedVector2Array(-6.8, -3.4, -3, -4.8, 3, -4.8, 6.8, -3.4, 7.8, 1, 8.8, 6, 9.2, 8.6, 5, 9, 0, 8.6, -5, 9, -9.2, 8.6, -8.8, 6, -7.8, 1)
+extra_polygons = Array[PackedVector2Array]([PackedVector2Array(-5, 8, -5.7, 9.19, -7.4, 9.68, -9.1, 9.19, -9.8, 8, -9.1, 6.81, -7.4, 6.32, -5.7, 6.81), PackedVector2Array(-1.1, 8.4, -1.83, 9.64, -3.6, 10.15, -5.37, 9.64, -6.1, 8.4, -5.37, 7.16, -3.6, 6.65, -1.83, 7.16), PackedVector2Array(2.4, 8.2, 1.7, 9.39, 0, 9.88, -1.7, 9.39, -2.4, 8.2, -1.7, 7.01, 0, 6.52, 1.7, 7.01), PackedVector2Array(6.1, 8.4, 5.37, 9.64, 3.6, 10.15, 1.83, 9.64, 1.1, 8.4, 1.83, 7.16, 3.6, 6.65, 5.37, 7.16), PackedVector2Array(9.8, 8, 9.1, 9.19, 7.4, 9.68, 5.7, 9.19, 5, 8, 5.7, 6.81, 7.4, 6.32, 9.1, 6.81), PackedVector2Array(-0.7, 1.4, 0.7, 1.4, 0.7, 2.5999999999999996, -0.7, 2.5999999999999996), PackedVector2Array(-0.7, 4, 0.7, 4, 0.7, 5.2, -0.7, 5.2)])
+extra_colors = PackedColorArray(0.97, 0.97, 1, 1, 0.97, 0.97, 1, 1, 0.97, 0.97, 1, 1, 0.97, 0.97, 1, 1, 0.97, 0.97, 1, 1, 0.45, 0.28, 0.18, 1, 0.45, 0.28, 0.18, 1)
+
+[resource]
+script = ExtResource("1_look")
+id = &"outfit_winter"
+slot = 9
+display_name = "LOOK_OUTFIT_WINTER"
+outfit = SubResource("wear")
+price = 2500

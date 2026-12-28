@@ -288,3 +288,24 @@ func test_screen_tabs_and_detail() -> void:
 	assert_eq(screen._detail.get_child_count(), 1, "비어 있어도 안내 글자")
 	screen._tabs.current_tab = AchievementScreen.Tab.LEFT
 	assert_eq(screen.list.get_child_count(), Achievements.LIST.items.size() - done)
+
+
+func test_weapon_15_is_reached_before_max_and_unlocks_star_skin() -> void:
+	var weapon: WeaponData = Achievements.run.weapons[0]
+	var star: LookData = load("res://data/looks/skin_star.tres")
+	SaveManager.data["weapon_levels"][String(weapon.id)] = 14
+	Achievements.check()
+	assert_false(Achievements.look_unlocked(star))
+	SaveManager.data["weapon_levels"][String(weapon.id)] = 15
+	Achievements.check()
+	assert_true(Achievements.is_done(&"weapon_15"))
+	assert_false(Achievements.is_done(&"weapon_max"), "최대는 20강")
+	assert_true(Achievements.look_unlocked(star), "별빛 날이 열린다")
+
+
+func test_quest_count_survives_save_round_trip() -> void:
+	SaveManager.data["achievements"]["stats"][AchievementRules.QUESTS_DONE] = 10.0
+	SaveManager.data["selected_look"]["outfit"] = "outfit_noble"
+	var back: Dictionary = SaveData.migrate(SaveData.parse(SaveData.stringify(SaveManager.data)))
+	assert_eq(back["achievements"]["stats"].get(AchievementRules.QUESTS_DONE), 10.0)
+	assert_eq(back["selected_look"]["outfit"], "outfit_noble", "고른 의상이 저장된다")

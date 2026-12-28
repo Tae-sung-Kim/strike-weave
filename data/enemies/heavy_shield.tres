@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_charger.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_guard.tscn" id="2_scene"]
 [ext_resource type="Resource" path="res://data/enemies/charger_dash.tres" id="3_attack"]
 
 [resource]
@@ -18,5 +18,5 @@ visual_scale = 1.4
 shield_arc_deg = 200.0
 shield_damage_scale = 0.2
 shield_turn_speed = 90.0
-accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-5, -6.5, 0, -9.8, 5, -6.5, 3, -5, -3, -5), PackedVector2Array(-10, -4, -6, -6, -6, 0, -10, 1), PackedVector2Array(10, -4, 6, -6, 6, 0, 10, 1)])
-accent_colors = PackedColorArray(0.55, 0.6, 0.7, 1, 0.45, 0.5, 0.6, 1, 0.45, 0.5, 0.6, 1)
+accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-9, -2, -13.5, -7, -11.5, -1.4), PackedVector2Array(9, -2, 13.5, -7, 11.5, -1.4), PackedVector2Array(0, 1.2, 1.6, 2.6, 0, 4.6, -1.6, 2.6)])
+accent_colors = PackedColorArray(0.9, 0.9, 0.95, 1, 0.9, 0.9, 0.95, 1, 1, 0.8, 0.35, 1)

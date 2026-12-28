@@ -179,6 +179,7 @@ func test_reward_is_banked_when_going_on_and_not_paid_again() -> void:
 	_q.pay()
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1)
 	assert_true(_q.finish()["done"], "결과 화면에는 완료로 보인다")
+	assert_eq(SaveManager.data["achievements"]["stats"].get(AchievementRules.QUESTS_DONE, 0.0), 1.0, "깬 의뢰는 업적 기록에 한 번만 센다")
 	assert_eq(SaveManager.stash_count("runes", rune.id), 1)
 
 

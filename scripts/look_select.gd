@@ -3,9 +3,9 @@ extends RefCounted
 # 순수 함수: 외형 부위 고르기. 부위마다 저장된 id가 있으면 그것, 없으면 그 부위 첫 항목(기본).
 
 ## 세이브 `selected_look` 딕셔너리의 부위별 키(LookData.Slot 순서).
-const KEYS: Array[String] = ["gender", "hair", "accessory", "headgear", "face", "cloak", "gloves", "shoes", "weapon_skin"]
+const KEYS: Array[String] = ["gender", "hair", "accessory", "headgear", "face", "cloak", "gloves", "shoes", "weapon_skin", "outfit"]
 ## 외형 창에 보이는 부위 순서(LookData.Slot 값).
-const ORDER: Array[int] = [0, 1, 3, 4, 2, 5, 6, 7, 8]
+const ORDER: Array[int] = [0, 1, 3, 4, 2, 9, 5, 6, 7, 8]
 
 
 ## 이 부위의 선택지(목록 순서).

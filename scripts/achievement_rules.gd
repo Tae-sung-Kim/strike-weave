@@ -24,6 +24,9 @@ const RUNS: String = "runs"
 const FUSIONS: String = "fusions"
 ## 세이브에서 바로 세는 것(1 = 했다): 무기 최대 강화, 스킬 최대 강화, 스킬 옵션 해금, 옵션 2개 장신구, 보관 장신구 수.
 const WEAPON_MAX: String = "weapon_max"
+## 가장 높은 무기 강화 단계(세이브에서 계산), 깬 의뢰 수(누적).
+const WEAPON_LEVEL: String = "weapon_level"
+const QUESTS_DONE: String = "quests_done"
 ## 최대 강화한 무기 수("전부" 목표 = 무기 수).
 const WEAPONS_MAXED: String = "weapons_maxed"
 const SKILL_MAX: String = "skill_max"

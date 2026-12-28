@@ -82,10 +82,13 @@ func stats() -> Dictionary:
 	out[AchievementRules.TROPHY_SKILLS] = skills
 	out[AchievementRules.WEAPONS] = SaveManager.unlocked_weapon_ids().size() + 1
 	var maxed: int = 0
+	var top_level: int = 0
 	for w in run.weapons:
 		var done: int = 1 if SaveManager.get_weapon_level(w) >= w.max_level else 0
 		out[AchievementRules.weapon_max_key(w.id)] = done
 		maxed += done
+		top_level = maxi(top_level, SaveManager.get_weapon_level(w))
+	out[AchievementRules.WEAPON_LEVEL] = top_level
 	out[AchievementRules.WEAPON_MAX] = mini(maxed, 1)
 	out[AchievementRules.WEAPONS_MAXED] = maxed
 	var best_skill: int = 0

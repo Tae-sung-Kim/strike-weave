@@ -5,7 +5,7 @@ extends Resource
 
 ## 부위. 새 값은 맨 뒤에 붙인다(.tres는 숫자로 저장).
 ## ACCESSORY = 장식(리본·머리핀·안경·안대 등). 투구(HEADGEAR)는 무기 기본 모자를 대신할 수 있다. FACE는 v33에서 ACCESSORY에 합쳐 비어 있다(세이브 키·번호 유지용).
-enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPON_SKIN }
+enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPON_SKIN, OUTFIT }
 
 @export var id: StringName
 @export var slot: Slot = Slot.GENDER
@@ -32,6 +32,8 @@ enum Slot { GENDER, HAIR, ACCESSORY, HEADGEAR, FACE, CLOAK, GLOVES, SHOES, WEAPO
 @export var gender: StringName = &""
 ## 덧칠 색(알파 0 = 안 바꿈): 장갑은 손, 신발은 발, 무기 모양은 칼날·베기 궤적 색.
 @export var tint: Color = Color(0, 0, 0, 0)
+## 의상(OUTFIT) 칸: 무기 옷 위에 덮어입는 옷. 비면 무기 옷 그대로.
+@export var outfit: OutfitData
 ## 보이는 효과(능력치 없음): "trail" = 강화 전에도 베기 궤적(무기 모양), "motes" = fx_offset에서 빛 조각이 떠오름(망토·신발).
 @export var fx: StringName = &""
 @export var fx_color: Color = Color.WHITE

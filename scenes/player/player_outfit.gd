@@ -76,16 +76,26 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 			extra_polys.append(look.extra_polygons[i])
 			extra_cols.append(look.extra_colors[i] if i < look.extra_colors.size() else Color.WHITE)
 			on_head.append(HEAD_SLOTS.has(look.slot))
+	var costume: LookData = LookSelect.worn_in(looks, LookData.Slot.OUTFIT)
+	var costume_wear: OutfitData = costume.outfit if costume != null else null
 	if outfit != null:
 		for part in outfit.chain():
 			_wear(part)
 			for i in part.extra_polygons.size():
 				# 머리쓰개를 쓰면 모자에 붙은 옷 장식(모자 띠 등)도 벗는다.
-				if bare and _is_head_part(part.extra_polygons[i]):
+				# 의상을 입으면 무기 옷의 몸 장식(어깨 보호대·허리띠 등)은 벗는다.
+				var on_top: bool = _is_head_part(part.extra_polygons[i])
+				if (bare and on_top) or (costume_wear != null and not on_top):
 					continue
 				extra_polys.append(part.extra_polygons[i])
 				extra_cols.append(part.extra_colors[i] if i < part.extra_colors.size() else Color.WHITE)
 				on_head.append(_is_head_part(part.extra_polygons[i]))
+	if costume_wear != null:
+		_wear(costume_wear)
+		extra_polys.append_array(costume_wear.extra_polygons)
+		extra_cols.append_array(costume_wear.extra_colors)
+		for i in costume_wear.extra_polygons.size():
+			on_head.append(false)
 	for look in looks:
 		if look.shoulder_scale != 1.0 or look.hem_scale != 1.0:
 			_reshape(look.shoulder_scale, look.hem_scale)

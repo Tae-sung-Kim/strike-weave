@@ -40,7 +40,7 @@ static func _tag(tag: StringName) -> String:
 static func section(index: int, table: ComboTable, run: RunData, modes: Array[GameMode]) -> Array[Dictionary]:
 	match index:
 		0:
-			return basics(table)
+			return basics(table, run)
 		1:
 			return skill_kinds(run)
 		2:
@@ -70,7 +70,7 @@ static func skill_kinds(run: RunData) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_KIND_RUNE"), TEXT))
 	return out
 
-static func basics(table: ComboTable) -> Array[Dictionary]:
+static func basics(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_CONTROLS"), HEAD)]
 	for action in CONTROL_ACTIONS:
 		out.append(line("%s: %s" % [_tr("KEYACT_" + String(action).to_upper()), key_text(action)]))
@@ -91,6 +91,8 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_GROUND"), TEXT))
 	out.append(line(_tr("GUIDE_QUEST"), TEXT))
 	out.append(line(_tr("GUIDE_QUIT"), TEXT))
+	var weapon: WeaponData = run.weapons[0]
+	out.append(line(_tr("GUIDE_UPGRADE") % [weapon.max_level, weapon.drop_from_level, "·".join(Array(weapon.hold_levels))], TEXT))
 	return out
 
 
@@ -209,6 +211,7 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 			out.append(line(_tr("GUIDE_MODE_STAGE") if m.stage_spec != null else _tr("GUIDE_MODE_RUSH") % m.waves.size(), TEXT))
 		if m.stage_spec != null:
 			out.append(line(_tr("GUIDE_STAGE_TIME") % [String.num(m.stage_spec.spawn_interval, 1), roundi(m.stage_spec.time_margin), roundi(m.stage_spec.time_limit)], TEXT))
+			out.append(line(_tr("GUIDE_STAGE_REWARD") % roundi(m.stage_spec.reward_per_stage * 100.0), TEXT))
 		if m.element_shard_chance > 0.0:
 			out.append(line(_tr("GUIDE_ELEMENT_SHARD") % [_pct(m.element_shard_chance), _pct(m.element_shard_pity_step), _pct(m.element_shard_pity_cap)], GOOD))
 		if m.stage_spec != null:

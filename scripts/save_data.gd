@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 43
+const VERSION: int = 44
 ## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
 const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280, "volley": 330}
 ## v41에서 무료가 된 합성 무기 시작 스킬 → 그때까지의 기본 가격.
@@ -18,7 +18,7 @@ const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses"
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": [], "paid": []}, "quests": {"offers": [], "choice": "", "count": 0}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": "", "outfit": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": [], "paid": []}, "quests": {"offers": [], "choice": "", "count": 0}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -294,9 +294,10 @@ static func _clean_loadout(raw: Variant) -> Array:
 	return out
 
 
+## v43 → v44: outfit(의상 칸). 옛 세이브는 빈 선택(무기 옷).
 ## 외형 선택 값을 부위별 딕셔너리로. 옛 문자열(v15 이전 통째 외형)은 비슷한 조합으로 옮긴다. 모르는 값은 빈 선택(각 부위 첫 항목).
 static func _look_selection(value: Variant) -> Dictionary:
-	var out: Dictionary = {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}
+	var out: Dictionary = {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": "", "outfit": ""}
 	if value is Dictionary:
 		for key in out:
 			var part: Variant = value.get(key, "")

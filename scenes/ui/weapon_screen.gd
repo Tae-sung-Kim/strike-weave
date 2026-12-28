@@ -14,6 +14,8 @@ signal closed
 @export var equipped_text: String = "WEAPON_EQUIPPED"
 @export var locked_card: String = "WEAPON_CARD_LOCKED"
 @export var equipped_card: String = "WEAPON_CARD_EQUIPPED"
+## 잠긴 무기 카드 글자 크기(영어 "(locked)"가 잘리지 않게 작게).
+@export var locked_font_size: int = 10
 @export var card_size: Vector2 = Vector2(0, 22)
 @export var name_color: Color = Color(1, 0.86, 0.5)
 @export var dim_color: Color = Color(0.6, 0.62, 0.7)
@@ -152,6 +154,7 @@ func _add_card(w: WeaponData, unlocked: Array, current: WeaponData) -> void:
 	if not WeaponSelect.is_unlocked(w, unlocked):
 		label = tr(locked_card) % label
 		button.modulate = dim_color
+		button.add_theme_font_size_override("font_size", locked_font_size)
 	elif w == current:
 		label = tr(equipped_card) % label
 	button.text = label

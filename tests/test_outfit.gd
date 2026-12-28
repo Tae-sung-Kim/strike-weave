@@ -86,11 +86,13 @@ func test_level_tiers_steps() -> void:
 	assert_eq(LevelTiers.step(5), 2)
 	assert_eq(LevelTiers.step(14), 6)
 	assert_eq(LevelTiers.step(15), 7)
+	assert_eq(LevelTiers.step(18), 8)
+	assert_eq(LevelTiers.step(20), 9)
 
 
 func test_level_tiers_match_weapon_visual_steps() -> void:
 	var v: WeaponVisual = WeaponVisual.new()
-	var expected: Array[int] = [v.color_from, v.glow_from, v.trail_from, v.sparks_from, v.max_look_from, v.big_from, v.legend_from]
+	var expected: Array[int] = [v.color_from, v.glow_from, v.trail_from, v.sparks_from, v.max_look_from, v.big_from, v.legend_from, v.star_from, v.prism_from]
 	assert_eq(LevelTiers.STEPS, expected)
 	v.free()
 
@@ -124,9 +126,9 @@ func test_look_select_pick_and_shift() -> void:
 	var g: LookData.Slot = LookData.Slot.GENDER
 	var h: LookData.Slot = LookData.Slot.HAIR
 	var a: LookData.Slot = LookData.Slot.ACCESSORY
-	assert_eq(run.looks.size(), 53, "얼굴 \"없음\" 뺌 + 심연의 망토")
+	assert_eq(run.looks.size(), 72, "의상 5 + 새 외형 14 포함")
 	assert_eq(LookSelect.of_slot(run.looks, g).size(), 2)
-	assert_eq(LookSelect.of_slot(run.looks, h).size(), 7)
+	assert_eq(LookSelect.of_slot(run.looks, h).size(), 10)
 	assert_eq(LookSelect.of_slot(run.looks, a).size(), 15, "없음 + 여성 4 + 남성 3 + 업적 3 + 얼굴 장식 4")
 	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.HEADGEAR).size(), 9, "기본 모자 + 8")
 	assert_eq(LookSelect.of_slot(run.looks, LookData.Slot.FACE).size(), 0, "얼굴 칸은 장식 칸에 합침")
@@ -136,7 +138,7 @@ func test_look_select_pick_and_shift() -> void:
 	assert_eq(LookSelect.pick(run.looks, h, "female").id, &"short_hair", "다른 부위 id는 무시")
 	var parts: Array[LookData] = LookSelect.parts(run.looks, {"gender": "female", "hair": "long_hair", "accessory": "eyepatch"})
 	assert_eq([parts[0].id, parts[1].id, parts[2].id], [&"female", &"long_hair", &"eyepatch"])
-	assert_eq(LookSelect.parts(run.looks, {}).size(), 8, "빈 선택도 부위(얼굴 빼고 8칸)마다 첫 항목")
+	assert_eq(LookSelect.parts(run.looks, {}).size(), 9, "빈 선택도 부위(얼굴 빼고 9칸)마다 첫 항목")
 
 func test_looks_have_matching_colors_and_name_keys() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
@@ -206,3 +208,29 @@ func test_fit_gender_drops_other_gender_looks() -> void:
 	var out: Dictionary = LookSelect.fit_gender(run.looks, {"gender": "male", "accessory": "ribbon", "hair": "long_hair"})
 	assert_eq([out["accessory"], out["hair"]], ["", "long_hair"], "남성의 여성 전용 리본은 기본, 공용 머리는 그대로")
 	assert_eq(LookSelect.fit_gender(run.looks, {"gender": "female", "accessory": "ribbon"})["accessory"], "ribbon")
+
+
+func test_costume_covers_weapon_outfit_and_comes_off() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
+	var body: Polygon2D = player.get_node("Visual/Body")
+	var costume: LookData = load("res://data/looks/outfit_noble.tres")
+	outfit.apply(_weapon("default").outfit)
+	var weapon_color: Color = body.color
+	outfit.apply(_weapon("default").outfit, [costume] as Array[LookData])
+	assert_eq(body.color, costume.outfit.robe_color, "의상 색이 무기 옷을 덮는다")
+	assert_eq(body.polygon, costume.outfit.body_polygon)
+	outfit.apply(_weapon("default").outfit, [load("res://data/looks/outfit_default.tres")] as Array[LookData])
+	assert_eq(body.color, weapon_color, "무기 옷을 고르면 되돌아온다")
+
+
+func test_level_18_and_20_add_orbit_and_wings() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var tiers: OutfitTiers = player.get_node("OutfitTiers")
+	var shown: Array = []
+	for level in [15, 18, 20, 0]:
+		tiers.apply(level, _weapon("default").outfit)
+		shown.append([tiers._orbit.visible, tiers._wings.visible])
+	assert_eq(shown, [[false, false], [true, false], [true, true], [false, false]])

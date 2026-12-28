@@ -6,7 +6,7 @@ extends VBoxContainer
 signal chosen(look: LookData)
 
 ## 부위 제목 번역 키(LookData.Slot 순서).
-@export var slot_titles: Array[String] = ["LOOK_SLOT_GENDER", "LOOK_SLOT_HAIR", "LOOK_SLOT_ACCESSORY", "LOOK_SLOT_HEADGEAR", "LOOK_SLOT_FACE", "LOOK_SLOT_CLOAK", "LOOK_SLOT_GLOVES", "LOOK_SLOT_SHOES", "LOOK_SLOT_WEAPON_SKIN"]
+@export var slot_titles: Array[String] = ["LOOK_SLOT_GENDER", "LOOK_SLOT_HAIR", "LOOK_SLOT_ACCESSORY", "LOOK_SLOT_HEADGEAR", "LOOK_SLOT_FACE", "LOOK_SLOT_CLOAK", "LOOK_SLOT_GLOVES", "LOOK_SLOT_SHOES", "LOOK_SLOT_WEAPON_SKIN", "LOOK_SLOT_OUTFIT"]
 @export var choice_size: Vector2 = Vector2(64, 18)
 @export var selected_color: Color = Color(0.3, 0.26, 0.12)
 @export var selected_border: Color = Color(1, 0.86, 0.5)

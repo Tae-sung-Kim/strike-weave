@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3]
 
 [ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_shooter.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_wraith.tscn" id="2_scene"]
 [ext_resource type="Resource" path="res://data/enemies/blinker_blink.tres" id="3_attack"]
 
 [resource]
@@ -13,5 +13,3 @@ move_speed = 30.0
 scene = ExtResource("2_scene")
 attack = ExtResource("3_attack")
 tint = Color(0.75, 0.5, 1, 1)
-accent_polygons = Array[PackedVector2Array]([PackedVector2Array(-2, 9, 0, 14, 2, 9), PackedVector2Array(-6, 6, -9, 11, -4, 8), PackedVector2Array(6, 6, 9, 11, 4, 8)])
-accent_colors = PackedColorArray(0.8, 0.7, 1, 1, 0.7, 0.6, 0.95, 1, 0.7, 0.6, 0.95, 1)

@@ -11,7 +11,7 @@ signal closed
 
 ## 오른쪽 부위별 선택지 줄.
 var _picker: LookChoices = LookChoices.new()
-## 강화 미리보기 단계 번호(0 = 장식 없음, 1~7 = LevelTiers.STEPS 순서)와 그 글자.
+## 강화 미리보기 단계 번호(0 = 장식 없음, 1~9 = LevelTiers.STEPS 순서)와 그 글자.
 var _preview_step: int = 0
 var _preview_label: Label = Label.new()
 ## 지금 쓰는 무기를 고르는 드롭다운(보유한 무기만).
@@ -143,6 +143,7 @@ func _build() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
+	row.z_index = 1  # 미리보기 캐릭터의 긴 칼이 버튼 글자를 덮지 않게.
 	panel.add_child(row)
 	close_button.reparent(row)
 	_apply_button.custom_minimum_size = close_button.custom_minimum_size
@@ -153,7 +154,7 @@ func _build() -> void:
 	row.move_child(_buy_button, 0)
 
 
-## 강화 미리보기 줄: 0~15강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 고른 무기의 단계.
+## 강화 미리보기 줄: 0~20강 장식을 캐릭터에 입혀 본다(저장하지 않는다). 처음에는 고른 무기의 단계.
 func _build_preview_row(options: VBoxContainer) -> void:
 	var title: Label = Label.new()
 	title.text = "LOOK_PREVIEW_TITLE"  # 키 그대로(자동 번역)

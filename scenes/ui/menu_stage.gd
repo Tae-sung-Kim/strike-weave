@@ -89,7 +89,7 @@ func _arm(source: Node) -> void:
 	visual.blade.material = visual.blade.material.duplicate()
 	visual.skin = LookSelect.worn_in(look_override if use_look_override else RunManager.look(), LookData.Slot.WEAPON_SKIN)
 	visual.apply_shape(weapon)
-	visual.apply(SaveManager.get_weapon_level(weapon))
+	visual.apply(preview_level if preview_level >= 0 else SaveManager.get_weapon_level(weapon))
 
 
 func _weapon() -> WeaponData:

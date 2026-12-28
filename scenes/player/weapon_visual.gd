@@ -20,6 +20,13 @@ extends Node
 ## 12단계: 궤적이 굵어지고 불꽃이 1.5배. 15단계(전설): 불꽃 3배, 뒤 빛이 더 크고 빛 띠가 더 빠르다.
 @export var big_from: int = 12
 @export var legend_from: int = 15
+## 18단계: 칼끝에서 도는 별빛. 20단계: 뒤 빛과 궤적이 무지개색으로 바뀐다.
+@export var star_from: int = 18
+@export var prism_from: int = 20
+@export var star_size: float = 7.0
+@export var star_turn_time: float = 2.4
+@export var prism_colors: PackedColorArray = PackedColorArray([Color(1, 0.8, 0.3), Color(1, 0.4, 0.7), Color(0.5, 0.6, 1), Color(0.4, 1, 0.8)])
+@export var prism_time: float = 0.7
 @export var big_trail_scale: float = 1.5
 @export var legend_glow_scale: float = 1.3
 @export var legend_sweep_multiplier: float = 1.5
@@ -101,6 +108,9 @@ func apply(level: int) -> Line2D:
 		var gradient: Gradient = Gradient.new()
 		gradient.set_color(0, Color(color, 0.0))
 		gradient.set_color(1, Color(color, 1.0))
+		if level >= prism_from:
+			for i in prism_colors.size():
+				gradient.add_point(float(i + 1) / (prism_colors.size() + 1), Color(prism_colors[i], float(i + 1) / (prism_colors.size() + 1)))
 		trail.gradient = gradient
 		var curve: Curve = Curve.new()
 		curve.add_point(Vector2(0.0, trail_end_width))
@@ -127,8 +137,34 @@ func apply(level: int) -> Line2D:
 			_pulse_tween = create_tween().set_loops()
 			_pulse_tween.tween_property(_back_glow, "modulate:a", pulse_min_alpha / back_glow_alpha, pulse_time)
 			_pulse_tween.tween_property(_back_glow, "modulate:a", 1.0, pulse_time)
+	if level >= star_from:
+		_add_star()
+	if level >= prism_from and _back_glow != null:
+		_back_glow.color = Color(prism_colors[1], back_glow_alpha)
+		if is_inside_tree():
+			var prism: Tween = create_tween().set_loops()
+			for c in prism_colors:
+				prism.tween_property(_back_glow, "color", Color(c, back_glow_alpha), prism_time)
 	return trail
 
+
+## 칼날에서 가장 앞쪽 점에 네 갈래 별빛을 얹고 천천히 돌린다.
+func _add_star() -> void:
+	var at: Vector2 = blade.polygon[0]
+	for p in blade.polygon:
+		if p.x > at.x:
+			at = p
+	var star: Polygon2D = Polygon2D.new()
+	var points: PackedVector2Array = PackedVector2Array()
+	for i in 8:
+		points.append(Vector2.from_angle(TAU * i / 8.0) * (star_size if i % 2 == 0 else star_size * 0.22))
+	star.polygon = points
+	star.position = at
+	star.color = Color(1, 0.97, 0.85)
+	star.material = _additive
+	blade.add_child(star)
+	if is_inside_tree():
+		create_tween().set_loops().tween_property(star, "rotation", TAU, star_turn_time).from(0.0)
 
 
 func _shifted(points: PackedVector2Array, shift_x: float) -> PackedVector2Array:

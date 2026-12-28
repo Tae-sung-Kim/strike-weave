@@ -913,3 +913,31 @@ SUMMARY_BEST_COMBO,최고 배율,Best combo
 SUMMARY_TOTAL,총 대미지,Total damage
 SUMMARY_TOP_REACTION,최다 반응,Top reaction
 SUMMARY_OTHER,평타·상태·반응,Basic & effects
+LOOK_SKIN_EMBER,불꽃 날,Ember Edge
+LOOK_SKIN_LEAF,숲의 날,Verdant Edge
+LOOK_SKIN_BLOSSOM,꽃잎 날,Blossom Edge
+LOOK_SKIN_STAR,별빛 날,Starlight Edge
+LOOK_CLOAK_FOREST,숲지기 망토,Warden Cloak
+LOOK_CLOAK_FROST,서리 망토,Frost Cloak
+LOOK_CLOAK_STAR,별밤 망토,Starry Cloak
+LOOK_GLOVES_FUR,털장갑,Fur mittens
+LOOK_GLOVES_GOLD,황금 장갑,Golden gloves
+LOOK_SHOES_FUR,털장화,Fur boots
+LOOK_SHOES_GOLD,황금 장화,Golden boots
+LOOK_HAIR_WAVE,물결 머리,Wavy hair
+LOOK_HAIR_BRAID,땋은 머리,Side braid
+LOOK_HAIR_CURLY,곱슬머리,Curly hair
+LOOK_OUTFIT_DEFAULT,무기 옷,Default
+LOOK_OUTFIT_NOBLE,귀족 예복,Noble Attire
+LOOK_OUTFIT_SHADOW,암행복,Shadow Garb
+LOOK_OUTFIT_WINTER,겨울 코트,Winter Coat
+LOOK_OUTFIT_FESTIVAL,축제 옷,Festival Clothes
+LOOK_SLOT_OUTFIT,의상,Outfit
+ACH_WEAPON_15,달인의 무기,Master's Weapon
+ACH_WEAPON_15_DESC,무기 하나를 %s강까지 강화,Upgrade a weapon to +%s
+ACH_QUESTS_10,의뢰 해결사,Problem Solver
+ACH_QUESTS_10_DESC,의뢰 %s개 완료,Complete %s quests
+ACH_QUESTS_50,전설의 해결사,Legendary Fixer
+ACH_QUESTS_50_DESC,의뢰 %s개 완료,Complete %s quests
+GUIDE_UPGRADE,"· 무기는 최대 %d강까지 올려요. %d강부터는 강화에 실패하면 한 단계 떨어져요. 단, %s강은 한 번 닿으면 그 아래로 떨어지지 않아요.","· Weapons go up to +%d. From +%d, a failed upgrade drops one level, but once you reach +%s you never fall below it."
+GUIDE_STAGE_REWARD,"· 단계가 하나 오를 때마다 처치·단계 재화가 %d%%씩 더해져요 (첫 클리어 보너스는 그대로).","· Each stage adds %d%% more gold from kills and stage clears (first-clear bonuses stay the same)."

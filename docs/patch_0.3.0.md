@@ -40,6 +40,10 @@ This is the biggest update so far. Skill order now matters from your very first 
 - Elemental ground now affects enemies too, and reacts: water + lightning, water + ice, fire + water. Ground is less punishing for you.
 
 **Look and feel**
+- Five new enemy bodies: shield bearers, splitters, rushers, blinkers and snipers no longer share one shape.
+- New Outfit slot with 4 outfits, plus 14 new hairstyles, cloaks, gloves, boots and weapon looks.
+- Weapons at +18 and +20 get new effects: a spinning star, orbiting gems, prismatic light and wings of light.
+- 3 new feats: a +15 weapon, and 10 or 50 quests completed.
 - New effects for fire, ice and lightning slashes and for Melt, plus attack poses and trailing cloaks. "Reduce skill effects" in Settings tones them down.
 - A warning when your health is low, and a run summary on the result screen.
 - The game pauses when you leave the window during a fight, and tells you if saving fails.
@@ -97,6 +101,10 @@ I'd love to hear two things in the comments:
 - 속성 바닥이 적에게도 통하고, 바닥끼리도 반응해요(물 + 번개, 물 + 얼음, 불 + 물). 내가 받는 손해는 줄었어요.
 
 **화면**
+- 몬스터 몸 5개 추가: 방패병, 분열체, 돌격병, 순간이동형, 저격수가 저마다 다른 모습이에요.
+- 의상 칸과 의상 4벌, 새 머리·망토·장갑·신발·무기 모양 14개를 추가했어요.
+- 무기 18강과 20강에 새 겉모습이 생겨요(칼끝 별빛, 도는 보석, 무지개 빛, 빛 날개).
+- 업적 3개 추가: 무기 15강, 의뢰 10개·50개 완료.
 - 불·얼음·번개 베기와 융해 이펙트, 공격 자세, 휘날리는 망토가 생겼어요. 설정의 "스킬 연출 줄이기"로 약하게 할 수 있어요.
 - 체력이 낮으면 경고가 뜨고, 결과 화면에 판 요약이 나와요.
 - 전투 중 창을 벗어나면 자동으로 멈추고, 저장에 실패하면 알려 줘요.
