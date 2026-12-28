@@ -5,6 +5,10 @@ extends RefCounted
 
 const MAX_HITS: int = 32
 
+## 이번 프레임에 이미 그린 [이펙트 씬, 적]. 뭉친 적을 여럿 맞히면 같은 적에게 똑같은 이펙트가 같은 자리에 수십 겹 쌓여 느려진다(30마리에서 한 번에 146개).
+static var _shown: Dictionary = {}
+static var _shown_frame: int = -1
+
 
 static func apply(reaction: ReactionRule, enemy: Enemy, amount: int, world: World2D, hit_mask: int, effect_pool: EffectPool) -> void:
 	var at: Vector2 = enemy.global_position
@@ -32,5 +36,17 @@ static func apply(reaction: ReactionRule, enemy: Enemy, amount: int, world: Worl
 			Events.damage_dealt.emit(other.take_damage(splash, Vector2.ZERO), other.global_position, 1.0, false)
 		if reaction.splash_status != null:
 			other.apply_status(reaction.splash_status, splash)
-		if reaction.target_effect != null and effect_pool != null:
+		if reaction.target_effect != null and effect_pool != null and _first_this_frame(reaction.target_effect, other):
 			effect_pool.play(reaction.target_effect, other.global_position, Vector2.ZERO, Color.WHITE)
+
+
+## 이 적에게 이 이펙트를 이번 프레임에 처음 그리나. 처음이면 기억한다.
+static func _first_this_frame(scene: PackedScene, enemy: Enemy) -> bool:
+	if _shown_frame != Engine.get_process_frames():
+		_shown_frame = Engine.get_process_frames()
+		_shown.clear()
+	var key: Array = [scene, enemy.get_instance_id()]
+	if _shown.has(key):
+		return false
+	_shown[key] = true
+	return true
