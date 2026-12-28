@@ -44,7 +44,24 @@ func test_shop_weapons_start_with_three_free_skills_that_combo() -> void:
 
 func test_magic_into_area_does_not_stack_with_shot_or_dash() -> void:
 	assert_almost_eq(_order("magic_bolt", "mana_pulse"), 1.3, 0.001)
-	assert_almost_eq(_order("throwing_dagger", "burst_arrow"), 1.3, 0.001)
+	assert_almost_eq(_order("pierce_arrow", "burst_arrow"), 1.3, 0.001)
 	assert_almost_eq(_order("arcane_snipe", "arcane_arrow_rain"), 1.3, 0.001, "사격 + 마법이어도 한 번만")
 	var dash_magic: Array[StringName] = [&"dash", &"magic"]
 	assert_almost_eq(SkillCombo.sequence_multiplier(dash_magic, _skill("mana_pulse").combo_tags(), 0.5, TABLE), 1.3, 0.001)
+
+
+## 활: 산탄 → 관통 → 폭발 → 산탄으로 돌고, 거꾸로 쓰면 약해진다.
+func test_bow_orders_form_a_loop() -> void:
+	for pair in [["volley", "pierce_arrow"], ["pierce_arrow", "burst_arrow"], ["burst_arrow", "volley"]]:
+		assert_gt(_order(pair[0], pair[1]), 1.0, "%s → %s" % pair)
+	for pair in [["pierce_arrow", "volley"], ["burst_arrow", "pierce_arrow"], ["volley", "burst_arrow"], ["triple_shot", "arrow_rain"], ["arcane_scatter", "arcane_arrow_rain"]]:
+		assert_almost_eq(_order(pair[0], pair[1]), 0.7, 0.001, "%s → %s" % pair)
+	for s in RUN.skill_pool:
+		if s.weapon_types == [WeaponData.WeaponType.BOW] and s.action != SkillData.Action.RAIN:
+			assert_eq(s.tags.has(&"scatter"), s.multi_shot > 1, "%s 여러 발 = 산탄" % s.id)
+
+
+func test_bow_cuts_cooldowns_less() -> void:
+	for id in ["bow", "sniper"]:
+		assert_almost_eq((load("res://data/weapons/%s.tres" % id) as WeaponData).cooldown_ratio(TABLE), 0.3, 0.001, id)
+	assert_almost_eq((load("res://data/weapons/default.tres") as WeaponData).cooldown_ratio(TABLE), TABLE.bonus_cooldown_ratio, 0.001)

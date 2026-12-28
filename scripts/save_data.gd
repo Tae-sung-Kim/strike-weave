@@ -5,7 +5,7 @@ extends RefCounted
 
 const VERSION: int = 40
 ## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
-const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280}
+const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280, "volley": 330}
 ## v40에서 바뀐 스킬 id(속성을 뺀 일반 스킬에 남아 있던 속성 이름).
 const RENAMED_SKILLS: Dictionary = {"ice_lance": "magic_lance", "chain_lightning": "magic_chain", "frost_spike": "mana_spike", "poison_arrow": "bleed_arrow", "venom_volley": "bleed_volley", "earth_splitter": "ground_splitter", "gale_slash": "swift_slash"}
 ## 설정 기본값. 켜기/끄기는 bool, volume·music_volume은 0~1.
