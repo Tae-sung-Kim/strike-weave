@@ -208,3 +208,13 @@ func test_any_reaction_quest_counts_ground_reactions() -> void:
 func _begin_only(id: String) -> void:
 	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": "rune:" + String(RUN.drop_runes[0].id)}], "choice": id}
 	_q.begin(STAGE, RUN)
+
+
+func test_swapping_skills_back_and_forth_never_shows_more_than_the_offer_count() -> void:
+	for i in 10:
+		SaveManager.data["quests"] = {"offers": [], "choice": ""}
+		_prepare()
+		var first: Array = _q.offers().duplicate(true)
+		_q.prepare(STAGE, _slots(["", ""]), RUN.start_skills, RUN, TABLE, 1)
+		_prepare()
+		assert_eq(_q.offers(), first, "처음 제안 3개 그대로")

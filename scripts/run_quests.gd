@@ -68,8 +68,9 @@ func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], 
 	return not _visible.is_empty()
 
 
+## 스킬을 바꿨다 되돌리면 숨겨 둔 제안까지 다시 보일 수 있어 앞에서부터 정해진 수만 낸다.
 func offers() -> Array:
-	return _visible
+	return _visible.slice(0, LIST.offer_count)
 
 
 ## 고른 의뢰 id(또는 SKIP)를 기억한다.

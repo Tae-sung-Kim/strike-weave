@@ -114,3 +114,21 @@ func test_take_damage_returns_what_was_really_taken() -> void:
 	var dealt: int = enemy.take_damage(100, Vector2.ZERO)
 	assert_eq(dealt, roundi(100 * (1.0 + earth.vulnerable)), "균열 바닥")
 	assert_eq(enemy._hp, 1000 - 100 - dealt)
+
+
+func test_shown_damage_and_life_steal_use_what_was_really_taken() -> void:
+	var player: Player = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var enemy: Enemy = load("res://scenes/enemies/enemy.tscn").instantiate()
+	enemy.data = load("res://data/enemies/tank.tres")
+	add_child_autofree(enemy)
+	enemy._hp = 100000
+	var earth: TerrainData = load("res://data/terrain/earth.tres")
+	enemy.terrain = TerrainField.new([Vector2.ZERO] as Array[Vector2], [earth] as Array[TerrainData], 40.0)
+	player.caster.damage = 100
+	watch_signals(Events)
+	player.caster._hit.hit(enemy, load("res://data/skills/magic_bolt.tres"))
+	var lost: int = 100000 - enemy._hp
+	assert_gt(lost, 0)
+	assert_eq(get_signal_parameters(Events, "damage_dealt")[0], lost, "화면 숫자")
+	assert_eq(get_signal_parameters(Events, "skill_damage_dealt")[0], lost, "흡혈")
