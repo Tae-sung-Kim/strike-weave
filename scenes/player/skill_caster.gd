@@ -176,6 +176,11 @@ func try_block(from: Vector2, aim: float) -> bool:
 	return true
 
 
+## 지금 이 적에게 이 스킬을 맞히면 나올 배율과 반응(ComboHint).
+func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
+	return _hit.combo_on(enemy, skill)
+
+
 ## 회피 등으로 진행 중인 돌진·막기·이펙트를 끊는다.
 func cancel() -> void:
 	_repeat_left = 0

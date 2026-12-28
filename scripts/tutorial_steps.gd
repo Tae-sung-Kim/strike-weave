@@ -5,9 +5,11 @@ extends RefCounted
 const MOVE: StringName = &"move"
 const ATTACK: StringName = &"attack"
 const SKILL: StringName = &"skill"
+## 같은 적에게 이어 맞혀 콤보 보너스를 내기(장착한 스킬에 되는 순서가 없으면 건너뛴다).
+const COMBO: StringName = &"combo"
 const DODGE: StringName = &"dodge"
 ## 안내 순서. 이 행동을 차례로 하면 끝난다.
-const ORDER: Array[StringName] = [MOVE, ATTACK, SKILL, DODGE]
+const ORDER: Array[StringName] = [MOVE, ATTACK, SKILL, COMBO, DODGE]
 
 
 ## 지금 단계(step)에서 action을 했을 때의 다음 단계. 기다리는 행동이 아니면 그대로. ORDER.size()면 끝.

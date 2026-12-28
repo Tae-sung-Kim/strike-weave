@@ -518,6 +518,7 @@ TUT_MOVE,%s: 누른 곳으로 이동 (누르고 있으면 따라가요),%s: Move
 TUT_ATTACK,%s: 평타 (누르고 있으면 연속),%s: Basic attack (hold to repeat)
 TUT_SKILL,%s: 스킬 (쿨타임 있음). 같은 적을 이어 맞히면 콤보로 더 아파요!,%s: Skills (on cooldown). Hit the same enemy in a row for combo damage!
 TUT_NO_SKILL,스킬이 비어 있어요. 메인 메뉴의 '스킬 장착'에서 스킬을 장착하세요,No skills equipped. Equip some from 'Loadout' in the main menu
+TUT_COMBO,콤보: 같은 적에게 %s 다음 %s! 금색으로 빛나는 스킬이 더 아파요,Combo: hit the same enemy with %s then %s! Skills glowing gold hit harder
 TUT_DODGE,%s: 회피 (잠깐 무적)로 공격을 피하세요,%s: Dodge (brief invulnerability) to avoid attacks
 TUT_SKIP,건너뛰기,Skip
 KEY_MOUSE_3,휠 클릭,MMB

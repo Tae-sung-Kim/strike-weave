@@ -29,8 +29,21 @@ extends HBoxContainer
 @export var min_name_font: int = 6
 ## 이름 글자 아래 끝과 화면 아래 끝 사이 여백(px).
 @export var bottom_margin: float = 4.0
+@export_group("Combo Hint")
+## 지금 쓰면 콤보 보너스인 칸(빛나는 테두리)과 감소인 칸(어둡게 덮음). 쿨타임 중에는 안 보인다.
+@export var bonus_color: Color = Color(1.0, 0.85, 0.3)
+@export var penalty_color: Color = Color(0.85, 0.2, 0.2)
+@export_range(0.0, 1.0) var penalty_fill: float = 0.35
+@export var hint_width: int = 2
+## 빛나는 테두리가 깜빡이는 속도와 가장 흐릴 때의 불투명도.
+@export var pulse_speed: float = 7.0
+@export_range(0.0, 1.0) var pulse_min: float = 0.55
 
 var _shades: Array[ColorRect] = []
+var _glows: Array[Panel] = []
+## 칸마다 1 = 보너스, -1 = 감소, 0 = 보통(ComboHint가 알려 준다).
+var _hints: PackedInt32Array = []
+var _pulse: float = 0.0
 var _time_labels: Array[Label] = []
 var _cooldown_left: Array[float] = []
 var _cooldown_total: Array[float] = []
@@ -49,6 +62,7 @@ var _home_top: float = INF
 
 func _ready() -> void:
 	Events.input_device_changed.connect(_on_device_changed)
+	Events.combo_hints_changed.connect(set_hints)
 
 
 func _on_device_changed(pad: bool) -> void:
@@ -57,6 +71,7 @@ func _on_device_changed(pad: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	_show_hints(delta)
 	for i in _cooldown_left.size():
 		if _cooldown_left[i] <= 0.0:
 			continue
@@ -83,6 +98,7 @@ func build(skills: Array[SkillData]) -> void:
 	for child in get_children():
 		child.queue_free()
 	_shades.clear()
+	_glows.clear()
 	_name_height = 0.0
 	_time_labels.clear()
 	_cooldown_left.clear()
@@ -106,6 +122,7 @@ func build(skills: Array[SkillData]) -> void:
 	_bag_label.pivot_offset = slot_size / 2.0
 	_bag_label.text = str(_bag_count)
 	_fit_to_bottom()
+	set_hints(_hints)
 
 
 ## 이름이 가장 긴 칸의 아래 끝이 화면 아래 여백(bottom_margin) 안에 들어오도록 막대를 위로 올린다(이름이 3줄이어도 안 잘림). 이름이 짧으면 원래 위치(hud.tscn)를 지킨다.
@@ -200,11 +217,43 @@ func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> voi
 		slot.add_child(title)
 		_name_height = maxf(_name_height, title.get_line_height() * (title.text.count("\n") + 1))
 
+	var glow: Panel = Panel.new()
+	glow.size = slot_size
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.hide()
+	slot.add_child(glow)
+	_glows.append(glow)
 	_shades.append(shade)
 	_time_labels.append(time)
 	_cooldown_left.append(0.0)
 	_cooldown_total.append(1.0)
 	_shown_steps.append(-1)
+
+
+func set_hints(hints: PackedInt32Array) -> void:
+	_hints = hints
+	for i in mini(hints.size(), Player.SKILL_ACTIONS.size()):
+		_glows[i].add_theme_stylebox_override("panel", _hint_style(hints[i] > 0))
+
+
+func _hint_style(bonus: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.set_corner_radius_all(4)
+	style.set_border_width_all(hint_width)
+	style.border_color = bonus_color if bonus else penalty_color
+	style.bg_color = Color(style.border_color, 0.0) if bonus else Color(penalty_color.darkened(0.6), penalty_fill)
+	style.set_expand_margin_all(float(hint_width) if bonus else 0.0)
+	return style
+
+
+## 쿨타임이 끝난 칸만 보인다. 보너스는 깜빡이고 감소는 가만히 있다.
+func _show_hints(delta: float) -> void:
+	_pulse += delta * pulse_speed
+	var alpha: float = lerpf(pulse_min, 1.0, 0.5 + 0.5 * sin(_pulse))
+	for i in _glows.size():
+		var hint: int = _hints[i] if i < _hints.size() else 0
+		_glows[i].visible = hint != 0 and _cooldown_left[i] <= 0.0
+		_glows[i].modulate.a = alpha if hint > 0 else 1.0
 
 
 func _make_label(text: String, variation: StringName) -> Label:

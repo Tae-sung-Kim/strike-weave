@@ -89,7 +89,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
+	entries = RunLoadout.saved_or_start(run, RunManager.weapon(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
 	added.clear()
 	_drop_unusable_slots()
@@ -219,7 +219,7 @@ func on_rune_pressed(rune_id: String) -> void:
 
 ## 바꾼 게 있나(적용 버튼을 켜는 조건).
 func _is_dirty() -> bool:
-	return entries != LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size()) or _stash != SaveManager.stash_runes()
+	return entries != RunLoadout.saved_or_start(run, RunManager.weapon(), Player.SKILL_ACTIONS.size()) or _stash != SaveManager.stash_runes()
 
 
 ## 장착과 룬 보관 개수를 한꺼번에 저장하고 닫는다. 저장 실패면 저장된 쪽으로 되돌리고 열어 둔다.
@@ -227,7 +227,7 @@ func _on_apply_pressed() -> void:
 	if SaveManager.set_loadout_and_runes(entries, _stash):
 		close()
 		return
-	entries = LoadoutSetup.fit(SaveManager.get_loadout(), Player.SKILL_ACTIONS.size())
+	entries = RunLoadout.saved_or_start(run, RunManager.weapon(), Player.SKILL_ACTIONS.size())
 	_stash = SaveManager.stash_runes().duplicate()
 	added.clear()
 	_drop_unusable_slots()

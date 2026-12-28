@@ -32,6 +32,8 @@ var target: Node2D
 ## 순서 콤보용 기억: 마지막에 맞은 스킬의 태그와 시각(초).
 var last_skill_tags: Array[StringName] = []
 var last_skill_time: float = -INF
+## 마지막에 맞은 스킬 색(ComboHint 고리).
+var last_skill_color: Color = Color.WHITE
 ## 풀에서 꺼낼 때마다 오른다. 옛 투사체가 재사용된 적을 "쏜 적"으로 착각하지 않게 비교한다.
 var spawn_id: int = 0
 
@@ -295,7 +297,8 @@ func interrupt_attack() -> void:
 
 
 ## 스킬에 맞았다. 막힘 반격은 한 번만.
-func remember_skill(tags: Array[StringName], time: float) -> void:
+func remember_skill(tags: Array[StringName], time: float, color: Color = Color.WHITE) -> void:
+	last_skill_color = color
 	last_skill_tags = tags
 	last_skill_time = time
 	_blocked_time = -INF

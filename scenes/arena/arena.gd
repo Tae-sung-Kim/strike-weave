@@ -90,6 +90,10 @@ func _ready() -> void:
 	depth.obstacles = map_nodes
 	add_child(depth)
 	depth.layer_player()
+	var combo_hint: ComboHint = ComboHint.new()
+	combo_hint.player = player
+	combo_hint.pool = pool
+	add_child(combo_hint)
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = inside
 	player.health.terrain = terrain

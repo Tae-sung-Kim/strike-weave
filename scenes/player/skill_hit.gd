@@ -30,16 +30,12 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	var tags: Array[StringName] = skill.combo_tags()
 	var reactions: Array[ReactionRule] = []
 	if not tags.is_empty() and not caster.follow_up:
-		var now: float = RunManager.game_time()
-		var situation_tags: Array[StringName] = enemy.situation_tags(now, caster.combo_table.chain_time)
-		reactions = Reactions.find(situation_tags, tags, caster.combo_table.reactions)
-		var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, caster.combo_table, caster.bonus_chain_time)
-		var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, caster.combo_table) * Reactions.multiplier(reactions)
-		var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, caster.combo_table)
-		multiplier = SkillCombo.final_multiplier(sequence * situation, affinity, caster.combo_table)
+		var combo: Dictionary = combo_on(enemy, skill)
+		multiplier = combo["multiplier"]
+		reactions = combo["reactions"]
 		if not is_equal_approx(multiplier, 1.0):
 			Events.combo_landed.emit(multiplier, enemy.global_position)
-		enemy.remember_skill(tags, now)
+		enemy.remember_skill(tags, RunManager.game_time(), skill.color())
 	# 끊기는 배율 계산(예고중) 뒤에 한다.
 	if skill.interrupts:
 		enemy.interrupt_attack()
@@ -82,6 +78,19 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	if skill.element != null:
 		for effect in skill.element.effects:
 			enemy.apply_status(effect, amount)
+
+## 지금 이 적에게 이 스킬을 맞히면: {"multiplier": 배율(순서 × 상황 × 상성), "reactions": 터질 반응}. 타격과 스킬 칸 표시(ComboHint)가 같이 쓴다.
+func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
+	var table: ComboTable = caster.combo_table
+	var tags: Array[StringName] = skill.combo_tags()
+	var now: float = RunManager.game_time()
+	var situation_tags: Array[StringName] = enemy.situation_tags(now, table.chain_time)
+	var reactions: Array[ReactionRule] = Reactions.find(situation_tags, tags, table.reactions)
+	var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, table, caster.bonus_chain_time)
+	var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, table) * Reactions.multiplier(reactions)
+	var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, table)
+	return {"multiplier": SkillCombo.final_multiplier(sequence * situation, affinity, table), "reactions": reactions}
+
 
 ## 원 하나(중심 = 캐스터 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 캐스터 위치).
 func strike(skill: SkillData, offset: Vector2, radius: float = -1.0, from: Vector2 = Vector2.INF) -> void:
