@@ -76,6 +76,8 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_MULT_RANGE") % [String.num(table.min_multiplier, 1), String.num(table.max_multiplier, 1)], TEXT))
 	out.append(line(_tr("GUIDE_BOOST") % table.boost_from_chain, TEXT))
 	out.append(line(_tr("GUIDE_NO_RUNE") % roundi((table.no_rune_damage_scale - 1.0) * 100.0), TEXT))
+	if table.bonus_cooldown_cut > 0.0:
+		out.append(line(_tr("GUIDE_COMBO_CUT") % String.num(table.bonus_cooldown_cut, 1), GOOD))
 	out.append(line(_tr("GUIDE_BASIC_ATTACK"), TEXT))
 	out.append(line(_tr("GUIDE_DODGE"), TEXT))
 	out.append(line(_tr("GUIDE_GROUND"), TEXT))

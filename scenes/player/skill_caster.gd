@@ -69,6 +69,8 @@ var _repeat_skill: SkillData
 var _repeat_left: int = 0
 var _repeat_timer: float = 0.0
 var follow_up: bool = false
+## 쓴 뒤 아직 쿨타임을 줄이지 않은 스킬 → 이번에 이미 맞은 적(인스턴스 id → true). 한 번 쓸 때 한 번만 줄인다.
+var _can_cut: Dictionary = {}
 
 
 func _ready() -> void:
@@ -82,6 +84,7 @@ func _ready() -> void:
 ## 스킬(평타 포함)을 쓴다. aim = 조준 각도. 모션 시간(초)을 돌려준다.
 func use(skill: SkillData, aim: float) -> float:
 	_repeat_left = 0
+	_can_cut[skill] = {}
 	_begin_boost(skill)
 	# 내려찍기·도약은 내려칠 때·착지할 때 낸다.
 	if skill.action != SkillData.Action.SLAM and skill.action != SkillData.Action.LEAP:
@@ -179,6 +182,17 @@ func try_block(from: Vector2, aim: float) -> bool:
 ## 지금 이 적에게 이 스킬을 맞히면 나올 배율과 반응(ComboHint).
 func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
 	return _hit.combo_on(enemy, skill)
+
+
+## 스킬이 적에게 맞을 때마다 부른다. good = 순서 콤보면 나머지 스킬 쿨타임을 줄인다(이번에 쓴 것으로는 처음 한 번만).
+## 이번에 이미 맞은 적은 뺀다: 여러 번 떨어지는 스킬이 자기 첫 타격에 이어진 것으로 세지 않게.
+func cut_cooldowns(skill: SkillData, enemy: Enemy, good: bool) -> void:
+	if not _can_cut.has(skill) or _can_cut[skill].has(enemy.get_instance_id()):
+		return
+	_can_cut[skill][enemy.get_instance_id()] = true
+	if good and combo_table.bonus_cooldown_cut > 0.0:
+		_can_cut.erase(skill)
+		Events.cooldowns_cut.emit(combo_table.bonus_cooldown_cut, skill)
 
 
 ## 회피 등으로 진행 중인 돌진·막기·이펙트를 끊는다.

@@ -22,3 +22,5 @@ extends Resource
 @export var boost_damage: PackedFloat32Array = PackedFloat32Array([0.9, 0.8])
 ## 강화 단계 수. 연속 수가 boost_from_chain이면 1단계, 하나 더 이어질 때마다 1단계씩 올라 이 값에서 멈춘다.
 @export var boost_max_level: int = 2
+## 순서가 맞아 보너스로 맞히면 나머지 스킬 쿨타임이 이만큼(초) 줄어든다(방금 쓴 스킬은 빼서 하나만 반복하지 않게). 스킬 한 번에 한 번만(여러 적을 맞혀도). 0이면 꺼짐.
+@export var bonus_cooldown_cut: float = 0.0

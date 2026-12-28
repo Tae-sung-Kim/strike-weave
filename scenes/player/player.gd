@@ -87,6 +87,7 @@ var _pivot_y: float = 0.0
 func _ready() -> void:
 	add_child(_pad)
 	Events.wave_started.connect(_on_wave_started_reset_cooldowns)
+	Events.cooldowns_cut.connect(_on_cooldowns_cut)
 	_shock_fx = ShockFx.new()
 	_shock_fx.position = Vector2(0, -6)
 	$Visual.add_child(_shock_fx)
@@ -287,6 +288,13 @@ func _start_dodge() -> void:
 	_visual_tween.tween_property(visual, "position:y", 0.0, dodge_time * dodge_squash_ratio)
 	_visual_tween.parallel().tween_property(visual, "scale", DodgeRule.squash(weapon.dodge_kind, dodge_squash), dodge_time * dodge_squash_ratio)
 	_visual_tween.parallel().tween_property(visual, "modulate:a", DodgeRule.alpha(weapon.dodge_kind, dodge_alpha), dodge_time * dodge_squash_ratio)
+
+
+## 순서 콤보를 맞히면 나머지 스킬 쿨타임이 줄어든다(방금 쓴 스킬과 회피는 그대로).
+func _on_cooldowns_cut(seconds: float, used: SkillData) -> void:
+	for i in _cooldowns.size():
+		if skills[i] != used:
+			_cooldowns[i] = maxf(0.0, _cooldowns[i] - seconds)
 
 
 ## 다음 단계가 시작되면 스킬·회피 쿨타임을 모두 초기화한다.

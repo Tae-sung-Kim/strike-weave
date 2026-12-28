@@ -33,6 +33,7 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 		var combo: Dictionary = combo_on(enemy, skill)
 		multiplier = combo["multiplier"]
 		reactions = combo["reactions"]
+		caster.cut_cooldowns(skill, enemy, combo["good"])
 		if not is_equal_approx(multiplier, 1.0):
 			Events.combo_landed.emit(multiplier, enemy.global_position)
 		enemy.remember_skill(tags, RunManager.game_time(), skill.color())
@@ -79,7 +80,7 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 		for effect in skill.element.effects:
 			enemy.apply_status(effect, amount)
 
-## 지금 이 적에게 이 스킬을 맞히면: {"multiplier": 배율(순서 × 상황 × 상성), "reactions": 터질 반응}. 타격과 스킬 칸 표시(ComboHint)가 같이 쓴다.
+## 지금 이 적에게 이 스킬을 맞히면: {"multiplier": 배율(순서 × 상황 × 상성), "good": 순서·상황이 맞았나(상성만 유리한 것은 아님, 쿨타임이 줄어드는 조건), "reactions": 터질 반응}. 타격과 스킬 칸 표시(ComboHint)가 같이 쓴다.
 func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
 	var table: ComboTable = caster.combo_table
 	var tags: Array[StringName] = skill.combo_tags()
@@ -89,7 +90,7 @@ func combo_on(enemy: Enemy, skill: SkillData) -> Dictionary:
 	var sequence: float = SkillCombo.sequence_multiplier(enemy.last_skill_tags, tags, now - enemy.last_skill_time, table, caster.bonus_chain_time)
 	var situation: float = SkillCombo.situation_multiplier(situation_tags, tags, table) * Reactions.multiplier(reactions)
 	var affinity: float = SkillCombo.affinity_multiplier(tags, enemy.data.element, table)
-	return {"multiplier": SkillCombo.final_multiplier(sequence * situation, affinity, table), "reactions": reactions}
+	return {"multiplier": SkillCombo.final_multiplier(sequence * situation, affinity, table), "good": sequence * situation > 1.001, "reactions": reactions}
 
 
 ## 원 하나(중심 = 캐스터 위치 + offset, 반지름 = radius, 기본 area) 안의 적을 모두 맞힌다. from = 넉백 기준점(기본 캐스터 위치).

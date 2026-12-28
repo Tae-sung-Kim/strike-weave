@@ -1,0 +1,102 @@
+extends GutTest
+# 순서 콤보를 맞히면 방금 쓴 스킬을 뺀 나머지 스킬 쿨타임이 줄어든다(한 번 쓸 때 한 번).
+
+const SLASH: SkillData = preload("res://data/skills/slash.tres")
+const THRUST: SkillData = preload("res://data/skills/thrust.tres")
+const WAVE: SkillData = preload("res://data/skills/sword_wave.tres")
+
+var _saved_path: String
+var arena: Arena
+var player: Player
+
+
+func before_each() -> void:
+	_saved_path = SaveManager.save_path
+	SaveManager.save_path = "user://test_cooldown_cut.json"
+	SaveManager.data = SaveData.defaults()
+	arena = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	await wait_physics_frames(2)
+	arena.set_physics_process(false)
+	player = arena.player
+	player.set_physics_process(false)
+	Events.skill_slots_changed.emit([SLASH, THRUST, WAVE, null, null] as Array[SkillData])
+	player._cooldowns.assign([5.0, 5.0, 1.0, 0.0, 0.0])
+	watch_signals(Events)
+
+
+func after_each() -> void:
+	SaveManager.save_path = _saved_path
+
+
+func _enemy(id: String = "tank") -> Enemy:
+	var enemy: Enemy = arena.pool.acquire(load("res://data/enemies/%s.tres" % id), player.global_position + Vector2(20, 0), player)
+	enemy.set_physics_process(false)
+	return enemy
+
+
+func test_good_order_cuts_the_other_skills_once_per_use() -> void:
+	var cut: float = player.combo_table.bonus_cooldown_cut
+	assert_eq(cut, 2.0)
+	var first: Enemy = _enemy()
+	var second: Enemy = _enemy()
+	player.caster._can_cut = {SLASH: {}, THRUST: {}}
+	player.caster._hit.hit(first, SLASH)
+	player.caster._hit.hit(second, SLASH)
+	assert_signal_not_emitted(Events, "cooldowns_cut", "첫 타는 콤보가 아님")
+	player.caster._hit.hit(first, THRUST)
+	player.caster._hit.hit(second, THRUST)
+	assert_signal_emit_count(Events, "cooldowns_cut", 1, "두 마리를 맞혀도 한 번")
+	assert_eq(player._cooldowns, [3.0, 5.0, 0.0, 0.0, 0.0] as Array[float], "방금 쓴 찌르기는 그대로, 0 아래로는 안 감")
+
+
+func test_bad_order_and_affinity_alone_do_not_cut() -> void:
+	var enemy: Enemy = _enemy()
+	player.caster._can_cut = {SLASH: {}, THRUST: {}}
+	player.caster._hit.hit(enemy, THRUST)
+	player.caster._hit.hit(enemy, SLASH)
+	assert_signal_not_emitted(Events, "cooldowns_cut", "찌르기 → 베기는 감소")
+	# 상성만 유리한 첫 타(번개 적에게 불).
+	var fire: SkillData = SLASH.with_element(load("res://data/elements/fire.tres"))
+	var foe: Enemy = _enemy("lightning_charger")
+	var info: Dictionary = player.caster.combo_on(foe, fire)
+	assert_gt(info["multiplier"], 1.0)
+	assert_false(info["good"])
+
+
+func test_using_a_skill_allows_a_new_cut() -> void:
+	player.caster.use(THRUST, 0.0)
+	assert_true(player.caster._can_cut.has(THRUST))
+
+
+func test_slot_bar_follows_and_flashes() -> void:
+	var bar: SkillSlotBar = SkillSlotBar.new()
+	add_child_autofree(bar)
+	bar.build([SLASH, THRUST, WAVE] as Array[SkillData])
+	for i in 3:
+		bar.start_cooldown(i, 1.5 if i == 2 else 5.0)
+	bar.start_cooldown(Player.SKILL_ACTIONS.size(), 4.0)
+	bar.cut_cooldowns(2.0, THRUST)
+	assert_almost_eq(bar._cooldown_left[0], 3.0, 0.001)
+	assert_almost_eq(bar._cooldown_left[1], 5.0, 0.001, "방금 쓴 칸")
+	assert_almost_eq(bar._cooldown_left[Player.SKILL_ACTIONS.size()], 4.0, 0.001, "회피는 그대로")
+	assert_eq((bar._shades[0].get_parent() as Control).modulate, bar.cut_flash)
+	bar._process(0.01)
+	assert_eq(bar._cooldown_left[2], 0.0)
+	assert_eq(bar._time_labels[2].text, "", "끝난 칸은 숫자가 지워짐")
+	assert_eq(bar._shades[2].size.y, 0.0)
+
+
+## 여러 번 떨어지는 스킬이 자기 첫 타격에 이어 맞아 혼자 쿨타임을 줄이면 안 된다.
+func test_multi_hit_skill_does_not_combo_with_itself() -> void:
+	var rain: SkillData = load("res://data/skills/storm_arrows.tres")
+	var enemy: Enemy = _enemy()
+	player.caster._can_cut = {rain: {}}
+	player.caster._hit.hit(enemy, rain)
+	assert_true(player.caster.combo_on(enemy, rain)["good"], "두 번째 낙하는 순서상 보너스")
+	player.caster._hit.hit(enemy, rain)
+	assert_signal_not_emitted(Events, "cooldowns_cut", "같은 시전은 세지 않음")
+	# 다시 쓰면 앞 시전에 이어진 것으로 센다.
+	player.caster._can_cut = {rain: {}}
+	player.caster._hit.hit(enemy, rain)
+	assert_signal_emit_count(Events, "cooldowns_cut", 1)

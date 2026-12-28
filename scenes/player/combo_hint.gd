@@ -62,8 +62,11 @@ func _hint(skill: SkillData) -> int:
 	# 막기는 때리는 스킬이 아니다.
 	if skill == null or _target == null or skill.action == SkillData.Action.BLOCK or skill.combo_tags().is_empty():
 		return 0
-	var multiplier: float = player.caster.combo_on(_target, skill)["multiplier"]
-	return 0 if is_equal_approx(multiplier, 1.0) else (1 if multiplier > 1.0 else -1)
+	var combo: Dictionary = player.caster.combo_on(_target, skill)
+	# 금색은 쿨타임이 줄어드는 조건(순서 보너스)과 같게. 속성 상성만 유리한 것은 표시하지 않는다.
+	if combo["good"]:
+		return 1
+	return -1 if combo["multiplier"] < 1.0 and not is_equal_approx(combo["multiplier"], 1.0) else 0
 
 
 ## 이어 맞힐 수 있는 시간이 남은 비율(0 = 끝남).

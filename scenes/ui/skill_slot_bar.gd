@@ -38,12 +38,16 @@ extends HBoxContainer
 ## 빛나는 테두리가 깜빡이는 속도와 가장 흐릴 때의 불투명도.
 @export var pulse_speed: float = 7.0
 @export_range(0.0, 1.0) var pulse_min: float = 0.55
+## 콤보로 쿨타임이 줄 때 칸이 번쩍이는 밝기와 시간.
+@export var cut_flash: Color = Color(2.2, 2.0, 1.3)
+@export var cut_flash_time: float = 0.25
 
 var _shades: Array[ColorRect] = []
 var _glows: Array[Panel] = []
 ## 칸마다 1 = 보너스, -1 = 감소, 0 = 보통(ComboHint가 알려 준다).
 var _hints: PackedInt32Array = []
 var _pulse: float = 0.0
+var _cut_tween: Tween
 var _time_labels: Array[Label] = []
 var _cooldown_left: Array[float] = []
 var _cooldown_total: Array[float] = []
@@ -95,6 +99,8 @@ func build(skills: Array[SkillData]) -> void:
 	var old_total: Array[float] = _cooldown_total.duplicate()
 	if _bag_tween != null and _bag_tween.is_valid():
 		_bag_tween.kill()
+	if _cut_tween != null and _cut_tween.is_valid():
+		_cut_tween.kill()
 	for child in get_children():
 		child.queue_free()
 	_shades.clear()
@@ -159,6 +165,24 @@ func start_cooldown(index: int, cooldown: float) -> void:
 		return
 	_cooldown_left[index] = cooldown
 	_cooldown_total[index] = cooldown
+
+
+## 콤보로 스킬 쿨타임이 줄었다(방금 쓴 칸과 회피 칸은 그대로). 줄어든 칸이 잠깐 번쩍인다.
+func cut_cooldowns(seconds: float, used: SkillData) -> void:
+	if _cut_tween != null and _cut_tween.is_valid():
+		_cut_tween.kill()
+	_cut_tween = null
+	for i in Player.SKILL_ACTIONS.size():
+		var slot: Control = _shades[i].get_parent()
+		slot.modulate = Color.WHITE
+		if _cooldown_left[i] <= 0.0 or _last_skills[i] == used:
+			continue
+		# 0으로 만들면 _process가 글자·가림막을 지우지 않으므로 아주 조금 남긴다.
+		_cooldown_left[i] = maxf(0.001, _cooldown_left[i] - seconds)
+		slot.modulate = cut_flash
+		if _cut_tween == null:
+			_cut_tween = create_tween().set_parallel(true)
+		_cut_tween.tween_property(slot, "modulate", Color.WHITE, cut_flash_time)
 
 
 func _build_slot(key_text: String, color: Color, skill: SkillData = null) -> void:
