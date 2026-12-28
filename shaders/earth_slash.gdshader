@@ -6,6 +6,8 @@ uniform float radius = 24.0;
 uniform float half_angle = 0.5236;
 uniform float progress = 0.0;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 // 바위가 시작하는 반지름, 한 줄 높이, 조각 하나의 각도 폭(라디안).
 uniform float band_radius = 0.48;
 uniform float row_height = 0.23;
@@ -48,5 +50,5 @@ void fragment() {
 	// 바위 뒤 흙먼지.
 	float dust = smoothstep(0.35, 0.6, r) * (1.0 - smoothstep(0.8, 1.0, r)) * taper * 0.45;
 	col = mix(mid_color.rgb, col, rock);
-	COLOR = vec4(col * intensity, max(rock, dust));
+	COLOR = vec4(col * intensity, (max(rock, dust)) * opacity);
 }

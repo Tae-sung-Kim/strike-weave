@@ -56,19 +56,19 @@ func _ready() -> void:
 	add_child(_glow)
 
 
-## at(월드)에 반지름 radius 자국을 남긴다. power = 빛 세기 배율(콤보가 이어질수록 크게).
-func play(at: Vector2, radius: float, power: float = 1.0) -> void:
+## at(월드)에 반지름 radius 자국을 남긴다. power = 빛 세기 배율(콤보가 이어질수록 크게), alpha = 진하기, hold_scale = 남는 시간 배율.
+func play(at: Vector2, radius: float, power: float = 1.0, alpha: float = 1.0, hold_scale: float = 1.0) -> void:
 	_kill()
 	global_position = at
 	_radius = radius
 	_reshape()
-	modulate.a = 1.0
+	modulate.a = alpha
 	_glow.modulate = Color(power, power, power, 1.0)
 	queue_redraw()
 	_glow.queue_redraw()
 	_tween = create_tween()
 	_tween.tween_property(_glow, "modulate:a", 0.0, glow_time)
-	_tween.parallel().tween_property(self, "modulate:a", 0.0, fade_time).set_delay(hold_time)
+	_tween.parallel().tween_property(self, "modulate:a", 0.0, fade_time).set_delay(hold_time * hold_scale)
 	_tween.tween_callback(released.emit.bind(self))
 
 

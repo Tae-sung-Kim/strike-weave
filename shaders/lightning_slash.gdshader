@@ -6,6 +6,8 @@ render_mode blend_add;
 uniform float radius = 24.0;
 uniform float half_angle = 0.5236;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 uniform float band_radius = 0.68;
 // 지그재그 폭(반지름 비율)과 한 마디의 각도(라디안).
 uniform float jag = 0.13;
@@ -54,5 +56,5 @@ void fragment() {
 	core = max(core, (1.0 - smoothstep(thickness * 0.3, thickness * 0.8, bd)) * on_branch);
 	float fade = smoothstep(0.0, 0.25, taper) * (1.0 - smoothstep(0.92, 1.0, r));
 	vec3 col = glow_color.rgb * glow + core_color.rgb * core;
-	COLOR = vec4(col * intensity, clamp(max(glow, core), 0.0, 1.0) * fade);
+	COLOR = vec4(col * intensity, (clamp(max(glow, core), 0.0, 1.0) * fade) * opacity);
 }

@@ -337,13 +337,17 @@ func _land() -> void:
 		effect_pool.play(_dash_skill.land_effect, global_position, Vector2.ZERO, Color.WHITE)
 
 
-## 속성 스킬의 범위 타격 자리에 바닥 자국을 남긴다(연타의 추가 타격과 연출 줄이기 설정에서는 안 남긴다).
+## 속성 스킬의 범위 타격 자리에 바닥 자국을 남긴다(연타의 추가 타격, 연출 줄이기 설정, 약한 무기에서는 안 남긴다).
 func leave_mark(skill: SkillData, at: Vector2, radius: float) -> void:
 	if mark_pool == null or follow_up or skill.element == null or SaveManager.get_setting("less_skill_fx"):
 		return
+	var fx: ElementFx = effects.element_fx
+	var tier: int = fx.tier(effects.fx_level())
+	if fx.mark_size[tier] <= 0.0:
+		return
 	for look: ElementData in skill.element.looks():
 		if look.ground_mark != null:
-			mark_pool.lay(look.ground_mark, at, radius * effects.mark_scale, _fx_power())
+			mark_pool.lay(look.ground_mark, at, radius * effects.mark_scale * fx.mark_size[tier], _fx_power(), fx.mark_alpha[tier], fx.mark_hold[tier])
 
 
 ## 속성 스킬이 at 둘레 radius에 닿았다(연타의 추가 타격은 빼서 한 번만).

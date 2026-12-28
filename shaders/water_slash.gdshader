@@ -6,6 +6,8 @@ uniform float radius = 24.0;
 uniform float half_angle = 0.5236;
 uniform float progress = 0.0;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 // 물마루 위치와 물결 두께(반지름 비율).
 uniform float crest = 0.8;
 uniform float body = 0.4;
@@ -48,5 +50,5 @@ void fragment() {
 	vec2 to_drop = vec2((a - (cell + 0.5) * 0.13) * r, r - drop_r);
 	float drop = step(length(to_drop), 0.034 * (1.0 - 0.5 * progress)) * step(0.45, rnd) * step(0.12, taper);
 	col = mix(col, foam_color.rgb, drop);
-	COLOR = vec4(col * intensity, max(shape, drop) * 0.92);
+	COLOR = vec4(col * intensity, (max(shape, drop) * 0.92) * opacity);
 }

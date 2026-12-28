@@ -69,6 +69,7 @@ func test_reduced_fx_setting_stops_marks_only() -> void:
 	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
 	var pool: MarkPool = add_child_autofree(MarkPool.new())
 	player.caster.mark_pool = pool
+	player.caster.effects.weapon_level = 10
 	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
 	skill.element = load("res://data/elements/fire.tres")
 	var before: bool = SaveManager.get_setting("less_skill_fx")
@@ -103,6 +104,7 @@ func test_late_hit_mark_keeps_cast_power() -> void:
 	var caster: SkillCaster = player.caster
 	var pool: MarkPool = add_child_autofree(MarkPool.new())
 	caster.mark_pool = pool
+	caster.effects.weapon_level = 10
 	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
 	skill.element = load("res://data/elements/fire.tres")
 	var before: bool = SaveManager.get_setting("less_skill_fx")
@@ -116,3 +118,63 @@ func test_late_hit_mark_keeps_cast_power() -> void:
 	var mark: GroundMark = pool.get_child(0)
 	assert_almost_eq(mark._glow.modulate.r, 1.0 + 2 * caster.effects.power_per_level, 0.001, "쓸 때의 강화 단계로 빛난다")
 	assert_eq(caster.boost.level, 0, "맞은 뒤 지금 값은 그대로")
+
+
+func test_element_fx_grows_with_weapon_level() -> void:
+	var fx: ElementFx = load("res://data/element_fx.tres")
+	var count: int = fx.from_level.size()
+	for list: PackedFloat32Array in [fx.slash_alpha, fx.hit_density, fx.mark_size, fx.mark_alpha, fx.mark_hold]:
+		assert_eq(list.size(), count, "단계 수와 배열 길이가 같다")
+	assert_eq([0, 4, 5, 9, 10, 15, 19, 20].map(fx.tier), [0, 0, 1, 1, 2, 3, 3, 4])
+	var base: int = fx.tier(10)
+	for list: PackedFloat32Array in [fx.slash_alpha, fx.hit_density, fx.mark_size, fx.mark_alpha, fx.mark_hold]:
+		assert_eq(list[base], 1.0, "10강이 기준")
+	assert_not_null(fx.shards)
+
+
+func test_weak_weapon_leaves_no_mark_and_reduced_fx_caps_level() -> void:
+	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
+	var pool: MarkPool = add_child_autofree(MarkPool.new())
+	player.caster.mark_pool = pool
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
+	skill.element = load("res://data/elements/fire.tres")
+	var before: bool = SaveManager.get_setting("less_skill_fx")
+	SaveManager.data["settings"]["less_skill_fx"] = false
+	player.caster.effects.weapon_level = 0
+	player.caster.leave_mark(skill, Vector2.ZERO, 24.0)
+	assert_eq(pool.get_child_count(), 0, "0강은 자국 없음")
+	player.caster.effects.weapon_level = 20
+	assert_eq(player.caster.effects.fx_level(), 20)
+	SaveManager.data["settings"]["less_skill_fx"] = true
+	assert_eq(player.caster.effects.fx_level(), 10, "연출 줄이기는 10강 양까지")
+	SaveManager.data["settings"]["less_skill_fx"] = before
+
+
+func test_reused_hit_effect_returns_to_its_own_amount() -> void:
+	var effect: BurstEffect = add_child_autofree((load("res://scenes/effects/fire_hit.tscn") as PackedScene).instantiate())
+	var own: int = effect.amount
+	var puff: int = (effect.get_node("Puff") as CPUParticles2D).amount
+	effect.play(Vector2.ZERO, Vector2.ZERO, Color.WHITE, 1.0, 0.5)
+	assert_eq(effect.amount, roundi(own * 0.5))
+	effect.play(Vector2.ZERO, Vector2.ZERO, Color.WHITE, 1.0, 1.5)
+	assert_eq(effect.amount, roundi(own * 1.5), "앞 배율에 겹쳐 곱하지 않는다")
+	effect.play(Vector2.ZERO, Vector2.ZERO, Color.WHITE, 1.0)
+	assert_eq(effect.amount, own)
+	assert_eq((effect.get_node("Puff") as CPUParticles2D).amount, puff)
+
+
+func test_element_slash_fades_out_at_the_end() -> void:
+	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
+	var fx: SkillEffects = player.caster.effects
+	fx.weapon_level = 10
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
+	skill.element = load("res://data/elements/magma.tres")
+	fx.play_slash(skill)
+	for look: ElementData in skill.element.looks():
+		assert_eq((look.slash_material as ShaderMaterial).get_shader_parameter("opacity"), 1.0, "처음엔 또렷")
+	fx._shape_tween.custom_step(skill.motion_time * 0.75)
+	for look: ElementData in skill.element.looks():
+		assert_between(float((look.slash_material as ShaderMaterial).get_shader_parameter("opacity")), 0.05, 0.95, "뒤쪽에서 옅어지는 중")
+	fx._shape_tween.custom_step(skill.motion_time)
+	for look: ElementData in skill.element.looks():
+		assert_almost_eq(float((look.slash_material as ShaderMaterial).get_shader_parameter("opacity")), 0.0, 0.001, "끝에는 투명")

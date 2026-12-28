@@ -63,6 +63,8 @@ const FULL_HALF_ANGLE: float = PI * 0.9998
 @export var material_draw_scale: float = 1.4
 ## 조합 속성에서 위에 겹치는 두 번째 속성 그림의 크기 비율(밑그림이 바깥에 드러나게 조금 작게).
 @export_range(0.5, 1.0) var mix_scale: float = 0.82
+## 재질 베기가 사라지기 시작하는 때(motion_time 비율). 그 전까지는 또렷하다.
+@export_range(0.0, 0.95) var material_fade_from: float = 0.5
 
 @export_group("Combo Power")
 ## 콤보 강화 단계마다 그림이 밝아지는 양, 그 밝기의 이 비율만큼 그림도 커진다(판정 범위는 그대로).
@@ -70,6 +72,8 @@ const FULL_HALF_ANGLE: float = PI * 0.9998
 @export_range(0.0, 1.0) var power_size_ratio: float = 0.3
 ## 바닥 자국 크기(타격 반지름 비율).
 @export var mark_scale: float = 0.75
+## 무기 강화 단계별 속성 이펙트의 양.
+@export var element_fx: ElementFx = preload("res://data/element_fx.tres")
 
 @export_group("Explosion Effect")
 @export var explosion_time: float = 0.2
@@ -93,6 +97,8 @@ const FULL_HALF_ANGLE: float = PI * 0.9998
 var trail: Line2D
 ## 지금 스킬의 연출 세기(1 = 기본). SkillCaster가 쓸 때마다 콤보 강화 단계로 정한다.
 var power: float = 1.0
+## 무기 강화 단계. Player가 넣어 준다.
+var weapon_level: int = 0
 
 var _slash_tween: Tween
 ## 셰이더 progress(얼음이 깨지는 정도).
@@ -242,6 +248,11 @@ func cancel() -> void:
 	slash_effect.hide()
 
 
+## 속성 이펙트에 쓸 단계("스킬 연출 줄이기"면 상한이 있다).
+func fx_level() -> int:
+	return mini(weapon_level, element_fx.reduced_max_level) if SaveManager.get_setting("less_skill_fx") else weapon_level
+
+
 func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation: float) -> void:
 	_kill(_slash_tween)
 	_kill(_shape_tween)
@@ -263,6 +274,7 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 		_mix.polygon = polygon
 		_mix.scale = Vector2.ONE * mix_scale
 		_mix.material = looks[1].slash_material
+	var alpha: float = element_fx.slash_alpha[element_fx.tier(fx_level())]
 	var shaders: Array[ShaderMaterial] = []
 	for look: ElementData in looks:
 		if look.slash_material is ShaderMaterial:
@@ -276,6 +288,7 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 		shader.set_shader_parameter("radius", polygon[1].length())
 		shader.set_shader_parameter("half_angle", absf(polygon[1].angle()) if not is_zero_approx(polygon[1].angle()) else PI)
 		shader.set_shader_parameter("intensity", power)
+		shader.set_shader_parameter("opacity", alpha)
 	_glow.polygon = polygon
 	# 가운데(첫 점)는 투명, 바깥 호로 갈수록 밝게: 넓은 면이 뿌옇지 않고 날 끝이 빛나 보인다.
 	var rim: Color = Color(skill.color().lightened(glow_lighten), glow_alpha)
@@ -293,7 +306,10 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0) * (1.0 + (power - 1.0) * power_size_ratio)
 	for look: ElementData in looks:
 		if look.swing_particles != null:
-			_play_swing_particles(look.swing_particles, _halo.points)
+			_play_swing_particles(look.swing_particles, _halo.points, Color(1, 1, 1, alpha))
+	if not looks.is_empty() and fx_level() >= element_fx.shards_from:
+		# 짧은 베기와 함께 흐려지거나 숨지 않게 조준 축에 단다.
+		_play_swing_particles(element_fx.shards, _halo.points, skill.color(), pivot)
 	slash_effect.visible = true
 	slash_effect.rotation = start_rotation
 	slash_effect.modulate.a = 1.0
@@ -303,19 +319,23 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 		_shape_tween = create_tween()
 		_shape_tween.tween_method(func(t: float) -> void:
 			for shader in shaders:
-				shader.set_shader_parameter("progress", t), 0.0, 1.0, skill.motion_time)
+				shader.set_shader_parameter("progress", t)
+				shader.set_shader_parameter("opacity", alpha * (1.0 - smoothstep(material_fade_from, 1.0, t))), 0.0, 1.0, skill.motion_time)
 
 
-## 부채꼴 호(arc)의 점마다 바깥쪽으로 파티클을 뿜는다. 씬마다 하나 만들어 부채꼴 자식으로 두고 다시 쓴다.
-func _play_swing_particles(scene: PackedScene, arc: PackedVector2Array) -> void:
+## 부채꼴 호(arc)의 점마다 바깥쪽으로 파티클을 뿜는다. 씬마다 하나 만들어 parent(기본은 부채꼴) 자식으로 두고 다시 쓴다.
+func _play_swing_particles(scene: PackedScene, arc: PackedVector2Array, tint: Color, parent: Node2D = slash_effect) -> void:
 	var p: CPUParticles2D = _swing_fx.get(scene)
 	if p == null:
 		p = scene.instantiate()
 		_swing_fx[scene] = p
-		slash_effect.add_child(p)
+		parent.add_child(p)
+	if parent != slash_effect:
+		p.scale = slash_effect.scale
 	var normals: PackedVector2Array = []
 	for v in arc:
 		normals.append(v.normalized())
+	p.modulate = tint
 	p.emission_points = arc
 	p.emission_normals = normals
 	p.restart()

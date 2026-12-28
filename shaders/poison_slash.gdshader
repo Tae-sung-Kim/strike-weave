@@ -6,6 +6,8 @@ uniform float radius = 24.0;
 uniform float half_angle = 0.5236;
 uniform float progress = 0.0;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 uniform float band_radius = 0.58;
 uniform float band_width = 0.17;
 // 늘어지는 줄기 하나의 각도 폭(라디안).
@@ -52,5 +54,5 @@ void fragment() {
 	vec2 f = fract(g) - 0.5;
 	float b = length(f) / (0.16 + 0.22 * hash(floor(g.x) + floor(g.y) * 37.0));
 	col = mix(col, light_color.rgb, step(b, 1.0) * step(0.62, b) * step(d, 0.9));
-	COLOR = vec4(col * intensity, shape * 0.92);
+	COLOR = vec4(col * intensity, (shape * 0.92) * opacity);
 }

@@ -8,6 +8,8 @@ uniform float half_angle = 0.5236;
 // 0 = 막 휘두름, 1 = 다 깨짐.
 uniform float progress = 0.0;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 // 결정이 시작하는 반지름과 결정 하나의 각도 폭(라디안).
 uniform float band_radius = 0.5;
 uniform float shard_angle = 0.17;
@@ -46,5 +48,5 @@ void fragment() {
 	vec3 col = x < 0.15 ? mix(light_color.rgb, mid_color.rgb, t) : mix(mid_color.rgb, dark_color.rgb, t);
 	// 깎인 면 사이의 밝은 모서리.
 	col = mix(col, light_color.rgb, 1.0 - smoothstep(0.05, 0.16, abs(x - 0.15)));
-	COLOR = vec4(col * intensity, shape * 0.95);
+	COLOR = vec4(col * intensity, (shape * 0.95) * opacity);
 }

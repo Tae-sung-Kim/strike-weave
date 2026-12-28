@@ -134,6 +134,7 @@ func _ready() -> void:
 	outfit_tiers.apply(level, weapon.outfit)
 	motion_fx.build_ghosts()
 	caster.effects.trail = weapon_visual.apply(level)
+	caster.effects.weapon_level = level
 	caster.hit_spark = weapon_visual.hit_spark
 	caster.hit_burst = weapon_visual.hit_burst
 	caster.hit_burst_size = weapon_visual.hit_burst_size

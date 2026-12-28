@@ -9,14 +9,14 @@ extends NodePool
 var inside: Callable = Callable()
 
 
-func lay(scene: PackedScene, at: Vector2, radius: float, power: float) -> void:
+func lay(scene: PackedScene, at: Vector2, radius: float, power: float, alpha: float = 1.0, hold_scale: float = 1.0) -> void:
 	if inside.is_valid() and not inside.call(at):
 		return
 	if get_child_count() >= max_marks:
 		_park(get_child(0))
 	var mark: GroundMark = _take(scene) as GroundMark
 	add_child(mark)
-	mark.play(at, radius, power)
+	mark.play(at, radius, power, alpha, hold_scale)
 
 
 func _parked(node: Node) -> void:

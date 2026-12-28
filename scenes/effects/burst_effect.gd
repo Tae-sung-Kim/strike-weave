@@ -6,6 +6,10 @@ extends CPUParticles2D
 
 signal released(effect: BurstEffect)
 
+## 지금 개수 배율과 씬에 적힌 원래 개수(파티클 → 개수).
+var _density: float = 1.0
+var _amounts: Dictionary = {}
+
 
 func _ready() -> void:
 	one_shot = true
@@ -13,8 +17,9 @@ func _ready() -> void:
 	finished.connect(_on_finished)
 
 
-## at(월드)에서 direction 쪽으로 터진다. ZERO면 사방. size = 크기 배율(큰 적은 크게).
-func play(at: Vector2, direction: Vector2, tint: Color, size: float) -> void:
+## at(월드)에서 direction 쪽으로 터진다. ZERO면 사방. size = 크기 배율(큰 적은 크게), density = 파티클 개수 배율.
+func play(at: Vector2, direction: Vector2, tint: Color, size: float, density: float = 1.0) -> void:
+	_set_density(density)
 	global_position = at
 	rotation = direction.angle() if direction != Vector2.ZERO else 0.0
 	scale = Vector2.ONE * size
@@ -23,6 +28,20 @@ func play(at: Vector2, direction: Vector2, tint: Color, size: float) -> void:
 	for child in get_children():
 		if child.has_method("restart"):
 			child.restart()
+
+
+## 풀에서 다시 쓰므로 늘 원래 개수를 기준으로 바꾼다. 같은 값이면 건드리지 않는다.
+func _set_density(density: float) -> void:
+	if is_equal_approx(density, _density):
+		return
+	_density = density
+	if _amounts.is_empty():
+		_amounts[self] = amount
+		for child in get_children():
+			if child is CPUParticles2D:
+				_amounts[child] = child.amount
+	for p: CPUParticles2D in _amounts:
+		p.amount = maxi(1, roundi(_amounts[p] * density))
 
 
 func reset() -> void:

@@ -7,6 +7,8 @@ uniform float radius = 24.0;
 uniform float half_angle = 0.5236;
 uniform float progress = 0.0;
 uniform float intensity = 1.0;
+// 진하기(무기 강화 단계). 노드 modulate는 이 셰이더에 먹지 않는다.
+uniform float opacity = 1.0;
 // 가장 안쪽 줄기 반지름과 줄기 사이 간격, 줄기 굵기(반지름 비율).
 uniform float band_radius = 0.42;
 uniform float gap = 0.105;
@@ -47,5 +49,5 @@ void fragment() {
 		alpha = max(alpha, max(core, glow));
 	}
 	alpha *= 1.0 - smoothstep(0.96, 1.0, r);
-	COLOR = vec4(col * intensity, alpha);
+	COLOR = vec4(col * intensity, alpha * opacity);
 }
