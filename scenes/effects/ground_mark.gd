@@ -1,12 +1,13 @@
 class_name GroundMark
 extends Node2D
-# 책임: 속성 스킬이 바닥에 잠깐 남기는 자국과 빛(불 = 그을음, 얼음 = 서리, 번개 = 갈라진 탄 자국). 그림뿐이고 판정은 없다.
+# 책임: 속성 스킬이 바닥에 잠깐 남기는 자국과 빛(불 = 그을음, 얼음 = 서리, 번개·땅 = 갈라진 금, 물 = 물결, 독 = 거품, 바람 = 소용돌이). 그림뿐이고 판정은 없다.
 # MarkPool이 꺼내 play()하고, 다 사라지면 released로 돌려받는다. 모양은 놓을 때 한 번만 새로 뽑아 그린다(매 프레임 그리지 않음).
 
 signal released(mark: GroundMark)
 
-## SCORCH = 울퉁불퉁한 얼룩과 불씨, FROST = 옅은 얼룩과 가지 친 결정, CRACK = 지그재그로 갈라진 금.
-enum Style { SCORCH, FROST, CRACK }
+## SCORCH = 울퉁불퉁한 얼룩과 불씨, FROST = 옅은 얼룩과 가지 친 결정, CRACK = 지그재그로 갈라진 금, RIPPLE = 퍼지는 물결 고리, BUBBLE = 얼룩과 거품 방울, SWIRL = 안에서 밖으로 휘는 줄기.
+## 새 값은 맨 뒤에 붙인다(.tscn은 숫자로 저장).
+enum Style { SCORCH, FROST, CRACK, RIPPLE, BUBBLE, SWIRL }
 
 const BLOB_POINTS: int = 18
 
@@ -95,8 +96,14 @@ func _reshape() -> void:
 			_embers.append(Vector2.from_angle(angle) * length * randf_range(0.3, 0.9))
 		elif style == Style.FROST:
 			_add_crystal(angle, length)
-		else:
+		elif style == Style.CRACK:
 			_add_crack(angle, length)
+		elif style == Style.RIPPLE:
+			_lines.append(_ring(Vector2.ZERO, _radius * (i + 1) / ray_count))
+		elif style == Style.BUBBLE:
+			_lines.append(_ring(Vector2.from_angle(angle) * length * randf_range(0.2, 0.75), _radius * randf_range(0.06, 0.16)))
+		else:
+			_add_swirl(angle, length)
 
 
 ## 울퉁불퉁한 원.
@@ -105,6 +112,23 @@ func _blob(radius: float, rough: float) -> PackedVector2Array:
 	for i in BLOB_POINTS:
 		points.append(Vector2.from_angle(TAU * i / BLOB_POINTS) * radius * randf_range(1.0 - rough, 1.0))
 	return points
+
+
+## 닫힌 원(물결 고리, 거품).
+func _ring(center: Vector2, radius: float) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	for i in BLOB_POINTS + 1:
+		points.append(center + Vector2.from_angle(TAU * i / BLOB_POINTS) * radius)
+	return points
+
+
+## 가운데 가까이에서 바깥으로 휘어 나가는 줄기.
+func _add_swirl(angle: float, length: float) -> void:
+	var points: PackedVector2Array = []
+	for i in 9:
+		var t: float = i / 8.0
+		points.append(Vector2.from_angle(angle + t * 1.9) * length * lerpf(0.25, 1.0, t))
+	_lines.append(points)
 
 
 ## 곧은 줄기 + 양쪽으로 60도 가지 두 쌍(눈 결정).

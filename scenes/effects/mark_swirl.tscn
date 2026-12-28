@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/effects/ground_mark.gd" id="1_mark"]
+
+[node name="MarkSwirl" type="Node2D"]
+script = ExtResource("1_mark")
+style = 5
+stain_color = Color(0.6, 1, 0.8, 0.1)
+line_color = Color(0.8, 1, 0.9, 0.5)
+glow_color = Color(0.4, 1, 0.7, 0.6)
+line_width = 1.0
+ray_count = 5

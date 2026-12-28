@@ -61,6 +61,8 @@ const FULL_HALF_ANGLE: float = PI * 0.9998
 @export_range(0.0, 1.0) var halo_alpha: float = 0.35
 ## 재질(불꽃 등) 부채꼴은 판정보다 이만큼 크게 그린다(불길이 판정 밖으로 치솟게). 판정은 그대로.
 @export var material_draw_scale: float = 1.4
+## 조합 속성에서 위에 겹치는 두 번째 속성 그림의 크기 비율(밑그림이 바깥에 드러나게 조금 작게).
+@export_range(0.5, 1.0) var mix_scale: float = 0.82
 
 @export_group("Combo Power")
 ## 콤보 강화 단계마다 그림이 밝아지는 양, 그 밝기의 이 비율만큼 그림도 커진다(판정 범위는 그대로).
@@ -106,6 +108,8 @@ var _explosion: Polygon2D
 var _guard: Line2D
 ## 베기 부채꼴의 자식이라 회전·사라짐을 같이 따른다.
 var _glow: Polygon2D
+## 조합 속성의 두 번째 속성 그림.
+var _mix: Polygon2D
 var _halo: Line2D
 var _edge: Line2D
 ## swing_particles 씬 → 만들어 둔 파티클(부채꼴 자식).
@@ -119,6 +123,8 @@ func _ready() -> void:
 	_glow = Polygon2D.new()
 	_glow.material = add_blend
 	slash_effect.add_child(_glow)
+	_mix = Polygon2D.new()
+	slash_effect.add_child(_mix)
 	_halo = Line2D.new()
 	_halo.width = halo_width
 	_halo.material = add_blend
@@ -247,17 +253,29 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	if polygon.size() > 2 and absf(polygon[1].angle_to(polygon[-1])) < 0.1:
 		# 한 바퀴 도는 회전은 면이 넓어 적을 가리지 않게 옅게 칠한다(빛나는 테두리가 주인공).
 		slash_effect.color.a *= spin_fill_alpha
-	var mat: Material = skill.element.slash_material if skill.element != null else null
+	var looks: Array[Resource] = []
+	if skill.element != null:
+		looks = skill.element.looks()
+	var mat: Material = looks[0].slash_material if not looks.is_empty() else null
 	slash_effect.material = mat
+	_mix.visible = looks.size() > 1
+	if _mix.visible:
+		_mix.polygon = polygon
+		_mix.scale = Vector2.ONE * mix_scale
+		_mix.material = looks[1].slash_material
+	var shaders: Array[ShaderMaterial] = []
+	for look: ElementData in looks:
+		if look.slash_material is ShaderMaterial:
+			shaders.append(look.slash_material)
 	# 재질(불꽃 등)이 있으면 그 모양이 주인공: 단색용 빛 층·호 선은 끈다.
 	_glow.visible = mat == null
 	_halo.visible = _glow.visible
 	_edge.visible = _glow.visible
-	if mat is ShaderMaterial:
+	for shader in shaders:
 		# 셰이더가 위치를 반지름 1로 맞추는 값(Polygon2D는 텍스처 없이는 UV를 안 넘긴다).
-		(mat as ShaderMaterial).set_shader_parameter("radius", polygon[1].length())
-		(mat as ShaderMaterial).set_shader_parameter("half_angle", absf(polygon[1].angle()) if not is_zero_approx(polygon[1].angle()) else PI)
-		(mat as ShaderMaterial).set_shader_parameter("intensity", power)
+		shader.set_shader_parameter("radius", polygon[1].length())
+		shader.set_shader_parameter("half_angle", absf(polygon[1].angle()) if not is_zero_approx(polygon[1].angle()) else PI)
+		shader.set_shader_parameter("intensity", power)
 	_glow.polygon = polygon
 	# 가운데(첫 점)는 투명, 바깥 호로 갈수록 밝게: 넓은 면이 뿌옇지 않고 날 끝이 빛나 보인다.
 	var rim: Color = Color(skill.color().lightened(glow_lighten), glow_alpha)
@@ -273,16 +291,19 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 	_halo.width = halo_width * line_scale
 	_edge.width = edge_width * line_scale
 	slash_effect.scale = Vector2.ONE * (material_draw_scale if mat != null else 1.0) * (1.0 + (power - 1.0) * power_size_ratio)
-	if skill.element != null and skill.element.swing_particles != null:
-		_play_swing_particles(skill.element.swing_particles, _halo.points)
+	for look: ElementData in looks:
+		if look.swing_particles != null:
+			_play_swing_particles(look.swing_particles, _halo.points)
 	slash_effect.visible = true
 	slash_effect.rotation = start_rotation
 	slash_effect.modulate.a = 1.0
 	_slash_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	if mat is ShaderMaterial:
+	if not shaders.is_empty():
 		# 얼음처럼 시간에 따라 모양이 바뀌는 셰이더용(안 쓰는 셰이더는 무시한다).
 		_shape_tween = create_tween()
-		_shape_tween.tween_method(func(t: float) -> void: (mat as ShaderMaterial).set_shader_parameter("progress", t), 0.0, 1.0, skill.motion_time)
+		_shape_tween.tween_method(func(t: float) -> void:
+			for shader in shaders:
+				shader.set_shader_parameter("progress", t), 0.0, 1.0, skill.motion_time)
 
 
 ## 부채꼴 호(arc)의 점마다 바깥쪽으로 파티클을 뿜는다. 씬마다 하나 만들어 부채꼴 자식으로 두고 다시 쓴다.

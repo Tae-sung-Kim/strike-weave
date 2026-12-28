@@ -33,11 +33,36 @@ func test_no_mark_outside_the_room() -> void:
 	assert_eq(pool.get_child_count(), 0)
 
 
-func test_prototype_elements_have_shape_and_mark() -> void:
-	for id: String in ["fire", "ice", "lightning"]:
+func test_every_element_has_its_own_slash_hit_and_mark() -> void:
+	var seen: Dictionary = {}
+	for id: String in ["fire", "water", "ice", "lightning", "earth", "poison", "wind"]:
 		var element: ElementData = load("res://data/elements/%s.tres" % id)
-		assert_not_null(element.slash_material, id)
+		assert_eq(element.looks(), [element] as Array[Resource], "%s는 자기 그림" % id)
+		assert_not_null(element.hit_effect, id)
 		assert_not_null(element.ground_mark, id)
+		var shader: Shader = (element.slash_material as ShaderMaterial).shader
+		assert_false(seen.has(shader), "%s 베기 모양은 다른 속성과 다르다" % id)
+		seen[shader] = true
+
+
+func test_fused_elements_mix_two_of_their_components() -> void:
+	var fused: int = 0
+	var pairs: Dictionary = {}
+	for file in DirAccess.get_files_at("res://data/elements"):
+		var element: ElementData = load("res://data/elements/" + file) as ElementData
+		if element == null or not element.fused or element.id == &"ice":
+			continue
+		fused += 1
+		assert_eq(element.looks().size(), 2, file)
+		assert_false(pairs.has(element.looks()), "%s 그림 조합은 다른 속성과 겹치지 않는다" % file)
+		pairs[element.looks()] = true
+		for look: ElementData in element.looks():
+			assert_not_null(look.slash_material, file)
+			# 얼음은 물 + 바람이라 태그 대신 재료로 확인한다.
+			var tags: Array = look.components if not look.components.is_empty() else [look.tag]
+			for tag in tags:
+				assert_true(element.components.has(tag), "%s의 재료가 아닌 그림 %s" % [file, tag])
+	assert_eq(fused, 12)
 
 
 func test_reduced_fx_setting_stops_marks_only() -> void:

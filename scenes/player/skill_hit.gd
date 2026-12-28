@@ -68,8 +68,10 @@ func hit(enemy: Enemy, skill: SkillData, from: Vector2 = Vector2.INF) -> void:
 	Events.hit_landed.emit(SkillData.HitStrength.FINISHER if enemy.is_dead() else strength, enemy.is_dead())
 	caster.play_weapon_hit(enemy.global_position, from.direction_to(enemy.global_position))
 	# 속성 파티클(불·물·번개). 색은 씬의 color_ramp가 정한다.
-	if skill.element != null and skill.element.hit_effect != null and caster.effect_pool != null:
-		caster.effect_pool.play(skill.element.hit_effect, enemy.global_position, Vector2.ZERO, Color.WHITE)
+	if skill.element != null and caster.effect_pool != null:
+		for look: ElementData in skill.element.looks():
+			if look.hit_effect != null:
+				caster.effect_pool.play(look.hit_effect, enemy.global_position, Vector2.ZERO, Color.WHITE)
 	Sfx.play(skill.hit_sfx)
 	Events.enemy_hit_landed.emit()
 	# 반응이 상태를 지운 뒤에 이번 속성 상태를 건다(융해: 빙결을 녹이고 화상).

@@ -1,7 +1,7 @@
 class_name OutfitTiers
 extends Node
 # 책임: 무기 강화 단계(LevelTiers)에 따라 캐릭터에 장식을 더한다. 새 그림 없이 Line2D·Polygon2D·CPUParticles2D·Tween만 쓴다.
-# 1단계 = 망토 밑단 빛줄, 2 = 모자 끝 보석, 3 = 안감 빛(숨쉬기), 4 = 몸 주변 기운 입자, 5 = 몸 테두리 빛과 큰 보석, 6 = 기운 늘어남, 7(15강) = 뒤 후광, 8(18강) = 후광을 도는 보석 넷, 9(20강) = 빛 날개.
+# 1단계 = 망토 밑단 빛줄, 2 = 모자 끝 보석, 3 = 안감 빛(숨쉬기), 4 = 몸 주변 기운 입자, 5 = 몸 테두리 빛과 큰 보석, 6(12강) = 기운 늘어남 + 발밑에 도는 마법진, 7(15강) = 뒤 후광, 8(18강) = 후광을 도는 보석 넷, 9(20강) = 빛 날개.
 # 모양은 입은 옷(PlayerOutfit)에서 읽으므로 옷을 입힌 뒤에 apply를 부른다.
 
 ## 몸(Visual/Body)과 그 부모(Visual). Player 씬에서 연결한다.
@@ -22,6 +22,12 @@ extends Node
 @export var halo_radius: float = 15.0
 @export var halo_width: float = 1.8
 @export var halo_fill_alpha: float = 0.18
+## 발밑 마법진(12강)의 반지름·선 굵기·한 바퀴 시간(초)과 눕힌 정도.
+@export var sigil_radius: float = 17.0
+@export var sigil_width: float = 1.4
+@export var sigil_time: float = 8.0
+@export var sigil_flat: float = 0.42
+@export var sigil_y: float = 9.0
 ## 후광을 도는 보석(18강)의 크기와 한 바퀴 시간(초), 빛 날개(20강)의 진하기.
 @export var orbit_gem_size: float = 2.4
 @export var orbit_time: float = 5.0
@@ -43,10 +49,13 @@ var _rim: Line2D
 var _motes: CPUParticles2D
 var _halo: Line2D
 var _halo_fill: Polygon2D
+var _sigil: Node2D
+var _sigil_turn: Node2D
 var _orbit: Node2D
 var _wings: Node2D
 var _pulse: Tween
 var _spin: Tween
+var _sigil_spin: Tween
 
 ## 오른쪽 날개 깃 세 장(왼쪽은 뒤집어 쓴다).
 const FEATHERS: Array[PackedVector2Array] = [
@@ -115,7 +124,21 @@ func _build() -> void:
 			part.scale.x = side
 	for i in 4:
 		_glow_part(_orbit, _diamond(orbit_gem_size), add).position = Vector2.from_angle(TAU * i / 4.0) * halo_radius
-	for node: Node2D in [_orbit, _wings]:
+	# 마법진: 눕힌 부모 안에서 돌아야 바닥에 놓인 것처럼 보인다.
+	_sigil = Node2D.new()
+	_sigil.position = Vector2(0, sigil_y)
+	_sigil.scale = Vector2(1, sigil_flat)
+	_sigil_turn = Node2D.new()
+	_sigil.add_child(_sigil_turn)
+	for shape: Array in [[32, 1.0, 0.0], [32, 0.78, 0.0], [3, 0.78, 0.0], [3, 0.78, PI / 3.0]]:
+		var edge: Line2D = Line2D.new()
+		edge.width = sigil_width
+		edge.closed = true
+		edge.material = add
+		for i in int(shape[0]):
+			edge.add_point(Vector2.from_angle(TAU * i / shape[0] + shape[2]) * sigil_radius * shape[1])
+		_sigil_turn.add_child(edge)
+	for node: Node2D in [_orbit, _wings, _sigil]:
 		visual.add_child(node)
 		visual.move_child(node, 1)
 	_hide_all()
@@ -169,6 +192,12 @@ func apply(level: int, outfit: OutfitData) -> void:
 		_rim.points = body.polygon
 		_rim.default_color = Color(glow, rim_alpha)
 		_rim.visible = true
+	if steps >= 6:
+		_sigil.visible = true
+		_sigil.modulate = accent
+		if is_inside_tree():
+			_sigil_spin = create_tween().set_loops()
+			_sigil_spin.tween_property(_sigil_turn, "rotation", TAU, sigil_time).from(0.0)
 	if steps >= 7:
 		_halo.default_color = Color(accent, 0.6)
 		_halo_fill.color = Color(accent, halo_fill_alpha)
@@ -196,9 +225,10 @@ func _tint_outfit(color: Color, amount: float) -> void:
 func _hide_all() -> void:
 	if _pulse != null and _pulse.is_valid():
 		_pulse.kill()
-	if _spin != null and _spin.is_valid():
-		_spin.kill()
-	for node: CanvasItem in [_hem, _gem, _lining, _rim, _halo, _halo_fill, _orbit, _wings]:
+	for tween: Tween in [_spin, _sigil_spin]:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	for node: CanvasItem in [_hem, _gem, _lining, _rim, _halo, _halo_fill, _orbit, _wings, _sigil]:
 		node.visible = false
 		node.modulate.a = 1.0
 	_motes.emitting = false

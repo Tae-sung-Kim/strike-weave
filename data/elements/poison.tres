@@ -3,7 +3,12 @@
 [ext_resource type="Script" path="res://resources/element_data.gd" id="1_el"]
 [ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
 [ext_resource type="Resource" path="res://data/effects/poison.tres" id="4_poison"]
-[ext_resource type="PackedScene" path="res://scenes/effects/hit_spark.tscn" id="6_hit"]
+[ext_resource type="PackedScene" path="res://scenes/effects/poison_hit.tscn" id="6_hit"]
+[ext_resource type="Shader" path="res://shaders/poison_slash.gdshader" id="7_slash"]
+[ext_resource type="PackedScene" path="res://scenes/effects/mark_bubble.tscn" id="8_mark"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_slash"]
+shader = ExtResource("7_slash")
 
 [resource]
 script = ExtResource("1_el")
@@ -13,3 +18,5 @@ tag = &"poison"
 color = Color(0.55, 0.85, 0.25, 0.85)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_poison")])
 hit_effect = ExtResource("6_hit")
+slash_material = SubResource("ShaderMaterial_slash")
+ground_mark = ExtResource("8_mark")

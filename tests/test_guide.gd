@@ -41,7 +41,7 @@ func test_rule_tabs_are_summaries() -> void:
 func test_gear_lists_every_accessory_and_affix() -> void:
 	var lines: Array[Dictionary] = GuideText.gear(_run, AccessoryBonus.RULES)
 	var elements: int = AccessoryBonus.RULES.affixes.filter(func(a: AccessoryAffix) -> bool: return a.stat == AccessoryBonus.ELEMENT_DAMAGE).size()
-	assert_eq(lines.size(), 4 + 3 + _run.accessories.size() + 1 + AccessoryBonus.RULES.affixes.size() - elements + 1, "속성 스킬 대미지 옵션은 한 줄로")
+	assert_eq(lines.size(), 3 + 3 + _run.accessories.size() + 1 + AccessoryBonus.RULES.affixes.size() - elements + 1, "속성 스킬 대미지 옵션은 한 줄로")
 	assert_string_contains(lines[-1]["text"], tr("ELEMENT_POISON"), "마지막 줄에 속성들이 모두")
 
 
@@ -81,3 +81,29 @@ func test_recommended_weapon_orders_really_pay_off() -> void:
 				from.append(&"shot")  # 화살은 모두 사격
 			var to: Array[StringName] = [o[1][i + 1]]
 			assert_gt(SkillCombo.sequence_multiplier(from, to, 0.5, _table), 1.0, "%s %s → %s" % [o[0], from, to])
+
+
+func test_growth_rows_match_loot_rule() -> void:
+	var weapon: WeaponData = _run.weapons[0]
+	var rows: Array[Dictionary] = GuideText.growth(_run).filter(func(l: Dictionary) -> bool: return l["kind"] == GuideText.ROW)
+	assert_eq(rows.size(), weapon.bonus_levels.size(), "강화 구간마다 한 줄")
+	var regex: RegEx = RegEx.create_from_string("\\d+")
+	for r in rows:
+		var n: Array = regex.search_all(r["text"]).map(func(m: RegExMatch) -> int: return int(m.get_string()))
+		assert_eq(Loot.stage_scale(n[0], weapon.bonus_levels, n[1], _run), 1.0, r["text"])
+		assert_eq(Loot.stage_scale(n[0], weapon.bonus_levels, n[2], _run), _run.loot_low_scale, r["text"])
+		assert_eq(Loot.stage_scale(n[0], weapon.bonus_levels, n[3], _run), _run.loot_low_scale, r["text"])
+
+
+func test_no_guide_line_is_wider_than_the_window() -> void:
+	var screen: GuideScreen = (load("res://scenes/ui/guide_screen.tscn") as PackedScene).instantiate() as GuideScreen
+	add_child_autofree(screen)
+	var before: String = TranslationServer.get_locale()
+	for lang in ["ko", "en"]:
+		TranslationServer.set_locale(lang)
+		screen.open()
+		for i in GuideText.TABS.size():
+			screen._tabs.select(i)
+			screen._redraw()
+			assert_lte(screen.list.get_combined_minimum_size().x, 552.0, "%s %s" % [lang, GuideText.TABS[i]])
+	TranslationServer.set_locale(before)

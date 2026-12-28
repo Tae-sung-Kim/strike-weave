@@ -1,16 +1,17 @@
 class_name GuideText
 extends RefCounted
 # 책임: 가이드 창 탭마다 보여 줄 줄 목록을 데이터(.tres)에서 만든다. 스킬·반응·장신구를 추가하면 가이드도 저절로 바뀐다.
-# 줄 = {"text": 글자, "kind": 종류}. 종류: HEAD(소제목), TEXT(설명), GOOD(오르는 값), BAD(내리는 값), ROW(그냥 항목).
+# 줄 = {"text": 글자, "kind": 종류}. 종류: HEAD(소제목), SUB(묶음 이름), TEXT(설명), GOOD(오르는 값), BAD(내리는 값), ROW(그냥 항목).
 
 const HEAD: StringName = &"head"
+const SUB: StringName = &"sub"
 const TEXT: StringName = &"text"
 const GOOD: StringName = &"good"
 const BAD: StringName = &"bad"
 const ROW: StringName = &"row"
 
 ## 탭 순서와 탭 이름(번역 키).
-const TABS: Array[String] = ["GUIDE_TAB_BASICS", "GUIDE_TAB_SKILLS", "GUIDE_TAB_COMBO", "GUIDE_TAB_REACTION", "GUIDE_TAB_AFFINITY", "GUIDE_TAB_GEAR", "GUIDE_TAB_MODES"]
+const TABS: Array[String] = ["GUIDE_TAB_BASICS", "GUIDE_TAB_SKILLS", "GUIDE_TAB_COMBO", "GUIDE_TAB_REACTION", "GUIDE_TAB_AFFINITY", "GUIDE_TAB_GROWTH", "GUIDE_TAB_GEAR", "GUIDE_TAB_MODES"]
 ## 조작 줄에 보여 줄 동작(스킬 1~5는 한 줄로 묶는다).
 const CONTROL_ACTIONS: Array[StringName] = [&"move_to", &"attack", &"dodge"]
 ## 무기마다 알려 줄 콤보 순서(태그). 배율은 combo_table에 있고, 순서가 정말 이득인지는 테스트가 본다.
@@ -50,26 +51,37 @@ static func section(index: int, table: ComboTable, run: RunData, modes: Array[Ga
 		4:
 			return affinity(table)
 		5:
+			return growth(run)
+		6:
 			return gear(run, AccessoryBonus.RULES)
 		_:
 			return modes_text(modes, run)
 
 
+## 첫 줄은 묶음 이름, 나머지는 설명인 글을 두 줄 항목으로 나눠 붙인다.
+static func _add_block(out: Array[Dictionary], text: String) -> void:
+	var at: int = text.find("\n")
+	out.append(line(text.left(at), SUB))
+	out.append(line(text.substr(at + 1), TEXT))
+
+
 ## 스킬 종류 5가지: 기본·조합·합성 무기 전용·보스 전리품·고유 속성. 숫자는 데이터에서 센다.
 static func skill_kinds(run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_SKILL_KINDS"), HEAD)]
-	out.append(line(_tr("GUIDE_KIND_BASIC"), TEXT))
-	out.append(line(_tr("GUIDE_KIND_FUSION") % run.fusions.size(), TEXT))
+	_add_block(out, _tr("GUIDE_KIND_BASIC"))
+	_add_block(out, _tr("GUIDE_KIND_FUSION") % run.fusions.size())
 	var recipe: WeaponRecipe = run.weapon_recipes[0] if not run.weapon_recipes.is_empty() else WeaponRecipe.new()
-	out.append(line(_tr("GUIDE_KIND_EXCLUSIVE") % [recipe.min_level, recipe.min_stage, NumberFormat.group(recipe.cost)], TEXT))
+	_add_block(out, _tr("GUIDE_KIND_EXCLUSIVE") % [recipe.min_level, recipe.min_stage, NumberFormat.group(recipe.cost)])
 	var trophy_shards: int = run.trophy_skills[0].trophy_shards if not run.trophy_skills.is_empty() else 0
-	out.append(line(_tr("GUIDE_KIND_TROPHY") % [run.trophy_skills.size(), trophy_shards], GOOD))
+	_add_block(out, _tr("GUIDE_KIND_TROPHY") % [run.trophy_skills.size(), trophy_shards])
 	if not run.element_skills.is_empty():
 		var e: SkillData = run.element_skills[0]
-		out.append(line(_tr("GUIDE_KIND_ELEMENT") % [run.element_skills.size(), e.trophy_shards, NumberFormat.group(e.unlock_cost)], GOOD))
-	out.append(line(_tr("GUIDE_KIND_RUNE"), TEXT))
+		_add_block(out, _tr("GUIDE_KIND_ELEMENT") % [run.element_skills.size(), e.trophy_shards, NumberFormat.group(e.unlock_cost)])
+	_add_block(out, _tr("GUIDE_KIND_RUNE"))
 	return out
 
+
+## 기본: 조작 → 콤보 → 공격과 회피 → 전장 → 의뢰와 나가기.
 static func basics(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_CONTROLS"), HEAD)]
 	for action in CONTROL_ACTIONS:
@@ -79,20 +91,36 @@ static func basics(table: ComboTable, run: RunData) -> Array[Dictionary]:
 		skill_keys.append(key_text(StringName("skill_%d" % (i + 1))))
 	out.append(line(_tr("GUIDE_SKILL_KEYS") % " / ".join(skill_keys)))
 	out.append(line(_tr("GUIDE_PAUSE")))
-	out.append(line(_tr("GUIDE_RULES"), HEAD))
+	out.append(line(_tr("GUIDE_HEAD_COMBO"), HEAD))
 	out.append(line(_tr("GUIDE_COMBO_BODY") % String.num(table.chain_time, 1), TEXT))
 	out.append(line(_tr("GUIDE_MULT_RANGE") % [String.num(table.min_multiplier, 1), String.num(table.max_multiplier, 1)], TEXT))
 	out.append(line(_tr("GUIDE_BOOST") % table.boost_from_chain, TEXT))
-	out.append(line(_tr("GUIDE_NO_RUNE") % roundi((table.no_rune_damage_scale - 1.0) * 100.0), TEXT))
 	if table.bonus_cooldown_ratio > 0.0:
 		out.append(line(_tr("GUIDE_COMBO_CUT") % [roundi(table.bonus_cooldown_ratio * 100.0), String.num(table.bonus_cooldown_gap, 1)], GOOD))
+	out.append(line(_tr("GUIDE_HEAD_FIGHT"), HEAD))
 	out.append(line(_tr("GUIDE_BASIC_ATTACK"), TEXT))
+	out.append(line(_tr("GUIDE_NO_RUNE") % roundi((table.no_rune_damage_scale - 1.0) * 100.0), TEXT))
 	out.append(line(_tr("GUIDE_DODGE"), TEXT))
+	out.append(line(_tr("GUIDE_HEAD_GROUND"), HEAD))
 	out.append(line(_tr("GUIDE_GROUND"), TEXT))
+	out.append(line(_tr("GUIDE_HEAD_QUEST"), HEAD))
 	out.append(line(_tr("GUIDE_QUEST"), TEXT))
 	out.append(line(_tr("GUIDE_QUIT"), TEXT))
+	return out
+
+
+## 강화·드랍: 무기 강화 규칙과, 강화 구간마다 아이템이 온전히 나오는 단계 · 줄어서 나오는 단계(Loot.stage_scale과 같은 표).
+static func growth(run: RunData) -> Array[Dictionary]:
 	var weapon: WeaponData = run.weapons[0]
-	out.append(line(_tr("GUIDE_UPGRADE") % [weapon.max_level, weapon.drop_from_level, "·".join(Array(weapon.hold_levels))], TEXT))
+	var out: Array[Dictionary] = [line(_tr("GUIDE_HEAD_UPGRADE"), HEAD)]
+	out.append(line(_tr("GUIDE_UPGRADE") % [weapon.max_level, "·".join(Array(weapon.bonus_levels)), weapon.drop_from_level, "·".join(Array(weapon.hold_levels)), roundi(run.pity_step * 100.0), roundi(run.pity_cap * 100.0)], TEXT))
+	out.append(line(_tr("GUIDE_HEAD_DROPS"), HEAD))
+	out.append(line(_tr("GUIDE_DROPS_INTRO") % roundi(run.loot_low_scale * 100.0), TEXT))
+	var low: int = 1
+	for i in weapon.bonus_levels.size():
+		var full: int = run.loot_full_stages[i]
+		out.append(line(_tr("GUIDE_DROPS_ROW") % [weapon.bonus_levels[i], full, low, full - 1]))
+		low = full
 	return out
 
 
@@ -127,7 +155,7 @@ static func reactions(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	if not causes.is_empty():
 		out.append(line(_tr("GUIDE_REACTION_CAUSES"), HEAD))
 		for i in range(0, causes.size(), 3):
-			out.append(line("       ".join(causes.slice(i, i + 3))))
+			out.append(line("  ·  ".join(causes.slice(i, i + 3))))
 	out.append(line(_tr("GUIDE_REACTION_LIST"), HEAD))
 	var by_status: Dictionary = {}
 	for r in table.reactions:
@@ -173,7 +201,6 @@ static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_GEAR_RULES") % [rules.sell_price, rules.trophy_sell_price, rules.fuse_count, rules.fuse_cost, rules.max_items], TEXT))
 	var last: int = run.accessory_cap_stages.size() - 1
 	out.append(line(_tr("GUIDE_GEAR_STAGE") % [run.accessory_cap_stages[0], roundi(run.accessory_caps[0] * 100.0), run.accessory_cap_stages[last], roundi(run.accessory_caps[last] * 100.0)], TEXT))
-	out.append(line(_tr("GUIDE_LOW_STAGE") % "·".join(Array(run.weapons[0].bonus_levels)), TEXT))
 	for slot in AccessoryBonus.KEYS.size():
 		out.append(line(_tr("ACC_SLOT_" + AccessoryBonus.KEYS[slot].to_upper()), HEAD))
 		for acc in run.accessories:
@@ -213,7 +240,7 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 			out.append(line(_tr("GUIDE_STAGE_TIME") % [String.num(m.stage_spec.spawn_interval, 1), roundi(m.stage_spec.time_margin), roundi(m.stage_spec.time_limit)], TEXT))
 			out.append(line(_tr("GUIDE_STAGE_REWARD") % roundi(m.stage_spec.reward_per_stage * 100.0), TEXT))
 		if m.element_shard_chance > 0.0:
-			out.append(line(_tr("GUIDE_ELEMENT_SHARD") % [_pct(m.element_shard_chance), _pct(m.element_shard_pity_step), _pct(m.element_shard_pity_cap)], GOOD))
+			out.append(line(_tr("GUIDE_ELEMENT_SHARD" if m.stage_spec != null else "GUIDE_ELEMENT_SHARD_RUN") % [_pct(m.element_shard_chance), _pct(m.element_shard_pity_step), _pct(m.element_shard_pity_cap)], GOOD))
 		if m.stage_spec != null:
 			continue
 		if m.tier_count > 0:
@@ -230,7 +257,7 @@ static func modes_text(modes: Array[GameMode], run: RunData) -> Array[Dictionary
 
 
 static func _pct(value: float) -> String:
-	return String.num(value * 100.0, 1)
+	return String.num(value * 100.0, 1).trim_suffix(".0")
 
 
 ## 동작에 걸린 입력 이름(키 또는 마우스 버튼). 없으면 "없음".

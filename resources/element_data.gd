@@ -21,8 +21,18 @@ extends Resource
 @export var hit_effect: PackedScene
 ## 범위 타격(베기·회전·내려찍기 등) 자리에 잠깐 남는 바닥 자국(GroundMark 씬). 없으면 안 남긴다.
 @export var ground_mark: PackedScene
+## 조합 속성의 그림: 여기 넣은 두 속성의 이펙트(베기·타격·바닥 자국)를 겹쳐 쓴다(앞 = 밑그림, 뒤 = 그 위). 비우면 자기 것.
+## 타입이 Resource인 이유: 자기 클래스 배열이면 스크립트가 자기를 물고 있어 종료 때 풀리지 않는다.
+@export var look_parts: Array[Resource] = []
 ## 맞힌 적을 더 밀어내는 힘(px/s, 스킬 knockback에 더한다). 바람 룬이 쓴다.
 @export var knockback_add: float = 0.0
+
+
+## 그림을 가져올 속성들(조합 속성은 재료 둘, 아니면 자기 자신).
+func looks() -> Array[Resource]:
+	if look_parts.is_empty():
+		return [self]
+	return look_parts
 
 
 ## 보이는 이름(번역). 합성 룬은 앞에 ★.

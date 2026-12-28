@@ -234,3 +234,27 @@ func test_level_18_and_20_add_orbit_and_wings() -> void:
 		tiers.apply(level, _weapon("default").outfit)
 		shown.append([tiers._orbit.visible, tiers._wings.visible])
 	assert_eq(shown, [[false, false], [true, false], [true, true], [false, false]])
+
+
+func test_level_12_adds_sigil_that_10_does_not_have() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var tiers: OutfitTiers = player.get_node("OutfitTiers")
+	tiers.apply(10, _weapon("default").outfit)
+	assert_false(tiers._sigil.visible)
+	tiers.apply(12, _weapon("default").outfit)
+	assert_true(tiers._sigil.visible)
+
+
+func test_back_glow_surrounds_every_weapon_shape() -> void:
+	for id in ["default", "bow", "staff", "sniper", "scepter", "battle_mage"]:
+		var player: Node = load("res://scenes/player/player.tscn").instantiate()
+		add_child_autofree(player)
+		var visual: WeaponVisual = player.get_node("WeaponVisual")
+		visual.apply_shape(_weapon(id))
+		visual.apply(10)
+		var blade: Rect2 = WeaponVisual._bounds(visual.blade.polygon)
+		var glow: Rect2 = WeaponVisual._bounds(visual._back_glow.polygon)
+		assert_almost_eq(glow.get_center(), blade.get_center(), Vector2(1.5, 1.5), "%s 빛이 무기 가운데와 맞는다" % id)
+		assert_true(glow.encloses(blade), "%s 빛이 무기를 감싼다" % id)
+		assert_eq(visual._tips().size(), 2 if id in ["bow", "sniper"] else 1, id)

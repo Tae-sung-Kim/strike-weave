@@ -7,8 +7,6 @@ extends Node
 ## 칼(ShaderMaterial = weapon_glow)과 베기 이펙트. Player 씬에서 연결한다.
 @export var blade: Polygon2D
 @export var slash_effect: Polygon2D
-## 칼끝(불꽃 위치, 칼 로컬 좌표).
-@export var tip: Vector2 = Vector2(28, 0)
 
 @export_group("From Level")
 @export var color_from: int = 2
@@ -28,7 +26,7 @@ extends Node
 @export var prism_colors: PackedColorArray = PackedColorArray([Color(1, 0.8, 0.3), Color(1, 0.4, 0.7), Color(0.5, 0.6, 1), Color(0.4, 1, 0.8)])
 @export var prism_time: float = 0.7
 @export var big_trail_scale: float = 1.5
-@export var legend_glow_scale: float = 1.3
+@export var legend_glow_width: float = 3.5
 @export var legend_sweep_multiplier: float = 1.5
 
 @export_group("Look")
@@ -38,8 +36,8 @@ extends Node
 @export var sweep_speed: float = 0.67
 ## 최대 단계에서 빛 띠 속도 배율.
 @export var max_sweep_multiplier: float = 2.0
-## 칼 뒤 빛(같은 모양을 키워 반투명으로).
-@export var back_glow_scale: Vector2 = Vector2(1.1, 1.8)
+## 무기 뒤 빛: 무기 윤곽을 이만큼(px) 고르게 넓힌 모양(활처럼 기준점에서 떨어진 모양도 어긋나지 않는다).
+@export var back_glow_width: float = 2.2
 @export var back_glow_alpha: float = 0.7
 ## 뒤 빛 색을 칼날 색보다 이만큼 밝게(더하기 블렌드라 어두우면 갈색 테두리처럼 보인다).
 @export var back_glow_lighten: float = 0.4
@@ -91,12 +89,15 @@ func apply(level: int) -> Line2D:
 	blade.color = color
 	var material: ShaderMaterial = blade.material as ShaderMaterial
 	if level >= glow_from:
+		# 빛 띠가 지나가는 구간을 무기 길이에 맞춘다.
+		var span: Rect2 = _bounds(blade.polygon)
+		material.set_shader_parameter("blade_start", span.position.x)
+		material.set_shader_parameter("blade_end", span.end.x)
 		material.set_shader_parameter("glow_amount", 1.0)
 		material.set_shader_parameter("glow_color", glow_color)
 		material.set_shader_parameter("sweep_speed", sweep_speed * (max_sweep_multiplier if max_look else 1.0) * (legend_sweep_multiplier if legend else 1.0))
 		_back_glow = Polygon2D.new()
-		_back_glow.polygon = blade.polygon
-		_back_glow.scale = back_glow_scale * (legend_glow_scale if legend else 1.0)
+		_back_glow.polygon = _grown(blade.polygon, legend_glow_width if legend else back_glow_width)
 		_back_glow.color = Color(color.lightened(back_glow_lighten), back_glow_alpha)
 		_back_glow.show_behind_parent = true
 		_back_glow.material = _additive
@@ -120,7 +121,8 @@ func apply(level: int) -> Line2D:
 		slash_effect.add_child(trail)
 	if level >= sparks_from:
 		var sparks: CPUParticles2D = CPUParticles2D.new()
-		sparks.position = tip
+		sparks.emission_shape = CPUParticles2D.EMISSION_SHAPE_POINTS
+		sparks.emission_points = _tips()
 		sparks.amount = roundi(spark_amount * (2 if max_look else 1) * (1.5 if big else 1.0) * (2.0 if legend else 1.0))
 		sparks.lifetime = spark_lifetime
 		sparks.spread = 180.0
@@ -138,7 +140,8 @@ func apply(level: int) -> Line2D:
 			_pulse_tween.tween_property(_back_glow, "modulate:a", pulse_min_alpha / back_glow_alpha, pulse_time)
 			_pulse_tween.tween_property(_back_glow, "modulate:a", 1.0, pulse_time)
 	if level >= star_from:
-		_add_star()
+		for at in _tips():
+			_add_star(at)
 	if level >= prism_from and _back_glow != null:
 		_back_glow.color = Color(prism_colors[1], back_glow_alpha)
 		if is_inside_tree():
@@ -148,12 +151,34 @@ func apply(level: int) -> Line2D:
 	return trail
 
 
-## 칼날에서 가장 앞쪽 점에 네 갈래 별빛을 얹고 천천히 돌린다.
-func _add_star() -> void:
-	var at: Vector2 = blade.polygon[0]
+static func _bounds(points: PackedVector2Array) -> Rect2:
+	var rect: Rect2 = Rect2(points[0], Vector2.ZERO)
+	for p in points:
+		rect = rect.expand(p)
+	return rect
+
+
+## 윤곽을 width만큼 고르게 넓힌 모양(못 만들면 원래 모양).
+static func _grown(points: PackedVector2Array, width: float) -> PackedVector2Array:
+	var shapes: Array[PackedVector2Array] = Geometry2D.offset_polygon(points, width, Geometry2D.JOIN_ROUND)
+	return shapes[0] if not shapes.is_empty() else points
+
+
+## 불꽃·별빛 자리: 칼·지팡이는 가장 앞쪽 끝 하나, 활처럼 옆으로 긴 모양은 위아래 두 끝.
+func _tips() -> PackedVector2Array:
+	var front: Vector2 = blade.polygon[0]
+	var top: Vector2 = front
+	var bottom: Vector2 = front
 	for p in blade.polygon:
-		if p.x > at.x:
-			at = p
+		front = p if p.x > front.x else front
+		top = p if p.y < top.y else top
+		bottom = p if p.y > bottom.y else bottom
+	var size: Vector2 = _bounds(blade.polygon).size
+	return PackedVector2Array([top, bottom]) if size.y > size.x else PackedVector2Array([front])
+
+
+## 무기 끝에 네 갈래 별빛을 얹고 천천히 돌린다.
+func _add_star(at: Vector2) -> void:
 	var star: Polygon2D = Polygon2D.new()
 	var points: PackedVector2Array = PackedVector2Array()
 	for i in 8:

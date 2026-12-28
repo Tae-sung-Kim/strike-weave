@@ -596,13 +596,12 @@ GUIDE_KIND_BASIC,"기본 스킬\n· 무기마다 따로 있어요.\n· 재화로
 GUIDE_KIND_FUSION,"조합 스킬 (%d가지)\n· 태그가 맞는 해금 스킬 두 개 + 재화로 조합해요. 결과는 지금 고른 무기 계열에 따라 달라요.\n· 실패할 수 있어요. 성공하면 영구 해금, 재료는 그대로예요.\n· 조합 스킬은 합성 무기(마검·저격 석궁·마도 홀)에서만 써요.","Fusion skills (%d recipes)\n· Combine two unlocked skills with matching tags, plus gold. The result depends on the chosen weapon line.\n· It may fail. Success unlocks it for good, and the ingredients stay.\n· Fusion skills are used only by fused weapons (Spellblade, Sniper Crossbow, Arcane Scepter)."
 GUIDE_KIND_EXCLUSIVE,"◆ 합성 무기 전용 스킬\n· 마검·저격 석궁·마도 홀에서만 써요. 그 무기를 얻으면 해금할 수 있어요.\n· 합성 무기: 재료 무기 둘을 모두 %d강·%d단계 이상 올리고 재화 %s로 만들어요 (재료 무기는 남아요).","◆ Fused-weapon skills\n· Only for the Spellblade, Sniper Crossbow and Arcane Scepter. Unlock them once you own that weapon.\n· Fused weapon: raise both parent weapons to +%d and stage %d, then pay %s gold (the parents stay)."
 GUIDE_KIND_TROPHY,"◈ 보스 전리품 스킬 (%d가지)\n· 보스 러시 보스가 떨구는 조각 %d개를 모으면 바로 열려요.\n· 모든 무기가 같이 써요.","◈ Boss trophy skills (%d)\n· Collect %d shards from Boss Rush bosses and they unlock at once.\n· Every weapon can use them."
-GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬 (%d가지)\n· 속성이 정해져 있어 룬을 못 끼워요. 한 번에 하나만 장착해요.\n· 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요.\n· 합성 무기는 부모 무기 것을 같이 쓰고, 마검·저격 석궁·마도 홀 전용도 하나씩 있어요.","◈ Fixed-element skills (%d)\n· Their element is fixed, so no runes. Only one can be equipped.\n· Collect %d boss shards, then unlock with %s gold.\n· Boss Rush drops a bit more, and each miss raises the chance a little.\n· Fused weapons share their parent's, and the Spellblade, Crossbow and Scepter have one each."
+GUIDE_KIND_ELEMENT,"◈ 고유 속성 스킬 (%d가지)\n· 속성이 정해져 있어 룬을 못 끼워요. 한 번에 하나만 장착해요.\n· 보스가 떨구는 조각 %d개를 모은 뒤 재화 %s로 열어요. 안 나올 때마다 확률이 조금씩 올라요.\n· 합성 무기는 부모 무기 것을 같이 쓰고, 마검·저격 석궁·마도 홀 전용도 하나씩 있어요.","◈ Fixed-element skills (%d)\n· Their element is fixed, so no runes. Only one can be equipped.\n· Collect %d boss shards, then unlock with %s gold. Each miss raises the chance a little.\n· Fused weapons share their parent's, and the Spellblade, Crossbow and Scepter have one each."
 GUIDE_KIND_RUNE,"룬\n· 스킬 칸에 룬을 박으면 속성이 붙어요 (불 베기 = 베기 + 불 룬).\n· 고유 속성 스킬에는 못 박아요.\n· 스킬 → 룬 탭에서 더 강한 룬으로 합쳐요. 실패하면 재료 룬과 재화를 잃어요.","Runes\n· Set a rune in a skill slot to give it an element (Fire Slash = Slash + Fire rune).\n· Fixed-element skills take no runes.\n· Combine runes into stronger ones under Skills → Runes."
 GUIDE_TAB_MODES,모드,Modes
 GUIDE_CONTROLS,조작 (설정 → 조작 설정에서 바꿀 수 있어요),Controls (change them in Settings → Controls)
 GUIDE_SKILL_KEYS,스킬 1~5: %s,Skills 1-5: %s
 GUIDE_PAUSE,일시정지: Esc,Pause: Esc
-GUIDE_RULES,전투 규칙,Combat rules
 GUIDE_COMBO_BODY,"· 같은 적에게 스킬을 %s초 안에 이어 맞히면 콤보가 돼요.\n· 앞 스킬과 뒤 스킬의 태그 순서에 따라 대미지가 오르거나 내려요.","· Hit the same enemy with skills within %ss to chain a combo.\n· The tag order of the previous and next skill raises or lowers damage."
 GUIDE_MULT_RANGE,"· 최종 배율 = 순서 콤보 × 속성 상성 (×%s~×%s로 제한)","· Final multiplier = combo order × affinity (clamped to ×%s-×%s)"
 GUIDE_BOOST,"· 스킬을 %d번 이상 끊기지 않고 이어 쓰면 모든 스킬이 여러 발로 강화돼요.","· Chain %d or more skills in a row and every skill fires extra copies."
@@ -610,7 +609,7 @@ GUIDE_NO_RUNE,"· 룬(속성)이 없는 스킬은 대미지가 %d%% 더 세요."
 GUIDE_COMBO_CUT,"· 순서가 맞으면 나머지 스킬 쿨타임이 %d%% 줄어요 (금색으로 빛나는 스킬, %s초에 한 번).","· A matching order cuts your other skill cooldowns by %d%% (skills glowing gold, once every %ss)."
 GUIDE_BASIC_ATTACK,"· 평타는 고정 대미지이고 콤보 순서에 영향을 주지 않아요.","· Basic attacks deal fixed damage and do not affect combo order."
 GUIDE_DODGE,"· 회피하는 순간 아주 짧게 무적이 돼요.\n· 공격이 닿기 직전에 피하면 완벽 회피(잠깐 느려짐)가 돼요. 이때 닿은 적 투사체는 사라져요.","· Dodging grants a brief moment of invincibility.\n· Dodge right as an attack lands for a Perfect Dodge (brief slow-motion). Enemy shots touching you then disappear."
-GUIDE_QUIT,"· 단계 모드: 일시정지에서 그만두면 지금 단계에서 얻은 재화·아이템은 받지 못해요 (쓰러지면 받아요). 단계를 깰 때마다 그때까지 번 것은 바로 받아요.\n· 무한 모드: 나가도 번 것을 모두 받아요.","· Stage Mode: quitting from the pause menu forfeits the gold and items from the current stage (falling in battle keeps them). Each stage you clear pays out right away.\n· Endless Mode: quitting keeps everything you earned."
+GUIDE_QUIT,"· 단계 모드: 단계를 깰 때마다 번 것을 바로 받아요. 도중에 그만두면 지금 단계에서 얻은 것만 못 받아요 (쓰러지면 받아요).\n· 무한 모드: 나가도 번 것을 모두 받아요.","· Stage Mode: each stage you clear pays out right away. Quitting midway only forfeits what you earned in the current stage (falling in battle keeps it).\n· Endless Mode: quitting keeps everything you earned."
 GUIDE_COMBO_WEAPONS,무기별 추천 순서,Best order for each weapon
 GUIDE_COMBO_MULTS,순서 배율,Order multipliers
 GUIDE_COMBO_INTRO,"앞 스킬 태그 → 뒤 스킬 태그 순서로 맞히면 붙는 배율이에요.\n초록은 오르고 빨강은 내려요.","Multiplier when the previous skill's tag is followed by the next skill's tag.\nGreen raises, red lowers."
@@ -622,11 +621,10 @@ GUIDE_AFFINITY_INTRO,"공격 속성과 적의 속성에 따라 대미지가 달�
 GUIDE_AFFINITY_ROW,%s 공격 → %s 적  ×%s,%s attack → %s enemy  ×%s
 GUIDE_AFFINITY_STRONG,%s 공격 → %s 적  ×%s,%s attack → %s enemy  ×%s
 GUIDE_AFFINITY_REVERSE,위 관계를 거꾸로 맞히면 ×%s,The reverse of the above  ×%s
-GUIDE_GEAR_INTRO,"장신구는 하나하나 수치가 달라요.\n· 기본 능력치는 범위 안에서 정해져요.\n· 추가 옵션: 드롭 %d~%d개, 보스 전리품·조합 결과 %d~%d개","Every accessory rolls its own stats.\n· The base stat rolls within its range.\n· Extra options: drops %d-%d, boss trophies and fusions %d-%d"
+GUIDE_GEAR_INTRO,"장신구는 하나하나 수치가 달라요.\n· 기본 능력치는 범위 안에서 정해져요.\n· 추가 옵션: 드랍 %d~%d개, 보스 전리품·조합 결과 %d~%d개","Every accessory rolls its own stats.\n· The base stat rolls within its range.\n· Extra options: drops %d-%d, boss trophies and fusions %d-%d"
 GUIDE_GEAR_RULES,"· 판매: 일반 %d · 전리품 %d 재화\n· 조합: 같은 부위 %d개 + %d 재화 → 같은 부위 새 장신구 (재료가 모두 보스 전리품이면 전리품)\n· 보관: 최대 %d개 (넘치면 자동 판매)","· Sell: %d normal · %d trophy\n· Fuse: %d of the same slot + %d gold → a new one of that slot (a trophy if all three are trophies)\n· Storage: up to %d (extra is sold)"
 GUIDE_GEAR_AFFIXES,추가 옵션 종류,Extra options
 GUIDE_GEAR_STAGE,"· 단계가 높을수록 좋은 수치가 나와요: %d단계까지는 범위의 %s%%, %d단계까지는 %s%%까지, 그 뒤는 최대까지","· Higher stages roll better stats: through stage %d up to %s%% of the range, through stage %d up to %s%%, then the full range"
-GUIDE_LOW_STAGE,"· 무기 강화(%s강)에 비해 단계가 너무 낮으면 아이템이 덜 나오거나 안 나와요. 더 높은 단계로 가 보세요.","· If the stage is too low for your weapon upgrade (+%s), items drop less or not at all. Try a higher stage."
 GUIDE_MODE_STAGE,"단계를 하나씩 깨며 내려가요.\n· 죽을 때까지 이어지고, 무기마다 진행이 따로 저장돼요.\n· 보스 단계를 깨면 다음 시련이 열려요.","Clear stages one by one until you fall.\n· Progress is saved per weapon.\n· Beating a boss stage unlocks the next trial."
 GUIDE_MODE_RUSH,"보스 %d마리를 연달아 잡는 도전이에요.\n· 기록은 판 전체 시간이에요.","Fight %d bosses back to back.\n· The record is your total time."
 GUIDE_AWAKEN,"· 각성 1~%d: 한 단계마다 보스 체력이 %d%%씩 곱으로 늘어요 (최대 +%d%%). 공격력은 더 천천히 올라요.\n· 판 보상은 각성마다 +%d%%씩 더해져요.\n· 보스 러시를 이기면 다음 각성이 열려요.","· Awakening 1-%d: boss health grows %d%% per level, compounding (up to +%d%%). Their damage grows more slowly.\n· Run rewards gain +%d%% per level.\n· Win a Boss Rush to unlock the next level."
@@ -855,7 +853,7 @@ RESULT_ITEMS_MORE,외 %d종,+%d more
 MENU_ENDLESS_RULES,보스를 잡으면 다음 시작 지점이 열려요,Beat a boss to open the next start point
 ACC_STAT_LIFE_STEAL,흡혈 +%s%% (스킬),Life steal +%s%% (skills)
 GUIDE_MODE_ENDLESS,"클리어 창 없이 단계가 쉬지 않고 이어져요.\n· 단계 모드 %d단계를 깨면 열려요. 시련은 없어요.\n· 보스(%d단계마다)를 잡으면 체력이 모두 차고, 그다음 단계가 시작 지점으로 열려요.\n· 단계 사이에는 회복이 없어요.\n· 단계 보상·아이템 드랍은 단계 모드의 %d%%예요. 첫 클리어 보너스는 두 모드가 같이 써요 (한 번만).\n· 쓰러지거나 나가면 번 것을 모두 받아요. 기록은 클리어한 가장 높은 단계예요.","Stages continue non-stop with no clear window.\n· Unlocks after clearing stage %d in Stage Mode. No trials.\n· Beating a boss (every %d stages) fully heals you and opens the next stage as a start point.\n· No healing between stages.\n· Stage rewards and item drops are %d%% of Stage Mode. First-clear bonuses are shared between both modes (once).\n· Falling or quitting keeps everything you earned. Your record is the highest stage cleared."
-GUIDE_STAGE_TIME,"· 제한 시간 = 적 수 × %s초 + %d초 (최대 %d초). 넘기면 남은 적과 함께 다음 단계로 넘어가지만 그 단계는 실패예요 (열리지 않고 단계 보상 없음).","· Time limit = enemies × %ss + %ds (max %ds). Running out moves you on with the leftovers, but that stage counts as failed (no unlock, no stage reward)."
+GUIDE_STAGE_TIME,"· 제한 시간 = 적 수 × %s초 + %d초 (최대 %d초)\n· 시간을 넘기면 남은 적과 함께 다음 단계로 넘어가지만, 그 단계는 실패예요 (열리지 않고 단계 보상 없음).","· Time limit = enemies × %ss + %ds (max %ds)\n· Running out moves you on with the leftovers, but that stage counts as failed (no unlock, no stage reward)."
 GUIDE_LIFE_STEAL,"   평타·반응 제외 · 합계 최대 %s%% · 적 한 마리당 최대 체력 %s%% (보스 %s%%) · 1초에 최대 %s%%","   No basic attacks or reactions · up to %s%% total · %s%% of max HP per enemy (%s%% per boss hit) · %s%% per second"
 HUD_ENDLESS_BEST,최고 %d단계,Best stage %d
 BANNER_CHECKPOINT,체크포인트 해금! 다음부터 %d단계에서 시작할 수 있어요,Checkpoint! You can now start from stage %d
@@ -903,7 +901,7 @@ HUD_QUEST,의뢰 · %s (%d/%d),Quest · %s (%d/%d)
 HUD_QUEST_DONE,의뢰 완료! 다음으로 넘어갈 때 보상을 받아요,Quest complete! Reward before the next stage
 RESULT_QUEST_DONE,의뢰 완료: %s 획득,Quest complete: %s
 RESULT_QUEST_ONGOING,의뢰 진행 중 (%d/%d),Quest in progress (%d/%d)
-GUIDE_QUEST,"· 판을 시작하기 전에 의뢰를 하나 고를 수 있어요. 깨면 다음 단계나 보스로 넘어갈 때 보상을 받고 새 의뢰를 골라요. 그만둬도 보상은 받아요. 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· You can pick a quest before starting a run. Once completed, you get the reward and pick a new one before the next stage or boss. The reward is yours even if you quit. Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
+GUIDE_QUEST,"· 판을 시작하기 전에 의뢰를 하나 고를 수 있어요.\n· 깨면 다음 단계나 보스로 넘어갈 때 보상을 받고 새 의뢰를 골라요. 그만둬도 보상은 받아요.\n· 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· You can pick a quest before starting a run.\n· Once completed, you get the reward and pick a new one before the next stage or boss. The reward is yours even if you quit.\n· Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
 SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
 EQUIP_COMBO_AFTER,%s 다음에:,After %s:
@@ -939,5 +937,15 @@ ACH_QUESTS_10,의뢰 해결사,Problem Solver
 ACH_QUESTS_10_DESC,의뢰 %s개 완료,Complete %s quests
 ACH_QUESTS_50,전설의 해결사,Legendary Fixer
 ACH_QUESTS_50_DESC,의뢰 %s개 완료,Complete %s quests
-GUIDE_UPGRADE,"· 무기는 최대 %d강까지 올려요. %d강부터는 강화에 실패하면 한 단계 떨어져요. 단, %s강은 한 번 닿으면 그 아래로 떨어지지 않아요.","· Weapons go up to +%d. From +%d, a failed upgrade drops one level, but once you reach +%s you never fall below it."
+GUIDE_UPGRADE,"· 최대 %d강이고, %s강마다 특수 효과가 하나씩 열려요.\n· %d강부터는 실패하면 한 단계 떨어져요. 단, %s강은 한 번 닿으면 그 아래로 안 떨어져요.\n· 실패할 때마다 다음 성공률이 %d%%씩 올라요 (최대 +%d%%).","· The max level is +%d. Special effects open at +%s.\n· From +%d, a failed upgrade drops one level, but once you reach +%s you never fall below it.\n· Each failure raises the next success rate by %d%% (up to +%d%%)."
 GUIDE_STAGE_REWARD,"· 단계가 하나 오를 때마다 처치·단계 재화가 %d%%씩 더해져요 (첫 클리어 보너스는 그대로).","· Each stage adds %d%% more gold from kills and stage clears (first-clear bonuses stay the same)."
+GUIDE_HEAD_COMBO,콤보,Combos
+GUIDE_HEAD_FIGHT,공격과 회피,Attacks and dodging
+GUIDE_HEAD_GROUND,전장,Arena
+GUIDE_HEAD_QUEST,의뢰와 나가기,Quests and quitting
+GUIDE_TAB_GROWTH,강화·드랍,Upgrades
+GUIDE_HEAD_UPGRADE,무기 강화,Weapon upgrades
+GUIDE_HEAD_DROPS,무기 강화별 아이템 드랍,Item drops by weapon level
+GUIDE_DROPS_INTRO,"· 단계·무한 모드: 무기에 비해 낮은 단계는 아이템이 %d%%만 나오고(감소), 더 낮으면 안 나와요.","· Stage and Endless Mode: stages too low for your weapon drop %d%% (reduced), and lower ones nothing."
+GUIDE_DROPS_ROW,"%d강부터:  %d단계 이상 그대로  ·  %d~%d단계 감소","From +%d:  stage %d and up normal  ·  stages %d-%d reduced"
+GUIDE_ELEMENT_SHARD_RUN,"· 고유 속성 스킬 조각: 한 판 %s%%, 안 나온 보스마다 +%s%% (최대 +%s%%), 받으면 처음으로","· Fixed-element shard: %s%% per run, +%s%% per boss without one (up to +%s%%), resets once you receive one"

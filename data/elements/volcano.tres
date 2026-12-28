@@ -5,7 +5,8 @@
 [ext_resource type="Resource" path="res://data/effects/burn.tres" id="4_burn"]
 [ext_resource type="Resource" path="res://data/effects/shock.tres" id="5_shock"]
 [ext_resource type="Resource" path="res://data/effects/crack.tres" id="6_crack"]
-[ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="9_hit"]
+[ext_resource type="Resource" path="res://data/elements/fire.tres" id="20_a"]
+[ext_resource type="Resource" path="res://data/elements/wind.tres" id="21_b"]
 
 [resource]
 script = ExtResource("1_el")
@@ -14,7 +15,7 @@ display_name = "ELEMENT_VOLCANO"
 tag = &"volcano"
 color = Color(1, 0.2, 0.3, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_burn"), ExtResource("5_shock"), ExtResource("6_crack")])
-hit_effect = ExtResource("9_hit")
 knockback_add = 120.0
 fused = true
 components = Array[StringName]([&"fire", &"earth", &"lightning", &"wind"])
+look_parts = Array[Resource]([ExtResource("20_a"), ExtResource("21_b")])

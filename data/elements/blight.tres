@@ -4,7 +4,8 @@
 [ext_resource type="Script" path="res://resources/status_effect.gd" id="3_effscript"]
 [ext_resource type="Resource" path="res://data/effects/poison.tres" id="4_a"]
 [ext_resource type="Resource" path="res://data/effects/crack.tres" id="5_b"]
-[ext_resource type="PackedScene" path="res://scenes/effects/spark_hit.tscn" id="9_hit"]
+[ext_resource type="Resource" path="res://data/elements/earth.tres" id="20_a"]
+[ext_resource type="Resource" path="res://data/elements/poison.tres" id="21_b"]
 
 [resource]
 script = ExtResource("1_el")
@@ -13,7 +14,7 @@ display_name = "ELEMENT_BLIGHT"
 tag = &"blight"
 color = Color(0.5, 0.6, 0.25, 0.9)
 effects = Array[ExtResource("3_effscript")]([ExtResource("4_a"), ExtResource("5_b")])
-hit_effect = ExtResource("9_hit")
 
 fused = true
 components = Array[StringName]([&"poison", &"earth"])
+look_parts = Array[Resource]([ExtResource("20_a"), ExtResource("21_b")])
