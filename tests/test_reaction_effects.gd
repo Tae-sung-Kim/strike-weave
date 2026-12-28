@@ -23,7 +23,9 @@ func test_same_effect_on_one_enemy_shows_once_per_frame() -> void:
 		ReactionEffects.apply(rule, enemy, 1, enemy.get_world_2d(), 2, pool)
 	assert_signal_emit_count(Events, "damage_dealt", 6, "대미지는 줄지 않음")
 	assert_eq(pool.get_child_count(), 3, "이펙트는 적마다 하나")
-	await wait_physics_frames(2)
+	# 겹침은 화면 프레임으로 가린다(PC가 바쁘면 물리 프레임 여러 번이 한 화면 프레임에 돈다).
+	await get_tree().process_frame
+	await get_tree().process_frame
 	ReactionEffects.apply(rule, enemies[0], 1, enemies[0].get_world_2d(), 2, pool)
 	assert_signal_emit_count(Events, "damage_dealt", 8)
 	assert_eq(pool.get_child_count(), 5, "다음 타격에는 다시 그림")

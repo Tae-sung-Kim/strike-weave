@@ -95,6 +95,9 @@ func game_time() -> float:
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and is_node_ready() and _can_pause() and not _menu_paused:
 		_set_menu_paused(true)
+	# 판 도중 창을 닫아도 지금까지 센 의뢰 횟수는 남긴다.
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST and quests.quest != null:
+		SaveManager.save()
 
 
 func _on_pause_requested() -> void:
@@ -276,9 +279,9 @@ func start_run() -> void:
 	var slots: Array[SkillData] = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
 	var scene: Node = get_tree().current_scene
 	var from_menu: bool = scene != null and scene.scene_file_path == MENU_SCENE
-	# 메인에서 시작하면 늘 다시 고른다. 다시 하기는 고른 의뢰를 이어 간다.
+	# 고른 의뢰는 이어 간다. 건너뛴 것만 메인에서 시작할 때 다시 묻는다.
 	if from_menu:
-		quests.ask_again()
+		quests.forget_skip()
 	if quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stages.begin_stage() + 1):
 		_asking_quest = true
 		get_tree().paused = true

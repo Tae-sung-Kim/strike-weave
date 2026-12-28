@@ -67,16 +67,23 @@ func test_offers_change_only_after_completing_one() -> void:
 	assert_eq(first.size(), 3)
 	assert_true(_prepare(), "아직 안 골랐으면 다시 묻는다")
 	assert_eq(_q.offers(), first, "껐다 켜도 같은 의뢰")
-	_q.choose(first[0]["id"])
+	# 두 번 세도 안 깨지는 의뢰를 고른다(제안은 무작위).
+	var long: Array = first.filter(func(o: Dictionary) -> bool: return RunQuests.LIST.find(o["id"]).target > 2)
+	_q.choose(long[0]["id"])
 	_q.begin(STAGE, RUN)
-	_q.count = 2
+	_q._add(_q.quest.kind)
+	_q._add(_q.quest.kind)
 	assert_false(_q.finish()["done"])
-	assert_false(_prepare(), "못 깼으면 다시 하기는 고른 의뢰 그대로")
+	assert_false(_prepare(), "못 깼으면 고른 의뢰 그대로")
 	_q.begin(STAGE, RUN)
-	assert_eq(_q.count, 0, "횟수는 처음부터")
+	assert_eq(_q.count, 2, "다시 하기를 해도 횟수가 이어진다")
 	_q.finish()
-	_q.ask_again()
-	assert_true(_prepare(), "메인에서 시작하면 다시 고른다")
+	_q.forget_skip()
+	assert_false(_prepare(), "메인에서 시작해도 고른 의뢰 그대로")
+	_q.begin(STAGE, RUN)
+	assert_eq(_q.count, 2)
+	_q.cancel()
+	assert_true(_prepare(), "취소해야 다시 고른다")
 	assert_eq(_q.offers(), first, "같은 제안에서")
 	_q.choose(first[1]["id"])
 	_q.begin(STAGE, RUN)
@@ -125,7 +132,7 @@ func test_not_offered_in_boss_rush_or_before_first_clear() -> void:
 
 
 func _begin(id: String, reward: String) -> void:
-	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": reward}], "choice": id}
+	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": reward}], "choice": id, "count": 0}
 	_q.connect_events()
 	_q.begin(STAGE, RUN)
 
@@ -248,13 +255,13 @@ func test_any_reaction_quest_counts_ground_reactions() -> void:
 
 
 func _begin_only(id: String) -> void:
-	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": "rune:" + String(RUN.drop_runes[0].id)}], "choice": id}
+	SaveManager.data["quests"] = {"offers": [{"id": id, "reward": "rune:" + String(RUN.drop_runes[0].id)}], "choice": id, "count": 0}
 	_q.begin(STAGE, RUN)
 
 
 func test_swapping_skills_back_and_forth_never_shows_more_than_the_offer_count() -> void:
 	for i in 10:
-		SaveManager.data["quests"] = {"offers": [], "choice": ""}
+		SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0}
 		_prepare()
 		var first: Array = _q.offers().duplicate(true)
 		_q.prepare(STAGE, _slots(["", ""]), RUN.start_skills, RUN, TABLE, 1)
@@ -263,7 +270,54 @@ func test_swapping_skills_back_and_forth_never_shows_more_than_the_offer_count()
 
 
 func test_old_easy_offer_is_changed_to_currency() -> void:
-	SaveManager.data["quests"] = {"offers": [{"id": "slam", "reward": "rune:fire"}, {"id": "clean_stage", "reward": "rune:fire"}], "choice": ""}
+	SaveManager.data["quests"] = {"offers": [{"id": "slam", "reward": "rune:fire"}, {"id": "clean_stage", "reward": "rune:fire"}], "choice": "", "count": 0}
 	_prepare()
 	assert_eq(_q.offers()[0]["reward"], "currency:%d" % RunQuests.LIST.currency_reward)
 	assert_eq(_q.offers()[1]["reward"], "rune:fire", "어려운 의뢰는 그대로")
+
+
+func test_count_carries_over_runs_until_done_or_canceled() -> void:
+	_begin("dodge", "currency:100")
+	for i in 4:
+		Events.perfect_dodge.emit(Vector2.ZERO)
+	_q.finish()
+	SaveManager.data = SaveData.migrate(SaveManager.data.duplicate(true))
+	_q.begin(STAGE, RUN)
+	assert_eq(_q.count, 4, "껐다 켜도 이어진다")
+	for i in 2:
+		Events.perfect_dodge.emit(Vector2.ZERO)
+	assert_true(_q.done, "두 판에 나눠 6번")
+	assert_true(_q.finish()["done"])
+	assert_eq(SaveManager.data["quests"]["count"], 0, "다음 의뢰는 0부터")
+	_begin_only("dodge")
+	Events.perfect_dodge.emit(Vector2.ZERO)
+	_q.cancel()
+	_q.choose("dodge")
+	_q.begin(STAGE, RUN)
+	assert_eq(_q.count, 0, "취소하면 횟수도 사라진다")
+
+
+func test_chosen_quest_stays_when_skills_no_longer_fit() -> void:
+	SaveManager.data["quests"] = {"offers": [{"id": "melt", "reward": "currency:100"}], "choice": "melt", "count": 5}
+	assert_false(_q.prepare(STAGE, _slots(["", ""]), RUN.start_skills, RUN, TABLE, 1), "룬을 빼도 횟수를 지킨다")
+	assert_eq(SaveManager.data["quests"]["count"], 5)
+
+
+func test_skip_is_asked_again_from_menu() -> void:
+	_prepare()
+	_q.choose(RunQuests.SKIP)
+	assert_false(_prepare(), "다시 하기는 건너뛴 그대로")
+	_q.forget_skip()
+	assert_true(_prepare())
+
+
+func test_closing_the_window_mid_run_keeps_the_count() -> void:
+	SaveManager.data["quests"] = {"offers": [{"id": "dodge", "reward": "currency:100"}], "choice": "dodge", "count": 0}
+	RunManager.quests.begin(STAGE, RUN)
+	RunManager.quests._add(QuestData.Kind.DODGE)
+	RunManager._notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	SaveManager.data = {}
+	SaveManager.load_save()
+	assert_eq(SaveManager.data["quests"]["count"], 1)
+	RunManager.quests.cancel()
+	RunManager.quests.finish()

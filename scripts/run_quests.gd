@@ -1,9 +1,9 @@
 class_name RunQuests
 extends RefCounted
 # 책임: 의뢰 한 개의 진행(무엇을 낼지 정하기, 고른 것 기억, 이번 판에서 세기, 판 끝에 보상). RunManager.quests로 쓴다.
-# 세이브 quests = {"offers": [{"id": 의뢰 id, "reward": "rune:<id>"·"shard:<id>"·"currency:<수>"}], "choice": ""(아직 안 고름) | "skip" | 의뢰 id}.
+# 세이브 quests = {"offers": [{"id": 의뢰 id, "reward": "rune:<id>"·"shard:<id>"·"currency:<수>"}], "choice": ""(아직 안 고름) | "skip" | 의뢰 id, "count": 고른 의뢰의 지금까지 횟수}.
 # 스킬을 바꿔 지금 못 깨게 된 제안은 지우지 않고 숨겨 둔다(스킬을 뺐다 끼워 다시 뽑지 못하게).
-# 제안은 하나를 깨야 바뀐다. 다시 하기는 고른 의뢰를 이어 가고(횟수만 0부터), 메인으로 나가거나 취소하면 같은 제안에서 다시 고른다.
+# 제안은 하나를 깨야 바뀐다. 고른 의뢰와 횟수는 깰 때까지 판이 바뀌어도 이어진다(다시 하기, 메인으로, 껐다 켜기). 취소하면 같은 제안에서 다시 고른다.
 
 const LIST: QuestList = preload("res://data/quests/quests.tres")
 const SKIP: String = "skip"
@@ -45,7 +45,7 @@ func connect_events() -> void:
 	Events.wave_started.connect(_on_wave_started)
 
 
-## 판을 시작하기 전: 낼 의뢰를 정하고, 고르는 창을 열어야 하면 true. 이미 고른(또는 건너뛴) 의뢰가 아직 유효하면 다시 묻지 않는다.
+## 판을 시작하기 전: 낼 의뢰를 정하고, 고르는 창을 열어야 하면 true. 고른 의뢰가 있으면 지금 스킬로 깰 수 없어도 묻지 않는다(쌓은 횟수를 지킨다. 바꾸려면 취소).
 func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], run: RunData, table: ComboTable, start_stage: int) -> bool:
 	if not mode.quests or SaveManager.best_stage_cleared() < LIST.unlock_stage:
 		return false
@@ -59,7 +59,8 @@ func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], 
 		if LIST.find(o["id"]).reward == QuestData.Reward.CURRENCY and currency_of(o["reward"]) == 0:
 			o["reward"] = CURRENCY_PREFIX + str(LIST.currency_reward)
 	_visible = kept.filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) in possible)
-	if not _visible.is_empty() and (store["choice"] == SKIP or _visible.any(func(o: Dictionary) -> bool: return o["id"] == store["choice"])):
+	if kept.any(func(o: Dictionary) -> bool: return o["id"] == store["choice"]) or (store["choice"] == SKIP and not _visible.is_empty()):
+		store["offers"] = kept
 		return false
 	var taken: Array[StringName] = []
 	for o in kept:
@@ -70,6 +71,7 @@ func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], 
 		_visible.append(offer)
 	store["offers"] = kept
 	store["choice"] = ""
+	store["count"] = 0
 	SaveManager.save()
 	return not _visible.is_empty()
 
@@ -79,28 +81,31 @@ func offers() -> Array:
 	return _visible.slice(0, LIST.offer_count)
 
 
-## 고른 것을 잊는다. 다음에 시작할 때 같은 제안에서 다시 고른다(메인에서 시작할 때).
-func ask_again() -> void:
-	SaveManager.data["quests"]["choice"] = ""
+## 건너뛰기만 잊는다(메인에서 시작하면 다시 묻는다). 고른 의뢰는 그대로 둔다.
+func forget_skip() -> void:
+	if SaveManager.data["quests"]["choice"] == SKIP:
+		SaveManager.data["quests"]["choice"] = ""
 
 
-## 진행 중인 의뢰를 취소한다. 이번 판은 의뢰 없이 이어 가고, 다음에 시작할 때 다시 고른다. 이미 깬 의뢰는 그대로 둔다.
+## 진행 중인 의뢰를 취소한다(횟수도 사라진다). 이번 판은 의뢰 없이 이어 가고, 다음에 시작할 때 다시 고른다. 이미 깬 의뢰는 그대로 둔다.
 func cancel() -> void:
 	if quest == null or done:
 		return
 	quest = null
-	ask_again()
+	SaveManager.data["quests"]["choice"] = ""
+	SaveManager.data["quests"]["count"] = 0
 	SaveManager.save()
 	Events.quest_progressed.emit(null, 0, false)
 
 
-## 고른 의뢰 id(또는 SKIP)를 기억한다.
+## 새로 고른 의뢰 id(또는 SKIP)를 기억한다. 횟수는 0부터.
 func choose(id: String) -> void:
 	SaveManager.data["quests"]["choice"] = id
+	SaveManager.data["quests"]["count"] = 0
 	SaveManager.save()
 
 
-## 아레나가 준비됐을 때: 고른 의뢰를 0부터 센다.
+## 아레나가 준비됐을 때: 고른 의뢰를 지난번 횟수부터 이어 센다.
 func begin(mode: GameMode, run: RunData) -> void:
 	quest = null
 	reward = ""
@@ -116,6 +121,9 @@ func begin(mode: GameMode, run: RunData) -> void:
 			reward = o["reward"]
 	if not _valid_reward(reward, run):
 		quest = null
+	if quest != null:
+		count = SaveManager.data["quests"]["count"]
+		done = count >= quest.target
 
 
 ## 깬 의뢰의 보상을 보관함에 넣고 제안을 비운다. 한 번만(파일 저장은 부르는 쪽).
@@ -127,7 +135,7 @@ func pay() -> void:
 		SaveManager.add_currency(currency_of(reward))
 	else:
 		SaveManager.add_drops([find_reward(reward, RunManager.RUN)])
-	SaveManager.data["quests"] = {"offers": [], "choice": ""}
+	SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0}
 
 
 ## 판이 끝났다(쓰러짐·나가기·그만두기). 깼으면 보상을 보관함에 넣는다(파일 저장은 부르는 쪽).
@@ -184,5 +192,6 @@ func _add(kind: QuestData.Kind, ok: bool = true) -> void:
 	if not _active or quest == null or done or quest.kind != kind or not ok:
 		return
 	count += 1
+	SaveManager.data["quests"]["count"] = count
 	done = count >= quest.target
 	Events.quest_progressed.emit(quest, count, done)

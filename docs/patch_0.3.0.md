@@ -26,7 +26,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - 8 original background tracks. Music and sound effects have their own volume sliders and switches in Settings, and feats are now shown as a grid with filters.
 
 **Quests**
-- After clearing stage 1, pick one of three quests before a Stage or Endless run. A completed quest pays out even if you quit. Retrying keeps your quest, and you can cancel it from the pause menu.
+- After clearing stage 1, pick one of three quests before a Stage or Endless run. A completed quest pays out even if you quit. Your quest and its count carry over between runs, and you can cancel it from the pause menu.
 
 **Arena**
 - New room layouts, cracked pillars, and pillars and trees you can walk behind.
@@ -77,7 +77,7 @@ I'd love to hear two things in the comments:
 - 배경 음악 8곡이 생겼어요. 설정에서 배경음과 효과음 음량을 따로 조절할 수 있어요. 업적 창은 격자로 바뀌고 달성/미달성만 골라 볼 수 있어요.
 
 **의뢰**
-- 1단계를 깬 뒤부터 단계·무한 모드 시작 전에 의뢰 3개 중 하나를 고를 수 있어요. 깨면 도중에 그만둬도 보상을 받아요. 다시 하기를 해도 의뢰가 이어지고, 일시정지 메뉴에서 취소할 수 있어요.
+- 1단계를 깬 뒤부터 단계·무한 모드 시작 전에 의뢰 3개 중 하나를 고를 수 있어요. 깨면 도중에 그만둬도 보상을 받아요. 의뢰와 횟수는 깰 때까지 판이 바뀌어도 이어지고, 일시정지 메뉴에서 취소할 수 있어요.
 
 **전장**
 - 새 방 배치와 금 간 기둥이 생겼고, 기둥과 나무 뒤로 지나갈 수 있어요.

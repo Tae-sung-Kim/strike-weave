@@ -19,7 +19,7 @@ func test_quest_can_be_canceled_after_confirm() -> void:
 	var data: Dictionary = SaveManager.data
 	SaveManager.save_path = "user://zz_test_pause_quest.dat"
 	SaveManager.data = SaveData.defaults()
-	SaveManager.data["quests"] = {"offers": [{"id": "dodge", "reward": "currency:100"}], "choice": "dodge"}
+	SaveManager.data["quests"] = {"offers": [{"id": "dodge", "reward": "currency:100"}], "choice": "dodge", "count": 3}
 	RunManager.quests.begin(preload("res://data/modes/stage.tres"), RunManager.RUN)
 	var menu: CanvasLayer = add_child_autofree(load("res://scenes/ui/pause_menu.tscn").instantiate())
 	menu._on_pause_changed(true)

@@ -162,7 +162,7 @@ func quest_line() -> String:
 		return ""
 	if quest["done"]:
 		return "\n" + tr("RESULT_QUEST_DONE") % QuestDialog.reward_text(quest["reward"], RunManager.RUN)
-	return "\n" + tr("RESULT_QUEST_FAILED") % [quest["count"], quest["target"]]
+	return "\n" + tr("RESULT_QUEST_ONGOING") % [quest["count"], quest["target"]]
 
 
 ## 안쪽 상자를 글자 높이에 맞추고 제목 줄과 단추 사이 가운데에 둔다(빈 칸이 크게 남지 않게).
