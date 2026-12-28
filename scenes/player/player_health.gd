@@ -19,7 +19,7 @@ signal died()
 @export var visual: Node2D
 @export var flash_body: CanvasItem
 
-## 적 강함 배율(무기 강화와 같은 비율). 접촉·내려찍기·투사체 모든 적 공격이 take_hit을 거친다. Player가 넣는다.
+## 적 공격력 배율. 접촉·내려찍기·투사체 모든 적 공격이 take_hit을 거친다. Player가 넣는다.
 var enemy_power: float = 1.0
 ## 보스에게 받는 대미지 감소 비율과 보스를 잡을 때 회복 비율(보스 전리품 장신구).
 var boss_guard: float = 0.0

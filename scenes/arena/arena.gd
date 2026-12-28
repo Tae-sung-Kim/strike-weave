@@ -147,10 +147,10 @@ func _physics_process(delta: float) -> void:
 func _on_wave_started(wave_index: int, _total: int, wave: WaveData) -> void:
 	_wave_index = wave_index
 	_rebuild_map(wave)
-	# 무한 모드는 깊어질수록 적이 강해진다(체력은 풀, 받는 대미지는 플레이어 쪽).
+	# 무한 모드는 깊어질수록 적이 강해진다(체력은 풀, 받는 대미지는 플레이어 쪽에서 더 천천히).
 	var depth: float = RunManager.depth_power(wave_index)
 	pool.power = player.enemy_power * depth
-	player.health.enemy_power = player.enemy_power * depth
+	player.set_enemy_depth(depth)
 	# 앞 웨이브가 시간 초과로 넘어왔으면 살아 있는 적(_alive)과 아직 안 나온 적은 이어진다.
 	var queue: Array[EnemyData] = []
 	for i in range(_next, _queue.size()):
@@ -207,6 +207,8 @@ func _check_cleared() -> void:
 	if not _wave_active or _alive > 0 or _next < _queue.size():
 		return
 	_wave_active = false
+	# 다 잡았으면 남은 적 투사체도 사라진다(끝난 뒤에 맞거나 다음 방으로 넘어가지 않게).
+	projectile_pool.clear(true)
 	_queue.clear()
 	_next = 0
 	var index: int = _wave_index
@@ -303,6 +305,7 @@ func _rebuild_map(wave: WaveData) -> void:
 	_map.place_terrain(_first_room)
 	_first_room = false
 	player.caster.rain.clear()
+	projectile_pool.clear()
 
 
 func inside(p: Vector2) -> bool:

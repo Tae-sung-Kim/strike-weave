@@ -11,5 +11,13 @@ func acquire(scene: PackedScene) -> Projectile:
 	return projectile
 
 
+## 날아가는 투사체를 치운다. enemy_only = 플레이어를 맞히는 것(적 투사체)만.
+func clear(enemy_only: bool = false) -> void:
+	for child in get_children():
+		var projectile: Projectile = child as Projectile
+		if projectile != null and (not enemy_only or projectile.get_collision_mask_value(Player.PLAYER_LAYER)):
+			projectile.finish()
+
+
 func _parked(node: Node) -> void:
 	node.reset()

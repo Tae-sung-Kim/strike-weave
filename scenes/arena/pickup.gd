@@ -14,6 +14,9 @@ extends Area2D
 ## 웨이브가 끝나 플레이어에게 빨려 갈 때 걸리는 시간(초).
 @export var fly_time: float = 0.4
 
+## 이름 글자가 그려지는 층(대미지 숫자와 같은 높이).
+const TEXT_Z: int = 10
+
 var item: Resource
 var _collected: bool = false
 var _bob: Tween
@@ -77,6 +80,8 @@ func collect() -> void:
 	label.add_theme_color_override("font_color", PickupLook.TROPHY_GOLD if is_trophy() else gem.color)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 3)
+	# 기둥·나무·적에 안 가리게 맨 위에.
+	label.z_index = TEXT_Z
 	add_child(label)
 	label.position = Vector2(-label.get_combined_minimum_size().x / 2.0, -text_rise)
 	if is_trophy():

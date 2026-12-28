@@ -124,6 +124,7 @@ floor_rect = NodePath("../Floor")
 torch_scene = ExtResource("24_torch")
 
 [node name="Pickups" type="Node2D" parent="."]
+z_index = 2
 
 [node name="Bodies" type="Node2D" parent="."]
 z_index = 1
@@ -137,7 +138,7 @@ script = ExtResource("9_pool")
 position = Vector2(320, 180)
 
 [node name="ProjectilePool" type="Node2D" parent="." unique_id=845579409]
-z_index = 1
+z_index = 3
 script = ExtResource("11_proj_pool")
 
 [node name="EffectPool" type="Node2D" parent="." unique_id=638886161]

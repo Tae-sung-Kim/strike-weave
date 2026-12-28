@@ -26,3 +26,9 @@ func test_only_trophies_get_special_fx() -> void:
 	assert_false(_spawn(Loot.accessories_of(RUN.accessories, false)[0]).visual.has_node("TrophyFx"))
 	assert_true(_spawn(RUN.trophy_skills[0]).visual.has_node("TrophyFx"))
 	assert_true(_spawn(Loot.accessories_of(RUN.accessories, true)[0]).visual.has_node("TrophyFx"))
+
+
+func test_name_text_is_drawn_above_obstacles() -> void:
+	var p: Pickup = _spawn(RUN.drop_runes[0])
+	p.collect()
+	assert_eq((p.get_child(p.get_child_count() - 1) as Label).z_index, Pickup.TEXT_Z)

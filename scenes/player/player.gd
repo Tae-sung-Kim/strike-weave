@@ -66,8 +66,10 @@ var _dead: bool = false
 var _knockback: Vector2 = Vector2.ZERO
 var _leap_tween: Tween
 ## 도약 전 몸·칼 높이(돌아올 자리).
-## 적 강함 배율(무기 강화와 같은 비율). 판 시작 때 정하고 Arena가 적 풀에도 넘긴다.
+## 적 체력 배율(보스 러시는 무기 강화 비율 포함). 판 시작 때 정하고 Arena가 적 풀에 넘긴다.
 var enemy_power: float = 1.0
+## 무기 강화를 뺀 적 강함(각성). 공격력은 이것과 단계로만 정한다: 강화할수록 더 아프게 맞지 않게.
+var enemy_strength: float = 1.0
 var _body_y: float = 0.0
 var _pivot_y: float = 0.0
 
@@ -120,8 +122,9 @@ func _ready() -> void:
 	health.set_max_hp(roundi(health.max_hp * (1.0 + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MAX_HP))))
 	dodge_invuln_time = weapon.dodge_invuln_time
 	# 무기 강화 보정과 시련·각성 보너스는 곱하지 않고 더한다(둘 다 높을 때 적이 지나치게 세지지 않게).
-	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) + RunManager.mode().power_bonus(RunManager.tier_index(), RunManager.tier())
-	health.enemy_power = enemy_power
+	enemy_strength = 1.0 + RunManager.mode().power_bonus(RunManager.tier_index(), RunManager.tier())
+	enemy_power = (1.0 if RunManager.mode().stage_spec != null else WeaponUpgrade.enemy_power(weapon, level)) + enemy_strength - 1.0
+	set_enemy_depth(1.0)
 	var looks: Array[LookData] = RunManager.look()
 	weapon_visual.skin = LookSelect.worn_in(looks, LookData.Slot.WEAPON_SKIN)
 	weapon_visual.apply_shape(weapon)
@@ -257,6 +260,10 @@ func _record_inputs() -> void:
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
+
+## 적 공격력을 정한다. depth = 단계에 따른 적 강함(단계 모드가 아니면 1).
+func set_enemy_depth(depth: float) -> void:
+	health.enemy_power = DamageCalc.enemy_attack_power(enemy_strength * depth, RunManager.run_data().enemy_attack_growth)
 
 func _tick_timers(delta: float) -> void:
 	_motion_left = maxf(0.0, _motion_left - delta)

@@ -72,7 +72,7 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 @export var success_rates: PackedFloat32Array = PackedFloat32Array()
 ## 이 단계 이상에서 실패하면 한 단계 떨어진다(그 아래는 재화만 잃는다). 0강 초기화(파괴)는 없다.
 @export var drop_from_level: int = 99
-## 적 체력·공격력 = 원래 값 × (지금 대미지 ÷ 0강 대미지). 강화해도 난이도는 제자리(GDD 적 강함 비례).
+## 보스 러시의 적 체력 = 원래 값 × (지금 대미지 ÷ 0강 대미지). 공격력은 안 오른다. 단계·무한 모드에는 쓰지 않는다.
 @export var enemies_scale_with_level: bool = true
 ## 이 무기의 평타. 무기 종류마다 평타가 다르다.
 @export var basic_attack: SkillData

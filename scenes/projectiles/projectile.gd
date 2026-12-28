@@ -43,6 +43,8 @@ func launch(from: Vector2, dir: Vector2, speed: float, damage: int, lifetime: fl
 	_damage = damage
 	_life_left = lifetime
 	_active = true
+	if source != null and visual is EnemyBulletLook:
+		(visual as EnemyBulletLook).show_for(source.data)
 	# 꼬리 파티클(월드 좌표)은 풀에서 다시 쓸 때 옛 자리 입자가 남지 않게 비우고 새로 시작.
 	for child in get_children():
 		if child is CPUParticles2D:
@@ -81,12 +83,12 @@ func _physics_process(delta: float) -> void:
 	_sight.from = global_position
 	_sight.to = global_position + _velocity * delta
 	if not get_world_2d().direct_space_state.intersect_ray(_sight).is_empty():
-		_finish()
+		finish()
 		return
 	global_position += _velocity * delta
 	_life_left -= delta
 	if _life_left <= 0.0:
-		_finish()
+		finish()
 
 
 func _on_body_entered(body: Node2D) -> void:
@@ -107,7 +109,7 @@ func _on_body_entered(body: Node2D) -> void:
 			_velocity = Vector2.ZERO
 			_finish_spent.call_deferred()
 			return
-		_finish()
+		finish()
 		return
 	var player: Player = body as Player
 	if player != null:
@@ -115,16 +117,17 @@ func _on_body_entered(body: Node2D) -> void:
 		var source: Enemy = _source if is_instance_valid(_source) and _source.spawn_id == _source_id else null
 		if player.take_hit(_damage, global_position, source) == PlayerHealth.HitResult.IGNORED:
 			return
-	_finish()
+	finish()
 
 
 ## 지연 호출 사이에 벽·수명으로 끝나 풀에서 다시 꺼냈다면(reset으로 _spent = false) 새로 쏜 것을 끝내지 않는다.
 func _finish_spent() -> void:
 	if _spent:
-		_finish()
+		finish()
 
 
-func _finish() -> void:
+## 사라진다(맞음·벽·수명, 방이 끝나 풀이 치울 때).
+func finish() -> void:
 	# 지연 호출(hit_all_on_contact)과 벽·수명이 겹쳐도 한 번만 풀로 돌아간다.
 	if not _active:
 		return
