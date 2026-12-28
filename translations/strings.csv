@@ -878,3 +878,20 @@ SET_LESS_SKILL_FX,스킬 연출 줄이기,Reduce skill effects
 POPUP_SLAM,쾅,Slam
 GROUND_FREEZE,빙판,Ice Floor
 GUIDE_GROUND,"· 속성 바닥을 밟은 적은 그 속성 상태가 걸려요. 적을 몰아넣고 반응을 터뜨려 보세요.\n· 바닥에도 반응이 있어요: 물 + 번개 = 전도, 물 + 얼음 = 빙판, 불 + 물 = 증기 폭발.\n· 적을 기둥이나 벽에 세게 밀면 다치고 기절해요. 금 간 기둥은 부서져요.\n· 나무 밑 회복은 기다릴수록 커져요.","· Enemies on elemental ground get that element's status. Herd them in and trigger reactions.\n· The ground reacts too: water + lightning = conduction, water + ice = ice floor, fire + water = steam burst.\n· Slam enemies into pillars or walls to hurt and stun them. Cracked pillars break.\n· The heal under a tree grows the longer you wait."
+QUEST_TITLE,의뢰,Quest
+QUEST_HINT,하나를 골라 이번 판에서 도전해 보세요. 실패해도 잃는 것은 없어요.,Pick one to try this run. Failing costs nothing.
+QUEST_SKIP,건너뛰기,Skip
+QUEST_REWARD,보상: %s,Reward: %s
+QUEST_ANY_REACTION,속성 반응 %d번 터뜨리기,Trigger %d elemental reactions
+QUEST_MELT,차가워진 적에게 불 스킬로 융해 %d번,Trigger %d Melts (fire on chilled enemies)
+QUEST_GROUND,속성 바닥에 스킬을 맞혀 바닥 반응 %d번,Trigger %d ground reactions
+QUEST_SLAM,적을 기둥이나 벽에 %d번 박기,Slam enemies into pillars or walls %d times
+QUEST_DODGE,완벽 회피 %d번,Perform %d Perfect Dodges
+QUEST_COMBO,×1.5 이상 콤보 %d번 맞히기,Land %d combo hits of ×1.5 or more
+QUEST_CLEAN_STAGE,한 대도 맞지 않고 단계 %d개 깨기,Clear %d stages without being hit
+QUEST_BOSS_NO_BASIC,보스 단계에서 평타 없이 보스 %d마리 잡기,Defeat %d boss without basic attacks
+HUD_QUEST,의뢰 · %s (%d/%d),Quest · %s (%d/%d)
+HUD_QUEST_DONE,의뢰 완료! 판이 끝나면 보상을 받아요,Quest complete! Reward at run end
+RESULT_QUEST_DONE,의뢰 완료: %s 획득,Quest complete: %s
+RESULT_QUEST_FAILED,의뢰 실패 (%d/%d),Quest failed (%d/%d)
+GUIDE_QUEST,"· 단계·무한 모드는 시작 전에 의뢰를 하나 고를 수 있어요. 깨면 그만둬도 보상을 받아요.","· In Stage and Endless modes you can pick a quest before starting. Once completed, the reward is yours even if you quit."

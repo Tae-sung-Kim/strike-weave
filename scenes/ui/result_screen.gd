@@ -118,6 +118,7 @@ func _count_up() -> void:
 
 func _show_count(t: float) -> void:
 	_show_count_text(t)
+	body.text += quest_line()
 	_fit_body.call_deferred()
 
 
@@ -135,6 +136,16 @@ func _show_count_text(t: float) -> void:
 		body.text = record_line + tr(_result["result_format"]) % [roundi(_result["cleared"] * t), _result["total_waves"], NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
 		return
 	body.text = record_line + tier_line + "\n\n" + _body_template % [roundi(_result["wave"] * t), _result["total_waves"], roundi(_result["kills"] * t), NumberFormat.group(reward), NumberFormat.group(base_currency + reward)]
+
+
+## 의뢰 결과 한 줄(깼으면 보상, 못 깼으면 진행). 의뢰가 없던 판이면 빈 글자.
+func quest_line() -> String:
+	var quest: Dictionary = _result.get("quest", {})
+	if quest.is_empty():
+		return ""
+	if quest["done"]:
+		return "\n" + tr("RESULT_QUEST_DONE") % StageClearScreen.item_text(quest["reward"])
+	return "\n" + tr("RESULT_QUEST_FAILED") % [quest["count"], quest["target"]]
 
 
 ## 안쪽 상자를 글자 높이에 맞추고 제목 줄과 단추 사이 가운데에 둔다(빈 칸이 크게 남지 않게).

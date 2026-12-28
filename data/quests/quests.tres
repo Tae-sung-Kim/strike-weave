@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="QuestList" format=3]
+
+[ext_resource type="Script" path="res://resources/quest_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://resources/quest_data.gd" id="2_quest"]
+
+[sub_resource type="Resource" id="any_reaction"]
+script = ExtResource("2_quest")
+id = &"any_reaction"
+text = "QUEST_ANY_REACTION"
+kind = 0
+target = 25
+reward = 0
+
+[sub_resource type="Resource" id="melt"]
+script = ExtResource("2_quest")
+id = &"melt"
+text = "QUEST_MELT"
+kind = 0
+target = 10
+reward = 1
+reaction_id = "REACTION_MELT"
+
+[sub_resource type="Resource" id="ground"]
+script = ExtResource("2_quest")
+id = &"ground"
+text = "QUEST_GROUND"
+kind = 1
+target = 6
+reward = 0
+
+[sub_resource type="Resource" id="slam"]
+script = ExtResource("2_quest")
+id = &"slam"
+text = "QUEST_SLAM"
+kind = 2
+target = 10
+reward = 1
+
+[sub_resource type="Resource" id="dodge"]
+script = ExtResource("2_quest")
+id = &"dodge"
+text = "QUEST_DODGE"
+kind = 3
+target = 6
+reward = 1
+
+[sub_resource type="Resource" id="combo"]
+script = ExtResource("2_quest")
+id = &"combo"
+text = "QUEST_COMBO"
+kind = 4
+target = 40
+reward = 0
+
+[sub_resource type="Resource" id="clean_stage"]
+script = ExtResource("2_quest")
+id = &"clean_stage"
+text = "QUEST_CLEAN_STAGE"
+kind = 5
+target = 2
+reward = 0
+
+[sub_resource type="Resource" id="boss_no_basic"]
+script = ExtResource("2_quest")
+id = &"boss_no_basic"
+text = "QUEST_BOSS_NO_BASIC"
+kind = 6
+target = 1
+reward = 1
+
+[resource]
+script = ExtResource("1_list")
+items = Array[ExtResource("2_quest")]([SubResource("any_reaction"), SubResource("melt"), SubResource("ground"), SubResource("slam"), SubResource("dodge"), SubResource("combo"), SubResource("clean_stage"), SubResource("boss_no_basic")])

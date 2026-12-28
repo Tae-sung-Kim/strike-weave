@@ -24,6 +24,7 @@ func touch(patches: Array[Node], tags: Array[StringName], at: Vector2, radius: f
 
 func _react(patch: TerrainPatch, reaction: GroundReaction, damage: int, already: Array[Enemy]) -> void:
 	var at: Vector2 = patch.position
+	Events.ground_reacted.emit()
 	Events.reaction_triggered.emit(patch.tr(reaction.display_name), at, reaction.color)
 	if reaction.effect_scene != null and effects != null:
 		effects.play(reaction.effect_scene, at, Vector2.ZERO, Color.WHITE, 1.5)

@@ -228,6 +228,7 @@ func _read_skill_input() -> void:
 ## 평타는 누르고 있으면 모션이 끝날 때마다 다시 친다(엄지 연타 피로를 줄인다).
 func _read_basic_input() -> void:
 	if Input.is_action_pressed("attack"):
+		Events.basic_attack_used.emit()
 		mover.clear()
 		motion_fx.lunge(aim_angle, weapon.basic_attack.lunge_distance)
 		_begin_motion(caster.use(weapon.basic_attack, aim_angle) / _attack_scale, weapon.basic_attack)

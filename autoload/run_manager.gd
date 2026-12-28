@@ -5,6 +5,7 @@ extends Node
 const RUN: RunData = preload("res://data/waves/run_default.tres")
 ## 메인 메뉴에서 고르는 모드 목록. 판 시작 때 selected_mode 번째를 쓴다(저장하지 않음).
 const MODES: Array[GameMode] = [preload("res://data/modes/stage.tres"), preload("res://data/modes/endless.tres"), preload("res://data/modes/boss_rush.tres")]
+const QUEST_COMBO_TABLE: ComboTable = preload("res://data/skills/combo_table.tres")
 const ARENA_SCENE: String = "res://scenes/arena/arena.tscn"
 const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 const Stages = preload("res://scripts/run_stages.gd")
@@ -16,6 +17,11 @@ const Stages = preload("res://scripts/run_stages.gd")
 var selected_mode: int = 0
 ## 단계를 깬 뒤의 처리(클리어 창·문 선택·단계 기록)와 그 상태.
 var stages: Stages = Stages.new(self)
+## 이번 판의 의뢰.
+var quests: RunQuests = RunQuests.new()
+var _quest_dialog: QuestDialog = QuestDialog.new()
+## 의뢰 고르는 창이 떠 있는 중(다른 화면 전환을 받지 않는다).
+var _asking_quest: bool = false
 var _wave_index: int = 0
 ## 판을 시작한 웨이브(단계 모드는 고른 시작 단계 - 1). 지나온 웨이브 수 = _wave_index - _start_index.
 var _start_index: int = 0
@@ -58,14 +64,19 @@ func _ready() -> void:
 	_fade = ScreenFade.new()
 	add_child(_fade)
 	add_child(ZoneBanner.new())
+	var quest_layer: CanvasLayer = CanvasLayer.new()
+	quest_layer.layer = 50
+	add_child(quest_layer)
+	quest_layer.add_child(_quest_dialog)
+	quests.connect_events()
 	Events.arena_ready.connect(_on_arena_ready)
 	Events.enemy_died.connect(_on_enemy_died)
 	Events.loot_picked.connect(_on_loot_picked)
 	Events.wave_cleared.connect(stages.on_wave_cleared)
 	Events.wave_timed_out.connect(_on_wave_timed_out)
 	Events.player_died.connect(_on_player_died)
-	Events.run_start_requested.connect(_go_to.bind(ARENA_SCENE))
-	Events.retry_requested.connect(_go_to.bind(ARENA_SCENE))
+	Events.run_start_requested.connect(start_run)
+	Events.retry_requested.connect(start_run)
 	Events.main_menu_requested.connect(_go_to.bind(MENU_SCENE))
 	Events.pause_requested.connect(_on_pause_requested)
 	Events.run_abandoned.connect(_on_run_abandoned)
@@ -104,7 +115,10 @@ func _on_run_abandoned(retry: bool) -> void:
 	_ended = true
 	_ledger.remember_stage(mode(), weapon_id())
 	_drops.clear()
-	_go_to(ARENA_SCENE if retry else MENU_SCENE)
+	# 이미 깬 의뢰 보상은 그만둬도 받는다.
+	quests.finish(_ledger.last_cleared > 0)
+	SaveManager.save()
+	leave_run(retry)
 
 
 func _on_arena_ready() -> void:
@@ -129,6 +143,7 @@ func _on_arena_ready() -> void:
 	_slots = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
 	Events.skill_slots_changed.emit(_slots)
 	Events.bag_changed.emit(_drops)
+	quests.begin(mode(), RUN)
 	# 첫 방의 지역은 무작위(문 선택이 없는 모드는 지역 없음).
 	stages.set_zone(RunZones.first(mode(), RUN, _rng))
 	_start_wave()
@@ -199,6 +214,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 	_ledger.remember_stage(mode(), weapon_id())
 	var tier_before: int = _tier_at_start
 	var drops: Array[Resource] = _drops.duplicate()
+	var quest_result: Dictionary = quests.finish(_ledger.last_cleared > 0)
 	var reward: int = _grant_reward(victory)
 	if after == &"":
 		Achievements.record_run(mode(), victory, tier_index(), clear_time(), _kills, _wave_index)
@@ -215,6 +231,7 @@ func _end_run(victory: bool, after: StringName = &"") -> void:
 		LeaderboardScore.submit(mode(), weapon_id(), 0, _endless.best, _endless.best - _start_index, _game_time - _run_started_at)
 		_endless.fill_result(result, weapon_id(), _game_time - _run_started_at, drops, after)
 	_ledger.fill_result(result, mode())
+	result["quest"] = quest_result
 	var run_id: int = _run_id
 	await get_tree().create_timer(result_delay).timeout
 	if run_id != _run_id:
@@ -233,9 +250,31 @@ func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
 	return RunSettlement.grant(_kills - stages.banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, stages.stage_bonus)
 
 
+## 판을 떠난다: 다시 하기면 새 판, 아니면 메인으로.
+func leave_run(retry: bool) -> void:
+	if retry:
+		start_run()
+	else:
+		_go_to(MENU_SCENE)
+
+
+## 새 판을 시작한다. 새 의뢰가 있으면 먼저 고르게 한다(게임을 멈춘 채 지금 화면 위에 창).
+func start_run() -> void:
+	if _changing_scene or _asking_quest:
+		return
+	var slots: Array[SkillData] = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
+	if quests.prepare(mode(), slots, RunLoadout.skill_pool(RUN, weapon_type()), RUN, QUEST_COMBO_TABLE, stages.begin_stage() + 1):
+		_asking_quest = true
+		get_tree().paused = true
+		_quest_dialog.open(quests.offers(), RUN)
+		quests.choose(await _quest_dialog.chosen)
+		_asking_quest = false
+	_go_to(ARENA_SCENE)
+
+
 ## 검게 덮은 뒤 씬을 바꾸고 다시 걷어 낸다. 덮는 동안 다시 불러도(버튼 연타) 한 번만 바꾼다.
 func _go_to(scene_path: String) -> void:
-	if _changing_scene:
+	if _changing_scene or _asking_quest:
 		return
 	_changing_scene = true
 	# 쉬던 타이머·선택 대기가 새 씬에 끼어들지 않게.

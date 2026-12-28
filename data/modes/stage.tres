@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_mode")
+quests = true
 display_name = "MODE_STAGE"
 grants_tier = false
 result_format = "RESULT_STAGE_BODY"

@@ -10,6 +10,8 @@ extends Resource
 ## 밟은 적에게 거는 상태(StatusEffect. 불 = 화상, 비우면 없음). 같은 적에게는 status_interval초마다 한 번. 보스와 같은 속성 적은 제외.
 @export var enemy_status: Resource
 @export var status_interval: float = 3.0
+## true면 바닥에 불빛을 비춘다(그림만).
+@export var glows: bool = false
 ## 이 지형에 속성 스킬이 닿으면 일어나는 바닥 반응들(GroundReaction).
 @export var reactions: Array[Resource] = []
 ## 밀린 적이 덜 멈추고 미끄러지는 정도(빙판, 0 = 없음, 0.8 = 감속이 80% 줄어듦). 보스와 같은 속성 적은 제외.

@@ -79,6 +79,7 @@ static func basics(table: ComboTable) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_BASIC_ATTACK"), TEXT))
 	out.append(line(_tr("GUIDE_DODGE"), TEXT))
 	out.append(line(_tr("GUIDE_GROUND"), TEXT))
+	out.append(line(_tr("GUIDE_QUEST"), TEXT))
 	out.append(line(_tr("GUIDE_QUIT"), TEXT))
 	return out
 

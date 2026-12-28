@@ -3,7 +3,7 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 36
+const VERSION: int = 37
 ## 설정 기본값. 켜기/끄기는 bool, volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -12,7 +12,7 @@ const OLD_FREE_LOOKS: Array[String] = ["hairpin", "flower", "earring", "glasses"
 
 
 static func defaults() -> Dictionary:
-	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": [], "paid": []}, "settings": DEFAULT_SETTINGS.duplicate(true)}
+	return {"version": VERSION, "currency": 0, "weapon_levels": {}, "unlocked_skills": [], "stash": {"runes": {}, "shards": {}}, "skill_levels": {}, "loadouts": {}, "unlocked_tier": 0, "selected_tier": 0, "mode_tiers": {}, "unlocked_weapons": [], "selected_weapon": "", "selected_look": {"gender": "", "hair": "", "accessory": "", "headgear": "", "face": "", "cloak": "", "gloves": "", "shoes": "", "weapon_skin": ""}, "owned_looks": [], "upgrade_fails": {}, "weapon_stages": {}, "accessories": [], "equipped_accessories": {}, "skill_options": {}, "records": {}, "achievements": {"done": [], "stats": {}, "reactions": [], "paid": []}, "quests": {"offers": [], "choice": ""}, "settings": DEFAULT_SETTINGS.duplicate(true)}
 
 
 ## JSON 문자열 → Dictionary. 깨졌거나 최상위가 객체가 아니면 null.
@@ -222,6 +222,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 			if id.begins_with("endless_") and not ach["paid"].has(id):
 				ach["paid"].append(id)
 	out["achievements"] = ach
+	# v36 → v37: quests(지금 나와 있는 의뢰와 고른 것).
+	out["quests"] = _clean_quests(out.get("quests", {}))
 	out["version"] = VERSION
 	return out
 
@@ -275,6 +277,21 @@ static func _look_selection(value: Variant) -> Dictionary:
 			return out.merged({"gender": "female", "hair": "long_hair", "accessory": "hairpin"}, true)
 		"scarred":
 			return out.merged({"gender": "male", "hair": "short_hair", "accessory": "eyepatch"}, true)
+	return out
+
+
+## 의뢰 칸: 제안은 {"id", "reward"} 문자열 쌍만 최대 16개(지금 못 깨서 숨긴 것 포함). 모르는 id는 RunQuests가 걸러 새로 뽑는다.
+static func _clean_quests(value: Variant) -> Dictionary:
+	var out: Dictionary = {"offers": [], "choice": ""}
+	if not value is Dictionary:
+		return out
+	var raw: Variant = value.get("offers")
+	if raw is Array:
+		for o in raw.slice(0, 16):
+			if o is Dictionary and o.get("id") is String and o.get("reward") is String:
+				out["offers"].append({"id": o["id"], "reward": o["reward"]})
+	if value.get("choice") is String:
+		out["choice"] = value["choice"]
 	return out
 
 

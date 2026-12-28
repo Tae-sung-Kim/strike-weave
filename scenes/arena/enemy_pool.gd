@@ -44,5 +44,6 @@ func acquire(data: EnemyData, at: Vector2, target: Node2D) -> Enemy:
 
 
 func _created(node: Node) -> void:
+	(node.get_node("Visual/Shadow") as CanvasItem).z_index = ArenaDepth.GROUND_Z
 	node.summon_requested.connect(summon_requested.emit)
 	node.patch_requested.connect(patch_requested.emit)

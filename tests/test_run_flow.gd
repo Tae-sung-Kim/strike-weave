@@ -65,9 +65,9 @@ func _on_cleared(index: int) -> void:
 func test_timed_out_leftovers_carry_and_clear_once() -> void:
 	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
 	add_child_autofree(arena)
-	var player: Player = arena.get_node("Player")
+	var player: Player = arena.get_node("Bodies/Player")
 	player.health.grant_invuln(999.0)
-	var pool: EnemyPool = arena.get_node("EnemyPool")
+	var pool: EnemyPool = arena.get_node("Bodies/EnemyPool")
 	# 웨이브 1이 시간 초과로 넘어갈 때까지(남은 적이 생김).
 	var t0: int = Time.get_ticks_msec()
 	while RunManager._wave_index == 0 and Time.get_ticks_msec() - t0 < 3000:

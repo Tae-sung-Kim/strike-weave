@@ -76,6 +76,8 @@ func build_ghosts() -> void:
 	for i in ghost_count:
 		var ghost: Node2D = visual.duplicate() as Node2D
 		ghost.top_level = true
+		# top_level은 부모의 층을 물려받지 않는다. 캐릭터 층(z 1)과 같게.
+		ghost.z_index = 1
 		ghost.process_mode = Node.PROCESS_MODE_DISABLED
 		ghost.visible = false
 		# 몸 번쩍임 재질을 공유하지 않게(피격 번쩍임이 잔상까지 번지지 않게).

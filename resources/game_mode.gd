@@ -69,6 +69,8 @@ func trophy_run_chance(tier: int) -> float:
 @export var stage_spec: StageSpec
 ## 무한 모드: 단계 클리어 창 없이 이어지고, 보스 다음 단계가 시작 지점으로 열린다(진행은 EndlessProgress). 시련은 기본으로 고정.
 @export var endless: bool = false
+## true면 판 시작 전에 의뢰를 고를 수 있다(RunQuests).
+@export var quests: bool = false
 ## 단계 보상과 아이템 드랍 확률에 곱한다(무한 모드는 단계 모드보다 낮게).
 @export var loot_scale: float = 1.0
 ## 단계 모드에서 이 단계까지 클리어해야 열린다(0이면 처음부터).

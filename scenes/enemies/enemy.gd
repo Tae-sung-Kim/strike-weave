@@ -285,6 +285,7 @@ func slammed_into(normal: Vector2, amount: int, stun: float) -> void:
 	_hitstun_left = maxf(_hitstun_left, stun)
 	animator.shake(body_scale(), -normal)
 	Events.damage_dealt.emit(amount, global_position, 1.0, false)
+	Events.enemy_slammed.emit()
 	Events.reaction_triggered.emit(tr("POPUP_SLAM"), global_position, Color(1, 0.85, 0.5))
 	Sfx.play(&"slam")
 	lose_hp(amount)

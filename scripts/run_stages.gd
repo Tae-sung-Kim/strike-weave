@@ -125,13 +125,15 @@ func _leave_cleared_stage(retry: bool) -> void:
 	SaveManager.set_selected_stage(m.weapon_id(), m._ledger.last_cleared if retry else m._ledger.last_cleared + 1)
 	# 방금 깬 단계도 지나온 웨이브로 센다(아직 다음 웨이브로 안 넘어갔으므로).
 	m._wave_index += 1
+	m.quests.finish(true)
 	m._grant_reward(false)
 	Achievements.record_run(m.mode(), false, m.tier_index(), m.clear_time(), m._kills, m._wave_index)
-	m._go_to(m.ARENA_SCENE if retry else m.MENU_SCENE)
+	m.leave_run(retry)
 
 
 ## 단계를 깨고 "다음 단계"로 갈 때: 지금까지 번 재화·아이템을 바로 받는다. 다음 단계에서 그만두면 그 단계 것만 잃는다.
 func _bank_cleared_stage() -> void:
+	m.quests.pay()
 	m._grant_reward(false, true)
 	banked_kills = m._kills
 	banked_waves = m._wave_index - m._start_index + 1

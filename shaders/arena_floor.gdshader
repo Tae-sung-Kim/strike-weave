@@ -19,6 +19,16 @@ uniform vec4 zone_tint : source_color = vec4(1.0);
 uniform int light_count = 0;
 uniform vec2 lights[8];
 
+// 플레이어 둘레의 옅은 빛(어두운 바닥에서 눈에 띄게)과 불 지형의 불빛. ArenaDepth가 넣는다.
+uniform vec2 player_light = vec2(-1000.0);
+uniform vec4 player_light_color : source_color = vec4(1.0, 0.86, 0.66, 1.0);
+uniform float player_light_radius = 95.0;
+uniform float player_light_strength = 0.1;
+uniform float glow_radius = 85.0;
+uniform float glow_strength = 0.3;
+uniform int glow_count = 0;
+uniform vec2 glows[4];
+
 varying vec2 world;
 
 void vertex() {
@@ -51,5 +61,17 @@ void fragment() {
 		light += k * k;
 	}
 	col += light_color.rgb * light_strength * light;
+	float glow = 0.0;
+	for (int i = 0; i < 4; i++) {
+		if (i >= glow_count) {
+			break;
+		}
+		float wobble = 1.0 + flicker * sin(TIME * 7.0 + float(i) * 2.3);
+		float k = max(0.0, 1.0 - distance(world, glows[i]) / (glow_radius * wobble));
+		glow += k * k;
+	}
+	col += light_color.rgb * glow_strength * glow;
+	float near = max(0.0, 1.0 - distance(world, player_light) / player_light_radius);
+	col += player_light_color.rgb * player_light_strength * near * near;
 	COLOR = vec4(col, 1.0);
 }

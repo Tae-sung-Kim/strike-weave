@@ -87,3 +87,9 @@ signal bag_changed(items: Array)
 signal reaction_triggered(reaction_name: String, at: Vector2, color: Color)
 ## 속성 반응이 터졌다(반응 이름 번역 키). 업적이 본 반응 종류를 센다.
 signal reaction_seen(reaction_id: String)
+## 바닥 반응이 일어났다. 적이 기둥·벽에 세게 박혔다. 플레이어가 평타를 썼다. (의뢰가 센다)
+signal ground_reacted
+signal enemy_slammed
+signal basic_attack_used
+## 의뢰 진행이 바뀌었다(단계가 시작될 때도 보낸다). quest가 null이면 이번 판은 의뢰 없음.
+signal quest_progressed(quest: QuestData, count: int, done: bool)

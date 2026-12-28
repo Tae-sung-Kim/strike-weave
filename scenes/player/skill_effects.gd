@@ -135,6 +135,8 @@ func _ready() -> void:
 	pivot.add_child(_guard)
 	_explosion = Polygon2D.new()
 	_explosion.top_level = true
+	# top_level은 부모의 층을 물려받지 않는다. 적·기둥(z 1) 위에 보이게.
+	_explosion.z_index = 2
 	_explosion.hide()
 	add_child(_explosion)
 	_rest()

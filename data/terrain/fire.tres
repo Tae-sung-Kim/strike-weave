@@ -18,6 +18,7 @@ effect_scene = ExtResource("r_steam")
 [resource]
 script = ExtResource("1_t")
 tag = &"fire"
+glows = true
 reactions = Array[Resource]([SubResource("steam")])
 enemy_status = ExtResource("2_burn")
 burn_percent = 0.01

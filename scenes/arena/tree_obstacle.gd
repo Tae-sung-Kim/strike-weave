@@ -1,6 +1,6 @@
 class_name TreeObstacle
 extends StaticBody2D
-# 책임: 나무 하나(장애물의 한 종류). 충돌 원(줄기) + 도형으로 그린 줄기·잎·그림자. setup()으로 크기와 그림자 자리를 정한다.
+# 책임: 나무 하나(장애물의 한 종류). 충돌 원(줄기) + 도형으로 그린 줄기·잎(그림자와 회복 표시는 TreeShade). setup()으로 크기와 그림자 자리를 정한다.
 # 그림자 안의 빗나감 판정은 ShadowField가 한다(여기는 그리기만).
 
 @export var trunk_color: Color = Color(0.4, 0.28, 0.18)
@@ -21,6 +21,8 @@ extends StaticBody2D
 var used: bool = false
 ## 잎이 충돌 원보다 이만큼(px) 더 크다.
 @export var leaf_extra: float = 4.0
+## 잎 가운데의 높이(px). 충돌과는 상관없다.
+@export var height: float = 18.0
 
 var _radius: float = 12.0
 var _shadow_offset: Vector2 = Vector2.ZERO
@@ -29,8 +31,14 @@ var _wither: float = 0.0
 ## 회복이 자란 정도(0~1). 하트 크기로 보인다.
 var _growth: float = 0.0
 var _wither_tween: Tween
+var _shade: TreeShade = TreeShade.new()
 
 @onready var shape_node: CollisionShape2D = $CollisionShape2D
+
+
+func _ready() -> void:
+	_shade.z_index = ArenaDepth.GROUND_Z
+	add_child(_shade)
 
 
 func setup(radius: float, shadow_offset: Vector2 = Vector2.ZERO, shadow_radius: float = 0.0) -> void:
@@ -40,6 +48,11 @@ func setup(radius: float, shadow_offset: Vector2 = Vector2.ZERO, shadow_radius: 
 	var circle: CircleShape2D = CircleShape2D.new()
 	circle.radius = radius
 	shape_node.shape = circle
+	_shade.position = shadow_offset
+	_shade.radius = shadow_radius
+	_shade.shadow_color = shadow_color
+	_shade.heal_color = heal_color
+	_refresh_shade()
 	queue_redraw()
 
 
@@ -52,12 +65,13 @@ func shade_covers(point: Vector2) -> bool:
 func set_growth(value: float) -> void:
 	if absf(value - _growth) >= 0.04 or (value >= 1.0 and _growth < 1.0) or value < _growth:
 		_growth = value
-		queue_redraw()
+		_refresh_shade()
 
 
 ## 회복을 썼다: 잎이 초록에서 회갈색으로 시든다.
 func mark_used() -> void:
 	used = true
+	_refresh_shade()
 	if _wither_tween != null and _wither_tween.is_valid():
 		_wither_tween.kill()
 	_wither_tween = create_tween()
@@ -69,26 +83,26 @@ func _set_wither(value: float) -> void:
 	queue_redraw()
 
 
+## 뒤(위쪽)에 선 point의 몸을 잎이 가리는가.
+func hides(point: Vector2) -> bool:
+	return DepthRules.hides(global_position, _radius + leaf_extra, height, point)
+
+
+func _refresh_shade() -> void:
+	_shade.used = used
+	_shade.heart_scale = lerpf(heart_min_scale, heart_max_scale, _growth)
+	_shade.queue_redraw()
+
+
+## 줄기(바닥에서 위로) → 잎 덩어리 → 왼쪽 위 밝은 잎.
 func _draw() -> void:
-	if _shadow_radius > 0.0:
-		draw_circle(_shadow_offset, _shadow_radius, shadow_color)
-		# 이로운 곳 표시: 아직 안 쓴 나무 그림자는 초록 테두리(쓰면 시들며 사라진다).
-		if not used:
-			draw_arc(_shadow_offset, _shadow_radius, 0.0, TAU, 24, Color(heal_color, 0.8), 1.5)
 	var leaf: float = _radius + leaf_extra
-	draw_circle(Vector2.ZERO, _radius * 0.45, trunk_color)
-	draw_circle(Vector2(0, -2), leaf, leaf_color.lerp(used_leaf_color, _wither))
-	draw_arc(Vector2(0, -2), leaf, 0.0, TAU, 24, leaf_rim_color.lerp(used_rim_color, _wither), 2.0)
-	# 하트는 잎 위에 그려서 가려지지 않게 한다.
-	if _shadow_radius > 0.0 and not used:
-		_draw_heart(_shadow_offset)
-
-
-## 이로운 곳 아이콘 ♥(회복). 원 둘 + 삼각형으로 그린다. 그림자 가운데에 놓는다.
-func _draw_heart(at: Vector2) -> void:
-	var c: Color = Color(heal_color, 0.95)
-	draw_set_transform(at, 0.0, Vector2.ONE * lerpf(heart_min_scale, heart_max_scale, _growth))
-	at = Vector2.ZERO
-	draw_circle(at + Vector2(-3.5, -2.5), 3.5, c)
-	draw_circle(at + Vector2(3.5, -2.5), 3.5, c)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(-6.9, -1.2), at + Vector2(6.9, -1.2), at + Vector2(0, 8)]), c)
+	var top: Vector2 = Vector2(0, -height)
+	var rim: Color = leaf_rim_color.lerp(used_rim_color, _wither)
+	var fill: Color = leaf_color.lerp(used_leaf_color, _wither)
+	var trunk: float = _radius * 0.4
+	draw_circle(Vector2.ZERO, trunk, trunk_color.darkened(0.25))
+	draw_rect(Rect2(-trunk, -height, trunk * 2.0, height), trunk_color)
+	draw_circle(top, leaf, fill)
+	draw_arc(top, leaf, 0.0, TAU, 24, rim, 2.0)
+	draw_circle(top + Vector2(-0.28, -0.3) * leaf, leaf * 0.55, fill.lightened(0.12))

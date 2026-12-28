@@ -2,6 +2,9 @@ extends RefCounted
 # 책임: Arena의 웨이브마다 바뀌는 지도(기둥·나무·속성 지형) 놓기. 설정과 상태는 Arena(a)가 가진다.
 
 const WATER: TerrainData = preload("res://data/terrain/water.tres")
+## 배치 틀을 다시 뽑는 횟수와 방마다 바라는 최소 기둥 수.
+const PATTERN_TRIES: int = 12
+const MIN_PILLARS: int = 3
 
 var a: Arena
 
@@ -17,13 +20,20 @@ func place_obstacles(first_room: bool = false) -> void:
 	var pillar_positions: Array[Vector2] = a.obstacles.positions
 	var tree_positions: Array[Vector2] = a.obstacles.tree_positions
 	if not a.obstacles.patterns.is_empty():
-		var pattern: ObstaclePattern = a.obstacles.patterns.pick_random()
-		var flip_x: bool = randf() < 0.5
-		var flip_y: bool = randf() < 0.5
-		pillar_positions = []
-		for p in pattern.pillars:
-			pillar_positions.append(ObstaclePattern.flipped(p, a.obstacles.area, flip_x, flip_y))
-		pillar_positions = pillar_positions.filter(_is_free)
+		var pattern: ObstaclePattern
+		var flip_x: bool
+		var flip_y: bool
+		# 방 모양과 플레이어 자리 때문에 기둥이 거의 다 빠지는 배치면 다시 뽑는다.
+		for attempt in PATTERN_TRIES:
+			pattern = a.obstacles.patterns.pick_random()
+			flip_x = randf() < 0.5
+			flip_y = randf() < 0.5
+			pillar_positions = []
+			for p in pattern.pillars:
+				pillar_positions.append(ObstaclePattern.flipped(p, a.obstacles.area, flip_x, flip_y))
+			pillar_positions = pillar_positions.filter(_is_free)
+			if pillar_positions.size() >= MIN_PILLARS:
+				break
 		# 금 간 기둥(앞에서부터 cracked_count개)이 늘 같은 자리가 아니게.
 		pillar_positions.shuffle()
 		tree_positions = ([ObstaclePattern.flipped(pattern.tree, a.obstacles.area, flip_x, flip_y)] as Array[Vector2]).filter(_is_free)
@@ -39,7 +49,7 @@ func place_obstacles(first_room: bool = false) -> void:
 	if a.pillar_scene != null:
 		for i in pillar_positions.size():
 			var pillar: Pillar = a.pillar_scene.instantiate() as Pillar
-			a.add_child(pillar)
+			a.bodies.add_child(pillar)
 			a.map_nodes.append(pillar)
 			pillar.position = pillar_positions[i]
 			pillar.setup(a.obstacles.radius, i < a.obstacles.cracked_count)
@@ -48,7 +58,7 @@ func place_obstacles(first_room: bool = false) -> void:
 	if a.tree_scene != null:
 		for pos in tree_positions:
 			var tree: TreeObstacle = a.tree_scene.instantiate() as TreeObstacle
-			a.add_child(tree)
+			a.bodies.add_child(tree)
 			a.map_nodes.append(tree)
 			tree.position = pos
 			tree.setup(a.obstacles.tree_radius, a.obstacles.shadow_offset, a.obstacles.shadow_radius)
@@ -80,7 +90,13 @@ func place_terrain(first_room: bool = false) -> void:
 	var extra_water: bool = not first_room and a.zone != null and a.zone.element != &"water" and rng.randf() < a.obstacles.water_chance
 	if extra_water:
 		count += 1
-	var centers: Array[Vector2] = ObstaclePlacer.place(count, a.obstacles.area.grow_individual(-(a.terrain_radius - 24.0), 0.0, -(a.terrain_radius - 24.0), 0.0), a.obstacles.center, 0.0, a.terrain_min_gap, taken, rng, 200, a.inside)
+	var area: Rect2 = a.obstacles.area.grow_individual(-(a.terrain_radius - 24.0), 0.0, -(a.terrain_radius - 24.0), 0.0)
+	var centers: Array[Vector2] = ObstaclePlacer.place(count, area, a.obstacles.center, 0.0, a.terrain_min_gap, taken, rng, 200, a.inside)
+	# 좁은 방에서 기둥과 떨어진 자리가 없으면 간격을 줄여 가며 하나는 꼭 놓는다(지역 지형이 빠지지 않게).
+	var gap: float = a.terrain_min_gap
+	while centers.is_empty() and gap > 1.0:
+		gap *= 0.75
+		centers = ObstaclePlacer.place(1, area, a.obstacles.center, 0.0, gap, taken, rng, 200, a.inside)
 	var kinds: Array[TerrainData] = []
 	var first: int = rng.randi() % a.terrains.size()
 	for i in centers.size():

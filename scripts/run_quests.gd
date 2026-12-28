@@ -1,0 +1,151 @@
+class_name RunQuests
+extends RefCounted
+# 책임: 의뢰 한 개의 진행(무엇을 낼지 정하기, 고른 것 기억, 이번 판에서 세기, 판 끝에 보상). RunManager.quests로 쓴다.
+# 세이브 quests = {"offers": [{"id": 의뢰 id, "reward": "rune:<id>" 또는 "shard:<id>"}], "choice": ""(아직 안 고름) | "skip" | 의뢰 id}.
+# 스킬을 바꿔 지금 못 깨게 된 제안은 지우지 않고 숨겨 둔다(스킬을 뺐다 끼워 다시 뽑지 못하게).
+# 제안은 의뢰를 깼거나 한 단계라도 깬 판이 끝나야 바뀐다(바로 그만두기로 다시 뽑지 못하게).
+
+const LIST: QuestList = preload("res://data/quests/quests.tres")
+const SKIP: String = "skip"
+
+var quest: QuestData
+var reward: Resource
+var count: int = 0
+var done: bool = false
+## 보상을 이미 넣었는가(단계를 깨고 이어 갈 때 먼저 받는다).
+var _paid: bool = false
+## 지금 창에 보일 제안.
+var _visible: Array = []
+## 의뢰가 있는 모드의 판이 진행 중인가(의뢰를 건너뛴 판도 true).
+var _active: bool = false
+var _basic_used: bool = false
+var _hurt: bool = false
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	_rng.randomize()
+
+
+func connect_events() -> void:
+	Events.reaction_seen.connect(func(id: String) -> void: _add(QuestData.Kind.REACTION, quest != null and (quest.reaction_id == "" or quest.reaction_id == id)))
+	Events.ground_reacted.connect(func() -> void: _add(QuestData.Kind.GROUND))
+	Events.enemy_slammed.connect(func() -> void: _add(QuestData.Kind.SLAM))
+	Events.perfect_dodge.connect(func(_at: Vector2) -> void: _add(QuestData.Kind.DODGE))
+	Events.combo_landed.connect(func(mult: float, _at: Vector2) -> void: _add(QuestData.Kind.COMBO, quest != null and mult >= quest.min_multiplier))
+	Events.wave_cleared.connect(func(_index: int) -> void: _add(QuestData.Kind.CLEAN_STAGE, not _hurt))
+	Events.enemy_died.connect(func(data: EnemyData, _at: Vector2) -> void: _add(QuestData.Kind.BOSS_NO_BASIC, data.is_boss and not _basic_used))
+	Events.basic_attack_used.connect(func() -> void: _basic_used = true)
+	Events.player_hurt.connect(func(_amount: int) -> void: _hurt = true)
+	Events.wave_started.connect(_on_wave_started)
+
+
+## 판을 시작하기 전: 낼 의뢰를 정하고, 고르는 창을 열어야 하면 true. 이미 고른(또는 건너뛴) 의뢰가 아직 유효하면 다시 묻지 않는다.
+func prepare(mode: GameMode, slots: Array[SkillData], skills: Array[SkillData], run: RunData, table: ComboTable, start_stage: int) -> bool:
+	if not mode.quests or SaveManager.best_stage_cleared() < LIST.unlock_stage:
+		return false
+	var every: int = mode.stage_spec.boss_every if mode.stage_spec != null else 0
+	var distance: int = posmod(-start_stage, every) if every > 0 else -1
+	var possible: Array[QuestData] = LIST.items.filter(func(q: QuestData) -> bool: return QuestRules.feasible(q, slots, table, distance, LIST.boss_within))
+	var store: Dictionary = SaveManager.data["quests"]
+	var kept: Array = store["offers"].filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) != null and find_reward(o["reward"], run) != null)
+	_visible = kept.filter(func(o: Dictionary) -> bool: return LIST.find(o["id"]) in possible)
+	if not _visible.is_empty() and (store["choice"] == SKIP or _visible.any(func(o: Dictionary) -> bool: return o["id"] == store["choice"])):
+		return false
+	var taken: Array[StringName] = []
+	for o in kept:
+		taken.append(StringName(o["id"]))
+	for q in QuestRules.roll(possible, taken, LIST.offer_count - _visible.size(), _rng):
+		var offer: Dictionary = {"id": String(q.id), "reward": _roll_reward(q, skills, run)}
+		kept.append(offer)
+		_visible.append(offer)
+	store["offers"] = kept
+	store["choice"] = ""
+	SaveManager.save()
+	return not _visible.is_empty()
+
+
+func offers() -> Array:
+	return _visible
+
+
+## 고른 의뢰 id(또는 SKIP)를 기억한다.
+func choose(id: String) -> void:
+	SaveManager.data["quests"]["choice"] = id
+	SaveManager.save()
+
+
+## 아레나가 준비됐을 때: 고른 의뢰를 0부터 센다.
+func begin(mode: GameMode, run: RunData) -> void:
+	quest = null
+	reward = null
+	count = 0
+	done = false
+	_paid = false
+	_active = mode.quests
+	if not _active:
+		return
+	for o in SaveManager.data["quests"]["offers"]:
+		if o["id"] == SaveManager.data["quests"]["choice"]:
+			quest = LIST.find(o["id"])
+			reward = find_reward(o["reward"], run)
+	if reward == null:
+		quest = null
+
+
+## 깬 의뢰의 보상을 보관함에 넣고 제안을 비운다. 한 번만(파일 저장은 부르는 쪽).
+func pay() -> void:
+	if not _active or not done or _paid:
+		return
+	_paid = true
+	SaveManager.add_drops([reward])
+	SaveManager.data["quests"] = {"offers": [], "choice": ""}
+
+
+## 판이 끝났다(쓰러짐·나가기·그만두기). 깼으면 보상을 보관함에 넣는다(파일 저장은 부르는 쪽). progressed = 이 판에서 한 단계라도 깼는가.
+## 결과 화면용 {"count", "target", "done", "reward"}. 의뢰가 없던 판이면 빈 값.
+func finish(progressed: bool) -> Dictionary:
+	if not _active:
+		return {}
+	pay()
+	_active = false
+	var out: Dictionary = {}
+	if quest != null:
+		out = {"count": count, "target": quest.target, "done": done, "reward": reward}
+	if progressed:
+		SaveManager.data["quests"] = {"offers": [], "choice": ""}
+	quest = null
+	return out
+
+
+static func find_reward(key: String, run: RunData) -> Resource:
+	var id: StringName = StringName(key.get_slice(":", 1))
+	if key.begins_with("rune:"):
+		for e in run.drop_runes:
+			if e.id == id:
+				return e
+	elif key.begins_with("shard:"):
+		for s in LoadoutSetup.all_skills(run):
+			if s.id == id:
+				return s
+	return null
+
+
+func _roll_reward(q: QuestData, skills: Array[SkillData], run: RunData) -> String:
+	if q.reward == QuestData.Reward.SHARD and not skills.is_empty():
+		return "shard:" + String(skills[_rng.randi_range(0, skills.size() - 1)].id)
+	return "rune:" + String(run.drop_runes[_rng.randi_range(0, run.drop_runes.size() - 1)].id)
+
+
+func _on_wave_started(_index: int, _total: int, _wave: WaveData) -> void:
+	_basic_used = false
+	_hurt = false
+	Events.quest_progressed.emit(quest, count, done)
+
+
+func _add(kind: QuestData.Kind, ok: bool = true) -> void:
+	if not _active or quest == null or done or quest.kind != kind or not ok:
+		return
+	count += 1
+	done = count >= quest.target
+	Events.quest_progressed.emit(quest, count, done)

@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1_mode")
+quests = true
 display_name = "MODE_ENDLESS"
 leaderboard_id = "endless"
 leaderboard_min_seconds = 5.0

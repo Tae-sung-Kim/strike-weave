@@ -62,10 +62,12 @@ const SHAPE_MARGIN: float = 22.0
 ## 벽에 입히는 지역 색의 세기(0 = 안 입힘, 1 = 바닥과 같음).
 @export var wall_tint_mix: float = 0.45
 
-@onready var player: Player = $Player
-@onready var pool: EnemyPool = $EnemyPool
+@onready var player: Player = $Bodies/Player
+@onready var pool: EnemyPool = $Bodies/EnemyPool
 @onready var projectile_pool: ProjectilePool = $ProjectilePool
 @onready var effect_pool: EffectPool = $EffectPool
+## 앞뒤로 가려지는 것들(플레이어·적·기둥·나무). 발 위치(y)가 아래일수록 앞에 그려진다.
+@onready var bodies: Node2D = $Bodies
 @onready var pickups: Node2D = $Pickups
 
 
@@ -82,6 +84,14 @@ func _ready() -> void:
 	hazards.player = player
 	add_child(hazards)
 	pool.terrain = terrain
+	var depth: ArenaDepth = ArenaDepth.new()
+	depth.player = player
+	depth.pool = pool
+	depth.terrain = terrain
+	depth.floor_material = $Floor.material as ShaderMaterial
+	depth.obstacles = map_nodes
+	add_child(depth)
+	depth.layer_player()
 	player.caster.rain.bounds = spawn_area
 	player.caster.rain.inside = inside
 	player.health.shadows = shadows
