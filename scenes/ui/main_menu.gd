@@ -76,6 +76,7 @@ var _skill_hub: SkillHub = SkillHub.new()
 
 
 func _ready() -> void:
+	Music.play(MusicData.Kind.MENU)
 	UiSkin.frame($Buttons/Backdrop, 8, 1)
 	UiSkin.frame($Buttons/Card, 5, 1)
 	_decor.setup()

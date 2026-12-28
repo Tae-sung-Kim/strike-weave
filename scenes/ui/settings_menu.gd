@@ -30,6 +30,13 @@ var _less_fx_button: CheckButton
 var _mute_button: CheckButton
 ## 음량 숫자(0~100%).
 var _volume_value: Label
+## 배경음 줄(켜기, 음량, 숫자)과 효과음 켜기.
+var _music_row: HBoxContainer
+var _music_slider: HSlider
+var _music_value: Label
+var _music_button: CheckButton
+var _sfx_row: HBoxContainer
+var _sfx_button: CheckButton
 ## 음량·언어·색약 줄의 이름 글자(입력 칸 시작 위치를 맞추는 데 쓴다).
 var _row_labels: Array[Label] = []
 ## 탭 버튼과 탭마다 보일 카드(같은 순서).
@@ -49,16 +56,13 @@ func _ready() -> void:
 	fullscreen_check.toggled.connect(_on_toggled.bind("fullscreen"))
 	volume_slider.value_changed.connect(_on_volume_changed)
 	# 음량 숫자와 음소거(음량 값은 그대로 두고 소리만 끈다).
-	_volume_value = Label.new()
-	_volume_value.add_theme_font_size_override("font_size", 11)
-	_volume_value.custom_minimum_size.x = 30.0
-	_volume_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	$Root/Panel/Volume.add_child(_volume_value)
+	_volume_value = _percent_label($Root/Panel/Volume)
 	_mute_button = CheckButton.new()
 	_mute_button.text = "SET_MUTE"
 	_mute_button.add_theme_font_size_override("font_size", 11)
 	_mute_button.toggled.connect(_on_toggled.bind("muted"))
 	$Root/Panel/Volume.add_child(_mute_button)
+	_build_sound_rows()
 	# 항목 글자는 번역 키(LANG_AUTO 등), 순서는 GameSettings.LANGUAGES와 같다.
 	for code in GameSettings.LANGUAGES:
 		language_option.add_item("LANG_" + (code.to_upper() if code != "" else "AUTO"))
@@ -112,8 +116,12 @@ func open() -> void:
 	_less_fx_button.set_pressed_no_signal(SaveManager.get_setting("less_skill_fx"))
 	fullscreen_check.set_pressed_no_signal(SaveManager.get_setting("fullscreen"))
 	volume_slider.set_value_no_signal(SaveManager.get_setting("volume") * volume_slider.max_value)
-	_show_volume(volume_slider.value)
+	_show_percent(_volume_value, volume_slider)
 	_mute_button.set_pressed_no_signal(SaveManager.get_setting("muted"))
+	_music_slider.set_value_no_signal(SaveManager.get_setting("music_volume") * _music_slider.max_value)
+	_show_percent(_music_value, _music_slider)
+	_music_button.set_pressed_no_signal(SaveManager.get_setting("music_on"))
+	_sfx_button.set_pressed_no_signal(SaveManager.get_setting("sfx_on"))
 	language_option.select(maxi(0, GameSettings.LANGUAGES.find(SaveManager.get_setting("language"))))
 	colorblind_option.select(SaveManager.get_setting("colorblind"))
 	_tutorial_button.set_pressed_no_signal(not SaveManager.get_setting("tutorial_done"))
@@ -183,8 +191,8 @@ func _decorate() -> void:
 	general.add_theme_constant_override("separation", 5)
 	for check in [fullscreen_check, _tutorial_button]:
 		check.reparent(general)
-	_row_labels = [$Root/Panel/Volume/Label, $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
-	for row in [$Root/Panel/Volume, $Root/Panel/Language, $Root/Panel/Colorblind]:
+	_row_labels = [$Root/Panel/Volume/Label, _music_row.get_child(0), _sfx_row.get_child(0), $Root/Panel/Language/Label, $Root/Panel/Colorblind/Label]
+	for row in [$Root/Panel/Volume, _music_row, _sfx_row, $Root/Panel/Language, $Root/Panel/Colorblind]:
 		row.reparent(general)
 	var group: ButtonGroup = ButtonGroup.new()
 	for i in 2:
@@ -259,11 +267,53 @@ func _on_toggled(value: bool, key: String) -> void:
 
 func _on_volume_changed(value: float) -> void:
 	SaveManager.set_setting("volume", value / volume_slider.max_value)
-	_show_volume(value)
+	_show_percent(_volume_value, volume_slider)
 
 
-func _show_volume(value: float) -> void:
-	_volume_value.text = "%d%%" % roundi(value / volume_slider.max_value * 100.0)
+func _on_music_volume_changed(value: float) -> void:
+	SaveManager.set_setting("music_volume", value / _music_slider.max_value)
+	_show_percent(_music_value, _music_slider)
+
+
+func _show_percent(label: Label, slider: HSlider) -> void:
+	label.text = "%d%%" % roundi(slider.value / slider.max_value * 100.0)
+
+
+func _percent_label(row: HBoxContainer) -> Label:
+	var label: Label = Label.new()
+	label.add_theme_font_size_override("font_size", 11)
+	label.custom_minimum_size.x = 30.0
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(label)
+	return label
+
+
+## 음량 줄을 본떠 배경음(음량 + 켜기)·효과음(켜기) 줄을 만든다.
+func _build_sound_rows() -> void:
+	_music_row = _sound_row("SET_MUSIC")
+	_music_slider = volume_slider.duplicate(0)
+	_music_slider.value_changed.connect(_on_music_volume_changed)
+	_music_row.add_child(_music_slider)
+	_music_value = _percent_label(_music_row)
+	_music_button = _sound_toggle(_music_row, "music_on")
+	_sfx_row = _sound_row("SET_SFX")
+	_sfx_button = _sound_toggle(_sfx_row, "sfx_on")
+
+
+func _sound_row(key: String) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var label: Label = $Root/Panel/Volume/Label.duplicate(0)
+	label.text = key
+	row.add_child(label)
+	$Root/Panel.add_child(row)
+	return row
+
+
+func _sound_toggle(row: HBoxContainer, setting: String) -> CheckButton:
+	var button: CheckButton = CheckButton.new()
+	button.toggled.connect(_on_toggled.bind(setting))
+	row.add_child(button)
+	return button
 
 
 func _on_language_selected(index: int) -> void:

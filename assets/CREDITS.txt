@@ -11,6 +11,9 @@ Engine / 엔진
 Sound effects / 효과음 (CC0 1.0, by Kenney - https://kenney.nl)
 - Impact Sounds, RPG Audio, Sci-fi Sounds, Digital Audio, Interface Sounds
 
+Music / 배경 음악
+- Made for this game with in-house code synthesis. / 게임용으로 직접 제작(코드 합성).
+
 Font / 글꼴
 - Nanum Gothic (c) NHN Corporation, licensed under the SIL Open Font License 1.1.
   https://github.com/google/fonts/tree/main/ofl/nanumgothic

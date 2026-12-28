@@ -18,7 +18,9 @@ TO_MENU,메인으로,Main Menu
 SET_SHAKE,화면 흔들림·확대,Screen shake & zoom
 SET_HITSTOP,히트스톱(잠깐 멈춤),Hitstop (freeze)
 SET_FULLSCREEN,전체 화면,Fullscreen
-SET_VOLUME,음량,Volume
+SET_VOLUME,전체 음량,Master volume
+SET_MUSIC,배경음,Music
+SET_SFX,효과음,Sound effects
 SET_MUTE,음소거,Mute
 SET_LANGUAGE,언어,Language
 LANG_AUTO,자동(시스템),Auto (System)

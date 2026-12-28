@@ -1,0 +1,174 @@
+[gd_resource type="Resource" script_class="MusicLibrary" format=3]
+
+[ext_resource type="Script" path="res://resources/music_library.gd" id="1"]
+[ext_resource type="Script" path="res://resources/music_data.gd" id="2"]
+
+[sub_resource type="Resource" id="menu"]
+script = ExtResource("2")
+id = &"menu"
+kind = 0
+bpm = 80
+root = 57
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 5, 2, 6, 0, 5, 3, 4)
+sections = PackedStringArray("pa", "pab", "pabm", "pabm")
+melody = PackedStringArray("4-------7---6---", "5---4---2-------", "4-------6---7---", "8-----------6---", "9-------7---4---", "7-------5-------", "5---4---3-------", "4-----------....")
+bass = "0-----------4---"
+arp = "0.2.4.7.4.2.4.2."
+lead_wave = 1
+bass_wave = 1
+arp_wave = 0
+pad_volume = 0.12
+bass_volume = 0.3
+arp_volume = 0.16
+lead_volume = 0.26
+
+[sub_resource type="Resource" id="battle_drive"]
+script = ExtResource("2")
+id = &"battle_drive"
+kind = 1
+bpm = 132
+root = 52
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 0, 5, 6, 0, 0, 3, 4)
+sections = PackedStringArray("pbd", "pbda", "pbdm", "pbdm", "pbdam", "pbdam")
+melody = PackedStringArray("7--.7-8-9---7---", "4-------....4-6-", "7--.7-6-5---7---", "8-------6---....", "7--.7-8-9---b---", "9-------7---4---", "a--.9-8-7---5---", "8-------6-------", "b---9---b---9---", "7---4---7-------", "c---b---9---7---", "8---a---d-------", "b---9---7---9---", "b-----a-9-------", "a---9---7---5---", "6---8---b-------")
+bass = "0.0.7.0.0.0.7.4."
+arp = "0.2.4.7.4.2.4.7."
+kick = "x...x...x...x..."
+snare = "....x.......x..."
+hat = "x.x.x.x.x.x.x.xx"
+lead_wave = 2
+bass_wave = 3
+arp_wave = 1
+
+[sub_resource type="Resource" id="battle_fierce"]
+script = ExtResource("2")
+id = &"battle_fierce"
+kind = 1
+bpm = 156
+root = 50
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 0, 6, 6, 5, 5, 4, 4)
+sections = PackedStringArray("bd", "bda", "bdm", "bdm", "bdap", "bdpam", "bdpam", "bda")
+melody = PackedStringArray("7.7.9.7.b---9-7-", "7.7.9.b.e-------", "8.8.a.8.d---a-8-", "8.8.6.8.a-------", "9.9.7.9.c---b-9-", "9.9.7.5.7-------", "8.8.6.8.b---8-6-", "6.6.8.b.d-------", "b-------e-------", "b-------9---7---", "a-------d-------", "a-------8---6---", "9-------c-------", "9-------7---5---", "8---9-8-6---4-6-", "8---b---d---b---")
+bass = "0.000.000.000.00"
+arp = "0.4.7.4.0.4.7.4."
+kick = "x..xx...x..xx..."
+snare = "....x.......x..x"
+hat = "xxxxxxxxxxxxxxxx"
+lead_wave = 3
+bass_wave = 3
+arp_wave = 2
+arp_volume = 0.1
+lead_volume = 0.32
+
+[sub_resource type="Resource" id="battle_dark"]
+script = ExtResource("2")
+id = &"battle_dark"
+kind = 1
+bpm = 108
+root = 47
+scale = PackedInt32Array(0, 1, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 1, 0, 6, 0, 1, 5, 0)
+sections = PackedStringArray("pbd", "pbda", "pbdm", "pbdm", "pbdam", "pbdam")
+melody = PackedStringArray("4-----5-4---2---", "3-------1---5---", "4-------7-------", "6-----5-3-------", "7-----8-7---4---", "8-------5---3---", "7---5---2---5---", "4-----------....")
+bass = "0-----0-0---4---"
+arp = "7.4.2.4.7.4.2.4."
+kick = "x.....x...x....."
+snare = "........x......."
+hat = "..x...x...x...x."
+lead_wave = 2
+bass_wave = 3
+arp_wave = 0
+pad_volume = 0.15
+deep_kick = true
+
+[sub_resource type="Resource" id="battle_mystic"]
+script = ExtResource("2")
+id = &"battle_mystic"
+kind = 1
+bpm = 120
+root = 53
+scale = PackedInt32Array(0, 2, 3, 5, 7, 9, 10)
+chords = PackedInt32Array(0, 3, 2, 6, 0, 3, 6, 0)
+sections = PackedStringArray("pad", "pbda", "pbdm", "pbdm", "pbdam", "pbdam")
+melody = PackedStringArray("b---9---7-9-b---", "a-----7-5-------", "9---b---d---b---", "a-------8-------", "7-9-b---e-----d-", "c-----a-7-------", "8---a---d---a---", "b-----------....", "4-7-9-7-b-------", "5-7-a-7-c-------", "6-9-b-9-d-------", "6-8-a-8-d-------", "e---d-b-9-------", "c---b-a-7-------", "a---9-8-6-------", "7-----------....")
+bass = "0-..0-..0-..4-.."
+arp = "0.4.7.9.7.4.2.4."
+kick = "x.....x.x......."
+snare = "....x.......x..."
+hat = "..x...x...x...xx"
+lead_wave = 0
+bass_wave = 1
+arp_wave = 1
+arp_volume = 0.2
+drum_volume = 0.45
+
+[sub_resource type="Resource" id="boss_drums"]
+script = ExtResource("2")
+id = &"boss_drums"
+kind = 2
+bpm = 112
+root = 48
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 11)
+chords = PackedInt32Array(0, 0, 5, 4, 0, 0, 3, 4)
+sections = PackedStringArray("bd", "pbda", "pbdm", "pbdm", "pbdam", "pbdam")
+melody = PackedStringArray("7-----6-7---9---", "b-----------....", "c-----b-9---7---", "8-------6-------", "7-----6-7---b---", "e-------b---9---", "a---9---a---c---", "b-------d-------", "4---7---9---b---", "9---7---4-------", "5---7---9---c---", "b---8---6-------", "7---9---b---e---", "b---9---7-------", "a---c---a---7---", "8---b---d-------")
+bass = "0--0--0-0-0-0-4-"
+arp = "0.2.4.2.7.4.2.4."
+kick = "x..x..x.x.x.x..."
+snare = "....x.......x.xx"
+hat = "x...x...x...x..."
+lead_wave = 3
+bass_wave = 3
+arp_wave = 2
+arp_volume = 0.1
+drum_volume = 0.8
+deep_kick = true
+
+[sub_resource type="Resource" id="boss_rush"]
+script = ExtResource("2")
+id = &"boss_rush"
+kind = 2
+bpm = 168
+root = 49
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 5, 3, 4, 0, 5, 6, 4)
+sections = PackedStringArray("bd", "bda", "bdm", "bdm", "bdpa", "bdpam", "bdpam", "bda")
+melody = PackedStringArray("7.7.7-6-7---9---", "7.7.7-6-5-------", "a.a.a-9-a---c---", "b-------8---6---", "7.7.7-6-7---b---", "c.c.c-b-9-------", "d---a---8---a---", "b-------8-------", "e-----d-b-------", "c-----b-9-------", "a-----9-7-------", "8---9-8-6-------", "e-----d-b---9---", "c-----b-c---e---", "d-----a-8---a---", "b---d---f-------")
+bass = "0.7.0.7.0.7.0.7."
+arp = "0247024702470247"
+kick = "x...x...x...x..x"
+snare = "....x.......x..."
+hat = "x.xxx.xxx.xxx.xx"
+lead_wave = 2
+bass_wave = 3
+arp_wave = 1
+arp_volume = 0.12
+
+[sub_resource type="Resource" id="boss_grand"]
+script = ExtResource("2")
+id = &"boss_grand"
+kind = 2
+bpm = 92
+root = 50
+scale = PackedInt32Array(0, 2, 3, 5, 7, 8, 10)
+chords = PackedInt32Array(0, 5, 2, 6, 0, 5, 3, 4)
+sections = PackedStringArray("pbd", "pbda", "pbdm", "pbdm", "pbdam", "pbdam")
+melody = PackedStringArray("7-------b-------", "c-----b-9-------", "b-------d-------", "f-----d-a-------", "e-------b---9---", "c-------7-------", "a---9---7---a---", "b-----------8---", "9---7---4---7---", "9---7---5---7---", "b---9---6---9---", "a---8---6-------", "b---9---7---9---", "c---9---7---9---", "c---a---e---c---", "d-------b-------")
+bass = "0-------0---4---"
+arp = "0.2.4.7.9.7.4.2."
+kick = "x.......x.x....."
+snare = "....x.......x..x"
+hat = "x...x...x...x..."
+lead_wave = 3
+bass_wave = 3
+arp_wave = 1
+pad_volume = 0.17
+drum_volume = 0.75
+deep_kick = true
+
+[resource]
+script = ExtResource("1")
+songs = Array[ExtResource("2")]([SubResource("menu"), SubResource("battle_drive"), SubResource("battle_fierce"), SubResource("battle_dark"), SubResource("battle_mystic"), SubResource("boss_drums"), SubResource("boss_rush"), SubResource("boss_grand")])
