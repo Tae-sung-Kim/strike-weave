@@ -82,6 +82,10 @@ func _ready() -> void:
 	quest.position = Vector2(8, 54)
 	add_child(quest)
 	_build_pause_hint()
+	var warning: LowHealthWarning = LowHealthWarning.new()
+	warning.bar = health_bar
+	add_child(warning)
+	move_child(warning, 0)
 	Events.player_health_changed.connect(_on_player_health_changed)
 	add_child(ZoneChip.new())
 	Events.wave_started.connect(_on_wave_started)

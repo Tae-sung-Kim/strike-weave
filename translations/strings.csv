@@ -889,3 +889,5 @@ RESULT_QUEST_FAILED,의뢰 실패 (%d/%d),Quest failed (%d/%d)
 GUIDE_QUEST,"· 단계·무한 모드는 시작 전에 의뢰를 하나 고를 수 있어요. 깨면 그만둬도 보상을 받아요.","· In Stage and Endless modes you can pick a quest before starting. Once completed, the reward is yours even if you quit."
 SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
+EQUIP_COMBO_AFTER,%s 다음에:,After %s:
+EQUIP_COMBO_NONE,이어지는 콤보가 없어요,No combo follows

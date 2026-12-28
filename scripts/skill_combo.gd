@@ -40,3 +40,24 @@ static func affinity_multiplier(attack_tags: Array[StringName], enemy_element: S
 ## 콤보 배율(순서 × 상황) × 속성 상성 배율을 표의 범위로 자른다.
 static func final_multiplier(sequence: float, affinity: float, table: ComboTable) -> float:
 	return clampf(sequence * affinity, table.min_multiplier, table.max_multiplier)
+
+
+## prev 스킬에 맞은 적에게 next 스킬을 바로 이어 맞힐 때: {"multiplier": 배율(적 속성 상성 제외), "reactions": 터지는 반응}. 장착 화면 미리보기와 의뢰 판정이 쓴다.
+static func pair(prev: SkillData, next: SkillData, table: ComboTable) -> Dictionary:
+	var tags: Array[StringName] = next.combo_tags()
+	var status: Array[StringName] = _status_tags(prev)
+	var found: Array[ReactionRule] = Reactions.find(status, tags, table.reactions)
+	var sequence: float = sequence_multiplier(prev.combo_tags(), tags, 0.0, table) * situation_multiplier(status, tags, table) * Reactions.multiplier(found)
+	return {"multiplier": final_multiplier(sequence, 1.0, table), "reactions": found}
+
+
+## 이 스킬이 맞은 적에게 남기는 상태 태그.
+static func _status_tags(skill: SkillData) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var effects: Array[StatusEffect] = skill.effects.duplicate()
+	if skill.element != null:
+		effects.append_array(skill.element.effects)
+	for e in effects:
+		if e != null and e.tag != &"":
+			out.append(e.tag)
+	return out

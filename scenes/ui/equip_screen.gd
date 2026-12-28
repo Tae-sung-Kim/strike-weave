@@ -32,6 +32,9 @@ const Rows = preload("res://scenes/ui/equip_rows.gd")
 @export var select_bg: Color = Color(0.25, 0.3, 0.5)
 @export var select_border: Color = Color(1.0, 0.86, 0.5)
 @export var chip_alpha: float = 0.2
+## 콤보 미리보기 글자 색(오름, 내림).
+@export var combo_good: Color = Color(0.55, 1.0, 0.6)
+@export var combo_bad: Color = Color(1.0, 0.5, 0.5)
 
 var entries: Array = []
 var selected: int = 0
@@ -44,6 +47,7 @@ var _skill_tabs: ListTabs = ListTabs.new()
 var _rune_tabs: ListTabs = ListTabs.new()
 var _banner: WeaponBanner = WeaponBanner.new()
 var _rows: Rows = Rows.new(self)
+var _combo_line: HFlowContainer = HFlowContainer.new()
 
 @onready var currency_label: Label = $Root/Panel/Currency
 @onready var slot_row: HBoxContainer = $Root/Panel/Slots
@@ -67,9 +71,13 @@ func _ready() -> void:
 	_put_pin_beside_tabs()
 	SectionBox.wrap($Root/Panel/Columns/Skills)
 	SectionBox.wrap($Root/Panel/Columns/Runes)
+	_combo_line.alignment = FlowContainer.ALIGNMENT_CENTER
+	_combo_line.add_theme_constant_override("h_separation", 12)
+	$Root/Panel.add_child(_combo_line)
+	$Root/Panel.move_child(_combo_line, $Root/Panel/Slots.get_index() + 1)
 	var slot_rule: HSeparator = SectionBox.divider()
 	$Root/Panel.add_child(slot_rule)
-	$Root/Panel.move_child(slot_rule, $Root/Panel/Slots.get_index() + 1)
+	$Root/Panel.move_child(slot_rule, _combo_line.get_index() + 1)
 	$Root/Panel.add_child(_banner)
 	$Root/Panel.move_child(_banner, 0)
 	_banner.title_key = "MENU_EQUIP"
@@ -120,6 +128,8 @@ func _redraw() -> void:
 	_clear(slot_row, 0)
 	for i in entries.size():
 		slot_row.add_child(_rows.make_slot(i, skills))
+	_clear(_combo_line, 0)
+	_rows.fill_combo_line(_combo_line)
 	_clear(skill_list, 0)
 	for s in skills:
 		if LoadoutSetup.is_fusion_result(run, s) != (_skill_tabs.current_tab == 1):

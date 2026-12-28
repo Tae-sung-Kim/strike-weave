@@ -162,3 +162,46 @@ func hint(key: String) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.68))
 	return label
+
+
+## "Q 다음에:  W ×1.5 · E ×2 융해": 고른 칸의 스킬 다음에 쓰면 배율이 달라지거나 반응이 터지는 칸들. 줄이 길면 다음 줄로 넘긴다.
+## 판 시작 때와 같은 스킬(룬·강화 옵션 포함)로 계산한다: 옵션이 거는 상태도 반응을 만든다.
+func fill_combo_line(line: HFlowContainer) -> void:
+	var slots: Array[SkillData] = LoadoutSetup.resolve(s.entries, LoadoutSetup.all_skills(s.run), LoadoutSetup.all_runes(s.run), SaveManager.unlocked_skill_ids(), RunManager.weapon_type())
+	for i in slots.size():
+		if slots[i] != null:
+			slots[i] = RunLoadout.leveled(slots[i], s.run)
+	var prev: SkillData = slots[s.selected]
+	if prev != null:
+		for i in slots.size():
+			if i == s.selected or slots[i] == null:
+				continue
+			var pair: Dictionary = SkillCombo.pair(prev, slots[i], RunManager.QUEST_COMBO_TABLE)
+			var multiplier: float = pair["multiplier"]
+			if is_equal_approx(multiplier, 1.0) and pair["reactions"].is_empty():
+				continue
+			var text: String = "%s ×%s" % [_key_text(Player.SKILL_ACTIONS[i]), String.num(multiplier, 2)]
+			# 합성 룬은 반응이 6~7개씩 터져 줄이 넘친다: 첫 이름과 나머지 수만, 전체는 툴팁으로.
+			var names: Array = pair["reactions"].map(func(r: ReactionRule) -> String: return tr(r.display_name))
+			if not names.is_empty():
+				text += " " + names[0]
+			if names.size() > 1:
+				text += " +%d" % (names.size() - 1)
+			var label: Label = _combo_label(text, s.combo_bad if multiplier < 0.999 else s.combo_good)
+			label.tooltip_text = ", ".join(names)
+			label.mouse_filter = Control.MOUSE_FILTER_STOP
+			line.add_child(label)
+	if line.get_child_count() == 0:
+		line.add_child(_combo_label(tr("EQUIP_COMBO_NONE"), s.dim_color))
+		return
+	var head: Label = _combo_label(tr("EQUIP_COMBO_AFTER") % _key_text(Player.SKILL_ACTIONS[s.selected]), s.select_border)
+	line.add_child(head)
+	line.move_child(head, 0)
+
+
+func _combo_label(text: String, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", s.font_size)
+	label.add_theme_color_override("font_color", color)
+	return label

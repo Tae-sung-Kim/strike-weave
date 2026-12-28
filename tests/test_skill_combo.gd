@@ -98,3 +98,21 @@ func test_air_combo_rules_in_data() -> void:
 	var air: Array[StringName] = [&"airborne"]
 	assert_almost_eq(SkillCombo.situation_multiplier(air, [&"slash"] as Array[StringName], data), 1.3, 0.001, "공중 → 아무 스킬 ×1.3")
 	assert_almost_eq(SkillCombo.situation_multiplier(air, [&"leap"] as Array[StringName], data), 1.3 * 1.5, 0.001, "공중 → 도약 베기는 ×1.5가 더 붙음")
+
+
+func _skill(id: String, rune: String = "") -> SkillData:
+	var skill: SkillData = load("res://data/skills/%s.tres" % id)
+	return skill if rune == "" else skill.with_element(load("res://data/elements/%s.tres" % rune))
+
+
+func test_pair_counts_order_rune_element_and_reaction() -> void:
+	var data: ComboTable = load("res://data/skills/combo_table.tres")
+	var up: Dictionary = SkillCombo.pair(_skill("slash"), _skill("thrust"), data)
+	var down: Dictionary = SkillCombo.pair(_skill("thrust"), _skill("slash"), data)
+	assert_gt(up["multiplier"], 1.0, "베기 → 찌르기는 오름")
+	assert_lt(down["multiplier"], 1.0, "찌르기 → 베기는 내려감")
+	assert_eq(up["reactions"].size(), 0, "룬이 없으면 반응 없음")
+	var melt: Dictionary = SkillCombo.pair(_skill("slash", "ice"), _skill("thrust", "fire"), data)
+	assert_true(melt["reactions"].any(func(r: ReactionRule) -> bool: return r.display_name == "REACTION_MELT"), "얼음 룬 → 불 룬은 융해")
+	assert_gt(melt["multiplier"], up["multiplier"])
+	assert_lte(melt["multiplier"], data.max_multiplier, "전투와 같은 상한")

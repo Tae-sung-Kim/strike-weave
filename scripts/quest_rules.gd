@@ -26,26 +26,11 @@ static func _best(slots: Array[SkillData], table: ComboTable, reaction_id: Strin
 		for j in slots.size():
 			if i == j or slots[i] == null or slots[j] == null:
 				continue
-			var tags: Array[StringName] = slots[j].combo_tags()
-			var status: Array[StringName] = _status_tags(slots[i])
-			var found: Array[ReactionRule] = Reactions.find(status, tags, table.reactions)
-			for rule in found:
+			var pair: Dictionary = SkillCombo.pair(slots[i], slots[j], table)
+			for rule in pair["reactions"]:
 				if reaction_id == "" or rule.display_name == reaction_id:
 					out["reaction"] = true
-			var mult: float = SkillCombo.sequence_multiplier(slots[i].combo_tags(), tags, 0.0, table) * SkillCombo.situation_multiplier(status, tags, table) * Reactions.multiplier(found)
-			out["multiplier"] = maxf(out["multiplier"], mult)
-	return out
-
-
-## 이 스킬이 맞은 적에게 남기는 상태 태그.
-static func _status_tags(skill: SkillData) -> Array[StringName]:
-	var out: Array[StringName] = []
-	var effects: Array[StatusEffect] = skill.effects.duplicate()
-	if skill.element != null:
-		effects.append_array(skill.element.effects)
-	for e in effects:
-		if e != null and e.tag != &"":
-			out.append(e.tag)
+			out["multiplier"] = maxf(out["multiplier"], pair["multiplier"])
 	return out
 
 

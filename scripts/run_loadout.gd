@@ -10,7 +10,7 @@ static func skill_pool(run: RunData, weapon_type: WeaponData.WeaponType) -> Arra
 	all_skills.append_array(SkillUnlock.fusion_results(run.fusions))
 	var pool: Array[SkillData] = []
 	for s in LoadoutSetup.usable(SkillUnlock.available(all_skills, SaveManager.unlocked_skill_ids()), weapon_type):
-		pool.append(SkillUpgrade.leveled(s, SaveManager.get_skill_level(s), run, SaveManager.get_skill_options(s, run.option_unlock_levels.size())))
+		pool.append(leveled(s, run))
 	return pool
 
 
@@ -27,5 +27,10 @@ static func start_slots(run: RunData, weapon: WeaponData, slot_count: int) -> Ar
 			equipped = LoadoutSetup.usable(weapon.start_skills, type)
 	for i in mini(equipped.size(), slot_count):
 		if equipped[i] != null:
-			slots[i] = SkillUpgrade.leveled(equipped[i], SaveManager.get_skill_level(equipped[i]), run, SaveManager.get_skill_options(equipped[i], run.option_unlock_levels.size()))
+			slots[i] = leveled(equipped[i], run)
 	return slots
+
+
+## 세이브의 강화 단계와 고른 옵션을 적용한 복사본.
+static func leveled(skill: SkillData, run: RunData) -> SkillData:
+	return SkillUpgrade.leveled(skill, SaveManager.get_skill_level(skill), run, SaveManager.get_skill_options(skill, run.option_unlock_levels.size()))
