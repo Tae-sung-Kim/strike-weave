@@ -63,7 +63,7 @@ func test_perfect_dodge_counts_the_same_for_every_weapon() -> void:
 		await wait_physics_frames(4)
 		expected += 1
 		assert_signal_emit_count(Events, "perfect_dodge", expected, "%s 투사체" % w.id)
-		bolt.finish()
+		assert_false(bolt.is_flying(), "%s 완벽 회피한 투사체는 사라진다" % w.id)
 	# 어느 자리에도 안 닿는 공격과 창이 끝난 뒤는 안 센다.
 	player.health.start_dodge_window(0.2)
 	player.health.check_near_slam(spot + Vector2(300, 0), 45.0)

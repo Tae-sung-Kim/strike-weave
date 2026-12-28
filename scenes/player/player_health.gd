@@ -8,6 +8,8 @@ signal damaged(from: Vector2)
 ## take_hit 결과: 맞음 / 무적이라 무시 / 막음.
 enum HitResult { HIT, IGNORED, BLOCKED }
 signal died()
+## 완벽 회피로 적 투사체를 지웠다.
+signal projectile_dodged(at: Vector2)
 
 @export var max_hp: int = 100
 ## 맞은 뒤 무적 시간(초). 적과 닿아 있는 동안 매 프레임 깎이지 않게 한다.
@@ -105,18 +107,21 @@ func start_dodge_window(time: float) -> void:
 
 
 ## 회피 중 돌진하는 적이나 적 투사체가 지금 몸이나 회피를 시작한 자리에 겹쳤나(무적이라 실제로는 안 맞는다).
+## 닿은 적 투사체는 모두 사라진다(같은 방향으로 피하면 무적이 끝난 뒤 뒤따라와 맞던 것).
 ## 적 투사체는 monitorable이 꺼져 있어 get_overlapping_areas로는 안 보인다. 그래서 공간에 직접 묻는다.
 func _check_near_miss() -> void:
-	if _dodge_scored:
-		return
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	for at: Vector2 in [global_position, _dodge_from]:
 		_near_query.transform = Transform2D(0.0, at)
 		for found: Dictionary in space.intersect_shape(_near_query):
-			var enemy: Enemy = found["collider"] as Enemy
-			if found["collider"] is Projectile or (enemy != null and enemy.current_contact_damage() > 0):
+			var bolt: Projectile = found["collider"] as Projectile
+			if bolt != null and bolt.is_flying():
 				_score_dodge()
-				return
+				projectile_dodged.emit(bolt.global_position)
+				bolt.finish()
+			var enemy: Enemy = found["collider"] as Enemy
+			if enemy != null and enemy.current_contact_damage() > 0:
+				_score_dodge()
 
 
 ## 내려찍기가 몸에는 안 닿았지만 회피를 시작한 자리를 덮었으면 완벽 회피.

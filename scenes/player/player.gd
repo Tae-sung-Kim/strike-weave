@@ -39,6 +39,8 @@ var skills: Array[SkillData] = []
 ## 회피 중 Visual 모양(납작하게)과 투명도.
 @export var dodge_squash: Vector2 = Vector2(1.3, 0.7)
 @export var dodge_alpha: float = 0.5
+## 완벽 회피로 지운 적 투사체가 터지는 색.
+@export var bullet_break_color: Color = Color(0.55, 0.9, 1.0)
 ## 회피 시작 시 납작해지는 데 걸리는 시간 = dodge_time × 이 비율.
 @export var dodge_squash_ratio: float = 0.3
 
@@ -141,6 +143,7 @@ func _ready() -> void:
 	health.block_filter = _try_block
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	health.projectile_dodged.connect(_on_projectile_dodged)
 	caster.leap_started.connect(_on_leap_started)
 	_body_y = body.position.y
 	_pivot_y = weapon_pivot.position.y
@@ -309,6 +312,11 @@ func _on_wave_started_reset_cooldowns(_wave_index: int, _total: int, _wave: Wave
 	_cooldowns.fill(0.0)
 	_dodge_cooldown_left = 0.0
 	Events.cooldowns_reset.emit()
+
+
+func _on_projectile_dodged(at: Vector2) -> void:
+	if caster.effect_pool != null:
+		caster.effect_pool.play(weapon_visual.hit_burst_scene, at, Vector2.ZERO, bullet_break_color, weapon_visual.hit_burst_size)
 
 
 func _end_dodge() -> void:

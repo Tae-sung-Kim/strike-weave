@@ -126,7 +126,12 @@ func _finish_spent() -> void:
 		finish()
 
 
-## 사라진다(맞음·벽·수명, 방이 끝나 풀이 치울 때).
+## 날아가는 중인가(다 쓰여 풀로 돌아가는 중이면 false).
+func is_flying() -> bool:
+	return _active
+
+
+## 사라진다(맞음·벽·수명, 완벽 회피, 방이 끝나 풀이 치울 때).
 func finish() -> void:
 	# 지연 호출(hit_all_on_contact)과 벽·수명이 겹쳐도 한 번만 풀로 돌아간다.
 	if not _active:
