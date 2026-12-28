@@ -343,14 +343,6 @@ LOOK_SLOT_HAIR,머리,Hair
 LOOK_SLOT_ACCESSORY,장식,Accessory
 LOOK_PREVIEW_TITLE,강화 미리보기,Upgrade preview
 LOOK_PREVIEW_LEVEL,%d강,+%d
-STAGE_THEME_RUSH,돌격 떼,Rush swarm
-STAGE_THEME_SPLIT,분열 떼,Splitter swarm
-STAGE_THEME_SHOOT,사수 둥지,Shooter nest
-STAGE_THEME_TANK,탱크 벽,Tank wall
-STAGE_THEME_ELEM,속성 무리,Elemental horde
-STAGE_THEME_SNIPE,저격 대열,Sniper line
-STAGE_THEME_ASSASSIN,암살자 무리,Assassin pack
-STAGE_THEME_ELITE,정예 호위,Elite guard
 MODE_STAGE,단계 모드,Stage Mode
 MENU_STAGE_TITLE,단계,Stage
 STAGE_LABEL,%d단계 / 최대 %d단계,Stage %d / max %d

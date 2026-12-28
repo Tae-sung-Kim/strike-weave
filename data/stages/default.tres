@@ -283,7 +283,6 @@ count = 14
 [sub_resource type="Resource" id="theme41"]
 script = ExtResource("s_theme")
 id = &"rush_swarm"
-display_name = "STAGE_THEME_RUSH"
 min_stage = 2
 entries = Array[ExtResource("s_entry")]([SubResource("en40")])
 
@@ -300,7 +299,6 @@ count = 6
 [sub_resource type="Resource" id="theme44"]
 script = ExtResource("s_theme")
 id = &"splitter_swarm"
-display_name = "STAGE_THEME_SPLIT"
 min_stage = 4
 entries = Array[ExtResource("s_entry")]([SubResource("en42"), SubResource("en43")])
 
@@ -317,7 +315,6 @@ count = 3
 [sub_resource type="Resource" id="theme47"]
 script = ExtResource("s_theme")
 id = &"shooter_nest"
-display_name = "STAGE_THEME_SHOOT"
 min_stage = 6
 entries = Array[ExtResource("s_entry")]([SubResource("en45"), SubResource("en46")])
 
@@ -334,7 +331,6 @@ count = 6
 [sub_resource type="Resource" id="theme50"]
 script = ExtResource("s_theme")
 id = &"tank_wall"
-display_name = "STAGE_THEME_TANK"
 min_stage = 10
 entries = Array[ExtResource("s_entry")]([SubResource("en48"), SubResource("en49")])
 
@@ -366,7 +362,6 @@ count = 4
 [sub_resource type="Resource" id="theme56"]
 script = ExtResource("s_theme")
 id = &"elemental_horde"
-display_name = "STAGE_THEME_ELEM"
 min_stage = 14
 entries = Array[ExtResource("s_entry")]([SubResource("en51"), SubResource("en52"), SubResource("en53"), SubResource("en54"), SubResource("en55")])
 
@@ -388,7 +383,6 @@ count = 4
 [sub_resource type="Resource" id="theme60"]
 script = ExtResource("s_theme")
 id = &"sniper_line"
-display_name = "STAGE_THEME_SNIPE"
 min_stage = 18
 entries = Array[ExtResource("s_entry")]([SubResource("en57"), SubResource("en58"), SubResource("en59")])
 
@@ -512,7 +506,6 @@ count = 3
 [sub_resource type="Resource" id="theme_assassin"]
 script = ExtResource("s_theme")
 id = &"assassin_pack"
-display_name = "STAGE_THEME_ASSASSIN"
 min_stage = 24
 entries = Array[ExtResource("s_entry")]([SubResource("en79"), SubResource("en80")])
 
@@ -529,7 +522,6 @@ count = 5
 [sub_resource type="Resource" id="theme_elite"]
 script = ExtResource("s_theme")
 id = &"elite_guard"
-display_name = "STAGE_THEME_ELITE"
 min_stage = 24
 entries = Array[ExtResource("s_entry")]([SubResource("en81"), SubResource("en82")])
 

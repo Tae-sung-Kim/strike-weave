@@ -211,7 +211,8 @@ func _on_loot_picked(item: Resource) -> void:
 func _on_wave_timed_out(wave_index: int) -> void:
 	if _ended or wave_index != _wave_index or is_last_wave(_wave_index):
 		return
-	if mode().endless:
+	# 단계 모드·무한 모드는 넘긴 단계의 보상이 없다. 보스 러시는 지나온 웨이브로 센다.
+	if mode().stage_spec != null:
 		_endless.failed += 1
 	else:
 		stages.count_wave()
@@ -266,7 +267,7 @@ func _grant_reward(victory: bool, just_cleared: bool = false) -> int:
 	if stages.bonus_stage > 0:
 		EndlessProgress.claim_bonus(SaveManager.data["weapon_stages"], weapon_id(), stages.bonus_stage)
 		stages.bonus_stage = 0
-	# 시간 초과로 넘긴 웨이브도 지나온 것으로 친다. 승리면 마지막(보스) 웨이브까지.
+	# 승리면 마지막(보스) 웨이브까지.
 	return RunSettlement.grant(_kills - stages.banked_kills, waves().size() if victory else _unbanked_waves(just_cleared), victory, RUN, mode(), tier(), tier_index(), _drops, stages.stage_bonus, stages.extra_kills + stages.extra_waves)
 
 

@@ -72,3 +72,57 @@ func test_clearing_past_a_timed_out_stage_opens_nothing() -> void:
 	assert_eq(StageProgress.unlocked(e, "sword"), 5)
 	assert_true(StageProgress.record_clear(e, "sword", 5), "5단계를 깨야 6단계가 열린다")
 	assert_eq(StageProgress.unlocked(e, "sword"), 6)
+
+
+## 단계 모드 판 하나를 임시 세이브로 돌린다. 5단계에서 시작.
+func test_timed_out_stage_pays_no_stage_reward() -> void:
+	var orig: Array = _enter_stage_mode(4, 5)
+	RunManager._on_wave_timed_out(4)
+	assert_eq(RunManager.pending_reward(), 0, "한 마리도 안 잡고 시간 초과")
+	assert_eq(RunManager._unbanked_waves(true), 1, "다음 단계를 깨면 그 단계만")
+	# "다음 단계"로 미리 받은 뒤에도 실패한 단계를 두 번 빼지 않는다.
+	RunManager.stages._bank_cleared_stage()
+	RunManager._wave_index += 1
+	assert_eq(RunManager._unbanked_waves(), 0)
+	assert_eq(RunManager._unbanked_waves(true), 1)
+	_leave_stage_mode(orig)
+
+
+func test_boss_after_a_timed_out_stage_opens_no_trial() -> void:
+	var orig: Array = _enter_stage_mode(9, 9)
+	var before: int = SaveManager.get_unlocked_tier()
+	RunManager.stages.record_stage_clear()
+	assert_eq(SaveManager.get_unlocked_tier(), before, "9단계를 넘기고 10단계 보스를 깸")
+	SaveManager.data["weapon_stages"][RunManager.weapon_id()]["unlocked"] = 10
+	RunManager.stages.record_stage_clear()
+	assert_eq(SaveManager.get_unlocked_tier(), before + 1, "열린 10단계 보스를 깸")
+	_leave_stage_mode(orig)
+
+
+func _enter_stage_mode(index: int, unlocked: int) -> Array:
+	var orig: Array = [SaveManager.save_path, SaveManager.data.duplicate(true), RunManager.selected_mode]
+	SaveManager.save_path = "user://zz_test_stage_mode.json"
+	SaveManager.data = SaveData.defaults()
+	SaveManager.data["weapon_stages"] = {RunManager.weapon_id(): {"unlocked": unlocked, "selected": 0, "bonus": 0}}
+	RunManager.selected_mode = RunManager.MODES.find(preload("res://data/modes/stage.tres"))
+	RunManager._ended = false
+	RunManager._start_index = index
+	RunManager._wave_index = index
+	RunManager._kills = 0
+	RunManager._endless.reset(false, index, RunManager.weapon_id())
+	RunManager.stages.reset()
+	return orig
+
+
+func _leave_stage_mode(orig: Array) -> void:
+	RunManager._ended = true
+	RunManager._run_id += 1
+	RunManager._endless.reset(false, 0, RunManager.weapon_id())
+	RunManager.stages.reset()
+	for suffix in ["", ".tmp", ".bak"]:
+		var p: String = SaveManager.save_path + suffix
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveManager.save_path = orig[0]
+	SaveManager.data = orig[1]
+	RunManager.selected_mode = orig[2]

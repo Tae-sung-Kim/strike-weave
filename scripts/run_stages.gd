@@ -157,7 +157,7 @@ func _bank_cleared_stage() -> void:
 	m.quests.pay()
 	m._grant_reward(false, true)
 	banked_kills = m._kills
-	banked_waves = m._wave_index - m._start_index + 1
+	banked_waves += m._unbanked_waves(true)
 	extra_kills = 0.0
 	extra_waves = 0.0
 	stage_bonus = 0
@@ -194,7 +194,7 @@ func record_stage_clear() -> void:
 		return
 	if not SaveManager.record_stage_clear(m.weapon_id(), stage):
 		SaveManager.save()
-	# 보스 단계를 깨면 지금 고른 시련이 가장 높은 열린 시련일 때 다음 시련이 열린다.
-	if StageGen.is_boss(stage, spec):
+	# 보스 단계를 깨면 지금 고른 시련이 가장 높은 열린 시련일 때 다음 시련이 열린다(건너뛰어 간 단계는 제외).
+	if reached and StageGen.is_boss(stage, spec):
 		SaveManager.record_run_tier(m.tier_index(), m.RUN.difficulties.size(), true)
 		SaveManager.save()
