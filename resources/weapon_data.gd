@@ -74,14 +74,8 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 @export var drop_from_level: int = 99
 ## 적 체력·공격력 = 원래 값 × (지금 대미지 ÷ 0강 대미지). 강화해도 난이도는 제자리(GDD 적 강함 비례).
 @export var enemies_scale_with_level: bool = true
-## 순서 콤보를 맞혔을 때 나머지 스킬 쿨타임을 줄이는 비율. 0 = ComboTable.bonus_cooldown_ratio 그대로. 순서가 끝없이 도는 무기는 낮춘다.
-@export_range(0.0, 1.0) var combo_cooldown_ratio: float = 0.0
 ## 이 무기의 평타. 무기 종류마다 평타가 다르다.
 @export var basic_attack: SkillData
-
-
-func cooldown_ratio(table: ComboTable) -> float:
-	return combo_cooldown_ratio if combo_cooldown_ratio > 0.0 else table.bonus_cooldown_ratio
 
 
 ## 스킬 태그에 맞는 고유 특성 배율(맞는 태그가 하나라도 있으면 1 + trait_bonus).

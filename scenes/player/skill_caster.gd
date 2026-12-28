@@ -73,6 +73,8 @@ var _repeat_timer: float = 0.0
 var follow_up: bool = false
 ## 쓴 뒤 아직 쿨타임을 줄이지 않은 스킬 → 이번에 이미 맞은 적(인스턴스 id → true). 한 번 쓸 때 한 번만 줄인다.
 var _can_cut: Dictionary = {}
+## 이 시각(RunManager.game_time) 전에는 콤보를 맞혀도 쿨타임이 줄지 않는다.
+var _next_cut_time: float = 0.0
 ## 이번에 쓴 스킬 → {[적 인스턴스 id, spawn_id] → 첫 타의 순서 배율}. 여러 발·낙하의 나머지 타격도 같은 배율을 받는다.
 var _cast_orders: Dictionary = {}
 
@@ -206,10 +208,10 @@ func cut_cooldowns(skill: SkillData, enemy: Enemy, good: bool) -> void:
 	if not _can_cut.has(skill) or _can_cut[skill].has(enemy.get_instance_id()):
 		return
 	_can_cut[skill][enemy.get_instance_id()] = true
-	var ratio: float = weapon.cooldown_ratio(combo_table)
-	if good and ratio > 0.0:
+	if good and combo_table.bonus_cooldown_ratio > 0.0 and RunManager.game_time() >= _next_cut_time:
 		_can_cut.erase(skill)
-		Events.cooldowns_cut.emit(ratio, skill)
+		_next_cut_time = RunManager.game_time() + combo_table.bonus_cooldown_gap
+		Events.cooldowns_cut.emit(combo_table.bonus_cooldown_ratio, skill)
 
 
 ## 회피 등으로 진행 중인 돌진·막기·이펙트를 끊는다.

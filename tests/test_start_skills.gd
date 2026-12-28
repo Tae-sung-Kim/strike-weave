@@ -59,9 +59,3 @@ func test_bow_orders_form_a_loop() -> void:
 	for s in RUN.skill_pool:
 		if s.weapon_types == [WeaponData.WeaponType.BOW] and s.action != SkillData.Action.RAIN:
 			assert_eq(s.tags.has(&"scatter"), s.multi_shot > 1, "%s 여러 발 = 산탄" % s.id)
-
-
-func test_bow_cuts_cooldowns_less() -> void:
-	for id in ["bow", "sniper"]:
-		assert_almost_eq((load("res://data/weapons/%s.tres" % id) as WeaponData).cooldown_ratio(TABLE), 0.3, 0.001, id)
-	assert_almost_eq((load("res://data/weapons/default.tres") as WeaponData).cooldown_ratio(TABLE), TABLE.bonus_cooldown_ratio, 0.001)

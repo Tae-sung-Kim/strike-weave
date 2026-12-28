@@ -24,3 +24,5 @@ extends Resource
 @export var boost_max_level: int = 2
 ## 순서가 맞아 보너스로 맞히면 나머지 스킬 쿨타임이 각자 전체 쿨타임의 이 비율만큼 줄어든다(방금 쓴 스킬은 빼서 하나만 반복하지 않게). 스킬 한 번에 한 번만(여러 적을 맞혀도). 0이면 꺼짐.
 @export var bonus_cooldown_ratio: float = 0.0
+## 쿨타임이 한 번 줄어든 뒤 다시 줄어들 수 있을 때까지(초). 콤보가 자주 터지는 구성에서 감소가 겹치지 않게 한다. 배율은 이 사이에도 받는다.
+@export var bonus_cooldown_gap: float = 0.0

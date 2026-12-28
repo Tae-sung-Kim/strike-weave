@@ -142,3 +142,17 @@ func test_every_hit_of_one_cast_shares_the_order_multiplier() -> void:
 	# 죽고 풀에서 다시 나온 적은 새 적이다.
 	enemy.spawn_id += 1
 	assert_eq(player.caster.cast_order(volley, enemy), 0.0)
+
+
+func test_cut_waits_for_the_gap_but_damage_bonus_does_not() -> void:
+	assert_eq(player.combo_table.bonus_cooldown_gap, 1.0)
+	var now: float = RunManager._game_time
+	for i in 3:
+		var enemy: Enemy = _enemy()
+		player.caster._can_cut = {THRUST: {}}
+		player.caster._hit.hit(enemy, SLASH)
+		player.caster._hit.hit(enemy, THRUST)
+		RunManager._game_time += 0.5
+	assert_signal_emit_count(Events, "combo_landed", 3, "배율은 매번")
+	assert_signal_emit_count(Events, "cooldowns_cut", 2, "0초와 1초에만")
+	RunManager._game_time = now

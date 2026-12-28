@@ -32,7 +32,7 @@ static func _tag(tag: StringName) -> String:
 static func section(index: int, table: ComboTable, run: RunData, modes: Array[GameMode]) -> Array[Dictionary]:
 	match index:
 		0:
-			return basics(table, run)
+			return basics(table)
 		1:
 			return skill_kinds(run)
 		2:
@@ -62,7 +62,7 @@ static func skill_kinds(run: RunData) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_KIND_RUNE"), TEXT))
 	return out
 
-static func basics(table: ComboTable, run: RunData) -> Array[Dictionary]:
+static func basics(table: ComboTable) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_CONTROLS"), HEAD)]
 	for action in CONTROL_ACTIONS:
 		out.append(line("%s: %s" % [_tr("KEYACT_" + String(action).to_upper()), key_text(action)]))
@@ -77,10 +77,7 @@ static func basics(table: ComboTable, run: RunData) -> Array[Dictionary]:
 	out.append(line(_tr("GUIDE_BOOST") % table.boost_from_chain, TEXT))
 	out.append(line(_tr("GUIDE_NO_RUNE") % roundi((table.no_rune_damage_scale - 1.0) * 100.0), TEXT))
 	if table.bonus_cooldown_ratio > 0.0:
-		out.append(line(_tr("GUIDE_COMBO_CUT") % roundi(table.bonus_cooldown_ratio * 100.0), GOOD))
-		for w in run.weapons:
-			if w.combo_cooldown_ratio > 0.0:
-				out.append(line(_tr("GUIDE_COMBO_CUT_WEAPON") % [_tr(w.display_name), roundi(w.combo_cooldown_ratio * 100.0)], GOOD))
+		out.append(line(_tr("GUIDE_COMBO_CUT") % [roundi(table.bonus_cooldown_ratio * 100.0), String.num(table.bonus_cooldown_gap, 1)], GOOD))
 	out.append(line(_tr("GUIDE_BASIC_ATTACK"), TEXT))
 	out.append(line(_tr("GUIDE_DODGE"), TEXT))
 	out.append(line(_tr("GUIDE_GROUND"), TEXT))

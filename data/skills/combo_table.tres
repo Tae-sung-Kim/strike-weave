@@ -480,3 +480,4 @@ reactions = Array[ExtResource("3_react")]([SubResource("re_steam"), SubResource(
 boost_counts = null
 boost_damage = null
 bonus_cooldown_ratio = 0.4
+bonus_cooldown_gap = 1.0
