@@ -33,7 +33,7 @@ func test_hitstop_for_each_strength() -> void:
 
 
 func test_heavy_skills_have_heavy_strength() -> void:
-	for id in ["slam", "quake_smash", "earth_splitter", "launch_slash", "focus_burst", "explosive_arrow"]:
+	for id in ["slam", "quake_smash", "ground_splitter", "launch_slash", "focus_burst", "explosive_arrow"]:
 		var s: SkillData = load("res://data/skills/%s.tres" % id)
 		assert_eq(s.hit_strength, SkillData.HitStrength.HEAVY, id)
 

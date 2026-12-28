@@ -194,5 +194,29 @@ func test_v38_refunds_skills_that_became_free() -> void:
 
 func test_single_arrows_pierce_at_least_like_the_bow_attack() -> void:
 	var basic: SkillData = load("res://data/skills/bow_attack.tres")
-	for id in ["throwing_dagger", "binding_arrow", "poison_arrow", "retreat_shot", "pierce_arrow", "sniper_arrow"]:
+	for id in ["throwing_dagger", "binding_arrow", "bleed_arrow", "retreat_shot", "pierce_arrow", "sniper_arrow"]:
 		assert_gte((load("res://data/skills/%s.tres" % id) as SkillData).pierce_count, basic.pierce_count, id)
+
+
+func test_v39_renames_skill_ids_everywhere() -> void:
+	var old: Dictionary = {"version": 39, "unlocked_skills": ["gale_slash", "slash"], "skill_levels": {"poison_arrow": 4},
+		"loadouts": {"bow": [{"skill": "poison_arrow", "rune": "poison"}]}, "stash": {"shards": {"frost_spike": 2}, "runes": {"ice": 1}}, "upgrade_fails": {"s:ice_lance": 2},
+		"accessories": [{"id": "earring_swift", "uid": 1, "roll": 0.68507993221283, "opts": []}]}
+	var before: String = str(old)
+	var out: Dictionary = SaveData.migrate(old)
+	assert_eq(out["unlocked_skills"], ["swift_slash", "slash"])
+	assert_eq(out["skill_levels"], {"bleed_arrow": 4})
+	assert_eq(out["loadouts"]["bow"][0], {"skill": "bleed_arrow", "rune": "poison"}, "룬 이름은 그대로")
+	assert_eq(out["stash"]["shards"], {"mana_spike": 2})
+	assert_eq(out["stash"]["runes"], {"ice": 1})
+	assert_eq(out["upgrade_fails"], {"s:magic_lance": 2})
+	assert_almost_eq(out["accessories"][0]["roll"], 0.68507993221283, 0.0000001)
+	assert_eq(str(old), before, "원본은 그대로")
+	for id in SaveData.RENAMED_SKILLS:
+		assert_true(ResourceLoader.exists("res://data/skills/%s.tres" % SaveData.RENAMED_SKILLS[id]), id)
+
+
+## 속성은 룬이 정한다. 고유 속성 스킬 말고는 스킬 데이터에 속성이 없다.
+func test_only_locked_skills_have_an_element() -> void:
+	for s in LoadoutSetup.all_skills(load("res://data/waves/run_default.tres")):
+		assert_eq(s.element != null, s.element_locked, s.id)

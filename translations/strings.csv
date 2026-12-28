@@ -91,7 +91,7 @@ ENEMY_SPLITTER,분열형,Splitter
 ENEMY_SPLITLING,새끼 분열형,Splitling
 ENEMY_BLINKER,순간이동형,Blinker
 SKILL_SPIRAL_THRUST,나선 찌르기,Spiral Thrust
-SKILL_EARTH_SPLITTER,대지 가르기,Earth Splitter
+SKILL_GROUND_SPLITTER,지면 가르기,Ground Splitter
 SKILL_ARCANE_WAVE,마력 검기,Arcane Wave
 SKILL_REPULSE_WARD,반발 결계,Repulse Ward
 SKILL_ARCANE_CATACLYSM,비전 대폭발,Arcane Cataclysm
@@ -149,7 +149,7 @@ WEAPON_EQUIP,장착,Equip
 WEAPON_EQUIPPED,장착 중,Equipped
 WEAPON_CARD_LOCKED,%s (잠김),%s (locked)
 WEAPON_CARD_EQUIPPED,%s (장착),%s (equipped)
-SKILL_GALE_SLASH,질풍 베기,Gale Slash
+SKILL_SWIFT_SLASH,쾌속 베기,Swift Slash
 SKILL_QUAKE_SMASH,지진 강타,Quake Smash
 SKILL_COUNTER_THRUST,반격 찌르기,Counter Thrust
 ENEMY_RUSHER,돌격병,Rusher
@@ -278,11 +278,11 @@ WEAPON_STAT_DODGE,회피,Dodge
 DODGE_ROLL,구르기(조준 방향),Roll (toward aim)
 DODGE_BACKSTEP,뒷걸음(조준 반대),Backstep (away from aim)
 DODGE_BLINK,순간이동(조준 방향),Blink (toward aim)
-SKILL_ICE_LANCE,창,Lance
+SKILL_MAGIC_LANCE,창,Lance
 SKILL_ARCANE_BURST,마력 폭발,Arcane Burst
-SKILL_POISON_ARROW,독 화살,Poison Arrow
+SKILL_BLEED_ARROW,출혈 화살,Bleeding Arrow
 SKILL_VOLLEY,일제 사격,Volley
-SKILL_CHAIN_LIGHTNING,사슬,Chain
+SKILL_MAGIC_CHAIN,사슬,Chain
 SKILL_RETREAT_SHOT,후퇴 사격,Retreat Shot
 SET_KILL_FX,처치 연출(슬로모),Kill effects (slow-mo)
 ENEMY_FIRE_SHOOTER,불꽃 사수,Flame Archer
@@ -469,15 +469,15 @@ SKILL_BLADE_DANCE,칼춤,Blade Dance
 SKILL_IRON_SMASH,철퇴 강타,Iron Smash
 SKILL_SKY_CLEAVE,하늘 가르기,Sky Cleave
 SKILL_TRIPLE_BOLT,삼연 마탄,Triple Bolt
-SKILL_FROST_SPIKE,서리 가시,Frost Spike
-SKILL_ARC_CHAIN,번개 사슬,Arc Chain
+SKILL_MANA_SPIKE,마력 가시,Mana Spike
+SKILL_ARC_CHAIN,마력 사슬,Mana Chain
 SKILL_COMET,혜성,Comet
 SKILL_MANA_PULSE,마력 파동,Mana Pulse
 SKILL_TRIPLE_SHOT,오연사,Quintet Shot
 SKILL_SNIPER_ARROW,저격 화살,Sniper Arrow
 SKILL_HAIL_OF_ARROWS,화살 폭풍,Hail of Arrows
 SKILL_BURST_ARROW,폭열 화살,Burst Arrow
-SKILL_VENOM_VOLLEY,독 쌍발,Venom Volley
+SKILL_BLEED_VOLLEY,출혈 쌍발,Bleeding Volley
 SKILL_BLADE_BARRAGE,검기 연발,Blade Barrage
 SKILL_ARCANE_CLEAVE,마력 가르기,Arcane Cleave
 SKILL_PHASE_STRIKE,위상 일격,Phase Strike

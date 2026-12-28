@@ -199,7 +199,7 @@ func test_try_upgrade_skill_consumes_and_failure_still_consumes() -> void:
 func test_new_recipes_resolve() -> void:
 	var run: RunData = load("res://data/waves/run_default.tres")
 	var s := func(n: String) -> SkillData: return load("res://data/skills/%s.tres" % n)
-	assert_eq(Fusion.find(s.call("dash_slash"), s.call("slash"), run.fusions).result.id, &"gale_slash")
+	assert_eq(Fusion.find(s.call("dash_slash"), s.call("slash"), run.fusions).result.id, &"swift_slash")
 	assert_eq(Fusion.find(s.call("slam"), s.call("launch_slash"), run.fusions).result.id, &"quake_smash")
 	assert_eq(Fusion.find(s.call("guard"), s.call("thrust"), run.fusions).result.id, &"counter_thrust")
 

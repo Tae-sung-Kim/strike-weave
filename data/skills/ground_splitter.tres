@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_skill")
 weapon_types = Array[int]([0])
-id = &"earth_splitter"
-display_name = "SKILL_EARTH_SPLITTER"
+id = &"ground_splitter"
+display_name = "SKILL_GROUND_SPLITTER"
 range_type = 0
 action = 4
 tags = Array[StringName]([&"slash", &"smash"])

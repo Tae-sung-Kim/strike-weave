@@ -23,7 +23,7 @@ func test_recoil_backwards_then_stops() -> void:
 
 
 func test_new_skill_data() -> void:
-	var chain: SkillData = load("res://data/skills/chain_lightning.tres")
+	var chain: SkillData = load("res://data/skills/magic_chain.tres")
 	assert_eq(chain.chain_count, 3)
 	assert_true(chain.chain_falloff < 1.0)
 	var retreat: SkillData = load("res://data/skills/retreat_shot.tres")
@@ -42,7 +42,7 @@ func test_spread_hits_nearby_enemies_in_order() -> void:
 		enemies.append(e)
 	var chain: SkillChain = SkillChain.new()
 	add_child_autofree(chain)
-	var skill: SkillData = load("res://data/skills/chain_lightning.tres")
+	var skill: SkillData = load("res://data/skills/magic_chain.tres")
 	var hit: Array[Enemy] = []
 	var hops: Array[int] = []
 	await get_tree().physics_frame

@@ -7,9 +7,9 @@
 
 [resource]
 script = ExtResource("1_skill")
-id = &"frost_spike"
+id = &"mana_spike"
 weapon_types = Array[int]([1])
-display_name = "SKILL_FROST_SPIKE"
+display_name = "SKILL_MANA_SPIKE"
 range_type = 1
 tags = Array[StringName]([&"magic"])
 damage_multiplier = 1.5

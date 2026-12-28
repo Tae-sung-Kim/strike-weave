@@ -44,7 +44,7 @@ func test_reduced_fx_setting_stops_marks_only() -> void:
 	var player: Player = add_child_autofree((load("res://scenes/player/player.tscn") as PackedScene).instantiate())
 	var pool: MarkPool = add_child_autofree(MarkPool.new())
 	player.caster.mark_pool = pool
-	var skill: SkillData = (load("res://data/skills/fire_slash.tres") as SkillData).duplicate()
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
 	skill.element = load("res://data/elements/fire.tres")
 	var before: bool = SaveManager.get_setting("less_skill_fx")
 	SaveManager.data["settings"]["less_skill_fx"] = true
@@ -78,7 +78,7 @@ func test_late_hit_mark_keeps_cast_power() -> void:
 	var caster: SkillCaster = player.caster
 	var pool: MarkPool = add_child_autofree(MarkPool.new())
 	caster.mark_pool = pool
-	var skill: SkillData = (load("res://data/skills/fire_slash.tres") as SkillData).duplicate()
+	var skill: SkillData = (load("res://data/skills/slash.tres") as SkillData).duplicate()
 	skill.element = load("res://data/elements/fire.tres")
 	var before: bool = SaveManager.get_setting("less_skill_fx")
 	SaveManager.data["settings"]["less_skill_fx"] = false

@@ -53,12 +53,12 @@ func test_new_weapon_skills_data() -> void:
 	var volley: SkillData = load("res://data/skills/volley.tres")
 	assert_eq(volley.multi_shot, 3, "일제 사격은 3발")
 	assert_true(volley.weapon_types.has(WeaponData.WeaponType.BOW))
-	assert_eq((load("res://data/skills/ice_lance.tres") as SkillData).pierce_count, 3)
+	assert_eq((load("res://data/skills/magic_lance.tres") as SkillData).pierce_count, 3)
 	var burst: SkillData = load("res://data/skills/arcane_burst.tres")
 	assert_eq(burst.action, SkillData.Action.SLAM)
 	assert_true(burst.weapon_types.has(WeaponData.WeaponType.STAFF))
-	assert_eq((load("res://data/skills/poison_arrow.tres") as SkillData).effects.size(), 1, "출혈")
-	for id in ["arcane_burst", "poison_arrow", "volley"]:
+	assert_eq((load("res://data/skills/bleed_arrow.tres") as SkillData).effects.size(), 1, "출혈")
+	for id in ["arcane_burst", "bleed_arrow", "volley"]:
 		var s: SkillData = load("res://data/skills/%s.tres" % id)
 		assert_true(s.unlock_cost >= 250 and s.unlock_cost <= 400, "%s 해금 가격 범위" % id)
 

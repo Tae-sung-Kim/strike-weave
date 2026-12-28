@@ -3,9 +3,11 @@ extends RefCounted
 # 순수 함수: 세이브 JSON ↔ Dictionary, 버전 변환. 파일 접근은 SaveManager만 한다.
 # 구조를 바꾸면 VERSION을 올리고 migrate()에 이전 버전 변환을 한 단계 추가한다.
 
-const VERSION: int = 39
+const VERSION: int = 40
 ## v39에서 무료가 된 스킬 → 그때까지의 기본 가격(환불용, 고치지 않는다).
-const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "ice_lance": 300, "mana_pulse": 280}
+const NOW_FREE_SKILLS: Dictionary = {"slam": 150, "pierce_arrow": 180, "burst_arrow": 300, "magic_bolt": 180, "magic_lance": 300, "mana_pulse": 280}
+## v40에서 바뀐 스킬 id(속성을 뺀 일반 스킬에 남아 있던 속성 이름).
+const RENAMED_SKILLS: Dictionary = {"ice_lance": "magic_lance", "chain_lightning": "magic_chain", "frost_spike": "mana_spike", "poison_arrow": "bleed_arrow", "venom_volley": "bleed_volley", "earth_splitter": "ground_splitter", "gale_slash": "swift_slash"}
 ## 설정 기본값. 켜기/끄기는 bool, volume·music_volume은 0~1.
 const DEFAULT_SETTINGS: Dictionary = {"shake": true, "hitstop": true, "kill_fx": false, "damage_numbers": true, "dodge_fx": true, "less_skill_fx": false, "fullscreen": false, "volume": 0.3, "muted": false, "music_on": true, "music_volume": 0.5, "sfx_on": true, "language": "", "keybinds": {}, "padbinds": {}, "colorblind": 0, "tutorial_done": false}
 ## v31 외형 칸 나누기: 옛 장식 칸에서 머리쓰개·얼굴 칸으로 옮기는 id, 옛날엔 무료였다가 재화 판매가 된 id.
@@ -28,6 +30,9 @@ static func parse(text: String) -> Variant:
 
 ## 옛 버전을 지금 버전으로 올리고 값 타입을 정리한다. 모르는 키는 그대로 둔다(원본은 바꾸지 않음).
 static func migrate(data: Dictionary) -> Dictionary:
+	# v39 → v40: 스킬 id는 여러 칸(해금·강화·장착·옵션·조각·의뢰·실패 보정)에 있어서 다른 변환보다 먼저 통째로 바꾼다.
+	if _non_negative_int(data.get("version", 0)) < 40:
+		data = _rename_skills(data)
 	var out: Dictionary = data.duplicate(true)
 	# v0(version 없음) → v1: currency가 생겼다.
 	out["currency"] = _non_negative_int(out.get("currency", 0))
@@ -236,6 +241,21 @@ static func migrate(data: Dictionary) -> Dictionary:
 				out["currency"] = mini(MAX_VALUE, out["currency"] + NOW_FREE_SKILLS[id])
 	out["version"] = VERSION
 	return out
+
+
+## 안쪽 키와 글자까지 옛 스킬 id를 새 id로 바꾼 복사본("s:스킬" 같은 앞말이 붙은 키도).
+static func _rename_skills(value: Variant) -> Variant:
+	if value is Dictionary:
+		var out: Dictionary = {}
+		for k in value:
+			out[_rename_skills(k)] = _rename_skills(value[k])
+		return out
+	if value is Array:
+		return value.map(_rename_skills)
+	if value is String:
+		for id in RENAMED_SKILLS:
+			value = value.replace(id, RENAMED_SKILLS[id])
+	return value
 
 
 static func stringify(data: Dictionary) -> String:

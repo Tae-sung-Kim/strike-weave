@@ -28,7 +28,7 @@ func test_element_adds_tag_and_color() -> void:
 
 
 func test_with_element_swaps_on_copy_only() -> void:
-	var original: SkillData = load("res://data/skills/fire_slash.tres")
+	var original: SkillData = load("res://data/skills/slash.tres")
 	var swapped: SkillData = original.with_element(water)
 	assert_eq(swapped.combo_tags(), [&"slash", &"water"] as Array[StringName], "속성 없음 → 물")
 	assert_null(original.element, "원본 .tres는 속성 없음(룬이 속성을 정함), 복사본만 바뀜")

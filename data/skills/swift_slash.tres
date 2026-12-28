@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_skill")
 weapon_types = Array[int]([0])
-id = &"gale_slash"
-display_name = "SKILL_GALE_SLASH"
+id = &"swift_slash"
+display_name = "SKILL_SWIFT_SLASH"
 action = 1
 tags = Array[StringName]([&"slash", &"dash"])
 damage_multiplier = 1.4
