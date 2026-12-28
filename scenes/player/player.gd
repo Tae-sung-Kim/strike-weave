@@ -128,6 +128,7 @@ func _ready() -> void:
 	weapon_visual.apply_shape(weapon)
 	outfit.apply(weapon.outfit, looks)
 	outfit_tiers.apply(level, weapon.outfit)
+	motion_fx.build_ghosts()
 	caster.effects.trail = weapon_visual.apply(level)
 	caster.hit_spark = weapon_visual.hit_spark
 	caster.hit_burst = weapon_visual.hit_burst
@@ -187,6 +188,7 @@ func _physics_process(delta: float) -> void:
 	if caster.is_dashing():
 		velocity = dash
 		move_and_slide()
+		motion_fx.dash_tick(delta)
 		return
 
 	# 스킬은 모션이 캔슬 지점을 지나면, 평타는 모션이 끝나야 나간다.
@@ -240,6 +242,7 @@ func _begin_motion(time: float, skill: SkillData) -> void:
 	_motion_left = time
 	_motion_total = time
 	_cancel_point = skill.effective_cancel_point()
+	motion_fx.strike(skill, aim_angle, time)
 
 
 ## 이번 프레임에 누른 스킬·회피 입력을 버퍼에 적는다.
@@ -333,6 +336,7 @@ func _on_damaged(from: Vector2) -> void:
 ## 움직임을 멈춘다. 알림은 PlayerHealth가, 판 종료는 RunManager가 한다.
 func _on_died() -> void:
 	_dead = true
+	motion_fx.stop_pose()
 	velocity = Vector2.ZERO
 	caster.cancel()
 	_end_leap()

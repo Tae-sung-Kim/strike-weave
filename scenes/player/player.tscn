@@ -89,6 +89,7 @@ polygon = PackedVector2Array(-3.6, 2.2, 3.6, 2.2, 3.2, 3.9, -3.2, 3.9)
 
 [node name="ScarfTail" type="Polygon2D" parent="Visual/Body"]
 script = ExtResource("21_sway")
+drag_deg = 28.0
 position = Vector2(3, 3.5)
 use_parent_material = true
 color = Color(0.75, 0.2, 0.2, 1)

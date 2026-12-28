@@ -11,6 +11,8 @@ const MOTES: String = "FxMotes"
 const SHOULDER: Vector2 = Vector2(0, -3)
 const SWAY_DEG: float = 3.0
 const SWAY_SPEED: float = 2.5
+## 달릴 때 망토가 뒤로 끌리는 각도(도).
+const DRAG_DEG: float = 20.0
 const MOTE_AMOUNT: int = 6
 
 
@@ -36,6 +38,7 @@ static func _show_cloak(body: Polygon2D, cloak: LookData) -> void:
 		back.set_script(SWAY)
 		back.set("angle_deg", SWAY_DEG)
 		back.set("speed", SWAY_SPEED)
+		back.set("drag_deg", DRAG_DEG)
 		back.position = SHOULDER
 		back.show_behind_parent = true
 		back.use_parent_material = true
