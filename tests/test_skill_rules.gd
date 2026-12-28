@@ -123,6 +123,8 @@ func test_cast_range_slam_lands_at_the_cursor() -> void:
 	var saved: String = SaveManager.save_path
 	SaveManager.save_path = "user://test_skill_rules.json"
 	var arena: Arena = load("res://scenes/arena/arena.tscn").instantiate()
+	# 무작위 기둥이 폭발 자리와 적 사이를 가리면 안 맞는 것이 정상이라 기둥 없이 본다.
+	arena.obstacles = null
 	add_child_autofree(arena)
 	await wait_physics_frames(2)
 	arena.set_physics_process(false)

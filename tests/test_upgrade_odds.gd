@@ -27,14 +27,14 @@ func test_pity_bonus_grows_and_caps() -> void:
 	assert_almost_eq(Pity.apply(0.9, 0.3), 1.0, 0.0001, "1을 넘지 않는다")
 
 
-func test_default_weapon_odds_start_100_then_drop_with_penalty_from_7() -> void:
+func test_default_weapon_odds_start_100_then_drop_with_penalty_from_11() -> void:
 	for id in ["default", "staff", "bow", "scepter", "battle_mage", "sniper"]:
 		var w: WeaponData = load("res://data/weapons/%s.tres" % id)
 		for lv in 3:
 			assert_eq(w.success_rates[lv], 1.0, "%s %d강→%d강 100%%" % [id, lv, lv + 1])
 		for lv in range(3, w.success_rates.size()):
 			assert_lt(w.success_rates[lv], w.success_rates[lv - 1] + 0.0001, "%s 확률은 내려간다" % id)
-		assert_eq(w.drop_from_level, 7, id)
+		assert_eq(w.drop_from_level, 11, "%s: 10강까지는 실패해도 안 떨어지고, 10강 밑으로 내려가지 않는다" % id)
 		assert_lte(w.success_rates[w.success_rates.size() - 1], 0.35, id)
 
 

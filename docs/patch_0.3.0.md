@@ -20,6 +20,7 @@ This is the biggest update so far. Skill order now matters from your very first 
 - Multi-shot skills now get the same order bonus on every shot, not only the first.
 - The Loadout screen previews which slots combo after the selected one.
 - Every weapon starts with three free skills. If you had already bought one of them, you get its base price back.
+- Weapon enhancement no longer drops a level below +10. Failing at +10 or lower only costs gold.
 
 **Music**
 - 8 original background tracks. Music and sound effects have their own volume sliders and switches in Settings, and feats are now shown as a grid with filters.
@@ -70,6 +71,7 @@ I'd love to hear two things in the comments:
 - 여러 발 나가는 스킬은 첫 발만이 아니라 모든 발이 같은 순서 배율을 받아요.
 - 장착 화면에서 고른 칸 다음에 이어지는 칸을 미리 보여 줘요.
 - 모든 무기가 무료 스킬 3개로 시작해요. 이미 산 스킬은 기본 가격만큼 돌려드려요.
+- 무기 강화는 10강까지 실패해도 단계가 떨어지지 않아요. 11강부터만 떨어져요.
 
 **음악**
 - 배경 음악 8곡이 생겼어요. 설정에서 배경음과 효과음 음량을 따로 조절할 수 있어요. 업적 창은 격자로 바뀌고 달성/미달성만 골라 볼 수 있어요.
