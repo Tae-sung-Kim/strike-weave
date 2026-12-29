@@ -355,12 +355,28 @@ func _steer(pos: Vector2, want: Vector2) -> Vector2:
 			best = d
 	return best
 
+var tally: Dictionary = {}
+
+func _tally(key: String) -> void:
+	tally[key] = tally.get(key, 0) + 1
+
 func _watch_run() -> void:
 	Events.combo_landed.connect(func(m: float, _at: Vector2) -> void: good += 1 if m > 1.0 else 0)
 	Events.player_hurt.connect(func(n: int) -> void:
 		hurt += 1
 		lost += n)
 	Events.enemy_hurt.connect(func(n: int) -> void: dmg_all += n)
+	# 의뢰 횟수 어림용.
+	Events.enemy_died.connect(func(_d: EnemyData, _at: Vector2) -> void: _tally("kills"))
+	Events.perfect_dodge.connect(func(_at: Vector2) -> void: _tally("dodge"))
+	Events.enemy_slammed.connect(_tally.bind("slam"))
+	Events.combo_boosted.connect(func(_c: int, _l: int) -> void: _tally("boost"))
+	Events.combo_landed.connect(func(m: float, _at: Vector2) -> void:
+		if m >= 1.5:
+			_tally("combo15"))
+	Events.reaction_seen.connect(func(_id: String) -> void: _tally("react"))
+	Events.ground_reacted.connect(_tally.bind("ground"))
+	Events.basic_attack_used.connect(_tally.bind("basic"))
 	Events.skill_damage_dealt.connect(func(n: int, _b: bool, s: SkillData) -> void:
 		dmg_skill += n
 		per_skill[String(s.id)] = per_skill.get(String(s.id), 0) + n)
@@ -379,7 +395,7 @@ func _end(why: String) -> void:
 	for e in a.pool.get_children():
 		if e is Enemy and not e.is_dead() and e.data.is_boss:
 			left = float(e._hp) / e.max_hp
-	_out({"id": c.get("id", ""), "weapon": c["weapon"], "seed": c.get("seed", 0), "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill, "by": by, "etc": hurt - counted, "alive": snappedf(alive_sum / maxi(1, alive_n), 0.1), "few": snappedf(float(few) / maxi(1, alive_n), 0.01), "boss_attacks": boss_attacks, "boss_phase": boss_phase})
+	_out({"tally": tally, "id": c.get("id", ""), "weapon": c["weapon"], "seed": c.get("seed", 0), "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill, "by": by, "etc": hurt - counted, "alive": snappedf(alive_sum / maxi(1, alive_n), 0.1), "few": snappedf(float(few) / maxi(1, alive_n), 0.01), "boss_attacks": boss_attacks, "boss_phase": boss_phase})
 	get_tree().quit()
 
 func _walk(dir: Vector2) -> void:

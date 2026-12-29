@@ -197,7 +197,7 @@ func _refresh_quest() -> void:
 	var quests: RunQuests = RunManager.quests
 	_quest_row.visible = quests.quest != null and not quests.done
 	if _quest_row.visible:
-		_quest_label.text = tr("HUD_QUEST") % [quests.quest.label(), quests.count, quests.quest.target]
+		_quest_label.text = tr("HUD_QUEST") % [RunQuests.label_of(quests.quest, quests.from_stage), quests.count, quests.quest.target]
 
 
 func _ask_cancel() -> void:

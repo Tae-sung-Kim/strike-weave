@@ -25,6 +25,7 @@ var _retry: Button
 var _menu: Button
 var _reward: Label
 var _parts: Label
+var _quest: Label
 var _keep_hint: Label
 var _items_title: Label
 var _items: HFlowContainer
@@ -93,6 +94,8 @@ func _build_loot_card() -> PanelContainer:
 	inner.add_child(_reward)
 	_parts = _small_label(Color(1, 1, 1, 0.75))
 	inner.add_child(_parts)
+	_quest = _small_label(Color(0.6, 0.95, 0.7))
+	inner.add_child(_quest)
 	_items_title = _small_label(Color(1, 1, 1, 0.55))
 	inner.add_child(_items_title)
 	_items = HFlowContainer.new()
@@ -157,7 +160,11 @@ func _fill_loot(info: Dictionary) -> void:
 	var reward: int = info.get("reward", 0)
 	var owned: int = info.get("currency", 0)
 	_reward.text = tr("STAGE_CLEAR_REWARD") % [NumberFormat.group(reward), NumberFormat.group(owned), NumberFormat.group(owned + reward)]
-	_parts.text = "  ·  ".join(reward_parts(info, tr("STAGE_CLEAR_PART_KILLS"), tr("STAGE_CLEAR_PART_STAGES"), tr("STAGE_CLEAR_PART_FIRST")))
+	_parts.text = "  ·  ".join(reward_parts(info, tr("STAGE_CLEAR_PART_KILLS"), tr("STAGE_CLEAR_PART_STAGES"), tr("STAGE_CLEAR_PART_FIRST"), tr("STAGE_CLEAR_PART_QUEST")))
+	var quest: Dictionary = info.get("quest", {})
+	_quest.visible = not quest.is_empty()
+	if not quest.is_empty():
+		_quest.text = tr("STAGE_CLEAR_QUEST") % quest["label"]
 	for child in _items.get_children():
 		child.queue_free()
 	var groups: Array[Dictionary] = item_counts(info.get("drops", []))
@@ -170,13 +177,14 @@ func _fill_loot(info: Dictionary) -> void:
 		_items.add_child(UiSkin.chip(text, _item_color(group["item"]), chip_bg, 10))
 
 
-## 재화 내역 줄(순수 계산): 처치, 단계 보상, 첫 클리어 보너스. 0인 것은 뺀다. 합이 reward와 같다.
-static func reward_parts(info: Dictionary, kills_format: String, stages_format: String, first_format: String) -> Array[String]:
+## 재화 내역 줄(순수 계산): 처치, 단계 보상, 첫 클리어 보너스, 의뢰. 0인 것은 뺀다. 합이 reward와 같다.
+static func reward_parts(info: Dictionary, kills_format: String, stages_format: String, first_format: String, quest_format: String = "%s") -> Array[String]:
 	var kills: int = info.get("kill_reward", 0)
 	var first: int = info.get("first_bonus", 0)
-	var stages: int = int(info.get("reward", 0)) - kills - first
+	var quest: int = info.get("quest_reward", 0)
+	var stages: int = int(info.get("reward", 0)) - kills - first - quest
 	var out: Array[String] = []
-	for part in [[kills_format, kills], [stages_format, stages], [first_format, first]]:
+	for part in [[kills_format, kills], [stages_format, stages], [first_format, first], [quest_format, quest]]:
 		if part[1] > 0:
 			out.append(part[0] % NumberFormat.group(part[1]))
 	return out

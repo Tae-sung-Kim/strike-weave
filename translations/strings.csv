@@ -824,6 +824,8 @@ ITEM_RUNE,%s 룬,%s Rune
 STAGE_CLEAR_PART_KILLS,처치 +%s,Kills +%s
 STAGE_CLEAR_PART_STAGES,단계 보상 +%s,Stage reward +%s
 STAGE_CLEAR_PART_FIRST,첫 클리어 보너스 +%s,First clear bonus +%s
+STAGE_CLEAR_PART_QUEST,의뢰 +%s,Quest +%s
+STAGE_CLEAR_QUEST,의뢰 완료: %s,Quest complete: %s
 STAGE_CLEAR_KEEP_HINT,재화를 받았어요,Gold received
 STAGE_CLEAR_KEEP_HINT_ITEMS,재화와 아이템을 받았어요 (아이템은 보관함으로),Gold and items received (items go to storage)
 PAUSE_QUIT_LOSES,"다시 하기나 메인으로를 누르면 지금 단계에서 얻은 %s는 사라져요","Try again or Main Menu loses %s from this stage"
@@ -890,12 +892,23 @@ QUEST_SLAM,적을 기둥이나 벽에 %d번 박기,Slam enemies into pillars or 
 QUEST_DODGE,완벽 회피 %d번,Perform %d Perfect Dodges
 QUEST_COMBO,×1.5 이상 콤보 %d번 맞히기,Land %d combo hits of ×1.5 or more
 QUEST_CLEAN_STAGE,한 대도 맞지 않고 단계 %d개 깨기,Clear %d stages without being hit
-QUEST_BOSS_NO_BASIC,보스 단계에서 평타 없이 보스 %d마리 잡기,Defeat %d boss without basic attacks
+QUEST_BOSS_NO_BASIC,보스 단계에서 평타 없이 보스 %d마리 잡기,Defeat %d bosses without basic attacks
+QUEST_KILLS,적 %d마리 처치,Defeat %d enemies
+QUEST_STAGES,단계 %d개 깨기,Clear %d stages
+QUEST_BOOST,스킬을 이어 써서 스킬 강화 %d번,Trigger %d skill boosts by chaining skills
+QUEST_NO_BASIC_STAGE,평타 없이 단계 %d개 깨기,Clear %d stages without basic attacks
+QUEST_HEALTHY_STAGE,체력을 절반 이상 남기고 단계 %d개 깨기,Clear %d stages with at least half HP
+QUEST_CLEAN_BOSS,한 대도 맞지 않고 보스 %d마리 잡기,Defeat %d boss without being hit
+QUEST_FROM,(%d단계부터),(stage %d+)
+QUEST_FIRST,이제 의뢰를 받을 수 있어요. 깨면 보상을 줘요!,You can now take quests. Complete one to earn a reward!
+QUEST_LEVEL_0,쉬움,Easy
+QUEST_LEVEL_1,보통,Normal
+QUEST_LEVEL_2,어려움,Hard
 HUD_QUEST,의뢰 · %s (%d/%d),Quest · %s (%d/%d)
-HUD_QUEST_DONE,의뢰 완료! 다음으로 넘어갈 때 보상을 받아요,Quest complete! Reward before the next stage
+HUD_QUEST_DONE,의뢰 완료! 단계가 끝나면 보상을 받아요,Quest complete! Reward after this stage
 RESULT_QUEST_DONE,의뢰 완료: %s 획득,Quest complete: %s
 RESULT_QUEST_ONGOING,의뢰 진행 중 (%d/%d),Quest in progress (%d/%d)
-GUIDE_QUEST,"· 판을 시작하기 전에 의뢰를 하나 고를 수 있어요.\n· 깨면 다음 단계나 보스로 넘어갈 때 보상을 받고 새 의뢰를 골라요. 그만둬도 보상은 받아요.\n· 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· You can pick a quest before starting a run.\n· Once completed, you get the reward and pick a new one before the next stage or boss. The reward is yours even if you quit.\n· Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
+GUIDE_QUEST,"· 1단계를 깬 뒤부터 의뢰를 하나씩 고를 수 있어요.\n· 쉬움과 보통은 재화를 줘요. 20단계를 깨면 나오는 어려움은 룬이나 스킬 조각을 주고, 적힌 단계부터만 세요.\n· 깨면 다음 단계나 보스로 넘어갈 때 보상을 받고 새 의뢰를 골라요. 그만둬도 보상은 받아요.\n· 고른 의뢰와 횟수는 깰 때까지 이어져요. 바꾸려면 일시정지 메뉴에서 취소하세요.","· After clearing stage 1, you can take one quest at a time.\n· Easy and Normal quests give gold. Hard quests appear after stage 20, give a rune or skill shard, and only count from the stage shown.\n· Once completed, you get the reward and pick a new one before the next stage or boss. The reward is yours even if you quit.\n· Your quest and its count carry over between runs until done. To change it, cancel it from the pause menu."
 SAVE_FAILED_TITLE,저장하지 못했어요,Could not save
 SAVE_FAILED_HINT,디스크 공간과 폴더 권한을 확인하세요,Check disk space and folder permissions
 EQUIP_COMBO_AFTER,%s 다음에:,After %s:

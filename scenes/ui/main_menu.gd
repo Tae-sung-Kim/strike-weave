@@ -55,6 +55,8 @@ var _tier_focus: Button
 var _stage_focus: Button
 var _stage_ready: bool = false
 var _version_label: Label
+## 고른 의뢰 한 줄(보기만).
+var _quest_label: Label
 ## 배치·꾸밈·방향키 연결.
 var _decor: MenuDecor = MenuDecor.new(self)
 @onready var training_button: Button = $Buttons/Training
@@ -86,13 +88,9 @@ func _ready() -> void:
 	# 게임 이름(가제)은 프로젝트 설정 한 곳에만 둔다.
 	title.text = ProjectSettings.get_setting("application/config/name")
 	tagline.text = "MENU_TAGLINE"
-	var version: Label = Label.new()
-	_version_label = version
+	_version_label = _corner_label(298, Color(1, 1, 1, 0.5))
 	_show_version()
-	version.add_theme_font_size_override("font_size", 9)
-	version.modulate = Color(1, 1, 1, 0.5)
-	version.position = Vector2(18, 298)
-	add_child(version)
+	_quest_label = _corner_label(283, Color(0.75, 1.0, 0.8, 0.9))
 	# 모드·난이도 줄은 키보드로 잡을 투명 버튼 하나씩(좌우 키 = 값 바꾸기). 화살표 버튼은 마우스용이라 포커스를 받지 않는다.
 	_mode_focus = _decor.make_row_focus(mode_label, _change_mode)
 	_tier_focus = _decor.make_row_focus(tier_label, _change_tier)
@@ -138,6 +136,7 @@ func _refresh() -> void:
 	# 창에서 사고 팔고 강화한 뒤 업적을 확인한다(달성하면 알림).
 	Achievements.check(true)
 	currency_label.text = tr(currency_format) % NumberFormat.group(SaveManager.get_currency())
+	_quest_label.text = RunQuests.chosen_line(RunManager.RUN)
 	_decor.fit_currency_chip.call_deferred()
 	_refresh_tier()
 	_refresh_mode()
@@ -257,6 +256,15 @@ func _refresh_stage() -> void:
 	stage_next.disabled = pick >= top
 	_link_focus()
 	_show_boss()
+
+
+func _corner_label(y: float, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.add_theme_font_size_override("font_size", 9)
+	label.modulate = color
+	label.position = Vector2(18, y)
+	add_child(label)
+	return label
 
 
 func _show_version() -> void:

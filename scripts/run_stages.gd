@@ -129,7 +129,16 @@ func _offer_stage_clear(run_id: int) -> StringName:
 	m._choosing = true
 	m.get_tree().paused = true
 	var ledger: RunLedger = m._ledger
-	Events.stage_clear_offered.emit({"stage": ledger.last_cleared, "time": ledger.last_clear_time, "best": ledger.best_time(m.mode(), m.weapon_id()), "new_record": ledger.last_hit.get("changed", false), "reward": m.pending_reward(true), "kill_reward": RunReward.total(m._kills - banked_kills, 0, false, m.RUN, m.mode(), m.tier(), m.tier_index(), extra_kills), "first_bonus": stage_bonus, "currency": SaveManager.get_currency(), "drops": m._drops.duplicate()})
+	# 깬 의뢰의 보상도 이 창에 같이 보인다(지급은 고른 뒤 pay).
+	var quest: Dictionary = {}
+	var quest_gold: int = 0
+	var drops: Array[Resource] = m._drops.duplicate()
+	if m.quests.quest != null and m.quests.done:
+		quest = {"label": RunQuests.label_of(m.quests.quest, m.quests.from_stage)}
+		quest_gold = RunQuests.currency_of(m.quests.reward)
+		if quest_gold == 0:
+			drops.append(RunQuests.find_reward(m.quests.reward, m.RUN))
+	Events.stage_clear_offered.emit({"stage": ledger.last_cleared, "time": ledger.last_clear_time, "best": ledger.best_time(m.mode(), m.weapon_id()), "new_record": ledger.last_hit.get("changed", false), "reward": m.pending_reward(true) + quest_gold, "quest": quest, "quest_reward": quest_gold, "kill_reward": RunReward.total(m._kills - banked_kills, 0, false, m.RUN, m.mode(), m.tier(), m.tier_index(), extra_kills), "first_bonus": stage_bonus, "currency": SaveManager.get_currency(), "drops": drops})
 	var choice: StringName = await Events.stage_clear_chosen
 	if run_id != m._run_id:
 		return &"stale"

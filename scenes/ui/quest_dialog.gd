@@ -10,6 +10,7 @@ const BACK: String = ""
 @export var card_size: Vector2 = Vector2(300, 40)
 
 var _cards: VBoxContainer = VBoxContainer.new()
+var _first: Label = Label.new()
 var _skip: Button = Button.new()
 var _back: Button = Button.new()
 
@@ -17,6 +18,9 @@ var _back: Button = Button.new()
 func _build_content() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	title.text = "QUEST_TITLE"  # 키 그대로(자동 번역)
+	_first.text = "QUEST_FIRST"
+	_first.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_first)
 	var hint: Label = Label.new()
 	hint.text = "QUEST_HINT"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -34,13 +38,16 @@ func _build_content() -> void:
 ## can_go_back = 메뉴 위에서 열었나. 판이 이미 끝난 아레나 위에서는 돌아갈 화면이 없어 Esc가 건너뛰기다.
 func open(offers: Array, run: RunData, can_go_back: bool) -> void:
 	_back.visible = can_go_back
+	# 의뢰를 아직 하나도 못 깬 사람에게만 무엇인지 알려 준다.
+	_first.visible = SaveManager.data["achievements"]["stats"].get(AchievementRules.QUESTS_DONE, 0.0) < 1.0
 	for child in _cards.get_children():
 		_cards.remove_child(child)
 		child.queue_free()
 	for o: Dictionary in offers:
 		var card: Button = Button.new()
 		card.custom_minimum_size = card_size
-		card.text = "%s\n%s" % [RunQuests.LIST.find(o["id"]).label(), tr("QUEST_REWARD") % reward_text(o["reward"], run)]
+		var q: QuestData = RunQuests.LIST.find(o["id"])
+		card.text = "%s  ·  %s\n%s" % [tr("QUEST_LEVEL_%d" % q.level), RunQuests.label_of(q, o.get("from", 0)), tr("QUEST_REWARD") % reward_text(o["reward"], run)]
 		card.pressed.connect(_choose.bind(o["id"]))
 		_cards.add_child(card)
 	_trap_focus()

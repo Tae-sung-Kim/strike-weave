@@ -8,7 +8,8 @@ script = ExtResource("2_quest")
 id = &"any_reaction"
 text = "QUEST_ANY_REACTION"
 kind = 0
-target = 25
+level = 1
+target = 60
 reward = 2
 
 [sub_resource type="Resource" id="melt"]
@@ -16,15 +17,17 @@ script = ExtResource("2_quest")
 id = &"melt"
 text = "QUEST_MELT"
 kind = 0
-target = 10
-reward = 2
+level = 1
+target = 15
 reaction_id = "REACTION_MELT"
+reward = 2
 
 [sub_resource type="Resource" id="ground"]
 script = ExtResource("2_quest")
 id = &"ground"
 text = "QUEST_GROUND"
 kind = 1
+level = 1
 target = 6
 reward = 2
 
@@ -33,7 +36,8 @@ script = ExtResource("2_quest")
 id = &"slam"
 text = "QUEST_SLAM"
 kind = 2
-target = 10
+level = 0
+target = 8
 reward = 2
 
 [sub_resource type="Resource" id="dodge"]
@@ -41,7 +45,8 @@ script = ExtResource("2_quest")
 id = &"dodge"
 text = "QUEST_DODGE"
 kind = 3
-target = 6
+level = 0
+target = 5
 reward = 2
 
 [sub_resource type="Resource" id="combo"]
@@ -49,6 +54,7 @@ script = ExtResource("2_quest")
 id = &"combo"
 text = "QUEST_COMBO"
 kind = 4
+level = 1
 target = 40
 reward = 2
 
@@ -57,7 +63,8 @@ script = ExtResource("2_quest")
 id = &"clean_stage"
 text = "QUEST_CLEAN_STAGE"
 kind = 5
-target = 2
+level = 2
+target = 5
 reward = 0
 
 [sub_resource type="Resource" id="boss_no_basic"]
@@ -65,9 +72,82 @@ script = ExtResource("2_quest")
 id = &"boss_no_basic"
 text = "QUEST_BOSS_NO_BASIC"
 kind = 6
-target = 1
+level = 2
+target = 3
 reward = 1
+
+[sub_resource type="Resource" id="kills"]
+script = ExtResource("2_quest")
+id = &"kills"
+text = "QUEST_KILLS"
+kind = 7
+level = 0
+target = 60
+reward = 2
+
+[sub_resource type="Resource" id="kills_many"]
+script = ExtResource("2_quest")
+id = &"kills_many"
+text = "QUEST_KILLS"
+kind = 7
+level = 1
+target = 200
+reward = 2
+
+[sub_resource type="Resource" id="stages"]
+script = ExtResource("2_quest")
+id = &"stages"
+text = "QUEST_STAGES"
+kind = 8
+level = 0
+target = 3
+reward = 2
+
+[sub_resource type="Resource" id="stages_many"]
+script = ExtResource("2_quest")
+id = &"stages_many"
+text = "QUEST_STAGES"
+kind = 8
+level = 1
+target = 8
+reward = 2
+
+[sub_resource type="Resource" id="boost"]
+script = ExtResource("2_quest")
+id = &"boost"
+text = "QUEST_BOOST"
+kind = 9
+level = 0
+target = 30
+reward = 2
+
+[sub_resource type="Resource" id="no_basic_stage"]
+script = ExtResource("2_quest")
+id = &"no_basic_stage"
+text = "QUEST_NO_BASIC_STAGE"
+kind = 10
+level = 1
+target = 3
+reward = 2
+
+[sub_resource type="Resource" id="healthy_stage"]
+script = ExtResource("2_quest")
+id = &"healthy_stage"
+text = "QUEST_HEALTHY_STAGE"
+kind = 11
+level = 1
+target = 7
+reward = 2
+
+[sub_resource type="Resource" id="clean_boss"]
+script = ExtResource("2_quest")
+id = &"clean_boss"
+text = "QUEST_CLEAN_BOSS"
+kind = 12
+level = 2
+target = 1
+reward = 0
 
 [resource]
 script = ExtResource("1_list")
-items = Array[ExtResource("2_quest")]([SubResource("any_reaction"), SubResource("melt"), SubResource("ground"), SubResource("slam"), SubResource("dodge"), SubResource("combo"), SubResource("clean_stage"), SubResource("boss_no_basic")])
+items = Array[ExtResource("2_quest")]([SubResource("any_reaction"), SubResource("melt"), SubResource("ground"), SubResource("slam"), SubResource("dodge"), SubResource("combo"), SubResource("clean_stage"), SubResource("boss_no_basic"), SubResource("kills"), SubResource("kills_many"), SubResource("stages"), SubResource("stages_many"), SubResource("boost"), SubResource("no_basic_stage"), SubResource("healthy_stage"), SubResource("clean_boss")])

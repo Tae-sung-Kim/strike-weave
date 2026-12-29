@@ -66,6 +66,7 @@ func _ready() -> void:
 	_fade = ScreenFade.new()
 	add_child(_fade)
 	add_child(ZoneBanner.new())
+	add_child(MouseCursor.new())
 	var quest_layer: CanvasLayer = CanvasLayer.new()
 	quest_layer.layer = 50
 	add_child(quest_layer)

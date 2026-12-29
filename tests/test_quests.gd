@@ -113,15 +113,16 @@ func test_cancel_drops_the_quest_but_keeps_the_offers() -> void:
 
 func test_easy_quests_pay_currency() -> void:
 	for q in RunQuests.LIST.items:
-		assert_eq(q.reward != QuestData.Reward.CURRENCY, q.id in [&"clean_stage", &"boss_no_basic"], "룬·조각은 어려운 의뢰만 %s" % q.id)
+		assert_eq(q.reward != QuestData.Reward.CURRENCY, q.level == QuestData.Level.HARD, "룬·조각은 어려운 의뢰만 %s" % q.id)
 	var before: int = SaveManager.get_currency()
 	var key: String = _q._roll_reward(RunQuests.LIST.find(&"dodge"), RUN.start_skills, RUN)
 	_begin("dodge", key)
-	for i in 6:
+	for i in _q.quest.target:
 		Events.perfect_dodge.emit(Vector2.ZERO)
 	_q.finish()
-	assert_eq(SaveManager.get_currency() - before, RunQuests.LIST.currency_reward)
-	assert_true(QuestDialog.reward_text(key, RUN).contains("100"))
+	# 5단계까지 열림 = 최고 클리어 4단계: 쉬움 40 + 2 × 4.
+	assert_eq(SaveManager.get_currency() - before, 48)
+	assert_true(QuestDialog.reward_text(key, RUN).contains("48"))
 	assert_false(RunQuests._valid_reward("currency:-5", RUN), "이상한 값은 버린다")
 
 
@@ -132,7 +133,7 @@ func test_offered_in_boss_rush_but_not_before_first_clear() -> void:
 		SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0}
 		_q.prepare(RUSH, _slots(["ice", "fire"]), RUN.start_skills, RUN, TABLE, 1)
 		for o in _q.offers():
-			assert_false(o["id"] in ["ground", "slam"], "보스 러시에서 못 깨는 의뢰는 안 나온다")
+			assert_false(o["id"] in ["ground", "slam", "kills", "kills_many"], "보스 러시에서 못 깨는 의뢰는 안 나온다")
 	SaveManager.data["weapon_stages"] = {}
 	assert_false(_prepare())
 
@@ -146,11 +147,11 @@ func _begin(id: String, reward: String) -> void:
 func test_counts_and_pays_once() -> void:
 	var rune: ElementData = RUN.drop_runes[0]
 	_begin("slam", "rune:" + String(rune.id))
-	for i in 9:
+	for i in _q.quest.target - 1:
 		Events.enemy_slammed.emit()
 	assert_false(_q.done)
 	Events.ground_reacted.emit()
-	assert_eq(_q.count, 9, "다른 일은 안 센다")
+	assert_eq(_q.count, _q.quest.target - 1, "다른 일은 안 센다")
 	Events.enemy_slammed.emit()
 	assert_true(_q.done)
 	var result: Dictionary = _q.finish()
@@ -196,10 +197,10 @@ func test_boss_quest_needs_no_basic_attack_in_that_stage() -> void:
 	_q._on_wave_started(9, 0, null)
 	_q._basic_used = true
 	_q._add(QuestData.Kind.BOSS_NO_BASIC, boss.is_boss and not _q._basic_used)
-	assert_false(_q.done)
+	assert_eq(_q.count, 0)
 	_q._on_wave_started(19, 0, null)
 	_q._add(QuestData.Kind.BOSS_NO_BASIC, boss.is_boss and not _q._basic_used)
-	assert_true(_q.done)
+	assert_eq(_q.count, 1)
 
 
 func test_every_quest_has_text_and_valid_rewards() -> void:
@@ -278,22 +279,24 @@ func test_swapping_skills_back_and_forth_never_shows_more_than_the_offer_count()
 
 func test_old_easy_offer_is_changed_to_currency() -> void:
 	SaveManager.data["quests"] = {"offers": [{"id": "slam", "reward": "rune:fire"}, {"id": "clean_stage", "reward": "rune:fire"}], "choice": "", "count": 0}
+	SaveManager.data["weapon_stages"]["default"]["unlocked"] = 21
 	_prepare()
-	assert_eq(_q.offers()[0]["reward"], "currency:%d" % RunQuests.LIST.currency_reward)
+	assert_eq(_q.offers()[0]["reward"], "currency:80", "쉬움 40 + 2 × 20")
 	assert_eq(_q.offers()[1]["reward"], "rune:fire", "어려운 의뢰는 그대로")
+	assert_eq(_q.offers()[1]["from"], 15, "옛 어려운 의뢰에도 세는 단계가 생긴다")
 
 
 func test_count_carries_over_runs_until_done_or_canceled() -> void:
 	_begin("dodge", "currency:100")
-	for i in 4:
+	for i in 3:
 		Events.perfect_dodge.emit(Vector2.ZERO)
 	_q.finish()
 	SaveManager.data = SaveData.migrate(SaveManager.data.duplicate(true))
 	_q.begin(STAGE, RUN)
-	assert_eq(_q.count, 4, "껐다 켜도 이어진다")
+	assert_eq(_q.count, 3, "껐다 켜도 이어진다")
 	for i in 2:
 		Events.perfect_dodge.emit(Vector2.ZERO)
-	assert_true(_q.done, "두 판에 나눠 6번")
+	assert_true(_q.done, "두 판에 나눠 5번")
 	assert_true(_q.finish()["done"])
 	assert_eq(SaveManager.data["quests"]["count"], 0, "다음 의뢰는 0부터")
 	_begin_only("dodge")
@@ -328,3 +331,82 @@ func test_closing_the_window_mid_run_keeps_the_count() -> void:
 	assert_eq(SaveManager.data["quests"]["count"], 1)
 	RunManager.quests.cancel()
 	RunManager.quests.finish()
+
+
+func test_offers_one_per_level_and_never_the_last_one() -> void:
+	SaveManager.data["weapon_stages"]["default"]["unlocked"] = 21
+	for i in 40:
+		SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0, "last": "dodge"}
+		_prepare()
+		var levels: Array = []
+		var kinds: Array = []
+		for o: Dictionary in _q.offers():
+			var q: QuestData = RunQuests.LIST.find(o["id"])
+			levels.append(q.level)
+			assert_false(q.kind in kinds, "같은 종류 둘은 안 나온다")
+			kinds.append(q.kind)
+			assert_ne(o["id"], "dodge", "방금 깬 의뢰는 바로 안 나온다")
+			assert_eq(o.get("from", 0), 15 if q.level == QuestData.Level.HARD else 0)
+		assert_eq(levels, [0, 1, 2])
+
+
+func test_hard_quests_wait_for_stage_20_and_a_weapon_that_can_reach() -> void:
+	for unlocked: int in [20, 21]:
+		SaveManager.data["weapon_stages"] = SaveData.migrate({"version": 37, "weapon_stages": {"default": {"unlocked": 1 if unlocked == 21 else unlocked}, "bow": {"unlocked": unlocked}}})["weapon_stages"]
+		for i in 20:
+			SaveManager.data["quests"] = {"offers": [], "choice": "", "count": 0}
+			_prepare()
+			assert_eq(_q.offers().size(), 3)
+			for o: Dictionary in _q.offers():
+				assert_ne(RunQuests.LIST.find(o["id"]).level, QuestData.Level.HARD)
+
+
+func test_hard_quest_counts_only_from_its_stage() -> void:
+	SaveManager.data["quests"] = {"offers": [{"id": "clean_stage", "reward": "rune:fire", "from": 15}], "choice": "clean_stage", "count": 0}
+	_q.connect_events()
+	_q.begin(STAGE, RUN)
+	for stage: int in [3, 14, 15, 20]:
+		_q._on_wave_started(stage - 1, 0, null)
+		Events.wave_cleared.emit(-99)
+	assert_eq(_q.count, 2)
+	_q._on_wave_started(15, 0, null)
+	Events.player_hurt.emit(1)
+	Events.wave_cleared.emit(-99)
+	assert_eq(_q.count, 2, "맞으면 안 센다")
+	assert_string_contains(RunQuests.chosen_line(RUN), "15")
+	_q.begin(RUSH, RUN)
+	_q._on_wave_started(19, 0, null)
+	Events.wave_cleared.emit(-99)
+	assert_eq(_q.count, 2, "보스 러시에서는 안 센다")
+
+
+func test_new_kinds_count_their_event() -> void:
+	_q.connect_events()
+	_q.begin(STAGE, RUN)
+	var acts: Dictionary = {
+		"kills": func() -> void: _q._add(QuestData.Kind.KILLS),
+		"stages": Events.wave_cleared.emit.bind(-99),
+		"boost": Events.combo_boosted.emit.bind(3, 1),
+		"no_basic_stage": Events.wave_cleared.emit.bind(-99),
+		"healthy_stage": Events.wave_cleared.emit.bind(-99),
+	}
+	for id: String in acts:
+		_begin_only(id)
+		_q._on_wave_started(1, 0, null)
+		Events.player_health_changed.emit(50, 100)
+		acts[id].call()
+		assert_eq(_q.count, 1, id)
+	_begin_only("healthy_stage")
+	Events.player_health_changed.emit(49, 100)
+	Events.wave_cleared.emit(-99)
+	assert_eq(_q.count, 0, "절반보다 적으면 안 센다")
+	Events.player_health_changed.emit(100, 100)
+	_begin_only("no_basic_stage")
+	Events.basic_attack_used.emit()
+	Events.wave_cleared.emit(-99)
+	assert_eq(_q.count, 0, "평타를 쓰면 안 센다")
+
+
+func test_clear_window_shows_the_quest_reward() -> void:
+	var info: Dictionary = {"reward": 69, "kill_reward": 7, "first_bonus": 0, "quest_reward": 50}
+	assert_eq(StageClearScreen.reward_parts(info, "K%s", "S%s", "F%s", "Q%s"), ["K7", "S12", "Q50"] as Array[String])

@@ -23,7 +23,7 @@ func _on_quest_progressed(quest: QuestData, count: int, done: bool) -> void:
 	visible = quest != null
 	if quest == null:
 		return
-	text = tr("HUD_QUEST_DONE") if done else tr("HUD_QUEST") % [quest.label(), count, quest.target]
+	text = tr("HUD_QUEST_DONE") if done else tr("HUD_QUEST") % [RunQuests.label_of(quest, RunManager.quests.from_stage), count, quest.target]
 	add_theme_color_override("font_color", done_color if done else color)
 	if count == 0:
 		return
