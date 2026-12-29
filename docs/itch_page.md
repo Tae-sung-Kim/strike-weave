@@ -2,15 +2,15 @@
 
 itch.io "Edit game" 화면에 위에서부터 그대로 옮겨 넣는다. 소개글 원본은 `docs/store.md`. 그림은 `builds/dist/itch/`(git 제외, 다시 만들 때는 게임 화면을 찍어서 만든다).
 
-## 다시 올리는 순서 (0.3.0)
+## 다시 올리는 순서 (0.3.1)
 
 1. itch.io → Dashboard → Strikeweave → **Edit game**
 2. **Uploads**: 새 `builds/dist/strikeweave-web.zip`을 올리고 "This file will be played in the browser"를 체크한다. 새 `builds/dist/strikeweave-win.zip`을 올리고 Windows를 체크한다. 둘 다 올라간 것을 확인한 뒤 옛 파일 두 개를 지운다.
-3. **Description**: 아래 "Description" 전체로 바꿔 붙인다.
-4. **그림**: Cover image를 `builds/dist/itch/en_cover_630x500.png`로 바꾸고, 옛 Screenshots를 지운 뒤 `en_1_melt.png`부터 `en_6_look.png`까지 순서대로 올린다.
-5. **AI generation disclosure**: Sound도 체크한다(배경 음악을 AI가 쓴 코드로 만들었다).
-6. **Save** → **View page**에서 브라우저로 한 판 해 본다. 메뉴 왼쪽 아래에 "버전 0.3.0"이 보여야 한다. 옛 버전이 보이면 Ctrl + F5로 새로 고친다.
-7. 잘 되면 **Devlog → Post to devlog**에 `docs/patch_0.3.0.md`를 붙인다. **Save를 누르면 바로 공개되니** 게임 파일을 확인한 뒤 마지막에 한다.
+3. (0.3.1은 그대로라 건너뜀) **Description**: 아래 "Description" 전체로 바꿔 붙인다.
+4. (0.3.1은 그대로라 건너뜀) **그림**: Cover image를 `builds/dist/itch/en_cover_630x500.png`로 바꾸고, 옛 Screenshots를 지운 뒤 `en_1_melt.png`부터 `en_6_look.png`까지 순서대로 올린다.
+5. (0.3.1은 그대로라 건너뜀) **AI generation disclosure**: Sound도 체크한다(배경 음악을 AI가 쓴 코드로 만들었다).
+6. **Save** → **View page**에서 브라우저로 한 판 해 본다. 메뉴 왼쪽 아래에 "버전 0.3.1"이 보여야 한다. 옛 버전이 보이면 Ctrl + F5로 새로 고친다.
+7. 잘 되면 **Devlog → Post to devlog**에 `docs/patch_0.3.1.md`를 붙인다. **Save를 누르면 바로 공개되니** 게임 파일을 확인한 뒤 마지막에 한다.
 
 브라우저 세이브는 이어지는 것이 정상이지만, 올리기 전에 직접 하던 세이브가 있으면 6번에서 그대로 있는지 본다.
 

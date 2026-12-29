@@ -4,7 +4,8 @@ extends CanvasLayer
 
 @export var show_time: float = 2.6
 @export var slide: float = 14.0
-@export var top_y: float = 40.0
+## 보스 이름표(위에서 73) 바로 아래. 더 올리면 보스 체력 막대를 가린다.
+@export var top_y: float = 77.0
 @export var warn_color: Color = Color(1.0, 0.45, 0.4)
 
 ## [AchievementData, 윗줄 번역 키]
