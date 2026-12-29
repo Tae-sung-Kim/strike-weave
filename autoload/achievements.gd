@@ -163,7 +163,10 @@ func record_endless(start: int, cleared: int, kills: int, fell_first: bool) -> v
 	check(true)
 
 
+## 연습장에서는 세지 않는다(허수아비로 쌓을 수 없게).
 func _bump(stat: String, value: float) -> void:
+	if RunManager.training:
+		return
 	var s: Dictionary = _store()["stats"]
 	if value > float(s.get(stat, 0.0)):
 		s[stat] = value
@@ -212,6 +215,8 @@ func _on_loot_picked(item: Resource) -> void:
 
 ## 완벽 회피 횟수(누적). 드물어서 바로 달성을 확인한다.
 func _on_perfect_dodge(_at: Vector2) -> void:
+	if RunManager.training:
+		return
 	var s: Dictionary = _store()["stats"]
 	s[AchievementRules.DODGES] = float(s.get(AchievementRules.DODGES, 0.0)) + 1.0
 	check()
@@ -222,6 +227,8 @@ func _on_combo_boosted(_chain: int, level: int) -> void:
 
 
 func _on_reaction_seen(reaction_id: String) -> void:
+	if RunManager.training:
+		return
 	# 반응은 자주 터지니 한 판 반응 수는 10번마다만 달성을 확인한다.
 	_run_reactions += 1
 	var s: Dictionary = _store()["stats"]

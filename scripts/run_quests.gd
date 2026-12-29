@@ -200,7 +200,7 @@ func _on_wave_started(_index: int, _total: int, _wave: WaveData) -> void:
 
 
 func _add(kind: QuestData.Kind, ok: bool = true) -> void:
-	if not _active or quest == null or done or quest.kind != kind or not ok:
+	if RunManager.training or not _active or quest == null or done or quest.kind != kind or not ok:
 		return
 	count += 1
 	SaveManager.data["quests"]["count"] = count

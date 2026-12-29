@@ -1,17 +1,26 @@
-# 0.3.1 패치노트 (itch.io 업데이트 글)
+# 0.4.0 패치노트 (itch.io 업데이트 글)
 
-- Title: `0.3.1 - Balance update`
-- Post type: Minor Update (없으면 가장 비슷한 것)
+0.3.1은 올리지 않고 여기에 합쳤다.
+
+- Title: `0.4.0 - Training room and balance update`
+- Post type: Major Update or Launch
 - 아래 English부터 한국어 끝까지 복사해 붙인다. 버전 제목 줄(#)은 넣지 않는다.
 
 ## English
 
-A balance update. The goal: every weapon should be a fair choice, and later stages should be hard without being crowded.
+A new place to practice combos, and a big balance pass. The goal: every weapon should be a fair choice, and later stages should be hard without being crowded.
+
+**Training room**
+- Open Skills → Loadout and press **Practice** to try your current loadout on training dummies: one on its own and a group of five.
+- A panel shows your damage per second, your best combo multiplier, and the last skill order that landed.
+- Dummies never attack or die. Training gives no gold, items, feats, quest progress or records.
 
 **Weapons**
 - Sword: 35% more health, 15% faster movement, a shorter dodge cooldown (1.6s → 1.3s) and slightly longer dodge protection.
 - Staff: 25% more health, more damage and a shorter dodge cooldown (2.5s → 2.1s).
-- Arcane Scepter deals more damage. Spellblade and Sniper Crossbow deal less.
+- Arcane Scepter: 10% more health and more damage.
+- Spellblade: 20% more health, slightly less damage.
+- Sniper Crossbow deals less damage.
 - The Weapons screen now shows each weapon's health multiplier.
 
 **Skills and runes**
@@ -29,12 +38,19 @@ A balance update. The goal: every weapon should be a fair choice, and later stag
 
 ## 한국어
 
-밸런스 업데이트입니다. 어떤 무기를 골라도 할 만하고, 깊은 단계가 적 수로만 어렵지 않게 맞췄습니다.
+콤보를 연습할 수 있는 곳이 생겼고, 밸런스를 크게 다듬었습니다. 어떤 무기를 골라도 할 만하고, 깊은 단계가 적 수로만 어렵지 않게 맞췄습니다.
+
+**연습장**
+- 스킬 → 장착에서 **연습하기**를 누르면 지금 장착한 스킬을 허수아비에게 써 볼 수 있습니다. 하나와 뭉친 다섯이 있습니다.
+- 초당 대미지, 최고 콤보 배율, 방금 이어진 스킬 순서가 표시됩니다.
+- 허수아비는 공격하지도 죽지도 않습니다. 연습장에서는 재화, 아이템, 업적, 의뢰 횟수, 기록이 쌓이지 않습니다.
 
 **무기**
 - 검: 체력 35% 증가, 이동 속도 15% 증가, 회피 쿨타임 1.6초 → 1.3초, 회피 무적 시간이 조금 길어짐
 - 지팡이: 체력 25% 증가, 대미지 증가, 회피 쿨타임 2.5초 → 2.1초
-- 마도 홀 대미지 증가, 마검과 저격 석궁 대미지 감소
+- 마도 홀: 체력 10% 증가, 대미지 증가
+- 마검: 체력 20% 증가, 대미지 소폭 감소
+- 저격 석궁 대미지 감소
 - 무기 화면에 무기별 체력 배율 표시
 
 **스킬과 룬**

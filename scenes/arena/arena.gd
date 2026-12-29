@@ -120,6 +120,10 @@ func _ready() -> void:
 	Events.wave_started.connect(_on_wave_started)
 	Events.enemy_died.connect(_on_enemy_died)
 	Events.loot_dropped.connect(_on_loot_dropped)
+	if RunManager.training:
+		var room: TrainingRoom = TrainingRoom.new()
+		room.arena = self
+		add_child(room)
 	# 다음 프레임에 알린다: HUD 등 다른 노드가 연결을 마친 뒤 첫 웨이브가 시작되게.
 	Events.arena_ready.emit.call_deferred()
 

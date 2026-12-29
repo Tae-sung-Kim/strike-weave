@@ -104,6 +104,8 @@ func _ready() -> void:
 	_hits = ComboCounter.new(hit_chain_time)
 	hit_label.hide()
 	_on_skill_slots_changed([])
+	if RunManager.training:
+		wave_label.text = "TRAINING_TITLE"
 
 
 ## 오른쪽 아래 구석의 "[Esc] 일시정지"(키 모양 칸 + 글자, 패드면 Start). 마지막에 쓴 장치를 따라 바뀐다.

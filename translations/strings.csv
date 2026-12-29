@@ -943,3 +943,10 @@ GUIDE_HEAD_DROPS,무기 강화별 아이템 드랍,Item drops by weapon level
 GUIDE_DROPS_INTRO,"· 단계·무한 모드: 무기에 비해 낮은 단계는 아이템이 %d%%만 나오고(감소), 더 낮으면 안 나와요.","· Stage and Endless Mode: stages too low for your weapon drop %d%% (reduced), and lower ones nothing."
 GUIDE_DROPS_ROW,"%d강부터:  %d단계 이상 그대로  ·  %d~%d단계 감소","From +%d:  stage %d and up normal  ·  stages %d-%d reduced"
 GUIDE_ELEMENT_SHARD_RUN,"· 고유 속성 스킬 조각: 한 판 %s%%, 안 나온 보스마다 +%s%% (최대 +%s%%), 받으면 처음으로","· Fixed-element shard: %s%% per run, +%s%% per boss without one (up to +%s%%), resets once you receive one"
+ENEMY_TRAINING_DUMMY,허수아비,Training Dummy
+TRAINING_TITLE,연습장,Training
+TRAINING_START,연습하기,Practice
+TRAINING_START_TIP,지금 장착을 저장하고 연습장으로 가요. 보상과 기록은 없어요,Saves this loadout and opens the training room. No rewards or records
+TRAINING_DPS,초당 대미지 %s,Damage per second %s
+TRAINING_BEST,최고 콤보 배율 ×%.1f,Best combo ×%.1f
+TRAINING_ORDER_HINT,스킬을 이어 맞히면 순서가 여기에 나와요,Chain skills to see the order here

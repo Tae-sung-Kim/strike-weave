@@ -34,6 +34,7 @@ signal run_result_ready(result: Dictionary)
 signal run_start_requested
 signal retry_requested
 signal main_menu_requested
+signal training_requested
 ## 일시정지 메뉴: Esc·계속하기 = 전환 요청, 결과 = 멈췄는지(RunManager가 정함). 포기 = 다시 하기(true)·메인으로(false).
 signal pause_requested
 signal pause_changed(paused: bool)

@@ -22,6 +22,8 @@ var quests: RunQuests = RunQuests.new()
 var _quest_dialog: QuestDialog = QuestDialog.new()
 ## 의뢰 고르는 창이 떠 있는 중(다른 화면 전환을 받지 않는다).
 var _asking_quest: bool = false
+## 연습장에 있나. 웨이브·보상·기록·의뢰가 없고, 업적도 세지 않는다.
+var training: bool = false
 var _wave_index: int = 0
 ## 판을 시작한 웨이브(단계 모드는 고른 시작 단계 - 1). 지나온 웨이브 수 = _wave_index - _start_index.
 var _start_index: int = 0
@@ -77,6 +79,7 @@ func _ready() -> void:
 	Events.player_died.connect(_on_player_died)
 	Events.run_start_requested.connect(start_run)
 	Events.retry_requested.connect(start_run)
+	Events.training_requested.connect(start_training)
 	Events.main_menu_requested.connect(_go_to.bind(MENU_SCENE))
 	Events.pause_requested.connect(_on_pause_requested)
 	Events.run_abandoned.connect(_on_run_abandoned)
@@ -122,6 +125,15 @@ func _set_menu_paused(paused: bool) -> void:
 func _on_run_abandoned(retry: bool) -> void:
 	if _ended:
 		return
+	if training:
+		_ended = true
+		# 웨이브가 없어 음악이 새로 시작되지 않는다. 멈춤 때 줄인 소리를 여기서 되돌린다.
+		Events.pause_changed.emit(false)
+		if retry:
+			start_training()
+		else:
+			_go_to(MENU_SCENE)
+		return
 	if mode().endless:
 		_set_menu_paused(false)
 		_end_run(false, &"retry" if retry else &"menu")
@@ -142,6 +154,12 @@ func _on_arena_ready() -> void:
 	_menu_paused = false
 	# 선택 화면 중에 씬이 다시 시작돼도 멈춘 채로 시작하지 않게.
 	get_tree().paused = false
+	if training:
+		_drops.clear()
+		stages.set_zone(null)
+		_slots = RunLoadout.start_slots(RUN, weapon(), Player.SKILL_ACTIONS.size())
+		Events.skill_slots_changed.emit(_slots)
+		return
 	_start_index = stages.begin_stage()
 	_wave_index = _start_index
 	_tier_at_start = SaveManager.get_unlocked_tier(mode())
@@ -294,6 +312,15 @@ func start_run() -> void:
 		if is_instance_valid(focus):
 			focus.grab_focus()
 		return
+	training = false
+	_go_to(ARENA_SCENE)
+
+
+## 연습장으로 간다(허수아비는 Arena가 놓는다).
+func start_training() -> void:
+	if _changing_scene or _asking_quest:
+		return
+	training = true
 	_go_to(ARENA_SCENE)
 
 

@@ -17,7 +17,7 @@ var _pad: bool = false
 
 func _ready() -> void:
 	layer = 20
-	if SaveManager.get_setting("tutorial_done") or RunManager.mode().stage_spec == null:
+	if SaveManager.get_setting("tutorial_done") or RunManager.mode().stage_spec == null or RunManager.training:
 		queue_free()
 		return
 	_panel = PanelContainer.new()

@@ -236,6 +236,13 @@ func _on_apply_pressed() -> void:
 	_refresh()
 
 
+## 지금 장착으로 연습장에 간다. 저장에 실패하면 창에 남는다.
+func _on_training_pressed() -> void:
+	leave()
+	if not visible:
+		Events.training_requested.emit()
+
+
 ## 다른 탭으로 넘어갈 때: 바뀐 게 있으면 적용(저장)하고 닫는다. 저장에 실패하면 열어 둔다(SkillHub가 탭을 그대로 둔다).
 func leave() -> void:
 	if _is_dirty():
@@ -268,6 +275,12 @@ func _build_footer() -> void:
 	close_button.text = cancel_text
 	footer.add_child(_apply_button)
 	footer.move_child(_apply_button, 0)
+	var training_button: Button = Button.new()
+	training_button.text = "TRAINING_START"
+	training_button.tooltip_text = "TRAINING_START_TIP"
+	training_button.custom_minimum_size = close_button.custom_minimum_size
+	training_button.pressed.connect(_on_training_pressed)
+	footer.add_child(training_button)
 
 
 ## 목록(Scroll 안의 List) 위에 탭 줄을 끼운다. 탭을 바꾸면 다시 그린다.
