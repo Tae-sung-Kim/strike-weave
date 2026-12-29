@@ -285,6 +285,7 @@ count = 14
 script = ExtResource("s_theme")
 id = &"rush_swarm"
 min_stage = 2
+max_stage = 35
 entries = Array[ExtResource("s_entry")]([SubResource("en40")])
 
 [sub_resource type="Resource" id="en42"]
@@ -368,22 +369,22 @@ entries = Array[ExtResource("s_entry")]([SubResource("en51"), SubResource("en52"
 
 [sub_resource type="Resource" id="en57"]
 script = ExtResource("s_entry")
-enemy = ExtResource("e_wind_sniper")
+enemy = ExtResource("e_earth_crusher")
 count = 5
 
 [sub_resource type="Resource" id="en58"]
 script = ExtResource("s_entry")
-enemy = ExtResource("e_water_ringer")
-count = 4
+enemy = ExtResource("e_tank")
+count = 5
 
 [sub_resource type="Resource" id="en59"]
 script = ExtResource("s_entry")
-enemy = ExtResource("e_fire_shooter")
-count = 4
+enemy = ExtResource("e_rusher")
+count = 14
 
 [sub_resource type="Resource" id="theme60"]
 script = ExtResource("s_theme")
-id = &"sniper_line"
+id = &"quake_guard"
 min_stage = 18
 entries = Array[ExtResource("s_entry")]([SubResource("en57"), SubResource("en58"), SubResource("en59")])
 
@@ -520,16 +521,52 @@ script = ExtResource("s_entry")
 enemy = ExtResource("e_heavy_shield")
 count = 5
 
+[sub_resource type="Resource" id="en84"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_lightning_blinker")
+count = 2
+
+[sub_resource type="Resource" id="en85"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_wind_sniper")
+count = 3
+
 [sub_resource type="Resource" id="theme_elite"]
 script = ExtResource("s_theme")
 id = &"elite_guard"
 min_stage = 24
-entries = Array[ExtResource("s_entry")]([SubResource("en81"), SubResource("en82")])
+entries = Array[ExtResource("s_entry")]([SubResource("en81"), SubResource("en82"), SubResource("en84"), SubResource("en85")])
+
+[sub_resource type="Resource" id="en86"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_elite_charger")
+count = 5
+
+[sub_resource type="Resource" id="en87"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_poison_shooter")
+count = 9
+
+[sub_resource type="Resource" id="en88"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_water_ringer")
+count = 7
+
+[sub_resource type="Resource" id="en89"]
+script = ExtResource("s_entry")
+enemy = ExtResource("e_lightning_blinker")
+count = 1
+
+[sub_resource type="Resource" id="theme_siege"]
+script = ExtResource("s_theme")
+id = &"venom_siege"
+min_stage = 36
+entries = Array[ExtResource("s_entry")]([SubResource("en86"), SubResource("en87"), SubResource("en88"), SubResource("en89")])
 
 [resource]
 script = ExtResource("s_spec")
 bands = Array[ExtResource("s_band")]([SubResource("band3"), SubResource("band7"), SubResource("band12"), SubResource("band20"), SubResource("band30"), SubResource("band39"), SubResource("band_31"), SubResource("band_41")])
-themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("theme44"), SubResource("theme47"), SubResource("theme50"), SubResource("theme56"), SubResource("theme60"), SubResource("theme_assassin"), SubResource("theme_elite")])
+themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("theme_siege"), SubResource("theme44"), SubResource("theme47"), SubResource("theme50"), SubResource("theme56"), SubResource("theme60"), SubResource("theme_assassin"), SubResource("theme_elite")])
 boss_source = ExtResource("s_boss")
 count_growth = 0.035
 max_alive_base = 14

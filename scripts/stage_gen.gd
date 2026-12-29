@@ -27,7 +27,7 @@ static func theme_for(stage: int, spec: StageSpec) -> StageTheme:
 		return null
 	var eligible: Array[StageTheme] = []
 	for t in spec.themes:
-		if t != null and t.min_stage <= stage:
+		if t != null and t.min_stage <= stage and (t.max_stage <= 0 or stage <= t.max_stage):
 			eligible.append(t)
 	if eligible.is_empty():
 		return null

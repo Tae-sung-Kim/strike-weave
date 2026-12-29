@@ -46,7 +46,7 @@ var skills: Array[SkillData] = []
 
 
 var aim_angle: float = 0.0
-var _pad: PadAim = PadAim.new()
+var _pad: PadAim
 
 ## 무기 능력치 배율 + 강화 단계 보너스(판 시작 때 정함).
 var _move_scale: float = 1.0
@@ -91,6 +91,8 @@ var _pivot_y: float = 0.0
 
 
 func _ready() -> void:
+	# 여기서 만든다: 겉모습만 빌리는 화면(메뉴)은 트리에 넣지 않아 미리 만들면 안 지워진다.
+	_pad = PadAim.new()
 	add_child(_pad)
 	Events.wave_started.connect(_on_wave_started_reset_cooldowns)
 	Events.cooldowns_cut.connect(_on_cooldowns_cut)

@@ -23,6 +23,9 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - Sniper Crossbow deals less damage.
 - The Weapons screen now shows each weapon's health multiplier.
 
+**Stages**
+- Stages 24, 32 and 36 have new enemy line-ups. Stage 36 no longer sends the weak rushers from the early stages.
+
 **Accessories**
 - Attack speed now also shortens skill animations, not only basic attacks, and swings look faster to match. Cooldowns are unchanged.
 - Life steal now heals in proportion to its value. Before, 1% healed as much as 5%, and it healed too much in later stages.
@@ -57,6 +60,9 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - 마검: 체력 20% 증가, 대미지 소폭 감소
 - 저격 석궁 대미지 감소
 - 무기 화면에 무기별 체력 배율 표시
+
+**단계**
+- 24, 32, 36단계의 적 구성이 바뀌었습니다. 36단계에는 초반의 약한 돌격병 떼가 더는 나오지 않습니다.
 
 **장신구**
 - 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 하고, 휘두르는 모습도 그만큼 빨라집니다. 쿨타임은 그대로입니다.

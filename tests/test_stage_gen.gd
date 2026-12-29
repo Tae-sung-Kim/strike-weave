@@ -138,3 +138,13 @@ func test_power_does_not_outrun_weapon_upgrades() -> void:
 	for pair: Array in [[22, 12], [30, 15], [40, 18], [50, 20]]:
 		var weapon: float = WeaponUpgrade.enemy_power(sword, pair[1])
 		assert_lt(StageGen.power(pair[0], spec), weapon * 1.6, "%d단계와 +%d" % pair)
+
+
+func test_weak_rush_theme_is_replaced_from_stage_36() -> void:
+	assert_eq(StageGen.theme_for(24, spec).id, &"quake_guard")
+	assert_eq(StageGen.theme_for(36, spec).id, &"venom_siege")
+	for stage in range(36, 120, spec.theme_every):
+		assert_ne(StageGen.theme_for(stage, spec).id, &"rush_swarm", "%d단계" % stage)
+	# 바꿔 끼운 것이라 뒤 순서는 밀리지 않는다.
+	assert_eq(StageGen.theme_for(48, spec).id, &"tank_wall")
+	assert_eq(StageGen.theme_for(52, spec).id, &"elemental_horde")
