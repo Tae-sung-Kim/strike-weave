@@ -18,13 +18,10 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 **Weapons**
 - Sword: 35% more health, 15% faster movement, a shorter dodge cooldown (1.6s → 1.3s) and slightly longer dodge protection.
 - Staff: 25% more health, more damage and a shorter dodge cooldown (2.5s → 2.1s).
-- Arcane Scepter: 10% more health and more damage.
-- Spellblade: 20% more health, slightly less damage.
+- Arcane Scepter: 20% more health and more damage.
+- Spellblade: 10% more health, slightly less damage.
 - Sniper Crossbow deals less damage.
 - The Weapons screen now shows each weapon's health multiplier.
-
-**Stages**
-- Stages 24, 32 and 36 have new enemy line-ups. Stage 36 no longer sends the weak rushers from the early stages.
 
 **Accessories**
 - Attack speed now also shortens skill animations, not only basic attacks, and swings look faster to match. Cooldowns are unchanged.
@@ -36,6 +33,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - Volcano runes now only burn. They used to set off reactions by themselves and were far ahead of every other rune.
 
 **Stages and bosses**
+- Stages 24, 32 and 36 have new enemy line-ups. Stage 36 no longer sends the weak rushers from the early stages.
 - Fewer enemies in later stages. The number grows more slowly with each stage.
 - Themed stages from stage 22 on have more enemies.
 - Bosses from stage 20 on have 50-90% more health, so you get to see their whole fight. The stage 10 boss is unchanged.
@@ -56,13 +54,10 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 **무기**
 - 검: 체력 35% 증가, 이동 속도 15% 증가, 회피 쿨타임 1.6초 → 1.3초, 회피 무적 시간이 조금 길어짐
 - 지팡이: 체력 25% 증가, 대미지 증가, 회피 쿨타임 2.5초 → 2.1초
-- 마도 홀: 체력 10% 증가, 대미지 증가
-- 마검: 체력 20% 증가, 대미지 소폭 감소
+- 마도 홀: 체력 20% 증가, 대미지 증가
+- 마검: 체력 10% 증가, 대미지 소폭 감소
 - 저격 석궁 대미지 감소
 - 무기 화면에 무기별 체력 배율 표시
-
-**단계**
-- 24, 32, 36단계의 적 구성이 바뀌었습니다. 36단계에는 초반의 약한 돌격병 떼가 더는 나오지 않습니다.
 
 **장신구**
 - 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 하고, 휘두르는 모습도 그만큼 빨라집니다. 쿨타임은 그대로입니다.
@@ -74,6 +69,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - 화산 룬은 이제 화상만 겁니다. 혼자서 반응을 일으켜 다른 룬보다 훨씬 셌습니다.
 
 **단계와 보스**
+- 24, 32, 36단계의 적 구성이 바뀌었습니다. 36단계에는 초반의 약한 돌격병 떼가 더는 나오지 않습니다.
 - 깊은 단계의 적 수 감소(단계마다 늘어나는 수가 줄어듦)
 - 22단계부터 테마 단계의 적 수 증가
 - 20단계부터 보스 체력 50~90% 증가. 10단계 보스는 그대로입니다.
