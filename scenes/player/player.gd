@@ -232,6 +232,7 @@ func _read_skill_input() -> void:
 			Events.skill_used.emit(i, skills[i].cooldown)
 			mover.clear()
 			motion_fx.lunge(aim_angle, skills[i].lunge_distance)  # 도약이면 leap_started에서 끊긴다
+			caster.effects.speed = _skill_scale
 			_begin_motion(_skill_time(caster.use(skills[i], aim_angle), skills[i]), skills[i])
 			return
 
@@ -242,6 +243,7 @@ func _read_basic_input() -> void:
 		Events.basic_attack_used.emit()
 		mover.clear()
 		motion_fx.lunge(aim_angle, weapon.basic_attack.lunge_distance)
+		caster.effects.speed = _attack_scale
 		_begin_motion(caster.use(weapon.basic_attack, aim_angle) / _attack_scale, weapon.basic_attack)
 
 

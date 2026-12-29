@@ -37,8 +37,24 @@ func test_dummies_stay_and_never_die() -> void:
 	await wait_physics_frames(10)
 	assert_false(one.is_dead())
 	assert_eq(one.global_position, home, "밀려나지 않는다")
-	assert_eq(_arena.player.health._hp, _arena.player.health.max_hp, "공격하지 않는다")
+	assert_eq(_arena.player.health._hp, _arena.player.health.max_hp, "맞아도 체력이 줄지 않는다")
 	assert_eq(_arena.map_nodes.size(), 0, "기둥이 없다")
+
+
+func test_dummies_attack_without_damage() -> void:
+	var player: Player = _arena.player
+	var hits: Array = []
+	player.health.damaged.connect(hits.append)
+	# 왼쪽 허수아비 옆(내려찍기 범위): 내려찍기에 맞는다.
+	player.global_position = _dummies()[0].global_position + Vector2(-25, 0)
+	await wait_physics_frames(70)
+	assert_gt(hits.size(), 0, "근접 공격에 맞는다")
+	# 멀리 서 있으면 쏘는 허수아비의 화살이 날아온다.
+	hits.clear()
+	player.global_position = Vector2(330, 160)
+	await wait_physics_frames(200)
+	assert_gt(hits.size(), 0, "원거리 공격에 맞는다")
+	assert_eq(player.health._hp, player.health.max_hp, "대미지는 없다")
 
 
 func test_nothing_is_recorded() -> void:

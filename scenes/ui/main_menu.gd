@@ -57,6 +57,7 @@ var _stage_ready: bool = false
 var _version_label: Label
 ## 배치·꾸밈·방향키 연결.
 var _decor: MenuDecor = MenuDecor.new(self)
+@onready var training_button: Button = $Buttons/Training
 @onready var settings_button: Button = $Buttons/Settings
 @onready var records_button: Button = $Buttons/Records
 @onready var guide_button: Button = $Buttons/Guide
@@ -101,6 +102,7 @@ func _ready() -> void:
 	stage_prev.pressed.connect(_change_stage.bind(-1))
 	stage_next.pressed.connect(_change_stage.bind(1))
 	start_button.pressed.connect(Events.run_start_requested.emit)
+	training_button.pressed.connect(Events.training_requested.emit)
 	quit_button.pressed.connect(get_tree().quit)
 	_link(weapon_button, weapon_screen.open, weapon_screen.closed)
 	add_child(_skill_hub)
@@ -291,4 +293,4 @@ func _show_endless_row() -> void:
 
 ## 방향키 이동: 줄(시작 / 모드 / 난이도 / 단계 / 준비 메뉴 / 설정·종료)마다 한 칸씩 위아래로 움직인다. 모드·난이도 줄은 좌우 키가 값을 바꾼다.
 func _link_focus() -> void:
-	_decor.link_rows([[start_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]])
+	_decor.link_rows([[start_button, training_button], [_mode_focus], [_tier_focus], [_stage_focus], [weapon_button, look_button, skills_button], [guide_button, achievements_button, records_button, settings_button, quit_button]])

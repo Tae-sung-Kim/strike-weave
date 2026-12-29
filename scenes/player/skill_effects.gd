@@ -20,6 +20,8 @@ const FULL_HALF_ANGLE: float = PI * 0.9998
 @export var slash_segments: int = 8
 ## 휘두르는 시간 = motion_time × 이 비율. 나머지 시간은 사라지기만 한다.
 @export var swing_time_ratio: float = 0.5
+## 공격 속도 배율: 휘두르기·베기 그림을 줄어든 동작 시간에 맞춘다. Player가 공격할 때마다 넣는다.
+var speed: float = 1.0
 @export var spin_segments: int = 24
 ## 회전 베기 면의 투명도 배율.
 @export_range(0.0, 1.0) var spin_fill_alpha: float = 0.25
@@ -140,23 +142,25 @@ func play_slash(skill: SkillData, area_mult: float = 1.0) -> void:
 	var swing: float = deg_to_rad(swing_angle_deg) * _side
 	var excl: bool = skill.is_exclusive()
 	_start_effect(skill, _make_fan(skill.area * area_mult * 2.0, deg_to_rad(skill.slash_half_angle_deg if skill.slash_half_angle_deg > 0.0 else (exclusive_half_angle_deg if excl else slash_half_angle_deg)), slash_segments, skill.slash_apex if skill.slash_apex >= 0.0 else (exclusive_apex if excl else 0.0)), -swing)
-	var swing_time: float = skill.motion_time * swing_time_ratio
+	var motion: float = skill.motion_time / speed
+	var swing_time: float = motion * swing_time_ratio
 	_slash_tween.tween_property(slash_effect, "rotation", swing, swing_time)
 	if skill.motion == SkillData.Motion.THRUST:
-		hand_motion.thrust(swing_time, skill.motion_time - swing_time)
+		hand_motion.thrust(swing_time, motion - swing_time)
 	else:
-		hand_motion.swing(_side, swing_time, skill.motion_time - swing_time, skill.windup_time if skill.hit_strength != SkillData.HitStrength.LIGHT else 0.0)
-	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+		hand_motion.swing(_side, swing_time, motion - swing_time, skill.windup_time if skill.hit_strength != SkillData.HitStrength.LIGHT else 0.0)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, motion)
 	_slash_tween.tween_callback(slash_effect.hide)
 
 
 ## 회전 베기: 내 주변 원이 한 바퀴 돌며 사라진다(pivot 회전을 상쇄하지 않아도 원이라 같아 보인다).
 func play_spin(skill: SkillData, area_mult: float = 1.0) -> void:
 	_start_effect(skill, _make_blades(skill.area * area_mult, skill.spin_blades if skill.spin_blades > 1 else exclusive_spin_blades, exclusive_spin_depth, exclusive_spin_segments) if skill.is_exclusive() or skill.spin_blades > 1 else _make_fan(skill.area * area_mult, PI, spin_segments), 0.0)
-	var swing_time: float = skill.motion_time * swing_time_ratio
+	var motion: float = skill.motion_time / speed
+	var swing_time: float = motion * swing_time_ratio
 	_slash_tween.tween_property(slash_effect, "rotation", TAU, swing_time)
-	hand_motion.spin(swing_time, skill.motion_time - swing_time)
-	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, skill.motion_time)
+	hand_motion.spin(swing_time, motion - swing_time)
+	_slash_tween.parallel().tween_property(slash_effect, "modulate:a", 0.0, motion)
 	_slash_tween.tween_callback(slash_effect.hide)
 
 
@@ -297,7 +301,7 @@ func _start_effect(skill: SkillData, polygon: PackedVector2Array, start_rotation
 		_shape_tween.tween_method(func(t: float) -> void:
 			for shader in shaders:
 				shader.set_shader_parameter("progress", t)
-				shader.set_shader_parameter("opacity", alpha * (1.0 - smoothstep(material_fade_from, 1.0, t))), 0.0, 1.0, skill.motion_time)
+				shader.set_shader_parameter("opacity", alpha * (1.0 - smoothstep(material_fade_from, 1.0, t))), 0.0, 1.0, skill.motion_time / speed)
 
 
 ## 부채꼴 호(arc)의 점마다 바깥쪽으로 파티클을 뿜는다. 씬마다 하나 만들어 parent(기본은 부채꼴) 자식으로 두고 다시 쓴다.

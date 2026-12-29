@@ -11,9 +11,9 @@
 A new place to practice combos, and a big balance pass. The goal: every weapon should be a fair choice, and later stages should be hard without being crowded.
 
 **Training room**
-- Open Skills → Loadout and press **Practice** to try your current loadout on training dummies: one on its own and a group of five.
+- Press **Training** on the main menu (or **Practice** in Skills → Loadout) to try your current loadout on training dummies: one on its own and a group of five.
 - A panel shows your damage per second, your best combo multiplier, and the last skill order that landed.
-- Dummies never attack or die. Training gives no gold, items, feats, quest progress or records.
+- Dummies use a melee slam and a ranged shot that deal no damage, so you can practice dodging. They never die. Training gives no gold, items, feats, quest progress or records.
 
 **Weapons**
 - Sword: 35% more health, 15% faster movement, a shorter dodge cooldown (1.6s → 1.3s) and slightly longer dodge protection.
@@ -24,7 +24,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - The Weapons screen now shows each weapon's health multiplier.
 
 **Accessories**
-- Attack speed now also shortens skill animations, not only basic attacks. Cooldowns are unchanged.
+- Attack speed now also shortens skill animations, not only basic attacks, and swings look faster to match. Cooldowns are unchanged.
 - Life steal now heals in proportion to its value. Before, 1% healed as much as 5%, and it healed too much in later stages.
 - Fusing better accessories now raises the lowest main stat the result can get. Bonus options are still random.
 
@@ -46,9 +46,9 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 콤보를 연습할 수 있는 곳이 생겼고, 밸런스를 크게 다듬었습니다. 어떤 무기를 골라도 할 만하고, 깊은 단계가 적 수로만 어렵지 않게 맞췄습니다.
 
 **연습장**
-- 스킬 → 장착에서 **연습하기**를 누르면 지금 장착한 스킬을 허수아비에게 써 볼 수 있습니다. 하나와 뭉친 다섯이 있습니다.
+- 메인 화면의 **연습장**(또는 스킬 → 장착의 **연습하기**)을 누르면 지금 장착한 스킬을 허수아비에게 써 볼 수 있습니다. 하나와 뭉친 다섯이 있습니다.
 - 초당 대미지, 최고 콤보 배율, 방금 이어진 스킬 순서가 표시됩니다.
-- 허수아비는 공격하지도 죽지도 않습니다. 연습장에서는 재화, 아이템, 업적, 의뢰 횟수, 기록이 쌓이지 않습니다.
+- 허수아비는 내려찍기와 쏘기로 공격하지만 대미지가 없어서 회피를 연습할 수 있습니다. 죽지는 않습니다. 연습장에서는 재화, 아이템, 업적, 의뢰 횟수, 기록이 쌓이지 않습니다.
 
 **무기**
 - 검: 체력 35% 증가, 이동 속도 15% 증가, 회피 쿨타임 1.6초 → 1.3초, 회피 무적 시간이 조금 길어짐
@@ -59,7 +59,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - 무기 화면에 무기별 체력 배율 표시
 
 **장신구**
-- 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 합니다. 쿨타임은 그대로입니다.
+- 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 하고, 휘두르는 모습도 그만큼 빨라집니다. 쿨타임은 그대로입니다.
 - 흡혈이 수치에 비례해서 회복합니다. 전에는 1%와 5%의 회복량이 같았고, 깊은 단계에서 너무 많이 회복했습니다.
 - 좋은 장신구를 조합할수록 결과의 기본 능력치 최소값이 올라갑니다. 추가 옵션은 그대로 랜덤입니다.
 

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_dummy.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/training_shot.tres" id="3_attack"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"training_dummy_archer"
+display_name = "ENEMY_TRAINING_DUMMY"
+max_hp = 100000000
+move_speed = 0.0
+contact_damage = 0
+knockback_resist = 1.0
+scene = ExtResource("2_scene")
+attack = ExtResource("3_attack")
+tint = Color(0.7, 0.85, 1, 1)
+element = &""
