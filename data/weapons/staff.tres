@@ -20,6 +20,7 @@ unlock_cost = 300
 move_speed_scale = 0.9
 attack_speed_scale = 1.2
 damage_scale = 1.35
+max_hp_scale = 1.25
 dodge_kind = 2
 dodge_speed = 1100.0
 dodge_time = 0.08
