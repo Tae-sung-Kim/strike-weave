@@ -3,7 +3,7 @@ extends RefCounted
 # 책임: 적 몸(Body) 얼굴·장식을 속성에 맞게 바꾼다. 불·번개·땅 = 사나운 얼굴 + 장식, 물·바람 = 동글동글 귀여운 얼굴. 속성 없는 적은 씬 그대로.
 # 풀에서 다시 꺼낼 때마다 apply()를 부른다. 바꾼 부분의 원래 모양을 기억해 두었다가 되돌린다. 모든 도형이 몸 재질을 써서 피격 번쩍임을 같이 받는다.
 
-const FACE_PARTS: Array[String] = ["Mouth", "FangL", "FangR", "Brow", "Shine", "Crack", "HornL", "HornR"]
+const FACE_PARTS: Array[String] = ["Mouth", "FangL", "FangR", "Brow", "Shine", "Crack", "HornL", "HornR", "BrowL", "BrowR"]
 const EYE_PARTS: Array[String] = ["Eye", "EyeL", "EyeR", "Pupil", "PupilL", "PupilR", "Shine", "ShineL", "ShineR"]
 const CUTE: Array[StringName] = [&"water", &"wind"]
 const FIERCE: Array[StringName] = [&"fire", &"lightning", &"earth", &"poison"]
@@ -29,12 +29,23 @@ func apply(element: StringName) -> void:
 	for key in _groups:
 		(_groups[key] as Node2D).visible = key == element
 	if element in CUTE:
-		_make_cute()
-	elif not element in FIERCE:
+		if _can_be_cute():
+			_make_cute()
+	elif element in FIERCE:
+		# 장식에 눈썹이 있으므로 원래 눈썹은 숨긴다(두 겹 방지).
+		for part_name in ["BrowL", "BrowR"]:
+			if _part(part_name) != null:
+				_part(part_name).visible = false
+	else:
 		return
 	if not _groups.has(element):
 		_groups[element] = _build_decor(element)
 	(_groups[element] as Node2D).visible = true
+
+
+## 눈동자가 있어야 동글동글한 눈을 만들 수 있다. 빛나는 눈만 있는 몸(갑옷·짐승 보스)은 원래 얼굴을 지킨다.
+func _can_be_cute() -> bool:
+	return _part("Pupil") != null or _part("PupilL") != null
 
 
 func _part(part_name: String) -> Polygon2D:
@@ -129,13 +140,15 @@ func _build_decor(element: StringName) -> Node2D:
 			_add(group, [Vector2(6.4, -5.4), Vector2(5.6, -6.8), Vector2(0.8, -4.2), Vector2(0.8, -2.6)], Color(0.1, 0.2, 0.04))
 		&"water":
 			_add(group, [Vector2(0, -14.5), Vector2(2.4, -10), Vector2(2.6, -8.2), Vector2(1.2, -6.8), Vector2(-1.2, -6.8), Vector2(-2.6, -8.2), Vector2(-2.4, -10)], Color(0.85, 0.97, 1.0))
-			_add(group, _circle(Vector2(-5.2, 2.8), 1.6), Color(1.0, 0.6, 0.75, 0.7))
-			_add(group, _circle(Vector2(5.2, 2.8), 1.6), Color(1.0, 0.6, 0.75, 0.7))
+			if _can_be_cute():
+				_add(group, _circle(Vector2(-5.2, 2.8), 1.6), Color(1.0, 0.6, 0.75, 0.7))
+				_add(group, _circle(Vector2(5.2, 2.8), 1.6), Color(1.0, 0.6, 0.75, 0.7))
 		&"wind":
 			_add(group, [Vector2(0, -7), Vector2(-5, -12.5), Vector2(-6.5, -9), Vector2(-3, -7)], Color(0.75, 1.0, 0.65))
 			_add(group, [Vector2(0.5, -7), Vector2(5.5, -13), Vector2(6.8, -9.5), Vector2(3, -7)], Color(0.6, 0.95, 0.55))
-			_add(group, _circle(Vector2(-5.2, 2.8), 1.6), Color(1.0, 0.7, 0.8, 0.7))
-			_add(group, _circle(Vector2(5.2, 2.8), 1.6), Color(1.0, 0.7, 0.8, 0.7))
+			if _can_be_cute():
+				_add(group, _circle(Vector2(-5.2, 2.8), 1.6), Color(1.0, 0.7, 0.8, 0.7))
+				_add(group, _circle(Vector2(5.2, 2.8), 1.6), Color(1.0, 0.7, 0.8, 0.7))
 	return group
 
 
