@@ -241,7 +241,7 @@ WEAPON_BOW_TRAIT,사격 숙련,Shot Mastery
 WEAPON_STAFF_DESC,느리지만 한 방이 센 마법 무기.,A slow but hard-hitting magic weapon.
 WEAPON_STAFF_TRAIT,집중,Focus
 WEAPON_TRAIT_DESC,%s 스킬 대미지 +%d%%,%s skill damage +%d%%
-WEAPON_STAT_SCALES,공격력·공속·이속,Atk · Spd · Move
+WEAPON_STAT_SCALES,공격력·공속·이속·체력,Atk · Spd · Move · HP
 WEAPON_FOCUS_DESC,같은 적을 이어 맞힐수록 대미지 +%d%% (최대 +%d%%),Same target in a row: +%d%% each (max +%d%%)
 HUD_FOCUS,집중 ×%d  +%d%%,Focus ×%d  +%d%%
 WEAPON_BONUS_CHAIN,콤보 제한 시간 +%s초,Combo window +%ss

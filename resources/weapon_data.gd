@@ -15,10 +15,11 @@ enum DodgeKind { ROLL, BACKSTEP, BLINK }
 ## 판 밖에서 재화로 사는 값(0 = 처음부터 가짐).
 @export var unlock_cost: int = 0
 @export_group("Stats")
-## 무기별 능력치 배율(검 = 1). 이동 속도, 평타 속도(평타 모션 시간만 나눔), 대미지.
+## 무기별 능력치 배율. 이동 속도, 평타 속도(평타 모션 시간만 나눔), 대미지, 최대 체력.
 @export var move_speed_scale: float = 1.0
 @export var attack_speed_scale: float = 1.0
 @export var damage_scale: float = 1.0
+@export var max_hp_scale: float = 1.0
 @export_group("Dodge")
 @export var dodge_kind: DodgeKind = DodgeKind.ROLL
 @export var dodge_speed: float = 360.0

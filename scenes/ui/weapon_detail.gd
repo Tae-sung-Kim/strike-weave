@@ -97,7 +97,7 @@ func show_weapon(weapon: WeaponData, owned: bool, level: int, cost: int, currenc
 	_clear(_next_grid)
 	if owned:
 		_add_row(detail_grid, stat_damage, str(WeaponUpgrade.damage(weapon, level)) if cost < 0 else "%d → %d" % [WeaponUpgrade.damage(weapon, level), WeaponUpgrade.damage(weapon, level + 1)], Color.WHITE)
-	_add_row(detail_grid, stat_scales, "×%.2f · ×%.2f · ×%.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale], Color.WHITE)
+	_add_row(detail_grid, stat_scales, "%.2f · %.2f · %.2f · %.2f" % [weapon.damage_scale, weapon.attack_speed_scale, weapon.move_speed_scale, weapon.max_hp_scale], Color.WHITE)
 	_add_row(detail_grid, stat_dodge, "%s · %s" % [tr(DodgeRule.name_key(weapon.dodge_kind)), tr(dodge_format) % weapon.dodge_cooldown], Color.WHITE)
 	_desc_label.text = tr(weapon.description)
 	var fuse_recipe: WeaponRecipe = WeaponFusion.find_for(run.weapon_recipes, weapon)
