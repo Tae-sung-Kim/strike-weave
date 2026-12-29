@@ -45,10 +45,14 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 
 **Interface**
 - New mouse cursors: a bladed crosshair in battle and a spearhead pointer in menus.
+- New game icon.
 
 **Fixes**
 - Enemies could get stuck when they walked straight into a pillar.
 - Feat pop-ups no longer cover the boss health bar.
+- Some bosses had blank white eyes in water and wind zones, or two pairs of eyebrows in other zones.
+- Hair no longer sticks out through hats.
+- Long skill names were cut off in the loadout, and some English text was cut off in the Records window.
 
 ## 한국어
 
@@ -89,7 +93,11 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 
 **화면**
 - 마우스 커서가 바뀌었습니다. 전투 중에는 창날 조준점, 메뉴에서는 창촉 화살표입니다.
+- 게임 아이콘이 바뀌었습니다.
 
 **수정**
 - 적이 기둥에 정면으로 부딪히면 걸리던 문제
 - 업적 알림이 보스 체력 막대를 가리던 문제
+- 일부 보스의 눈이 물·바람 지역에서 하얗게 비어 보이거나, 다른 지역에서 눈썹이 두 겹으로 보이던 문제
+- 머리카락이 모자를 뚫고 나오던 문제
+- 장착 화면에서 긴 스킬 이름이 잘리고, 기록 창에서 일부 영어 글자가 잘리던 문제
