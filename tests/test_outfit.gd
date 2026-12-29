@@ -258,3 +258,24 @@ func test_back_glow_surrounds_every_weapon_shape() -> void:
 		assert_almost_eq(glow.get_center(), blade.get_center(), Vector2(1.5, 1.5), "%s 빛이 무기 가운데와 맞는다" % id)
 		assert_true(glow.encloses(blade), "%s 빛이 무기를 감싼다" % id)
 		assert_eq(visual._tips().size(), 2 if id in ["bow", "sniper"] else 1, id)
+
+
+func test_hair_stays_under_weapon_hat() -> void:
+	var player: Node = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	var outfit: PlayerOutfit = player.get_node("PlayerOutfit")
+	var run: RunData = load("res://data/waves/run_default.tres")
+	for hair in LookSelect.of_slot(run.looks, LookData.Slot.HAIR):
+		outfit.apply(_weapon("default").outfit, LookSelect.parts(run.looks, {"hair": String(hair.id)}))
+		assert_gte(_front_top(outfit), PlayerOutfit.HAT_EDGE_Y - 0.001, "%s: 모자 위로 솟지 않는다" % hair.id)
+	outfit.apply(_weapon("default").outfit, LookSelect.parts(run.looks, {"hair": "bun", "headgear": "headband"}))
+	assert_lt(_front_top(outfit), -7.0, "모자를 벗으면 올림머리가 다시 보인다")
+
+
+func _front_top(outfit: PlayerOutfit) -> float:
+	var top: float = INF
+	for front in outfit._fronts:
+		if front.visible:
+			for p in front.polygon:
+				top = minf(top, p.y)
+	return top

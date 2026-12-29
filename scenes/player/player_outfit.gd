@@ -21,6 +21,8 @@ const HEM_Y: float = 8.0
 ## 머리쓰개를 쓸 때 정수리를 덮는 머리카락 도형(얼굴 위), 머리 외형이 없을 때 색.
 const HAIR_CAP: PackedVector2Array = [Vector2(-3.7, -1.6), Vector2(-3.9, -3.4), Vector2(-2.8, -4.9), Vector2(-1, -5.5), Vector2(1, -5.5), Vector2(2.8, -4.9), Vector2(3.9, -3.4), Vector2(3.7, -1.6), Vector2(2.6, -2.6), Vector2(-2.6, -2.6)]
 const HAIR_DEFAULT: Color = Color(0.3, 0.2, 0.14)
+## 기본 모자 밑단 높이. 이보다 위의 앞머리는 모자에 가려진다.
+const HAT_EDGE_Y: float = -3.4
 ## 눈 가운데(오른쪽 눈 기준, 왼쪽은 x를 뒤집음).
 const EYE_CENTER: Vector2 = Vector2(1.72, -0.78)
 
@@ -106,7 +108,7 @@ func apply(outfit: OutfitData, looks: Array[LookData] = []) -> void:
 		hands.append(grip)
 	Gear.dress(body, looks, hands, [body.get_node("FootL") as Polygon2D, body.get_node("FootR") as Polygon2D])
 	_scale_eyes(looks)
-	_show_fronts(looks)
+	_show_fronts(looks, not bare)
 	# 옷·머리가 바뀌었으니 입체감(그라데이션·빛 선)을 다시 칠한다.
 	Detail.refresh(body, false)
 	Detail.shade_children(_head, _head_rect())
@@ -167,6 +169,16 @@ func _show_hat(on: bool, looks: Array[LookData]) -> void:
 	_place_before(_cap, _face)
 
 
+## 모자 밑단(HAT_EDGE_Y) 위로 솟은 점을 밑단에 맞춘다. 통째로 위에 있으면 빈 도형.
+func _under_hat(points: PackedVector2Array) -> PackedVector2Array:
+	var out: PackedVector2Array = []
+	var seen: bool = false
+	for p in points:
+		seen = seen or p.y > HAT_EDGE_Y
+		out.append(Vector2(p.x, maxf(p.y, HAT_EDGE_Y)))
+	return out if seen else PackedVector2Array()
+
+
 ## 성별 눈 크기: 눈 도형마다 제 눈 가운데를 기준으로 키우거나 줄인다(깜빡임은 Eyes 노드가 따로 한다).
 func _scale_eyes(looks: Array[LookData]) -> void:
 	var s: Vector2 = Vector2.ONE
@@ -214,8 +226,8 @@ func _head_rect() -> Rect2:
 	return rect
 
 
-## 얼굴 앞 도형(앞머리·속눈썹 등)은 몸 자식의 맨 뒤(눈 위)에 둔다.
-func _show_fronts(looks: Array[LookData]) -> void:
+## 얼굴 앞 도형(앞머리·속눈썹 등)은 몸 자식의 맨 뒤(눈 위)에 둔다. 기본 모자를 쓰면 모자 위로 솟는 머리카락은 눌러 숨긴다.
+func _show_fronts(looks: Array[LookData], hat_on: bool) -> void:
 	var polys: Array[PackedVector2Array] = []
 	var colors: PackedColorArray = PackedColorArray()
 	var lined: Array[bool] = []
@@ -224,7 +236,12 @@ func _show_fronts(looks: Array[LookData]) -> void:
 	ordered.append_array(looks.filter(func(l: LookData) -> bool: return l.slot == LookData.Slot.GENDER))
 	for look in ordered:
 		for i in look.front_polygons.size():
-			polys.append(look.front_polygons[i])
+			var points: PackedVector2Array = look.front_polygons[i]
+			if hat_on and look.slot == LookData.Slot.HAIR:
+				points = _under_hat(points)
+				if points.is_empty():
+					continue
+			polys.append(points)
 			colors.append(look.front_colors[i] if i < look.front_colors.size() else Color.WHITE)
 			# 장식·머리쓰개 등은 외곽선을 둘러 얼굴 위에서도 또렷하게. 앞머리·성별 얼굴은 선 없이.
 			lined.append(look.slot != LookData.Slot.GENDER and look.slot != LookData.Slot.HAIR)

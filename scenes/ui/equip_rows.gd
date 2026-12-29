@@ -1,6 +1,10 @@
 extends RefCounted
 # 책임: EquipScreen의 줄·칸을 만든다(스킬 칸, 스킬 줄, 룬 줄, "룬 빼기" 줄, 안내 글). 상태(고른 칸, 편집 중인 장착)와 설정은 EquipScreen(s)이 가진다.
 
+## 스킬 칸에서 한 줄에 안 들어가는 이름의 글자 크기와 버튼 좌우 여백 합(px).
+const LONG_NAME_FONT: int = 9
+const SLOT_PADDING: float = 16.0
+
 var s: EquipScreen
 
 
@@ -24,10 +28,16 @@ func make_slot(i: int, skills: Array[SkillData]) -> Button:
 	button.clip_text = true
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", s.font_size)
 	var slot_rune: ElementData = _find_rune(s.entries[i]["rune"]) if skill != null and s.entries[i]["rune"] != "" else null
 	if slot_rune != null:
 		button.text = "%s  %s" % [_key_text(Player.SKILL_ACTIONS[i]), skill.with_element(slot_rune).title()]
+	# 긴 이름(영어)은 잘리지 않게 작은 글자로 단어마다 줄을 바꾼다.
+	var font: Font = s.get_node("Root").get_theme_font("font", "Button")
+	var width: float = s.slot_size.x - SLOT_PADDING
+	var long_name: bool = font.get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x > width
+	button.add_theme_font_size_override("font_size", LONG_NAME_FONT if long_name else s.font_size)
+	if long_name:
+		button.text = TextWrap.wrap_words(button.text, font, LONG_NAME_FONT, width)
 	button.tooltip_text = _info_with_rune(skill, slot_rune)
 	s.tip.bind(button, button.tooltip_text)
 	if i == s.selected:

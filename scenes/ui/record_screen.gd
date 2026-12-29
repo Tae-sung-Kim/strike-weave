@@ -92,7 +92,7 @@ func _row_card(rank: int, entry: Dictionary, is_stage_mode: bool) -> PanelContai
 	style.content_margin_bottom = 3.0
 	card.add_theme_stylebox_override("panel", style)
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 8)
 	card.add_child(row)
 	var progress: String = tr("RECORD_UNIT_STAGE" if is_stage_mode else "RECORD_UNIT_BOSS") % entry["progress"]
 	var tier_text: String = tr("RECORD_TIER_BASE") if entry["tier"] == 0 else tr("RECORD_TIER" if is_stage_mode else "RECORD_TIER_RUSH") % entry["tier"]

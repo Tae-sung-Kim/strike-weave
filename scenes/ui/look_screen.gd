@@ -69,6 +69,8 @@ func open() -> void:
 	_update_preview()
 	if _picker.first() != null:
 		_picker.first().grab_focus()
+	# 포커스를 따라 목록이 내려가 맨 위 부위 이름이 가려지지 않게.
+	_options.set_deferred("scroll_vertical", 0)
 
 
 func close() -> void:
