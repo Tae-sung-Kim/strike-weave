@@ -26,6 +26,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 **Accessories**
 - Attack speed now also shortens skill animations, not only basic attacks. Cooldowns are unchanged.
 - Life steal now heals in proportion to its value. Before, 1% healed as much as 5%, and it healed too much in later stages.
+- Fusing better accessories now raises the lowest main stat the result can get. Bonus options are still random.
 
 **Skills and runes**
 - 19 skills adjusted so that no single skill is far ahead of the others. Stronger: Blizzard, Thunderstorm, Quintet Shot and more. Weaker: Meteor, Comet, Starfall, Hellfire Cleave and more.
@@ -60,6 +61,7 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 **장신구**
 - 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 합니다. 쿨타임은 그대로입니다.
 - 흡혈이 수치에 비례해서 회복합니다. 전에는 1%와 5%의 회복량이 같았고, 깊은 단계에서 너무 많이 회복했습니다.
+- 좋은 장신구를 조합할수록 결과의 기본 능력치 최소값이 올라갑니다. 추가 옵션은 그대로 랜덤입니다.
 
 **스킬과 룬**
 - 한 스킬만 유난히 세지 않도록 스킬 19개 조정. 강해짐: 블리자드, 썬더스톰, 오연사 등. 약해짐: 메테오, 혜성, 별똥비, 업화 일섬 등

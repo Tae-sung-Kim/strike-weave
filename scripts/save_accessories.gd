@@ -87,17 +87,19 @@ func can_fuse(uids: Array, defs: Array[AccessoryData]) -> bool:
 	return true
 
 
-## 같은 부위 fuse_count개를 넣어 같은 부위 새 장신구 하나를 만든다(옵션 1~2개, 재료가 모두 보스 전리품이면 전리품).
+## 같은 부위 fuse_count개를 넣어 같은 부위 새 장신구 하나를 만든다(옵션 1~2개, 재료가 모두 보스 전리품이면 전리품). 재료 수치가 좋을수록 기본 능력치 하한이 오른다.
 ## 만든 낱개(못 하면 빈 값).
 func fuse(uids: Array, defs: Array[AccessoryData]) -> Dictionary:
 	if not can_fuse(uids, defs):
 		return {}
 	var trophy: bool = true
+	var roll_sum: float = 0.0
 	var slot: AccessoryData.Slot = AccessoryData.Slot.EARRING
 	for uid in uids:
 		var it: Dictionary = AccessoryItems.find(items(), uid)
 		var def: AccessoryData = AccessoryBonus.find(defs, it["id"])
 		trophy = trophy and def.boss_trophy
+		roll_sum += it["roll"]
 		slot = def.slot
 	var pool: Array[AccessoryData] = AccessoryItems.fuse_pool(defs, slot, trophy)
 	if pool.is_empty():
@@ -107,7 +109,7 @@ func fuse(uids: Array, defs: Array[AccessoryData]) -> Dictionary:
 	s.add_currency(-rules().fuse_cost)
 	var st: Dictionary = s.data["achievements"]["stats"]
 	st[AchievementRules.FUSIONS] = float(st.get(AchievementRules.FUSIONS, 0.0)) + 1.0
-	var item: Dictionary = AccessoryItems.roll(pool[rng.randi_range(0, pool.size() - 1)], rules(), rng, true)
+	var item: Dictionary = AccessoryItems.roll(pool[rng.randi_range(0, pool.size() - 1)], rules(), rng, true, roll_sum / uids.size() * rules().fuse_roll_keep)
 	item["uid"] = AccessoryItems.next_uid(items())
 	items().append(item)
 	return item

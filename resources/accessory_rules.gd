@@ -25,5 +25,7 @@ extends Resource
 ## 같은 부위 몇 개를 넣어 하나를 만드는가, 조합 비용(재화).
 @export var fuse_count: int = 3
 @export var fuse_cost: int = 100
+## 조합 결과의 기본 능력치 하한 = 재료들의 수치 위치(0~1) 평균 × 이 비율.
+@export_range(0.0, 1.0) var fuse_roll_keep: float = 0.5
 ## 보관할 수 있는 최대 개수(넘치면 새로 얻은 것은 자동으로 팔린다).
 @export var max_items: int = 99

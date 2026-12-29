@@ -5,7 +5,8 @@ extends RefCounted
 
 
 ## def의 장신구 하나를 새로 뽑는다(uid 없음). rare = 보스 전리품 또는 조합 결과(옵션 많이). trophy면 수치 하한을 올린다.
-static func roll(def: AccessoryData, rules: AccessoryRules, rng: RandomNumberGenerator, rare: bool) -> Dictionary:
+## min_roll = 기본 능력치만의 하한(조합).
+static func roll(def: AccessoryData, rules: AccessoryRules, rng: RandomNumberGenerator, rare: bool, min_roll: float = 0.0) -> Dictionary:
 	var floor_roll: float = rules.trophy_roll_floor if def.boss_trophy else 0.0
 	var top: float = maxf(floor_roll, def.roll_cap)
 	var count: int = rng.randi_range(rules.rare_options_min, rules.rare_options_max) if rare else rng.randi_range(rules.drop_options_min, rules.drop_options_max)
@@ -14,7 +15,7 @@ static func roll(def: AccessoryData, rules: AccessoryRules, rng: RandomNumberGen
 	for i in mini(count, pool.size()):
 		var pick: AccessoryAffix = pool.pop_at(_weighted(pool, rng))
 		opts.append({"stat": String(pick.stat), "element": String(pick.element), "roll": rng.randf_range(floor_roll, top)})
-	return {"id": String(def.id), "roll": rng.randf_range(floor_roll, top), "opts": opts}
+	return {"id": String(def.id), "roll": rng.randf_range(maxf(floor_roll, min_roll), top), "opts": opts}
 
 
 ## 옵션 한 줄의 수치(그 옵션 종류를 rules에서 찾는다, 없으면 0).

@@ -221,3 +221,18 @@ func test_look_screen_gear_tab_picks_applies_and_sells() -> void:
 	screen._gear._dropdowns[0].item_selected.emit(0)
 	screen._apply()
 	assert_false(SaveManager.get_equipped_accessories().has("earring"), "없음을 고르면 해제")
+
+
+func test_fuse_floor_follows_material_rolls() -> void:
+	SaveManager.data["currency"] = 100000
+	for roll: float in [0.0, 1.0]:
+		var lowest: float = 1.0
+		for i in 100:
+			SaveManager.data["accessories"] = []
+			for uid in [1, 2, 3]:
+				SaveManager.data["accessories"].append({"uid": uid, "id": "ring_power", "roll": roll, "opts": []})
+			lowest = minf(lowest, SaveManager.acc.fuse([1, 2, 3], _run.accessories)["roll"])
+		if roll == 0.0:
+			assert_lt(lowest, 0.3, "나쁜 재료는 최소값부터")
+		else:
+			assert_between(lowest, 0.5, 0.7, "가장 좋은 재료 3개면 절반부터")

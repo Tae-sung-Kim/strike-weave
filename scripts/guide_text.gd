@@ -198,7 +198,7 @@ static func affinity(table: ComboTable) -> Array[Dictionary]:
 ## 장신구: 부위마다 장신구와 기본 능력치 범위, 추가 옵션 범위, 판매·조합·보관 규칙.
 static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 	var out: Array[Dictionary] = [line(_tr("GUIDE_GEAR_INTRO") % [rules.drop_options_min, rules.drop_options_max, rules.rare_options_min, rules.rare_options_max], TEXT)]
-	out.append(line(_tr("GUIDE_GEAR_RULES") % [rules.sell_price, rules.trophy_sell_price, rules.fuse_count, rules.fuse_cost, rules.max_items], TEXT))
+	out.append(line(_tr("GUIDE_GEAR_RULES") % [rules.sell_price, rules.trophy_sell_price, rules.fuse_count, rules.fuse_cost, _pct(rules.fuse_roll_keep), rules.max_items], TEXT))
 	var last: int = run.accessory_cap_stages.size() - 1
 	out.append(line(_tr("GUIDE_GEAR_STAGE") % [run.accessory_cap_stages[0], roundi(run.accessory_caps[0] * 100.0), run.accessory_cap_stages[last], roundi(run.accessory_caps[last] * 100.0)], TEXT))
 	for slot in AccessoryBonus.KEYS.size():
