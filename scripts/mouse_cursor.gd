@@ -1,48 +1,22 @@
 class_name MouseCursor
 extends Node
-# 책임: 마우스 모양. 싸우는 동안은 조준점, 메뉴와 창에서는 화살표. 그림은 아래 글자 격자로 만들고 화면 배율에 맞춰 키운다. RunManager가 붙인다.
+# 책임: 마우스 모양. 싸우는 동안은 창날 네 개 조준점, 메뉴와 창에서는 창촉 화살표. 그림은 아래 SVG 글자로 그려 화면 배율에 맞춘다. RunManager가 붙인다.
 
-## 색은 거의 다 속성·적 투사체(기본 빨강, 보스 분홍)가 쓰므로 흰색과 검은 테두리의 대비로 띄운다.
-const COLOR: Color = Color.WHITE
-const OUTLINE: Color = Color(0.06, 0.05, 0.1)
-const BASE_HEIGHT: int = 360
-## 게임 화면이 커져도 이 배율을 넘지 않는다(웹 브라우저는 큰 커서를 막는다).
-const MAX_SCALE: int = 4
-const AIM: Array[String] = [
-	"........XXX........",
-	"........XXX........",
-	"........XXX........",
-	"......XXXXXXX......",
-	".....XXXXXXXXX.....",
-	"....XX.......XX....",
-	"...XX.........XX...",
-	"...XX.........XX...",
-	"XXXXX....X....XXXXX",
-	"XXXXX...XXX...XXXXX",
-	"XXXXX....X....XXXXX",
-	"...XX.........XX...",
-	"...XX.........XX...",
-	"....XX.......XX....",
-	".....XXXXXXXXX.....",
-	"......XXXXXXX......",
-	"........XXX........",
-	"........XXX........",
-	"........XXX........",
-]
-const ARROW: Array[String] = [
-	"X.......",
-	"XX......",
-	"XXX.....",
-	"XXXX....",
-	"XXXXX...",
-	"XXXXXX..",
-	"XXXXXXX.",
-	"XXXXXXXX",
-	"XXXXX...",
-	"XX.XX...",
-	"X...XX..",
-	"....XX..",
-]
+const BASE_HEIGHT: float = 360.0
+## 게임 화면이 커져도 이 배율을 넘지 않는다(웹 브라우저는 128px보다 큰 커서를 막는다).
+const MAX_SCALE: float = 4.0
+## 기본 배율(640x360)에서 커서 한 변 = 40 × 이 값.
+const BASE_SIZE: float = 0.7
+const SVG: String = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 40\" width=\"40\" height=\"40\">%s</svg>"
+const EDGE: String = "stroke=\"#120c18\" stroke-width=\"2.2\" stroke-linejoin=\"round\""
+## 조준점의 창날 하나(위쪽). 45도부터 90도씩 돌려 네 개를 놓는다.
+const BLADE: String = "<g transform=\"rotate(%d 20 20)\"><path d=\"M20 0.5L24.5 6L20 14.5L15.5 6Z\" fill=\"#fffaf0\" " + EDGE + "/><path d=\"M20 0.5L24.5 6L20 14.5Z\" fill=\"#e2cfa4\"/></g>"
+const GEM: String = "<path d=\"M20 16.8L23.2 20L20 23.2L16.8 20Z\" fill=\"#ffc02e\" " + EDGE + "/><path d=\"M20 16.8L23.2 20L20 20Z\" fill=\"#d98a1c\"/>"
+const AIM: String = BLADE % 45 + BLADE % 135 + BLADE % 225 + BLADE % 315 + GEM
+const ARROW: String = "<path d=\"M2 2L31 14L19 19L14 31Z\" fill=\"#fffaf0\" " + EDGE + "/><path d=\"M2 2L19 19L14 31Z\" fill=\"#e2cfa4\"/><path d=\"M21 17L26.5 21L21 26.5L17 21Z\" fill=\"#ffc02e\" " + EDGE + "/>"
+## 누르는 점(그림 크기에 대한 비율).
+const AIM_TIP: Vector2 = Vector2(0.5, 0.5)
+const ARROW_TIP: Vector2 = Vector2(0.05, 0.05)
 
 var _fighting: bool = false
 
@@ -66,28 +40,14 @@ static func is_fighting(tree: SceneTree) -> bool:
 
 
 func _apply() -> void:
-	var px: int = clampi(get_window().size.y / BASE_HEIGHT, 1, MAX_SCALE)
-	var rows: Array[String] = AIM if _fighting else ARROW
-	# 테두리 한 칸 안쪽: 조준점은 가운데, 화살표는 끝.
-	var tip: Vector2 = Vector2(rows[0].length(), rows.size()) / 2.0 + Vector2.ONE if _fighting else Vector2.ONE
 	# 텍스처로 넘기면 끌 때 그래픽 자원이 남았다는 경고가 나서 그림 그대로 넘긴다.
-	var image: Image = draw(rows, px)
+	var image: Image = draw(AIM if _fighting else ARROW, get_window().size.y / BASE_HEIGHT)
+	var tip: Vector2 = Vector2(image.get_size()) * (AIM_TIP if _fighting else ARROW_TIP)
 	for shape: Input.CursorShape in [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND]:
-		Input.set_custom_mouse_cursor(image, shape, tip * px)
+		Input.set_custom_mouse_cursor(image, shape, tip)
 
 
-## 격자 → 그림(순수 계산). X는 색, X에 닿은 빈칸은 검은 테두리.
-static func draw(rows: Array[String], px: int) -> Image:
-	var size: Vector2i = Vector2i(rows[0].length() + 2, rows.size() + 2)
-	var image: Image = Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for color: Color in [OUTLINE, COLOR]:
-		for y in rows.size():
-			for x in rows[y].length():
-				if rows[y][x] != "X":
-					continue
-				if color == COLOR:
-					image.set_pixel(x + 1, y + 1, color)
-				else:
-					image.fill_rect(Rect2i(x, y, 3, 3), color)
-	image.resize(size.x * px, size.y * px, Image.INTERPOLATE_NEAREST)
+static func draw(shapes: String, screen_scale: float) -> Image:
+	var image: Image = Image.new()
+	image.load_svg_from_string(SVG % shapes, clampf(screen_scale, 1.0, MAX_SCALE) * BASE_SIZE)
 	return image

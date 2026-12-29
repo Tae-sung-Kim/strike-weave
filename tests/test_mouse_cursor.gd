@@ -1,17 +1,18 @@
 extends GutTest
-# 마우스 모양: 그림 크기(웹은 128px까지)와 테두리, 전투가 아닐 때는 화살표.
+# 마우스 모양: 그림이 제대로 그려지는지, 크기(웹은 128px까지), 전투가 아닐 때는 화살표.
 
 
-func test_images_fit_the_browser_limit_and_have_an_outline() -> void:
-	for rows: Array[String] in [MouseCursor.AIM, MouseCursor.ARROW]:
-		for row in rows:
-			assert_eq(row.length(), rows[0].length(), "격자 줄 길이가 같다")
-		var big: Image = MouseCursor.draw(rows, MouseCursor.MAX_SCALE)
-		assert_lte(maxi(big.get_width(), big.get_height()), 128)
-	var arrow: Image = MouseCursor.draw(MouseCursor.ARROW, 1)
-	assert_almost_eq(arrow.get_pixel(1, 1).r, MouseCursor.COLOR.r, 0.01, "끝 칸")
-	assert_almost_eq(arrow.get_pixel(0, 0).r, MouseCursor.OUTLINE.r, 0.01, "테두리")
-	assert_eq(arrow.get_pixel(9, 1).a, 0.0, "빈칸은 투명")
+func test_images_are_drawn_and_fit_the_browser_limit() -> void:
+	for shapes: String in [MouseCursor.AIM, MouseCursor.ARROW]:
+		assert_eq(MouseCursor.draw(shapes, 2.0).get_size(), Vector2i(56, 56))
+		assert_lte(MouseCursor.draw(shapes, 99.0).get_width(), 128)
+	var aim: Image = MouseCursor.draw(MouseCursor.AIM, 2.0)
+	assert_gt(aim.get_pixel(28, 28).a, 0.9, "가운데 보석")
+	for at: Vector2i in [Vector2i(14, 14), Vector2i(42, 14), Vector2i(14, 42), Vector2i(42, 42)]:
+		assert_gt(aim.get_pixelv(at).a, 0.9, "네 모서리 창날")
+	assert_eq(aim.get_pixel(28, 4).a, 0.0, "빈칸은 투명")
+	var arrow: Image = MouseCursor.draw(MouseCursor.ARROW, 2.0)
+	assert_gt(arrow.get_pixelv(Vector2(arrow.get_size()) * MouseCursor.ARROW_TIP + Vector2.ONE).a, 0.5, "누르는 점이 화살촉 끝")
 
 
 func test_aim_only_in_an_unpaused_arena() -> void:
