@@ -5,14 +5,14 @@
 
 ## 순서
 
-1. [ ] 남은 개발과 F5 확인을 끝낸다.
+1. [x] 남은 개발과 F5 확인을 끝낸다.
 2. [x] (0.3.0) 웹 빌드를 새로 만들어 브라우저에서 한 판 해 본다(속도, 소리, 저장, 탭을 벗어나면 멈추는지).
-3. [ ] (스크린샷·커버는 0.3.0에 만듦, 움짤 남음) 스크린샷과 움짤을 **영어 화면**으로 새로 만든다(아래 목록).
-4. [ ] itch 페이지를 고친다(글은 `docs/itch_page.md`에 준비됨): 새 그림, 무한 모드 소개, 맨 아래에 질문 2개, 패치 노트.
+3. [x] (0.3.0) 스크린샷과 움짤을 **영어 화면**으로 새로 만든다(아래 목록).
+4. [x] (0.3.0, 2026-12-29 올림) itch 페이지를 고친다(글은 `docs/itch_page.md`에 준비됨): 새 그림, 무한 모드 소개, 맨 아래에 질문 2개, 패치 노트.
 5. [ ] 새 빌드를 올리고 다른 브라우저(로그인 안 한 상태)에서 확인한다.
 6. [ ] Reddit 계정을 미리 만들어 며칠 동안 다른 사람 게임 2~3개에 댓글을 남긴다. 새 계정의 글은 걸러질 수 있다.
 7. [ ] itch 게시판이나 디시에 먼저 올린다. 반복해서 나오는 지적을 고친다.
-8. [ ] Reddit r/playmygame에 올린다. 올리기 전에 그곳 규칙(제목 형식, flair)을 읽는다.
+8. [ ] Reddit r/playmygame에 올린다. 올리기 전에 그곳 규칙(제목 형식, flair, AI 사용을 밝혀야 하는지)을 읽는다.
 9. [ ] 2주 뒤 itch Analytics를 보고 아래 기준으로 정한다.
 
 ## 영어 스크린샷과 움짤
@@ -29,7 +29,7 @@
 | 스크린샷 5 | 결과 창의 판 요약 |
 | 움짤 10~15초 | 얼음 스킬로 빙결 → 불 스킬로 융해 → 띄우기 → 공중에서 마무리. 배율 글자가 보이게 |
 
-- 스크린샷은 Claude가 `.claude/shot.sh` 방식으로 찍을 수 있다. 움짤은 사람이 플레이하며 Win + G로 녹화하고 ScreenToGif로 자른다.
+- 움짤(`builds/dist/itch/`, git 제외, 영어 화면 640×360, 초당 20장): `en_gif_1_boss.gif` = 10단계 보스를 콤보로 잡고 클리어 화면까지 7초, `en_gif_2_battle.gif` = 22단계 전투 9초. Claude가 자동 조작(진짜 입력만)으로 찍었다. 직접 플레이한 장면이 더 좋으면 Win + G로 녹화하고 ScreenToGif로 자른다.
 - 가짜 화면은 만들지 않는다. 실제 게임 화면만 쓴다.
 
 ## 실제 게임 정보 (글을 고칠 때 기준)
@@ -37,12 +37,13 @@
 처음 받은 초안에는 없는 기능이 있어 아래에 맞게 고쳤다(점프, 타이밍 보너스, 공격 버튼으로 스킬이 차례로 나가는 방식은 없음).
 
 - 조작: 좌클릭 이동 · 우클릭 회피 · Space 평타 · Q/W/E/R/F 스킬 · 마우스 조준. 설정에서 키보드 이동(WASD)으로 바꿀 수 있다. 게임패드 지원.
-- 콤보: 같은 적에게 3초 안에 이어 맞힌 스킬의 순서로 배율이 정해진다(베기 → 찌르기 ×1.5, 반대는 ×0.7). 빙결된 적에게 불은 ×2.
+- 콤보: 같은 적에게 3초 안에 이어 맞힌 스킬의 순서로 배율이 정해진다(베기 → 찌르기 ×1.5, 반대는 ×0.7). 빙결된 적에게 불은 ×2. 순서가 맞으면 나머지 스킬 쿨타임이 30% 줄고(1초에 한 번), 지금 이어지는 칸은 금색으로 빛난다.
+- 무기마다 추천 순서가 다르다. 무기 6종(기본 3종 + 합성 무기 3종).
 - 한 판 10~20분. 모드 셋: 단계, 무한, 보스 러시. 한국어·영어.
 
 ## 글
 
-`[LINK]`와 `[GIF]`만 바꾼다. 올리기 직전에 위 게임 정보가 그대로인지 다시 본다.
+`[LINK]`와 `[GIF]`만 바꾼다(움짤은 `en_gif_1_boss.gif`부터 쓴다). 올리기 직전에 위 게임 정보가 그대로인지 다시 본다.
 
 ### 1. Reddit r/playmygame
 
@@ -55,6 +56,7 @@ Strikeweave is a top-down action roguelite. One run takes about 10-20 minutes.
 You equip five skills, and the order you land them on an enemy decides the damage.
 Slash into thrust hits for x1.5. Do it backwards and you only get x0.7.
 Freeze an enemy, then hit it with fire, and it melts for double damage.
+The right order also cuts your other cooldowns, and the slots that combo next glow gold, so you can keep a chain going.
 
 [GIF]
 
@@ -83,6 +85,7 @@ Strikeweave는 탑다운 액션 로그라이트예요. 한 판은 10~20분 정�
 스킬 다섯 개를 끼우고, 적에게 맞히는 순서가 대미지를 정해요.
 베기 다음에 찌르기는 1.5배, 거꾸로 하면 0.7배예요.
 적을 얼린 뒤 불로 치면 녹으면서 대미지가 두 배예요.
+순서를 맞추면 다른 스킬 쿨타임도 줄고, 다음에 이어지는 칸이 금색으로 빛나서 콤보를 계속 이을 수 있어요.
 
 [움짤]
 
@@ -110,8 +113,9 @@ Strikeweave는 탑다운 액션 로그라이트예요. 한 판은 10~20분 정�
 Strikeweave is a free top-down action roguelite made solo in Godot 4.
 
 - Five skills, and the order you land them decides the damage
+- The right order cuts your other cooldowns, so good chains keep going
 - Slot runes to add elements and set off 24 reactions
-- Three modes: Stage, Endless and Boss Rush
+- Three modes: Stage, Endless and Boss Rush, plus optional quests
 - About 10-20 minutes per run, playable in your browser
 
 [GIF]
@@ -128,8 +132,9 @@ What made you stop playing, and what made you want to keep going?
 Strikeweave는 Godot 4로 혼자 만든 무료 탑다운 액션 로그라이트예요.
 
 - 스킬 다섯 개, 맞히는 순서가 대미지를 정해요
+- 순서를 맞추면 다른 스킬 쿨타임이 줄어 콤보가 이어져요
 - 룬을 끼워 속성을 더하고 24가지 반응을 터뜨려요
-- 모드 셋: 단계, 무한, 보스 러시
+- 모드 셋: 단계, 무한, 보스 러시. 골라서 하는 의뢰도 있어요
 - 한 판 10~20분, 브라우저에서 바로 플레이
 
 [움짤]
@@ -151,6 +156,7 @@ Strikeweave는 Godot 4로 혼자 만든 무료 탑다운 액션 로그라이트�
 스킬 5개 끼워서 어떤 순서로 때리냐에 따라 딜이 달라지는 겜임
 베기 다음에 찌르기 넣으면 1.5배인데 거꾸로 하면 0.7배로 깎임
 적 얼려놓고 불 꽂으면 2배 터짐
+순서 맞추면 다른 스킬 쿨도 줄어서 계속 이어짐 다음에 뭐 쓸지는 금색으로 빛남
 
 [움짤]
 
