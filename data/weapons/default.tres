@@ -8,7 +8,7 @@
 
 [resource]
 script = ExtResource("1_weapon")
-move_speed_scale = 1.05
+move_speed_scale = 1.15
 dodge_invuln_time = 0.25
 dodge_cooldown = 1.3
 outfit = ExtResource("90_outfit")

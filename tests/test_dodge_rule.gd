@@ -17,7 +17,7 @@ func test_blink_look_and_defaults() -> void:
 func test_weapon_dodge_values() -> void:
 	var sword: WeaponData = load("res://data/weapons/default.tres")
 	assert_eq(sword.dodge_kind, WeaponData.DodgeKind.ROLL, "검은 구르기")
-	assert_almost_eq(sword.dodge_cooldown, 1.6, 0.0001)
+	assert_almost_eq(sword.dodge_cooldown, 1.3, 0.0001)
 	assert_eq((load("res://data/weapons/bow.tres") as WeaponData).dodge_kind, WeaponData.DodgeKind.BACKSTEP)
 	var staff: WeaponData = load("res://data/weapons/staff.tres")
 	assert_eq(staff.dodge_kind, WeaponData.DodgeKind.BLINK)
