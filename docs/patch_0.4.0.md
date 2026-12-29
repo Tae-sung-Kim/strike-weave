@@ -38,6 +38,14 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - Themed stages from stage 22 on have more enemies.
 - Bosses from stage 20 on have 50-90% more health, so you get to see their whole fight. The stage 10 boss is unchanged.
 
+**Quests**
+- 16 quests instead of 8, in three levels: Easy, Normal and Hard. You are offered one of each when possible, and the quest you just finished does not come right back.
+- Easy and Normal quests give gold that grows with your best stage. Runes and skill shards now come only from Hard quests, which appear after stage 20.
+- Quest rewards are listed in the stage clear window, and the main menu shows your current quest.
+
+**Interface**
+- New mouse cursors: a bladed crosshair in battle and a spearhead pointer in menus.
+
 **Fixes**
 - Enemies could get stuck when they walked straight into a pillar.
 - Feat pop-ups no longer cover the boss health bar.
@@ -73,6 +81,14 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - 깊은 단계의 적 수 감소(단계마다 늘어나는 수가 줄어듦)
 - 22단계부터 테마 단계의 적 수 증가
 - 20단계부터 보스 체력 50~90% 증가. 10단계 보스는 그대로입니다.
+
+**의뢰**
+- 의뢰가 8개에서 16개로 늘고 쉬움, 보통, 어려움으로 나뉩니다. 가능하면 난이도마다 하나씩 나오고, 방금 깬 의뢰는 바로 다시 나오지 않습니다.
+- 쉬움과 보통은 재화를 주고, 최고 단계가 높을수록 많이 줍니다. 룬과 스킬 조각은 20단계를 깬 뒤 나오는 어려움에서만 줍니다.
+- 단계 클리어 창에 의뢰 보상이 함께 표시되고, 메인 화면에서 진행 중인 의뢰를 볼 수 있습니다.
+
+**화면**
+- 마우스 커서가 바뀌었습니다. 전투 중에는 창날 조준점, 메뉴에서는 창촉 화살표입니다.
 
 **수정**
 - 적이 기둥에 정면으로 부딪히면 걸리던 문제

@@ -15,6 +15,9 @@ func _ready() -> void:
 	add_theme_color_override("font_outline_color", Color.BLACK)
 	add_theme_constant_override("outline_size", 2)
 	pivot_offset = Vector2(0, 6)
+	# 보스 체력 막대(x 200부터)에 닿기 전에 줄을 바꾼다.
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	size.x = 184
 	hide()
 	Events.quest_progressed.connect(_on_quest_progressed)
 

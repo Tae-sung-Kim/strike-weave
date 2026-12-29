@@ -27,6 +27,9 @@ func after_each() -> void:
 	Events.stage_clear_offered.disconnect(_on_offered)
 	get_tree().paused = false
 	RunManager._run_id += 1
+	# "다시 도전"이 연 의뢰 창을 닫는다. 열어 두면 다음에 의뢰를 고르는 테스트가 이 판까지 시작시킨다.
+	if RunManager._asking_quest:
+		RunManager._quest_dialog._choose(QuestDialog.BACK)
 	for p in [SaveManager.save_path, SaveManager.save_path + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
@@ -180,3 +183,21 @@ func test_next_stage_pays_out_and_quitting_later_loses_only_the_new_stage() -> v
 	Events.run_abandoned.emit(false)
 	await get_tree().process_frame
 	assert_eq(SaveManager.get_currency(), paid, "그만둬도 받은 것은 남는다")
+
+
+func test_finished_quest_is_in_the_reward_and_paid_once() -> void:
+	SaveManager.data["weapon_stages"]["default"] = {"unlocked": 5, "selected": 3}
+	SaveManager.data["quests"] = {"offers": [{"id": "stages", "reward": "currency:50"}], "choice": "stages", "count": 2}
+	var arena: Node = load("res://scenes/arena/arena.tscn").instantiate()
+	add_child_autofree(arena)
+	for i in 4:
+		await get_tree().process_frame
+	Events.wave_cleared.emit(RunManager._wave_index)
+	var info: Dictionary = _offered[0]
+	assert_eq(info["quest_reward"], 50)
+	assert_eq(SaveManager.get_currency(), info["currency"], "고르기 전에는 아직 안 준다")
+	Events.stage_clear_chosen.emit(&"next")
+	assert_eq(SaveManager.get_currency(), info["currency"] + info["reward"], "창에 적힌 만큼 받는다")
+	assert_eq(SaveManager.data["quests"]["last"], "stages", "방금 깬 의뢰를 기억한다")
+	RunManager._quest_dialog._choose(RunQuests.SKIP)
+	await get_tree().process_frame
