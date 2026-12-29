@@ -64,6 +64,13 @@ func _ready() -> void:
 	p._pad = aim
 	if c["kind"] == "lab":
 		_lab()
+	else:
+		if c.has("hp"):
+			p.health.set_max_hp(roundi(p.health.max_hp * float(c["hp"])))
+		var old: Callable = p.health.block_filter
+		p.health.block_filter = func(from: Vector2) -> bool:
+			_count_hit(from)
+			return old.is_valid() and old.call(from)
 
 ## 후보 수치 시험: 메모리에서만 바꾼다(파일은 그대로). set = [[경로, 속성, 값]], react = [[상태, 속성 태그, 속성, 값]], boss_hp = 보스 체력 배율.
 var keep: Array[Resource] = []
@@ -244,6 +251,110 @@ var done: bool = false
 var strafe: float = 0.0
 var sight: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(Vector2.ZERO, Vector2.ZERO, 32)
 
+# 무엇에 맞았나, 적이 얼마나 있나, 보스가 얼마나 싸웠나.
+var by: Dictionary = {}
+var counted: int = 0
+var alive_sum: float = 0.0
+var alive_n: int = 0
+var few: int = 0
+var boss_attacks: int = 0
+var boss_wind: bool = false
+var boss_phase: int = 0
+
+func _count_hit(from: Vector2) -> void:
+	var who: String = "총알"
+	var near: float = 26.0
+	for e in a.pool.get_children():
+		if e is Enemy and e.global_position.distance_to(from) < near:
+			near = e.global_position.distance_to(from)
+			who = ("보스 " if e.data.is_boss else "") + ("돌진" if e.attacker.is_dashing() else "내려찍기")
+	by[who] = by.get(who, 0) + 1
+	counted += 1
+
+func _sample() -> void:
+	var n: int = 0
+	for e in a.pool.get_children():
+		if e is Enemy and not e.is_dead():
+			n += 1
+			if e.data.is_boss:
+				boss_phase = maxi(boss_phase, e._phase)
+				if e.attacker.is_winding_up() and not boss_wind:
+					boss_attacks += 1
+				boss_wind = e.attacker.is_winding_up()
+	if Engine.get_physics_frames() % 15 == 0:
+		alive_sum += n
+		alive_n += 1
+		few += 1 if n <= 3 else 0
+
+## 눈에 보이는 예고·총알로 이 자리가 얼마나 위험한가(0 = 안전). when = 몇 초 뒤의 자리인가. 예고는 reaction초가 지나야 알아챈다.
+func _threat(at: Vector2, when: float) -> float:
+	var risk: float = 0.0
+	for th in threats:
+		var hit: bool = false
+		match th[0]:
+			"line":
+				hit = Geometry2D.get_closest_point_to_segment(at, th[1], th[2]).distance_to(at) < th[3]
+			"circle":
+				hit = at.distance_to(th[1]) < th[3]
+			"bullet":
+				var b: Vector2 = th[1] + th[2] * when
+				hit = Geometry2D.get_closest_point_to_segment(at, b, b + th[2] * 0.25).distance_to(at) < th[3]
+		if hit:
+			risk += 1.0 / (0.15 + maxf(0.0, th[4] - when * 0.5))
+	return risk
+
+var threats: Array = []
+
+func _see(pos: Vector2, skill: float) -> void:
+	threats.clear()
+	var reaction: float = float(c.get("reaction", 0.22))
+	for e in a.pool.get_children():
+		if not (e is Enemy) or e.is_dead():
+			continue
+		var at: EnemyAttacker = e.attacker
+		var wind: bool = at.is_winding_up()
+		if not wind and not at.is_dashing():
+			seen.erase(e)
+			continue
+		if not seen.has(e):
+			seen[e] = t if randf() < skill else INF
+		if t - float(seen[e]) < reaction:
+			continue
+		var k: EnemyAttack = at._attack
+		var left: float = at._timer if wind else 0.0
+		var body: float = 8.0 * e.body_scale() + 8.0
+		if k.kind == EnemyAttack.Kind.DASH:
+			threats.append(["line", e.global_position, e.global_position + at._dir * (k.dash_distance if wind else at._dash_left), body, left])
+		elif k.kind == EnemyAttack.Kind.SLAM:
+			threats.append(["circle", e.global_position, null, k.slam_radius + 5.0, left])
+		elif k.kind == EnemyAttack.Kind.BLINK:
+			threats.append(["circle", e.global_position + at._blink_offset, null, k.slam_radius + 5.0, left])
+	for b in a.projectile_pool.get_children():
+		if b is Projectile and b._active and b._source != null and b.global_position.distance_to(pos) < 110.0:
+			if not seen.has(b):
+				seen[b] = t if randf() < skill else INF
+			if t - float(seen[b]) >= reaction * 0.5:
+				threats.append(["bullet", b.global_position, b._velocity, 13.0, b.global_position.distance_to(pos) / maxf(1.0, b._velocity.length())])
+
+## 위험을 피하면서 want 쪽으로 걷는 방향(여덟 방향과 가만히 있기를 비교).
+func _steer(pos: Vector2, want: Vector2) -> Vector2:
+	var speed: float = p.move_speed * p._move_scale
+	var best: Vector2 = want
+	var low: float = INF
+	for i in 18:
+		var d: Vector2 = want if i == 0 else Vector2.ZERO if i == 1 else Vector2.from_angle(TAU * i / 16.0)
+		var cost: float = 0.0
+		for w: float in [0.12, 0.3, 0.5]:
+			cost += _threat(pos + d * speed * w, w)
+		var there: Vector2 = pos + d * speed * 0.3
+		if not a.inside(there) or not Rect2(30, 40, 580, 270).has_point(there):
+			cost += 2.0
+		cost += (d - want).length() * 0.35
+		if cost < low:
+			low = cost
+			best = d
+	return best
+
 func _watch_run() -> void:
 	Events.combo_landed.connect(func(m: float, _at: Vector2) -> void: good += 1 if m > 1.0 else 0)
 	Events.player_hurt.connect(func(n: int) -> void:
@@ -268,7 +379,7 @@ func _end(why: String) -> void:
 	for e in a.pool.get_children():
 		if e is Enemy and not e.is_dead() and e.data.is_boss:
 			left = float(e._hp) / e.max_hp
-	_out({"id": c.get("id", ""), "weapon": c["weapon"], "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill})
+	_out({"id": c.get("id", ""), "weapon": c["weapon"], "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill, "by": by, "etc": hurt - counted, "alive": snappedf(alive_sum / maxi(1, alive_n), 0.1), "few": snappedf(float(few) / maxi(1, alive_n), 0.01), "boss_attacks": boss_attacks, "boss_phase": boss_phase})
 	get_tree().quit()
 
 func _walk(dir: Vector2) -> void:
@@ -285,6 +396,10 @@ func _physics_process(delta: float) -> void:
 	if t > float(c.get("max", 240)):
 		_end("limit")
 		return
+	_sample()
+	for x in c.get("shots", []):
+		if absf(t - float(x)) < delta * 0.51:
+			get_viewport().get_texture().get_image().save_png("%s_%s.png" % [c["shot_path"], str(x)])
 	if held != "":
 		Input.action_release(held)
 		held = ""
@@ -296,6 +411,9 @@ func _physics_process(delta: float) -> void:
 	var danger: Vector2 = Vector2.ZERO
 	var near: int = 0
 	var skill: float = float(c.get("dodge", 0.7))
+	var smart: bool = c.has("smart")
+	if smart:
+		_see(pos, skill)
 	for e in a.pool.get_children():
 		if not (e is Enemy) or e.is_dead():
 			continue
@@ -307,6 +425,8 @@ func _physics_process(delta: float) -> void:
 		if s < score:
 			score = s
 			best = e
+		if smart:
+			continue
 		if e.attacker.is_winding_up():
 			if not seen.has(e):
 				seen[e] = randf() < skill
@@ -335,6 +455,8 @@ func _physics_process(delta: float) -> void:
 		dir = (-to.normalized() + center / 160.0).normalized()
 	# 총알 비키기.
 	for b in a.projectile_pool.get_children():
+		if smart:
+			break
 		if b is Projectile and b._active and b._source != null:
 			var rel: Vector2 = pos - b.global_position
 			if rel.length() < 85.0 and rel.dot(b._velocity) > 0.0 and absf(rel.cross(b._velocity.normalized())) < 15.0:
@@ -367,7 +489,23 @@ func _physics_process(delta: float) -> void:
 		else:
 			_press_block()
 		return
-	_walk(dir)
+	if smart:
+		dir = _steer(pos, dir)
+		# 곧 맞는데 걸어서 못 피하면 구른다. 안전한 쪽으로.
+		if _threat(pos + dir * 12.0, 0.1) > 0.0 and threats.any(func(th: Array) -> bool: return th[4] < 0.16) and p._dodge_cooldown_left <= 0.0:
+			Input.action_release("attack")
+			aim.at = pos + (dir if dir != Vector2.ZERO else center.normalized()) * 60.0
+			_walk(dir)
+			held = "dodge"
+			Input.action_press(held)
+			return
+		_walk(dir)
+		# 치는 동안은 못 움직이니 곧 위험해질 자리에서는 치지 않는다.
+		if _threat(pos, 0.2) > 0.0:
+			Input.action_release("attack")
+			return
+	else:
+		_walk(dir)
 	if _press_best(best, p.skills, gap_to, near >= 3):
 		return
 	if gap_to < reach + 8.0 and not blocked and dir == Vector2.ZERO:
