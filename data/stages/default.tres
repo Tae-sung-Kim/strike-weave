@@ -273,6 +273,7 @@ count = 2
 [sub_resource type="Resource" id="band39"]
 script = ExtResource("s_band")
 from_stage = 22
+theme_scale = 1.5
 entries = Array[ExtResource("s_entry")]([SubResource("en31"), SubResource("en32"), SubResource("en33"), SubResource("en34"), SubResource("en35"), SubResource("en36"), SubResource("en37"), SubResource("en38"), SubResource("px9"), SubResource("px10"), SubResource("px11")])
 
 [sub_resource type="Resource" id="en40"]
@@ -530,7 +531,7 @@ script = ExtResource("s_spec")
 bands = Array[ExtResource("s_band")]([SubResource("band3"), SubResource("band7"), SubResource("band12"), SubResource("band20"), SubResource("band30"), SubResource("band39"), SubResource("band_31"), SubResource("band_41")])
 themes = Array[ExtResource("s_theme")]([SubResource("theme41"), SubResource("theme44"), SubResource("theme47"), SubResource("theme50"), SubResource("theme56"), SubResource("theme60"), SubResource("theme_assassin"), SubResource("theme_elite")])
 boss_source = ExtResource("s_boss")
-count_growth = 0.12
+count_growth = 0.035
 max_alive_base = 14
 power_linear = 0.11
 power_quad = 0.0
