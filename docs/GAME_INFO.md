@@ -45,7 +45,7 @@ Five skill slots. Order is damage. Slash into Thrust, Ice into Fire: the order y
 
 | 파일 | 용도 |
 | --- | --- |
-| `icon.svg` | 프로젝트·창 아이콘 (직접 그린 도형: 칼날을 감는 불·물 두 실) |
+| `icon.svg` | 프로젝트·창 아이콘 (직접 그린 도형: 반은 불, 반은 얼음인 검) |
 | `assets/icon/icon_256.png` | Windows 실행 파일 아이콘 (내보낼 때 ICO로 바뀜), 스토어 썸네일 원본 |
 
 아이콘을 고치면 `icon.svg`를 고친 뒤 PNG를 다시 만든다(Godot `Image.load_svg_from_string` → `save_png`).

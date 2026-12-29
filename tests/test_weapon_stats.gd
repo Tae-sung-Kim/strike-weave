@@ -69,3 +69,17 @@ func test_attack_speed_shortens_skill_motion_only() -> void:
 	assert_almost_eq(player._skill_time(0.8, skill), 0.7, 0.0001, "돌진·모으기 0.3초는 그대로")
 	skill.action = SkillData.Action.BLOCK
 	assert_almost_eq(player._skill_time(1.0, skill), 1.0, 0.0001, "막기 시간은 그대로")
+
+
+func test_worn_attack_speed_reaches_skill_motion() -> void:
+	var data: Dictionary = SaveManager.data
+	SaveManager.data = SaveData.defaults()
+	var plain: Player = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(plain)
+	SaveManager.data["accessories"] = [{"uid": 1, "id": "ring_quick", "roll": 1.0, "opts": []}]
+	SaveManager.data["equipped_accessories"] = {"ring": 1}
+	var worn: Player = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(worn)
+	SaveManager.data = data
+	assert_almost_eq(plain._skill_scale, 1.0, 0.0001)
+	assert_almost_eq(worn._skill_scale, 1.1, 0.0001, "반지 공격 속도 +10%")
