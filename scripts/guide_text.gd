@@ -219,7 +219,7 @@ static func gear(run: RunData, rules: AccessoryRules) -> Array[Dictionary]:
 			var text: String = AccessoryBonus.range_text(a.stat, a.value_min, a.value_max, a.element)
 			# 흡혈은 상한을 같은 줄 아래에 붙인다.
 			if a.stat == AccessoryBonus.LIFE_STEAL:
-				text += "\n" + _tr("GUIDE_LIFE_STEAL") % [_pct(rules.life_steal_cap), _pct(rules.life_steal_hit_cap), _pct(rules.life_steal_boss_hit_cap), _pct(rules.life_steal_per_second)]
+				text += "\n" + _tr("GUIDE_LIFE_STEAL") % [_pct(rules.life_steal_cap), _pct(rules.life_steal_hit_cap), _pct(rules.life_steal_boss_hit_cap), _pct(rules.life_steal_rate * 0.01)]
 			out.append(line(text))
 	if element_affix != null:
 		var shown: String = AccessoryBonus.range_text(element_affix.stat, element_affix.value_min, element_affix.value_max, element_affix.element)

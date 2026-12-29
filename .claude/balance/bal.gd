@@ -379,7 +379,7 @@ func _end(why: String) -> void:
 	for e in a.pool.get_children():
 		if e is Enemy and not e.is_dead() and e.data.is_boss:
 			left = float(e._hp) / e.max_hp
-	_out({"id": c.get("id", ""), "weapon": c["weapon"], "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill, "by": by, "etc": hurt - counted, "alive": snappedf(alive_sum / maxi(1, alive_n), 0.1), "few": snappedf(float(few) / maxi(1, alive_n), 0.01), "boss_attacks": boss_attacks, "boss_phase": boss_phase})
+	_out({"id": c.get("id", ""), "weapon": c["weapon"], "seed": c.get("seed", 0), "stage": c.get("stage", 1), "level": c.get("level", 0), "end": why, "t": snappedf(t, 0.1), "hurt": hurt, "lost": lost, "hp": p.health._hp, "max": p.health.max_hp, "good": good, "skill_share": snappedf(dmg_skill / maxf(1.0, dmg_all), 0.01), "waves": best_stage, "kills": RunManager._kills, "gold": RunManager.pending_reward(true), "boss_left": snappedf(left, 0.01), "per": per_skill, "by": by, "etc": hurt - counted, "alive": snappedf(alive_sum / maxi(1, alive_n), 0.1), "few": snappedf(float(few) / maxi(1, alive_n), 0.01), "boss_attacks": boss_attacks, "boss_phase": boss_phase})
 	get_tree().quit()
 
 func _walk(dir: Vector2) -> void:

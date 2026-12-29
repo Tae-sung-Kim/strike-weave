@@ -28,8 +28,8 @@ var boss_guard: float = 0.0
 var boss_heal: float = 0.0
 ## 흡혈 합계(장신구, 스킬 대미지 비율). 이번 1초 동안 흡혈로 회복한 양과 그 1초의 남은 시간.
 var life_steal: float = 0.0
-var _steal_used: int = 0
-var _steal_window: float = 0.0
+## 지금 흡혈로 회복할 수 있는 양(시간에 따라 찬다).
+var _steal_room: float = 0.0
 ## 속성 지형. Arena가 넣는다. 화상·독과 땅 균열(받는 대미지)에 쓴다.
 var terrain: TerrainField
 var _burn_left: float = 0.0
@@ -76,11 +76,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_invuln_left = maxf(0.0, _invuln_left - delta)
-	# shortcut: 고정 1초 구간이라 구간 경계에서 잠깐 1초 상한의 2배까지 찰 수 있다. 문제가 되면 시간에 따라 줄어드는 방식으로.
-	_steal_window -= delta
-	if _steal_window <= 0.0:
-		_steal_window = 1.0
-		_steal_used = 0
+	if life_steal > 0.0:
+		var rules: AccessoryRules = AccessoryBonus.RULES
+		_steal_room = LifeSteal.refill(_steal_room, life_steal, rules.life_steal_cap, max_hp, rules.life_steal_rate, rules.life_steal_store, delta)
 	if _dodge_window > 0.0:
 		_dodge_window -= delta
 		_check_near_miss()
@@ -269,9 +267,9 @@ func _on_skill_damage_dealt(amount: int, is_boss: bool, _skill: SkillData) -> vo
 	if life_steal <= 0.0 or _hp <= 0 or _hp >= max_hp:
 		return
 	var rules: AccessoryRules = AccessoryBonus.RULES
-	var gain: int = LifeSteal.heal(amount, life_steal, rules.life_steal_cap, max_hp, rules.life_steal_boss_hit_cap if is_boss else rules.life_steal_hit_cap, _steal_used, rules.life_steal_per_second)
+	var gain: int = LifeSteal.heal(amount, life_steal, rules.life_steal_cap, max_hp, rules.life_steal_boss_hit_cap if is_boss else rules.life_steal_hit_cap, _steal_room)
 	if gain <= 0:
 		return
-	_steal_used += gain
+	_steal_room -= gain
 	_hp = mini(max_hp, _hp + gain)
 	Events.player_health_changed.emit(_hp, max_hp)

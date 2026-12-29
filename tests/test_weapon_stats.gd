@@ -57,3 +57,15 @@ func test_weapon_changes_player_max_hp() -> void:
 	SaveManager.data = before
 	SaveManager.save_path = path
 	assert_gt((load("res://data/weapons/default.tres") as WeaponData).max_hp_scale, 1.0, "붙어서 싸우는 검은 더 튼튼하다")
+
+
+func test_attack_speed_shortens_skill_motion_only() -> void:
+	var player: Player = load("res://scenes/player/player.tscn").instantiate()
+	add_child_autofree(player)
+	player._skill_scale = 1.25
+	var skill: SkillData = SkillData.new()
+	skill.motion_time = 0.5
+	assert_almost_eq(player._skill_time(0.5, skill), 0.4, 0.0001)
+	assert_almost_eq(player._skill_time(0.8, skill), 0.7, 0.0001, "돌진·모으기 0.3초는 그대로")
+	skill.action = SkillData.Action.BLOCK
+	assert_almost_eq(player._skill_time(1.0, skill), 1.0, 0.0001, "막기 시간은 그대로")

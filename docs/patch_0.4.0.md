@@ -23,6 +23,10 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - Sniper Crossbow deals less damage.
 - The Weapons screen now shows each weapon's health multiplier.
 
+**Accessories**
+- Attack speed now also shortens skill animations, not only basic attacks. Cooldowns are unchanged.
+- Life steal now heals in proportion to its value. Before, 1% healed as much as 5%, and it healed too much in later stages.
+
 **Skills and runes**
 - 19 skills adjusted so that no single skill is far ahead of the others. Stronger: Blizzard, Thunderstorm, Quintet Shot and more. Weaker: Meteor, Comet, Starfall, Hellfire Cleave and more.
 - Volcano runes now only burn. They used to set off reactions by themselves and were far ahead of every other rune.
@@ -52,6 +56,10 @@ A new place to practice combos, and a big balance pass. The goal: every weapon s
 - 마검: 체력 20% 증가, 대미지 소폭 감소
 - 저격 석궁 대미지 감소
 - 무기 화면에 무기별 체력 배율 표시
+
+**장신구**
+- 공격 속도가 평타뿐 아니라 스킬 동작도 빠르게 합니다. 쿨타임은 그대로입니다.
+- 흡혈이 수치에 비례해서 회복합니다. 전에는 1%와 5%의 회복량이 같았고, 깊은 단계에서 너무 많이 회복했습니다.
 
 **스킬과 룬**
 - 한 스킬만 유난히 세지 않도록 스킬 19개 조정. 강해짐: 블리자드, 썬더스톰, 오연사 등. 약해짐: 메테오, 혜성, 별똥비, 업화 일섬 등

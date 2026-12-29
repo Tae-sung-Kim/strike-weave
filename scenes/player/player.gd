@@ -53,6 +53,8 @@ var _move_scale: float = 1.0
 var _shock: PlayerShock = PlayerShock.new()
 var _shock_fx: ShockFx
 var _attack_scale: float = 1.0
+## 스킬 동작 속도: 무기 강화와 장신구의 공격 속도만(무기 고유 배율은 평타에만).
+var _skill_scale: float = 1.0
 var _is_moving: bool = false
 var _visual_tween: Tween
 var _motion_left: float = 0.0
@@ -118,6 +120,7 @@ func _ready() -> void:
 	caster.bonus_focus_max = WeaponBonus.total(weapon, level, WeaponBonus.FOCUS_MAX)
 	_move_scale = weapon.move_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.MOVE) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.MOVE)
 	_attack_scale = weapon.attack_speed_scale + WeaponBonus.total(weapon, level, WeaponBonus.ATTACK_SPEED) + AccessoryBonus.total(gear, owned, worn, AccessoryBonus.ATTACK_SPEED)
+	_skill_scale = 1.0 + _attack_scale - weapon.attack_speed_scale
 	dodge_speed = weapon.dodge_speed
 	dodge_time = weapon.dodge_time
 	dodge_cooldown = weapon.dodge_cooldown * (1.0 - AccessoryBonus.total(gear, owned, worn, AccessoryBonus.DODGE_CD))
@@ -229,7 +232,7 @@ func _read_skill_input() -> void:
 			Events.skill_used.emit(i, skills[i].cooldown)
 			mover.clear()
 			motion_fx.lunge(aim_angle, skills[i].lunge_distance)  # 도약이면 leap_started에서 끊긴다
-			_begin_motion(caster.use(skills[i], aim_angle), skills[i])
+			_begin_motion(_skill_time(caster.use(skills[i], aim_angle), skills[i]), skills[i])
 			return
 
 
@@ -240,6 +243,13 @@ func _read_basic_input() -> void:
 		mover.clear()
 		motion_fx.lunge(aim_angle, weapon.basic_attack.lunge_distance)
 		_begin_motion(caster.use(weapon.basic_attack, aim_angle) / _attack_scale, weapon.basic_attack)
+
+
+## 공격 속도로 줄인 스킬 동작 시간. 돌진·모으기·막기 시간은 그대로 두고 동작(motion_time)만 줄인다.
+func _skill_time(total: float, skill: SkillData) -> float:
+	if skill.action == SkillData.Action.BLOCK:
+		return total
+	return total - skill.motion_time * (1.0 - 1.0 / _skill_scale)
 
 
 ## 이번 모션의 길이와 캔슬 지점을 기억한다.

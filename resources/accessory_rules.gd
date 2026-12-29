@@ -4,11 +4,13 @@ extends Resource
 
 ## 붙을 수 있는 추가 옵션들(같은 장신구에 같은 옵션은 두 번 붙지 않는다).
 @export var affixes: Array[AccessoryAffix] = []
-## 흡혈(life_steal): 장착 합계 상한, 적 한 마리당(보스는 따로) 회복 상한, 1초 동안 회복할 수 있는 상한(모두 최대 체력 비율, 합계 상한만 대미지 비율).
+## 흡혈(life_steal): 장착 합계 상한, 적 한 마리당(보스는 따로) 회복 상한(최대 체력 비율).
+## 회복 속도: 흡혈 1%마다 1초에 최대 체력의 life_steal_rate%까지 회복한다. life_steal_store초 치까지 모아 두었다 쓴다.
 @export var life_steal_cap: float = 0.05
 @export var life_steal_hit_cap: float = 0.01
 @export var life_steal_boss_hit_cap: float = 0.03
-@export var life_steal_per_second: float = 0.1
+@export var life_steal_rate: float = 0.2
+@export var life_steal_store: float = 5.0
 ## 드랍으로 얻은 일반 장신구의 추가 옵션 개수 범위.
 @export var drop_options_min: int = 0
 @export var drop_options_max: int = 1
